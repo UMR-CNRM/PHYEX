@@ -1,21 +1,21 @@
-!MNH_LIC Copyright 1994-2025 CNRS, Meteo-France and Universite Paul Sabatier
+!MNH_LIC Copyright 1994-2026 CNRS, Meteo-France and Universite Paul Sabatier
 !MNH_LIC This is part of the Meso-NH software governed by the CeCILL-C licence
 !MNH_LIC version 1. See LICENSE, CeCILL-C_V1-en.txt and CeCILL-C_V1-fr.txt
 !MNH_LIC for details. version 1.
-MODULE MODE_TURB_HOR  
+MODULE MODE_TURB_HOR
 IMPLICIT NONE
 CONTAINS
              SUBROUTINE TURB_HOR(D,CST,CSTURB,TURBN,NEBN,TLES,       &
                       KSPLT, KRR, KRRL, KRRI, PTSTEP,                &
-                      KSV, KSV_LGBEG, KSV_LGEND, OFLAT,O2D,ONOMIXLG, &                      
+                      KSV, KSV_LGBEG, KSV_LGEND, OFLAT,O2D,ONOMIXLG, &
                       OOCEAN,OCOMPUTE_SRC,OBLOWSNOW,                 &
                       TPFILE,                                        &
                       PDXX,PDYY,PDZZ,PDZX,PDZY,PZZ,PRSNOW,           &
                       PDIRCOSXW,PDIRCOSYW,PDIRCOSZW,                 &
                       PCOSSLOPE,PSINSLOPE,                           &
-                      PINV_PDXX, PINV_PDYY, PINV_PDZZ, PMZM_PRHODJ,  &
+                      PINV_DXX, PINV_DYY, PINV_DZZ, PMZM_PRHODJ,     &
                       PK,                                            &
-                      PRHODJ,PTHVREF,                                & 
+                      PRHODJ,PTHVREF,                                &
                       PSFTHM,PSFRM,PSFSVM,                           &
                       PCDUEFF,PTAU11M,PTAU12M,PTAU22M,PTAU33M,       &
                       PUM,PVM,PWM,PUSLOPEM,PVSLOPEM,PTHLM,PRM,PSVM,  &
@@ -32,47 +32,47 @@ CONTAINS
 !!    PURPOSE
 !!    -------
 !       The purpose of this routine is to compute the non-vertical
-!     turbulent fluxes of the evolutive variables and give back the 
+!     turbulent fluxes of the evolutive variables and give back the
 !     source terms to the main program.
 !
 !!**  METHOD
 !!    ------
 !!     Complementary 3D calculations when running at high resolution;
-!!    The non-vertical turbulent fluxes are computed explicitly. The 
+!!    The non-vertical turbulent fluxes are computed explicitly. The
 !!    contributions are cumulated in PRvarS and in DP and TP of TKE
 !
 ! d(rho*T) = -d(rho*u'T'/dxx) -d(-rho*u'T'*dzx/dxx/dzz)
 ! / dt        / dx             /dz
-!!    
 !!
-!!      Near the bottom of the model, uncentred evaluation of vertical 
-!!    gradients are required because no field values are available under 
-!!    the level where the gradient must be evaluated. In this case, the 
-!!    gradient is computed with a second order accurate uncentred scheme 
+!!
+!!      Near the bottom of the model, uncentred evaluation of vertical
+!!    gradients are required because no field values are available under
+!!    the level where the gradient must be evaluated. In this case, the
+!!    gradient is computed with a second order accurate uncentred scheme
 !!    according to:
 !!
-!!        D FF           dzz3                       (dzz3+dzz4)   
-!!        ----  = -  ----------------- FF(4)  +  ----------------- FF(3)   
-!!        D z         (dzz3+dzz4) dzz4              dzz3 dzz4 
-!!  
-!!                    dzz4 + 2 dzz3          
+!!        D FF           dzz3                       (dzz3+dzz4)
+!!        ----  = -  ----------------- FF(4)  +  ----------------- FF(3)
+!!        D z         (dzz3+dzz4) dzz4              dzz3 dzz4
+!!
+!!                    dzz4 + 2 dzz3
 !!                -  ----------------- FF(2)
 !!                    (dzz3+dzz4) dzz3
 !!
 !!      where the values are taken from:
 !!
 !!                  -----    FF(5)
-!!                    | 
+!!                    |
 !!                    |   dzz5
-!!                    |    
+!!                    |
 !!                  -----    FF(4)
-!!                    | 
+!!                    |
 !!                    |   dzz4
-!!                    |    
+!!                    |
 !!                  -----    FF(3)
-!!                    | 
+!!                    |
 !!                    |   dzz3
-!!                    |    
+!!                    |
 !!                  -----    FF(2)    , (D FF / DZ)
 !!                    |   dzz2 * 0.5
 !!                  -----    ground
@@ -102,7 +102,7 @@ CONTAINS
 !!           JPVEXT     : number of vertical external points
 !!
 !!
-!!           
+!!
 !!
 !!    REFERENCE
 !!    ---------
@@ -116,14 +116,14 @@ CONTAINS
 !!    MODIFICATIONS
 !!    -------------
 !!      Original       Aug 29, 1994
-!!      Modifications: Feb 14, 1995 (J.Cuxart and J.Stein) 
+!!      Modifications: Feb 14, 1995 (J.Cuxart and J.Stein)
 !!                                  Doctorization and Optimization
-!!                     March 21, 1995 (J.M. Carriere) 
+!!                     March 21, 1995 (J.M. Carriere)
 !!                                  Introduction of cloud water
-!!                     June  14, 1995 (J. Stein) 
-!!                                  rm the ZVTPV computation + bug in the all 
+!!                     June  14, 1995 (J. Stein)
+!!                                  rm the ZVTPV computation + bug in the all
 !!                                  or nothing condens. case
-!!                     June 28, 1995 (J.Cuxart)  Add the LES tools 
+!!                     June 28, 1995 (J.Cuxart)  Add the LES tools
 !!                     Sept 19, 1995 (J. Stein) change the surface flux
 !!               computations
 !!                     Nov  13, 1995 (J. Stein) include the tangential fluxes
@@ -134,7 +134,7 @@ CONTAINS
 !!                     Feb  20, 2003 (JP Pinty)  Add PFRAC_ICE
 !!  Philippe Wautelet: 05/2016-04/2018: new data structures and calls for I/O
 !! --------------------------------------------------------------------------
-!       
+!
 !*      0. DECLARATIONS
 !          ------------
 !
@@ -182,53 +182,53 @@ LOGICAL,                INTENT(IN)   ::  OBLOWSNOW    ! switch to activate prono
 
 TYPE(TFILEDATA),          INTENT(INOUT)    ::  TPFILE       ! Output file
 !
-REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PDXX, PDYY, PDZZ, PDZX, PDZY 
+REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PDXX, PDYY, PDZZ, PDZX, PDZY
                                                          ! Metric coefficients
 REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PZZ          ! vertical grid
 REAL,                     INTENT(IN)    ::  PRSNOW       ! Ratio for diffusion coeff. scalar (blowing snow)
 REAL, DIMENSION(D%NIJT),     INTENT(IN)    ::  PDIRCOSXW, PDIRCOSYW, PDIRCOSZW
 ! Director Cosinus along x, y and z directions at surface w-point
-REAL, DIMENSION(D%NIJT),   INTENT(IN)   ::  PCOSSLOPE       ! cosinus of the angle 
+REAL, DIMENSION(D%NIJT),   INTENT(IN)   ::  PCOSSLOPE       ! cosinus of the angle
                                       ! between i and the slope vector
-REAL, DIMENSION(D%NIJT),   INTENT(IN)   ::  PSINSLOPE       ! sinus of the angle 
+REAL, DIMENSION(D%NIJT),   INTENT(IN)   ::  PSINSLOPE       ! sinus of the angle
                                       ! between i and the slope vector
 
 REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN) :: PK           ! Turbulent diffusion doef.
                                                      ! PK = PLM * SQRT(PTKEM)
-REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN) :: PINV_PDXX    ! 1./PDXX
-REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN) :: PINV_PDYY    ! 1./PDYY
-REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN) :: PINV_PDZZ    ! 1./PDZZ
+REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN) :: PINV_DXX     ! 1./PDXX
+REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN) :: PINV_DYY     ! 1./PDYY
+REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN) :: PINV_DZZ     ! 1./PDZZ
 REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN) :: PMZM_PRHODJ  ! MZM(PRHODJ)
 
 REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PRHODJ       ! density * grid volume
-REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PTHVREF      ! ref. state VPT       
+REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PTHVREF      ! ref. state VPT
 !
 REAL, DIMENSION(D%NIJT),     INTENT(IN)    ::  PSFTHM,PSFRM
 REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PSFSVM       ! surface fluxes
 !
 REAL, DIMENSION(D%NIJT),   INTENT(IN)   ::  PCDUEFF      ! Cd * || u || at time t
-REAL, DIMENSION(D%NIJT),   INTENT(IN)   ::  PTAU11M      ! <uu> in the axes linked 
-       ! to the maximum slope direction and the surface normal and the binormal 
+REAL, DIMENSION(D%NIJT),   INTENT(IN)   ::  PTAU11M      ! <uu> in the axes linked
+       ! to the maximum slope direction and the surface normal and the binormal
        ! at time t - dt
 REAL, DIMENSION(D%NIJT),   INTENT(IN)   ::  PTAU12M      ! <uv> in the same axes
 REAL, DIMENSION(D%NIJT),   INTENT(IN)   ::  PTAU22M      ! <vv> in the same axes
 REAL, DIMENSION(D%NIJT),   INTENT(IN)   ::  PTAU33M      ! <ww> in the same axes
 !
 ! Variables at t-1
-REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PUM,PVM,PWM,PTHLM 
+REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PUM,PVM,PWM,PTHLM
 REAL, DIMENSION(D%NIJT,D%NKT,KRR), INTENT(IN)    ::  PRM          ! mixing ratios at t-1,
                               !  where PRM(D%NIJT,D%NKT,1) = conservative mixing ratio
 REAL, DIMENSION(D%NIJT,D%NKT,KSV), INTENT(IN)    ::  PSVM         ! scalar var. at t-1
-REAL, DIMENSION(D%NIJT),      INTENT(IN)   ::  PUSLOPEM     ! wind component along the 
+REAL, DIMENSION(D%NIJT),      INTENT(IN)   ::  PUSLOPEM     ! wind component along the
                                      ! maximum slope direction
-REAL, DIMENSION(D%NIJT),      INTENT(IN)   ::  PVSLOPEM     ! wind component along the 
+REAL, DIMENSION(D%NIJT),      INTENT(IN)   ::  PVSLOPEM     ! wind component along the
                                      ! direction normal to the maximum slope one
 !
 REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PTKEM        ! TKE at time t- dt
 REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PLM          ! Turb. mixing length
 REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PLEPS        ! dissipative length
 REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PLOCPEXNM    ! Lv(T)/Cp/Exner at time t-1
-REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PATHETA      ! coefficients between 
+REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PATHETA      ! coefficients between
 REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PAMOIST      ! s and Thetal and Rnp
 
 REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PSRCM
@@ -267,8 +267,8 @@ REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(INOUT) ::  PSIGS
 !
       CALL      TURB_HOR_THERMO_FLUX(D,TURBN,TLES,KSPLT, KRR, KRRL, KRRI,&
                       TPFILE,OFLAT, O2D,                             &
-                      PK,PINV_PDXX,PINV_PDYY,PINV_PDZZ,PMZM_PRHODJ,  &
-                      PDXX,PDYY,PDZZ,PDZX,PDZY,                      &
+                      PK,PINV_DXX,PINV_DYY,PINV_DZZ,PMZM_PRHODJ,     &
+                      PDZZ,PDZX,PDZY,                                &
                       PDIRCOSXW,PDIRCOSYW,                           &
                       PRHODJ,                                        &
                       PSFTHM,PSFRM,                                  &
@@ -284,24 +284,24 @@ REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(INOUT) ::  PSIGS
                       KRR, KRRL, KRRI,                               &
                       OOCEAN,OCOMPUTE_SRC,O2D,OFLAT,                 &
                       TPFILE,                                        &
-                      PINV_PDXX,PINV_PDYY,                           &
-                      PDXX,PDYY,PDZZ,PDZX,PDZY,                      &
+                      PINV_DXX,PINV_DYY,PINV_DZZ,                    &
+                      PDZZ,PDZX,PDZY,                                &
                       PTHVREF,                                       &
                       PWM,PTHLM,PRM,                                 &
                       PTKEM,PLM,PLEPS,                               &
-                      PLOCPEXNM,PATHETA,PAMOIST,PSRCM,               & 
+                      PLOCPEXNM,PATHETA,PAMOIST,PSRCM,               &
                       PTURB_SPP, PSIGS                               )
 !
 !
 !*       9.   < U'U'>
 !*      10.   < V'V'>
 !*      11.   < W'W'>
-! 
+!
       CALL       TURB_HOR_DYN_CORR(D,TURBN,TLES,KSPLT, PTSTEP,       &
                       KRR,KSV,OFLAT, O2D,                            &
                       TPFILE,                                        &
-                      PK,PINV_PDZZ,                                  &
-                      PDXX,PDYY,PDZZ,PDZX,PDZY,PZZ,                  &
+                      PK,PINV_DZZ,PINV_DXX,PINV_DYY,                 &
+                      PDZZ,PDZX,PDZY,PZZ,                            &
                       PDIRCOSZW,                                     &
                       PCOSSLOPE,PSINSLOPE,                           &
                       PRHODJ,                                        &
@@ -317,7 +317,7 @@ REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(INOUT) ::  PSIGS
 !
       CALL      TURB_HOR_UV(D,TURBN,TLES,KSPLT,OFLAT,O2D,            &
                       TPFILE,                                        &
-                      PK,PINV_PDXX,PINV_PDYY,PINV_PDZZ,PMZM_PRHODJ,  &
+                      PK,PINV_DXX,PINV_DYY,PINV_DZZ,PMZM_PRHODJ,     &
                       PDXX,PDYY,PDZZ,PDZX,PDZY,                      &
                       PDIRCOSZW,                                     &
                       PCOSSLOPE,PSINSLOPE,                           &
@@ -333,7 +333,7 @@ REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(INOUT) ::  PSIGS
       CALL      TURB_HOR_UW(D,TURBN,TLES,KSPLT,                      &
                       KRR,KSV,OFLAT,                                 &
                       TPFILE,                                        &
-                      PK,PINV_PDXX,PINV_PDZZ,PMZM_PRHODJ,            &
+                      PK,PINV_DXX,PINV_DZZ,PMZM_PRHODJ,              &
                       PDXX,PDZZ,PDZX,                                &
                       PRHODJ,PTHVREF,                                &
                       PUM,PWM,PTHLM,PRM,PSVM,                        &
@@ -347,7 +347,7 @@ REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(INOUT) ::  PSIGS
       CALL      TURB_HOR_VW(D,TURBN,TLES,KSPLT,                      &
                       KRR,KSV,OFLAT,O2D,                             &
                       TPFILE,                                        &
-                      PK,PINV_PDYY,PINV_PDZZ,PMZM_PRHODJ,            &
+                      PK,PINV_DYY,PINV_DZZ,PMZM_PRHODJ,              &
                       PDYY,PDZZ,PDZY,                                &
                       PRHODJ,PTHVREF,                                &
                       PVM,PWM,PTHLM,PRM,PSVM,                        &
@@ -361,8 +361,8 @@ REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(INOUT) ::  PSIGS
 !
       CALL      TURB_HOR_SV_FLUX(D,TURBN,TLES,KSPLT,OBLOWSNOW,OFLAT, &
                       TPFILE,KSV,KSV_LGBEG,KSV_LGEND,O2D,ONOMIXLG,   &
-                      PK,PINV_PDXX,PINV_PDYY,PINV_PDZZ,PMZM_PRHODJ,  &
-                      PDXX,PDYY,PDZZ,PDZX,PDZY,PRSNOW,               &
+                      PK,PINV_DXX,PINV_DYY,PINV_DZZ,PMZM_PRHODJ,     &
+                      PDZZ,PDZX,PDZY,PRSNOW,                         &
                       PDIRCOSXW,PDIRCOSYW,                           &
                       PRHODJ,PWM,                                    &
                       PSFSVM,                                        &
@@ -374,7 +374,7 @@ REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(INOUT) ::  PSIGS
                       KSV,KSV_LGBEG,KSV_LGEND,                       &
                       KRR,KRRL,KRRI,OOCEAN,OCOMPUTE_SRC,OBLOWSNOW,   &
                       ONOMIXLG,O2D,OFLAT,                            &
-                      PDXX,PDYY,PDZZ,PDZX,PDZY,PRSNOW,               &
+                      PDZX,PDZY,PINV_DXX,PINV_DYY,PINV_DZZ,PRSNOW,               &
                       PLM,PLEPS,PTKEM,PTHVREF,                       &
                       PTHLM,PRM,                                     &
                       PLOCPEXNM,PATHETA,PAMOIST,PSRCM,               &

@@ -1,4 +1,4 @@
-!MNH_LIC Copyright 1994-2025 CNRS, Meteo-France and Universite Paul Sabatier
+!MNH_LIC Copyright 1994-2026 CNRS, Meteo-France and Universite Paul Sabatier
 !MNH_LIC This is part of the Meso-NH software governed by the CeCILL-C licence
 !MNH_LIC version 1. See LICENSE, CeCILL-C_V1-en.txt and CeCILL-C_V1-fr.txt
 !MNH_LIC for details. version 1.
@@ -13,7 +13,7 @@ SUBROUTINE TURB_VER_SV_FLUX(D,CST,CSTURB,TURBN,TLES,ONOMIXLG,       &
                       KSV,KSV_LGBEG,KSV_LGEND,                      &
                       OBLOWSNOW,OFLYER,                             &
                       PEXPL,PTSTEP,TPFILE,PRSNOW,                   &
-                      PDZZ,PDIRCOSZW,                               &
+                      PDZZ,PINV_DZZ,PDIRCOSZW,                      &
                       PRHODJ,PWM,                                   &
                       PSFSVM,PSFSVP,                                &
                       PSVM,                                         &
@@ -255,7 +255,7 @@ REAL,                   INTENT(IN)   ::  PEXPL        ! Coef. for temporal disc.
 REAL,                   INTENT(IN)   ::  PTSTEP       ! Double Time Step
 TYPE(TFILEDATA),        INTENT(INOUT)   ::  TPFILE       ! Output file
 !
-REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)   ::  PDZZ
+REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)   ::  PDZZ, PINV_DZZ
                                                       ! Metric coefficients
 REAL, DIMENSION(D%NIJT),   INTENT(IN)   ::  PDIRCOSZW    ! Director Cosinus of the
                                                       ! normal to the ground surface
@@ -298,7 +298,7 @@ REAL, DIMENSION(D%NIJT,D%NKT)  ::  &
        ZWKLES       ! working var. for LES calls
 REAL, DIMENSION(D%NIJT,D%NKT) :: ZCSV !constant (possibly perturbed) for the scalar flux
 INTEGER             :: IKT          ! array size in k direction
-INTEGER             :: IIJB,IIJE,IKB,IKE,IKA ! index value for the mass points of the domain 
+INTEGER             :: IIJB,IIJE,IKB,IKE,IKA ! index value for the mass points of the domain
 INTEGER             :: IKTB,IKTE    ! start, end of k loops in physical domain
 INTEGER             :: IKL
 INTEGER             :: JSV          ! loop counters
@@ -318,15 +318,15 @@ TYPE(TFIELDMETADATA)          :: TZFIELD
 !
 IF (LHOOK) CALL DR_HOOK('TURB_VER_SV_FLUX',0,ZHOOK_HANDLE)
 !
-IKT=D%NKT  
-IKTB=D%NKTB          
+IKT=D%NKT
+IKTB=D%NKTB
 IKTE=D%NKTE
 IKB=D%NKB
 IKE=D%NKE
 IKA=D%NKA
 IKL=D%NKL
 IIJE=D%NIJE
-IIJB=D%NIJB          
+IIJB=D%NIJB
 !
 IF (TURBN%LHARAT) THEN
 !$acc kernels
@@ -362,23 +362,23 @@ DO JSV=1,KSV
 ! Preparation of the arguments for TRIDIAG
     IF (TURBN%LHARAT) THEN
 !$acc kernels
-      !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)  
+      !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
       ZA(IIJB:IIJE,1:IKT) = -PTSTEP * ZKEFF(IIJB:IIJE,1:IKT) * ZMZMRHODJ(IIJB:IIJE,1:IKT) &
-                                   / PDZZ(IIJB:IIJE,1:IKT)**2
+                                   * PINV_DZZ(IIJB:IIJE,1:IKT)**2
       !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 !$acc end kernels
     ELSE
 !$acc kernels
       !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
       ZA(IIJB:IIJE,1:IKT) = -PTSTEP*ZCSV(IIJB:IIJE,1:IKT)*PPSI_SV(IIJB:IIJE,1:IKT,JSV) *   &
-           ZKEFF(IIJB:IIJE,1:IKT) * ZMZMRHODJ(IIJB:IIJE,1:IKT) / PDZZ(IIJB:IIJE,1:IKT)**2
+           ZKEFF(IIJB:IIJE,1:IKT) * ZMZMRHODJ(IIJB:IIJE,1:IKT) * PINV_DZZ(IIJB:IIJE,1:IKT)**2
       !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 !$acc end kernels
     ENDIF
 !$acc kernels
-  !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT) 
+  !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
   ZSOURCE(IIJB:IIJE,1:IKT) = 0.
-  !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT) 
+  !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 !$acc end kernels
 !
 ! Compute the sources for the JSVth scalar variable
@@ -404,7 +404,7 @@ DO JSV=1,KSV
     !$mnh_end_expand_array(JIJ=IIJB:IIJE)
 !$acc end kernels
   END IF
-!$acc kernels 
+!$acc kernels
   ZSOURCE(IIJB:IIJE,IKTB+1:IKTE-1) = 0.
   ZSOURCE(IIJB:IIJE,IKE) = 0.
 !$acc end kernels
@@ -424,7 +424,7 @@ DO JSV=1,KSV
     ! Diagnostic of the cartesian vertical flux
     !
      ZFLXZ(IIJB:IIJE,:) = -ZCSV(IIJB:IIJE,:) * PPSI_SV(IIJB:IIJE,:,JSV) * MZM(PLM(IIJB:IIJE,:)*SQRT(PTKEM(IIJB:IIJE,:))) &
-       & / PDZZ(IIJB:IIJE,:) * &
+       & * PINV_DZZ(IIJB:IIJE,:) * &
                   DZM( TURBN%XIMPL*ZRES(IIJB:IIJE,:) + PEXPL*PSVM(IIJB:IIJE,:,JSV) )
     ! surface flux
     !* in 3DIM case, a part of the flux goes vertically, and another goes horizontally
@@ -435,7 +435,7 @@ DO JSV=1,KSV
 !$acc kernels
       !$mnh_expand_array(JIJ=IIJB:IIJE)
       ZFLXZ(IIJB:IIJE,IKB) = (TURBN%XIMPL*PSFSVP(IIJB:IIJE,JSV) + PEXPL*PSFSVM(IIJB:IIJE,JSV))  &
-                       * PDIRCOSZW(IIJB:IIJE)  
+                       * PDIRCOSZW(IIJB:IIJE)
       !$mnh_end_expand_array(JIJ=IIJB:IIJE)
 !$acc end kernels
     ELSE
@@ -484,7 +484,7 @@ DO JSV=1,KSV
       NDIMS      = 3,                            &
       LTIMEDEP   = .TRUE.                        )
     !
-!$acc update self(ZFLXZ)    
+!$acc update self(ZFLXZ)
     CALL IO_FIELD_WRITE_PHY(D,TPFILE,TZFIELD,ZFLXZ)
   END IF
   !
@@ -494,9 +494,9 @@ DO JSV=1,KSV
     CALL SECOND_MNH(ZTIME1)
     ZWKLES = MZF(ZFLXZ)
     CALL LES_MEAN_SUBGRID_PHY(D, TLES, ZWKLES, TLES%X_LES_SUBGRID_WSv(:,:,:,JSV) )
-    ZWKLES = GZ_W_M(PWM,PDZZ)*MZF(ZFLXZ)
+    ZWKLES = GZ_W_M(PWM,PINV_DZZ)*MZF(ZFLXZ)
     CALL LES_MEAN_SUBGRID_PHY(D, TLES, ZWKLES, TLES%X_LES_RES_ddxa_W_SBG_UaSv(:,:,:,JSV) )
-    ZWKLES = MZF(GZ_M_W(PSVM(:,:,JSV),PDZZ)*ZFLXZ)
+    ZWKLES = MZF(GZ_M_W(PSVM(:,:,JSV),PINV_DZZ)*ZFLXZ)
     CALL LES_MEAN_SUBGRID_PHY(D, TLES, ZWKLES, TLES%X_LES_RES_ddxa_Sv_SBG_UaSv(:,:,:,JSV) )
     ZWKLES = -ZCSVP*SQRT(PTKEM)/PLM*MZF(ZFLXZ)
     CALL LES_MEAN_SUBGRID_PHY(D, TLES, ZWKLES, TLES%X_LES_SUBGRID_SvPz(:,:,:,JSV) )

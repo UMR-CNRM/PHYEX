@@ -1,4 +1,4 @@
-!MNH_LIC Copyright 1994-2025 CNRS, Meteo-France and Universite Paul Sabatier
+!MNH_LIC Copyright 1994-2026 CNRS, Meteo-France and Universite Paul Sabatier
 !MNH_LIC This is part of the Meso-NH software governed by the CeCILL-C licence
 !MNH_LIC version 1. See LICENSE, CeCILL-C_V1-en.txt and CeCILL-C_V1-fr.txt
 !MNH_LIC for details. version 1.
@@ -8,12 +8,12 @@ MODULE MODE_TURB_VER_THERMO_CORR
 !$ACDC singlecolumn
 
 IMPLICIT NONE
-CONTAINS      
+CONTAINS
 SUBROUTINE TURB_VER_THERMO_CORR(D,CST,CSTURB,TURBN,NEBN,TLES,       &
                       KRR,KRRL,KRRI,KSV,                            &
                       OCOMPUTE_SRC,OCOUPLES,                        &
                       PEXPL,TPFILE,                                 &
-                      PDXX,PDYY,PDZZ,PDZX,PDZY,PDIRCOSZW,           &
+                      PDZZ,PDZX,PDZY,PINV_DZZ,PDIRCOSZW,                              &
                       PRHODJ,PTHVREF,                               &
                       PSFTHM,PSFRM,PSFTHP,PSFRP,                    &
                       PWM,PTHLM,PRM,PSVM,                           &
@@ -264,7 +264,7 @@ LOGICAL,                INTENT(IN)   ::  OCOMPUTE_SRC ! flag to define dimension
 REAL,                   INTENT(IN)   ::  PEXPL        ! Coef. for temporal disc.
 TYPE(TFILEDATA),        INTENT(INOUT)   ::  TPFILE       ! Output file
 !
-REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)   ::  PDZZ, PDXX, PDYY, PDZX, PDZY
+REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)   ::  PDZZ, PDZX, PDZY, PINV_DZZ
                                                       ! Metric coefficients
 REAL, DIMENSION(D%NIJT),   INTENT(IN)   ::  PDIRCOSZW    ! Director Cosinus of the
                                                       ! normal to the ground surface
@@ -469,7 +469,7 @@ END IF
     IF (NEBN%LSTATNW) THEN
 !$acc kernels
       !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
-      ZF(IIJB:IIJE,1:IKT) = PTURB_SPP(IIJB:IIJE,1:IKT,NCTV) * & 
+      ZF(IIJB:IIJE,1:IKT) = PTURB_SPP(IIJB:IIJE,1:IKT,NCTV) * &
                               PLMF(IIJB:IIJE,1:IKT)*PLEPSF(IIJB:IIJE,1:IKT)*ZWORK2(IIJB:IIJE,1:IKT)
       !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 !$acc end kernels
@@ -489,7 +489,7 @@ END IF
     ZWORK2=MZF(ZWORK1)
 !$acc kernels
     !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
-    ZF(IIJB:IIJE,1:IKT) = PTURB_SPP(IIJB:IIJE,1:IKT,NCTV)*PLM(IIJB:IIJE,1:IKT)*PLEPS(IIJB:IIJE,1:IKT)& 
+    ZF(IIJB:IIJE,1:IKT) = PTURB_SPP(IIJB:IIJE,1:IKT,NCTV)*PLM(IIJB:IIJE,1:IKT)*PLEPS(IIJB:IIJE,1:IKT)&
                                  * ZWORK2(IIJB:IIJE,1:IKT)
     !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 !$acc end kernels
@@ -590,7 +590,7 @@ END IF
   END IF
   !
     ZFLXZ(IIJB:IIJE,:)   = ZF(IIJB:IIJE,:) + TURBN%XIMPL * ZDFDDTDZ(IIJB:IIJE,:) &
-    * MZF(DZM(PTHLP(IIJB:IIJE,:) - PTHLM(IIJB:IIJE,:)) / PDZZ(IIJB:IIJE,:) )
+    * MZF(DZM(PTHLP(IIJB:IIJE,:) - PTHLM(IIJB:IIJE,:)) * PINV_DZZ(IIJB:IIJE,:) )
   !
   ! special case near the ground ( uncentred gradient )
   IF (TURBN%LHARAT) THEN
@@ -600,13 +600,13 @@ END IF
      * PLEPSF(IIJB:IIJE,IKB)                                         &
      *( PEXPL *                                                  &
      ( ZCOEFF(IIJB:IIJE,IKB+2*IKL)*PTHLM(IIJB:IIJE,IKB+2*IKL)             &
-      +ZCOEFF(IIJB:IIJE,IKB+IKL  )*PTHLM(IIJB:IIJE,IKB+IKL  )             & 
+      +ZCOEFF(IIJB:IIJE,IKB+IKL  )*PTHLM(IIJB:IIJE,IKB+IKL  )             &
       +ZCOEFF(IIJB:IIJE,IKB      )*PTHLM(IIJB:IIJE,IKB  )   )**2          &
      +TURBN%XIMPL *                                                  &
      ( ZCOEFF(IIJB:IIJE,IKB+2*IKL)*PTHLP(IIJB:IIJE,IKB+2*IKL)             &
       +ZCOEFF(IIJB:IIJE,IKB+IKL  )*PTHLP(IIJB:IIJE,IKB+IKL  )             &
       +ZCOEFF(IIJB:IIJE,IKB      )*PTHLP(IIJB:IIJE,IKB  )   )**2          &
-    ) 
+    )
     !$mnh_end_expand_array(JIJ=IIJB:IIJE)
 !$acc end kernels
     IF (NEBN%LSTATNW) THEN
@@ -617,13 +617,13 @@ END IF
 !$acc end kernels
     END IF
   ELSE
-!$acc kernels  
+!$acc kernels
      !$mnh_expand_array(JIJ=IIJB:IIJE)
      ZFLXZ(IIJB:IIJE,IKB) = PTURB_SPP(IIJB:IIJE,IKB,NCTV) * PPHI3(IIJB:IIJE,IKB+IKL) * PLM(IIJB:IIJE,IKB)   &
      * PLEPS(IIJB:IIJE,IKB)                                         &
      *( PEXPL *                                                  &
      ( ZCOEFF(IIJB:IIJE,IKB+2*IKL)*PTHLM(IIJB:IIJE,IKB+2*IKL)             &
-      +ZCOEFF(IIJB:IIJE,IKB+IKL  )*PTHLM(IIJB:IIJE,IKB+IKL  )             & 
+      +ZCOEFF(IIJB:IIJE,IKB+IKL  )*PTHLM(IIJB:IIJE,IKB+IKL  )             &
       +ZCOEFF(IIJB:IIJE,IKB      )*PTHLM(IIJB:IIJE,IKB  )   )**2          &
      +TURBN%XIMPL *                                                  &
      ( ZCOEFF(IIJB:IIJE,IKB+2*IKL)*PTHLP(IIJB:IIJE,IKB+2*IKL)             &
@@ -731,7 +731,7 @@ END IF
     ZF(IIJB:IIJE,:) = PTURB_SPP(IIJB:IIJE,:,NCTV)*PLM(IIJB:IIJE,:)*PLEPS(IIJB:IIJE,:)* &
     MZF(0.5*(PPHI3(IIJB:IIJE,:)+PPSI3(IIJB:IIJE,:))*PDTH_DZ(IIJB:IIJE,:)*PDR_DZ(IIJB:IIJE,:))
   ENDIF
-!$acc kernels present_cr(ZDFDDTDZ,ZDFDDRDZ)  
+!$acc kernels present_cr(ZDFDDTDZ,ZDFDDRDZ)
     ZDFDDTDZ(:,:) = 0.     ! this term, because of discretization, is treated separately
     ZDFDDRDZ(:,:) = 0.     ! this term, because of discretization, is treated separately
 !$acc end kernels
@@ -844,11 +844,11 @@ END IF
     IF (TURBN%LHARAT) THEN
       ZFLXZ(IIJB:IIJE,:)   = ZF(IIJB:IIJE,:)                  &
         + TURBN%XIMPL * PLMF(IIJB:IIJE,:)*PLEPSF(IIJB:IIJE,:)*0.5   &
-        * (2. *PDR_DZ(IIJB:IIJE,:)  *DZM(PTHLP(IIJB:IIJE,:) - PTHLM(IIJB:IIJE,:)) / PDZZ(IIJB:IIJE,:)                 &
-               + 2. *PDTH_DZ(IIJB:IIJE,:) *DZM(PRP(IIJB:IIJE,:) - PRM(IIJB:IIJE,:,1)) / PDZZ(IIJB:IIJE,:))            &
-        + TURBN%XIMPL * ZDFDDTDZ(IIJB:IIJE,:) * MZF(DZM(PTHLP(IIJB:IIJE,:) - PTHLM(IIJB:IIJE,:)) / PDZZ(IIJB:IIJE,:)) &
-        + TURBN%XIMPL * ZDFDDRDZ(IIJB:IIJE,:) * MZF(DZM(PRP(IIJB:IIJE,:) - PRM(IIJB:IIJE,:,1)) / PDZZ(IIJB:IIJE,:))
-      IF (NEBN%LSTATNW) THEN    
+        * (2. *PDR_DZ(IIJB:IIJE,:)  *DZM(PTHLP(IIJB:IIJE,:) - PTHLM(IIJB:IIJE,:)) * PINV_DZZ(IIJB:IIJE,:)             &
+               + 2. *PDTH_DZ(IIJB:IIJE,:) *DZM(PRP(IIJB:IIJE,:) - PRM(IIJB:IIJE,:,1)) * PINV_DZZ(IIJB:IIJE,:))        &
+        + TURBN%XIMPL * ZDFDDTDZ(IIJB:IIJE,:) * MZF(DZM(PTHLP(IIJB:IIJE,:) - PTHLM(IIJB:IIJE,:)) * PINV_DZZ(IIJB:IIJE,:)) &
+        + TURBN%XIMPL * ZDFDDRDZ(IIJB:IIJE,:) * MZF(DZM(PRP(IIJB:IIJE,:) - PRM(IIJB:IIJE,:,1)) * PINV_DZZ(IIJB:IIJE,:))
+      IF (NEBN%LSTATNW) THEN
 !$acc kernels
         !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
         ZFLXZ(IIJB:IIJE,1:IKT)   = PTURB_SPP(IIJB:IIJE,1:IKT,NCTV) * ZFLXZ(IIJB:IIJE,1:IKT)
@@ -856,44 +856,44 @@ END IF
 !$acc end kernels
       END IF
     ELSE
-      CALL D_PHI3DTDZ_O_DDTDZ(D,CSTURB,TURBN,PPHI3,PREDTH1,PREDR1,PRED2TH3,PRED2THR3,TURBN%CTURBDIM,GUSERV,ZWKPHIPSI1) 
+      CALL D_PHI3DTDZ_O_DDTDZ(D,CSTURB,TURBN,PPHI3,PREDTH1,PREDR1,PRED2TH3,PRED2THR3,TURBN%CTURBDIM,GUSERV,ZWKPHIPSI1)
       ! d(phi3*dthdz)/ddthdz term
-      CALL D_PSI3DTDZ_O_DDTDZ(D,CSTURB,TURBN,PPSI3,PREDR1,PREDTH1,PRED2R3,PRED2THR3,TURBN%CTURBDIM,GUSERV,ZWKPHIPSI2) 
+      CALL D_PSI3DTDZ_O_DDTDZ(D,CSTURB,TURBN,PPSI3,PREDR1,PREDTH1,PRED2R3,PRED2THR3,TURBN%CTURBDIM,GUSERV,ZWKPHIPSI2)
       ! d(psi3*dthdz)/ddthdz term
       CALL D_PHI3DRDZ_O_DDRDZ(D,CSTURB,TURBN,PPHI3,PREDTH1,PREDR1,PRED2TH3,PRED2THR3,TURBN%CTURBDIM,GUSERV,ZWKPHIPSI3)
       ! d(phi3*drdz )/ddrdz term
       CALL D_PSI3DRDZ_O_DDRDZ(D,CSTURB,TURBN,PPSI3,PREDR1,PREDTH1,PRED2R3,PRED2THR3,TURBN%CTURBDIM,GUSERV,ZWKPHIPSI4)
-      ! d(psi3*drdz )/ddrdz term  
+      ! d(psi3*drdz )/ddrdz term
       !
       ZFLXZ(IIJB:IIJE,:)   = ZF(IIJB:IIJE,:)                          &
         + TURBN%XIMPL * PTURB_SPP(IIJB:IIJE,:,NCTV)*PLM(IIJB:IIJE,:)*PLEPS(IIJB:IIJE,:)*0.5 &
-        * MZF((ZWKPHIPSI1(IIJB:IIJE,:)+ZWKPHIPSI2(IIJB:IIJE,:))& 
-        * PDR_DZ(IIJB:IIJE,:)*DZM(PTHLP(IIJB:IIJE,:) - PTHLM(IIJB:IIJE,:)) /PDZZ(IIJB:IIJE,:) &
-                    + (ZWKPHIPSI3(IIJB:IIJE,:) + ZWKPHIPSI4(IIJB:IIJE,:)) & 
-                    *PDTH_DZ(IIJB:IIJE,:)*DZM(PRP(IIJB:IIJE,:) - PRM(IIJB:IIJE,:,1))/PDZZ(IIJB:IIJE,:))    &
-        + TURBN%XIMPL * ZDFDDTDZ(IIJB:IIJE,:) * MZF(DZM(PTHLP(IIJB:IIJE,:) - PTHLM(IIJB:IIJE,:)) / PDZZ(IIJB:IIJE,:))         &
-        + TURBN%XIMPL * ZDFDDRDZ(IIJB:IIJE,:) * MZF(DZM(PRP(IIJB:IIJE,:) - PRM(IIJB:IIJE,:,1)) / PDZZ(IIJB:IIJE,:))
+        * MZF((ZWKPHIPSI1(IIJB:IIJE,:)+ZWKPHIPSI2(IIJB:IIJE,:))&
+        * PDR_DZ(IIJB:IIJE,:)*DZM(PTHLP(IIJB:IIJE,:) - PTHLM(IIJB:IIJE,:)) *PINV_DZZ(IIJB:IIJE,:) &
+                    + (ZWKPHIPSI3(IIJB:IIJE,:) + ZWKPHIPSI4(IIJB:IIJE,:)) &
+                    *PDTH_DZ(IIJB:IIJE,:)*DZM(PRP(IIJB:IIJE,:) - PRM(IIJB:IIJE,:,1))*PINV_DZZ(IIJB:IIJE,:))    &
+        + TURBN%XIMPL * ZDFDDTDZ(IIJB:IIJE,:) * MZF(DZM(PTHLP(IIJB:IIJE,:) - PTHLM(IIJB:IIJE,:)) * PINV_DZZ(IIJB:IIJE,:))     &
+        + TURBN%XIMPL * ZDFDDRDZ(IIJB:IIJE,:) * MZF(DZM(PRP(IIJB:IIJE,:) - PRM(IIJB:IIJE,:,1)) * PINV_DZZ(IIJB:IIJE,:))
     ENDIF
     !
     ! special case near the ground ( uncentred gradient )
     IF (TURBN%LHARAT) THEN
-!$acc kernels    
+!$acc kernels
       !$mnh_expand_array(JIJ=IIJB:IIJE)
-      ZFLXZ(IIJB:IIJE,IKB) =                                                            & 
+      ZFLXZ(IIJB:IIJE,IKB) =                                                            &
       (1. )                                                                                   &
       *( PEXPL *                                                                              &
          ( ZCOEFF(IIJB:IIJE,IKB+2*IKL)*PTHLM(IIJB:IIJE,IKB+2*IKL)             &
-          +ZCOEFF(IIJB:IIJE,IKB+IKL  )*PTHLM(IIJB:IIJE,IKB+IKL  )             & 
+          +ZCOEFF(IIJB:IIJE,IKB+IKL  )*PTHLM(IIJB:IIJE,IKB+IKL  )             &
           +ZCOEFF(IIJB:IIJE,IKB      )*PTHLM(IIJB:IIJE,IKB      ))                &
         *( ZCOEFF(IIJB:IIJE,IKB+2*IKL)*PRM(IIJB:IIJE,IKB+2*IKL,1)             &
-          +ZCOEFF(IIJB:IIJE,IKB+IKL  )*PRM(IIJB:IIJE,IKB+IKL,1  )             & 
+          +ZCOEFF(IIJB:IIJE,IKB+IKL  )*PRM(IIJB:IIJE,IKB+IKL,1  )             &
           +ZCOEFF(IIJB:IIJE,IKB      )*PRM(IIJB:IIJE,IKB  ,1    ))                &
         +TURBN%XIMPL *                                                                              &
          ( ZCOEFF(IIJB:IIJE,IKB+2*IKL)*PTHLP(IIJB:IIJE,IKB+2*IKL)             &
           +ZCOEFF(IIJB:IIJE,IKB+IKL  )*PTHLP(IIJB:IIJE,IKB+IKL  )             &
           +ZCOEFF(IIJB:IIJE,IKB      )*PTHLP(IIJB:IIJE,IKB      ))                &
         *( ZCOEFF(IIJB:IIJE,IKB+2*IKL)*PRP(IIJB:IIJE,IKB+2*IKL  )             &
-          +ZCOEFF(IIJB:IIJE,IKB+IKL  )*PRP(IIJB:IIJE,IKB+IKL    )             & 
+          +ZCOEFF(IIJB:IIJE,IKB+IKL  )*PRP(IIJB:IIJE,IKB+IKL    )             &
           +ZCOEFF(IIJB:IIJE,IKB      )*PRP(IIJB:IIJE,IKB        ))                &
        )
       !$mnh_end_expand_array(JIJ=IIJB:IIJE)
@@ -908,28 +908,28 @@ END IF
     ELSE
 !$acc kernels
       !$mnh_expand_array(JIJ=IIJB:IIJE)
-      ZFLXZ(IIJB:IIJE,IKB) =                                                            & 
+      ZFLXZ(IIJB:IIJE,IKB) =                                                            &
       (PTURB_SPP(IIJB:IIJE,IKB,NCHT1) * PPHI3(IIJB:IIJE,IKB+IKL) + PTURB_SPP(IIJB:IIJE,IKB,NCHT2) * PPSI3(IIJB:IIJE,IKB+IKL))   &
       *( PEXPL *                                                                              &
          ( ZCOEFF(IIJB:IIJE,IKB+2*IKL)*PTHLM(IIJB:IIJE,IKB+2*IKL)             &
-          +ZCOEFF(IIJB:IIJE,IKB+IKL  )*PTHLM(IIJB:IIJE,IKB+IKL  )             & 
+          +ZCOEFF(IIJB:IIJE,IKB+IKL  )*PTHLM(IIJB:IIJE,IKB+IKL  )             &
           +ZCOEFF(IIJB:IIJE,IKB      )*PTHLM(IIJB:IIJE,IKB      ))                &
         *( ZCOEFF(IIJB:IIJE,IKB+2*IKL)*PRM(IIJB:IIJE,IKB+2*IKL,1)             &
-          +ZCOEFF(IIJB:IIJE,IKB+IKL  )*PRM(IIJB:IIJE,IKB+IKL,1  )             & 
+          +ZCOEFF(IIJB:IIJE,IKB+IKL  )*PRM(IIJB:IIJE,IKB+IKL,1  )             &
           +ZCOEFF(IIJB:IIJE,IKB      )*PRM(IIJB:IIJE,IKB  ,1    ))                &
         +TURBN%XIMPL *                                                                              &
          ( ZCOEFF(IIJB:IIJE,IKB+2*IKL)*PTHLP(IIJB:IIJE,IKB+2*IKL)             &
           +ZCOEFF(IIJB:IIJE,IKB+IKL  )*PTHLP(IIJB:IIJE,IKB+IKL  )             &
           +ZCOEFF(IIJB:IIJE,IKB      )*PTHLP(IIJB:IIJE,IKB      ))                &
         *( ZCOEFF(IIJB:IIJE,IKB+2*IKL)*PRP(IIJB:IIJE,IKB+2*IKL  )             &
-          +ZCOEFF(IIJB:IIJE,IKB+IKL  )*PRP(IIJB:IIJE,IKB+IKL    )             & 
+          +ZCOEFF(IIJB:IIJE,IKB+IKL  )*PRP(IIJB:IIJE,IKB+IKL    )             &
           +ZCOEFF(IIJB:IIJE,IKB      )*PRP(IIJB:IIJE,IKB        ))                &
        )
-       !$mnh_end_expand_array(JIJ=IIJB:IIJE) 
+       !$mnh_end_expand_array(JIJ=IIJB:IIJE)
 !$acc end kernels
     ENDIF
 !$acc kernels
-    !    
+    !
     !$mnh_expand_array(JIJ=IIJB:IIJE)
     ZFLXZ(IIJB:IIJE,IKA) = ZFLXZ(IIJB:IIJE,IKB)
     !$mnh_end_expand_array(JIJ=IIJB:IIJE)
@@ -1014,7 +1014,7 @@ IF (TURBN%LHARAT) THEN
 !$acc end kernels
   END IF
 ELSE
-  ZF(IIJB:IIJE,:) = PTURB_SPP(IIJB:IIJE,:,NCTV)*PLM(IIJB:IIJE,:)*PLEPS(IIJB:IIJE,:)& 
+  ZF(IIJB:IIJE,:) = PTURB_SPP(IIJB:IIJE,:,NCTV)*PLM(IIJB:IIJE,:)*PLEPS(IIJB:IIJE,:)&
                                 *MZF(PPSI3(IIJB:IIJE,:)*PDR_DZ(IIJB:IIJE,:)**2)
 ENDIF
 !$acc kernels
@@ -1066,7 +1066,7 @@ ENDIF
         !
 !$acc kernels
         !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
-        ZF(IIJB:IIJE,1:IKT) = ZF(IIJB:IIJE,1:IKT) + ZWORK1(IIJB:IIJE,1:IKT)*PFTH2(IIJB:IIJE,1:IKT) 
+        ZF(IIJB:IIJE,1:IKT) = ZF(IIJB:IIJE,1:IKT) + ZWORK1(IIJB:IIJE,1:IKT)*PFTH2(IIJB:IIJE,1:IKT)
         ZDFDDRDZ(IIJB:IIJE,1:IKT) = ZDFDDRDZ(IIJB:IIJE,1:IKT) + ZWORK2(IIJB:IIJE,1:IKT) &
                                           * PFTH2(IIJB:IIJE,1:IKT)
         !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
@@ -1100,7 +1100,7 @@ ENDIF
 !$acc kernels
         !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
         ZF(IIJB:IIJE,1:IKT) = ZF(IIJB:IIJE,1:IKT) + ZWORK1(IIJB:IIJE,1:IKT) &
-                                    * PFTHR(IIJB:IIJE,1:IKT) 
+                                    * PFTHR(IIJB:IIJE,1:IKT)
         ZDFDDRDZ(IIJB:IIJE,1:IKT) = ZDFDDRDZ(IIJB:IIJE,1:IKT) + ZWORK2(IIJB:IIJE,1:IKT) &
                                           * PFTHR(IIJB:IIJE,1:IKT)
         !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
@@ -1117,13 +1117,13 @@ ENDIF
   IF (TURBN%LHARAT) THEN
     ZFLXZ(IIJB:IIJE,:) = ZF(IIJB:IIJE,:)                   &
           + TURBN%XIMPL * PLMF(IIJB:IIJE,:) *PLEPSF(IIJB:IIJE,:) &
-            * MZF(2.*PDR_DZ(IIJB:IIJE,:)* DZM(PRP(IIJB:IIJE,:) - PRM(IIJB:IIJE,:,1)) / PDZZ(IIJB:IIJE,:)) &
-          + TURBN%XIMPL * ZDFDDRDZ(IIJB:IIJE,:) * MZF(DZM(PRP(IIJB:IIJE,:) - PRM(IIJB:IIJE,:,1)) / PDZZ(IIJB:IIJE,:))
+            * MZF(2.*PDR_DZ(IIJB:IIJE,:)* DZM(PRP(IIJB:IIJE,:) - PRM(IIJB:IIJE,:,1)) * PINV_DZZ(IIJB:IIJE,:)) &
+          + TURBN%XIMPL * ZDFDDRDZ(IIJB:IIJE,:) * MZF(DZM(PRP(IIJB:IIJE,:) - PRM(IIJB:IIJE,:,1)) * PINV_DZZ(IIJB:IIJE,:))
     IF (NEBN%LSTATNW) THEN
 !$acc kernels
       !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
       ZFLXZ(IIJB:IIJE,1:IKT) = PTURB_SPP(IIJB:IIJE,1:IKT,NCTV) * ZFLXZ(IIJB:IIJE,1:IKT)
-      !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT) 
+      !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 !$acc end kernels
      END IF
   ELSE
@@ -1131,8 +1131,8 @@ ENDIF
     !
     ZFLXZ(IIJB:IIJE,:) = ZF(IIJB:IIJE,:)                             &
           + TURBN%XIMPL * PTURB_SPP(IIJB:IIJE,:,NCTV)*PLM(IIJB:IIJE,:) *PLEPS(IIJB:IIJE,:) &
-            * MZF(ZWKPHIPSI1(IIJB:IIJE,:)*DZM(PRP(IIJB:IIJE,:) - PRM(IIJB:IIJE,:,1)) / PDZZ(IIJB:IIJE,:)) &
-          + TURBN%XIMPL * ZDFDDRDZ(IIJB:IIJE,:) * MZF(DZM(PRP(IIJB:IIJE,:) - PRM(IIJB:IIJE,:,1)) / PDZZ(IIJB:IIJE,:))
+            * MZF(ZWKPHIPSI1(IIJB:IIJE,:)*DZM(PRP(IIJB:IIJE,:) - PRM(IIJB:IIJE,:,1)) * PINV_DZZ(IIJB:IIJE,:)) &
+          + TURBN%XIMPL * ZDFDDRDZ(IIJB:IIJE,:) * MZF(DZM(PRP(IIJB:IIJE,:) - PRM(IIJB:IIJE,:,1)) * PINV_DZZ(IIJB:IIJE,:))
   ENDIF
     !
     ! special case near the ground ( uncentred gradient )
@@ -1143,7 +1143,7 @@ ENDIF
         * PLEPSF(IIJB:IIJE,IKB)                                        &
     *( PEXPL *                                                  &
        ( ZCOEFF(IIJB:IIJE,IKB+2*IKL)*PRM(IIJB:IIJE,IKB+2*IKL,1)             &
-        +ZCOEFF(IIJB:IIJE,IKB+IKL  )*PRM(IIJB:IIJE,IKB+IKL,1  )             & 
+        +ZCOEFF(IIJB:IIJE,IKB+IKL  )*PRM(IIJB:IIJE,IKB+IKL,1  )             &
         +ZCOEFF(IIJB:IIJE,IKB      )*PRM(IIJB:IIJE,IKB  ,1    ))**2         &
       +TURBN%XIMPL *                                                  &
        ( ZCOEFF(IIJB:IIJE,IKB+2*IKL)*PRP(IIJB:IIJE,IKB+2*IKL)               &
@@ -1158,7 +1158,7 @@ ENDIF
       ZFLXZ(IIJB:IIJE,IKB) = TURBN%XCHV * ZFLXZ(IIJB:IIJE,IKB)
       !$mnh_end_expand_array(JIJ=IIJB:IIJE)
 !$acc end kernels
-    END IF 
+    END IF
   ELSE
 !$acc kernels
     !$mnh_expand_array(JIJ=IIJB:IIJE)
@@ -1166,13 +1166,13 @@ ENDIF
         * PLEPS(IIJB:IIJE,IKB)                                        &
     *( PEXPL *                                                  &
        ( ZCOEFF(IIJB:IIJE,IKB+2*IKL)*PRM(IIJB:IIJE,IKB+2*IKL,1)             &
-        +ZCOEFF(IIJB:IIJE,IKB+IKL  )*PRM(IIJB:IIJE,IKB+IKL,1  )             & 
+        +ZCOEFF(IIJB:IIJE,IKB+IKL  )*PRM(IIJB:IIJE,IKB+IKL,1  )             &
         +ZCOEFF(IIJB:IIJE,IKB      )*PRM(IIJB:IIJE,IKB  ,1    ))**2         &
       +TURBN%XIMPL *                                                  &
        ( ZCOEFF(IIJB:IIJE,IKB+2*IKL)*PRP(IIJB:IIJE,IKB+2*IKL)               &
         +ZCOEFF(IIJB:IIJE,IKB+IKL  )*PRP(IIJB:IIJE,IKB+IKL  )               &
         +ZCOEFF(IIJB:IIJE,IKB      )*PRP(IIJB:IIJE,IKB      ))**2           &
-     ) 
+     )
     !$mnh_end_expand_array(JIJ=IIJB:IIJE)
 !$acc end kernels
   ENDIF
