@@ -216,13 +216,13 @@ IF (.NOT. OFLAT) THEN
   !$acc kernels
   !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
   PGX_M_M(IIJB:IIJE,1:IKT)= (ZWORK2(IIJB:IIJE,1:IKT) - ZWORK6(IIJB:IIJE,1:IKT)) &
-                                    / ZMXF_INVDXX(IIJB:IIJE,1:IKT)
+                                    * ZMXF_INVDXX(IIJB:IIJE,1:IKT)
   !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
   !$acc end kernels
 ELSE
   !$acc kernels
   !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
-  PGX_M_M(IIJB:IIJE,1:IKT)= ZWORK2(IIJB:IIJE,1:IKT) / ZMXF_INVDXX(IIJB:IIJE,1:IKT)
+  PGX_M_M(IIJB:IIJE,1:IKT)= ZWORK2(IIJB:IIJE,1:IKT) * ZMXF_INVDXX(IIJB:IIJE,1:IKT)
   !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
   !$acc end kernels
 END IF
@@ -341,13 +341,13 @@ IF (.NOT. OFLAT) THEN
   !$acc kernels
   !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
   PGY_M_M(IIJB:IIJE,1:IKT)= (ZWORK2(IIJB:IIJE,1:IKT)-ZWORK4(IIJB:IIJE,1:IKT)) &
-                                    /ZMYF_INVDYY(IIJB:IIJE,1:IKT)
+                                    *ZMYF_INVDYY(IIJB:IIJE,1:IKT)
   !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
   !$acc end kernels
 ELSE
   !$acc kernels
   !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
-  PGY_M_M(IIJB:IIJE,1:IKT) = ZWORK2(IIJB:IIJE,1:IKT)/ZMYF_INVDYY(IIJB:IIJE,1:IKT)
+  PGY_M_M(IIJB:IIJE,1:IKT) = ZWORK2(IIJB:IIJE,1:IKT)*ZMYF_INVDYY(IIJB:IIJE,1:IKT)
   !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
   !$acc end kernels
 ENDIF
