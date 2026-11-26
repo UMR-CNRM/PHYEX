@@ -636,7 +636,7 @@ class PhysicsArome(PHYEX):
             result = self._pyphyex.PYSHALLOW_MF(
                 nijt, nkt, 1 if self.grid.ascending else -1,
                 0, krr, 2, 3, 0, False, 0, 0,
-                timestep, dzz[:, x], z_flux_trunc[:, x], rhodj[:, x],
+                timestep, dzz[:, x], 1. / dzz[:, x], z_flux_trunc[:, x], rhodj[:, x],
                 rhodref[:, x], pressure[:, x], exner[:, x],
                 numpy.ones((nijt, )) * sfth, numpy.ones((nijt, )) * sfrv, theta[:, x],
                 rm[:krr, :, x], state['u'][:, x], state['v'][:, x], state['tke'][:, x],
@@ -684,6 +684,7 @@ class PhysicsArome(PHYEX):
             oocean, odeepoc, odiag_in_run = False, False, False
             hturblen_cl, helec = 'DELT', 'NONE'
             dxx = dyy = dzx = dzy = numpy.ndarray((nkt, ))
+            inv_dxx = inv_dyy = numpy.ndarray((nkt, ))  # unused in 1D, as dxx and dyy
             dircosxw = dircosyw = dircoszw = cosslope = 1.
             sinslope = 0.
             hgradleo = numpy.ndarray((kgradientsleo, nkt))
@@ -750,6 +751,7 @@ class PhysicsArome(PHYEX):
                 ocompute_src, rsnow, oocean, odeepoc, odiag_in_run,
                 hturblen_cl, self.full_phyex_namel['PHYEX']['CMICRO'], helec, timestep, 999,
                 x(dxx), x(dyy), x(dzz), x(dzx), x(dzy), x(z_flux_trunc),
+                x(inv_dxx), x(inv_dyy), x(1. / dzz),
                 x(dircosxw), x(dircosyw), x(dircoszw), x(cosslope), x(sinslope),
                 x(rhodj), x(thvref), x(hgradleo), x(hgradgog), x(state['Zs']),
                 x(sfth), x(sfrv), sfsv[:, numpy.newaxis], x(sfu), x(sfv),

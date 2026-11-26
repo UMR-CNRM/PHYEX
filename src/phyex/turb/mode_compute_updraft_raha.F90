@@ -1,4 +1,4 @@
-!MNH_LIC Copyright 2012-2019 CNRS, Meteo-France and Universite Paul Sabatier
+!MNH_LIC Copyright 2012-2026 CNRS, Meteo-France and Universite Paul Sabatier
 !MNH_LIC This is part of the Meso-NH software governed by the CeCILL-C licence
 !MNH_LIC version 1. See LICENSE, CeCILL-C_V1-en.txt and CeCILL-C_V1-fr.txt
 !MNH_LIC for details. version 1.
@@ -12,7 +12,7 @@ CONTAINS
       SUBROUTINE COMPUTE_UPDRAFT_RAHA(D, CST, NEBN, PARAMMF,         &
                                  KSV, OENTR_DETR,                    &
                                  ONOMIXLG,KSV_LGBEG,KSV_LGEND,       &
-                                 PZZ,PDZZ,                           &
+                                 PZZ,PINV_DZZ,                           &
                                  PSFTH,PSFRV,                        &
                                  PPABSM,PRHODREF,PUM,PVM, PTKEM,     &
                                  PEXNM,PTHM,PRVM,PTHLM,PRTM,         &
@@ -28,8 +28,8 @@ CONTAINS
 
 !     #################################################################
 !!
-!!****  *COMPUTE_UPDRAF_RAHA* - calculates caracteristics of the updraft 
-!!                         
+!!****  *COMPUTE_UPDRAF_RAHA* - calculates caracteristics of the updraft
+!!
 !!
 !!    PURPOSE
 !!    -------
@@ -42,7 +42,7 @@ CONTAINS
 !!
 !!    EXTERNAL
 !!    --------
-!!      
+!!
 !!    IMPLICIT ARGUMENTS
 !!    ------------------
 !!
@@ -85,8 +85,8 @@ LOGICAL,                INTENT(IN)   :: ONOMIXLG  ! False if mixing of lagrangia
 INTEGER,                INTENT(IN)   :: KSV_LGBEG ! first index of lag. tracer
 INTEGER,                INTENT(IN)   :: KSV_LGEND ! last  index of lag. tracer
 REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)   :: PZZ       !  Height at the flux point
-REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)   :: PDZZ      !  Metrics coefficient
- 
+REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)   :: PINV_DZZ      !  Inverse metrics coefficient
+
 REAL, DIMENSION(D%NIJT),   INTENT(IN)   ::  PSFTH,PSFRV
 ! normal surface fluxes of theta,rv,(u,v) parallel to the orography
 !
@@ -113,12 +113,12 @@ REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(INOUT)::  PW_UP,PFRAC_UP   ! updraft w, 
 REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(INOUT)::  PFRAC_ICE_UP     ! liquid/solid fraction in updraft
 REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(INOUT)::  PRSAT_UP         ! Rsat
 
-REAL, DIMENSION(D%NIJT,D%NKT,KSV), INTENT(OUT)  ::  PSV_UP           ! updraft scalar var. 
-                                         
+REAL, DIMENSION(D%NIJT,D%NKT,KSV), INTENT(OUT)  ::  PSV_UP           ! updraft scalar var.
+
 REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(INOUT)::  PEMF,PDETR,PENTR ! Mass_flux,
                                                           ! detrainment,entrainment
-REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(INOUT) :: PBUO_INTEG       ! Integrated Buoyancy 
-INTEGER, DIMENSION(D%NIJT),  INTENT(INOUT)::  KKLCL,KKETL,KKCTL! LCL, ETL, CTL                                     
+REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(INOUT) :: PBUO_INTEG       ! Integrated Buoyancy
+INTEGER, DIMENSION(D%NIJT),  INTENT(INOUT)::  KKLCL,KKETL,KKCTL! LCL, ETL, CTL
 REAL, DIMENSION(D%NIJT),     INTENT(OUT)   :: PDEPTH           ! Deepness of cloud
 !                       1.2  Declaration of local variables
 !
@@ -134,11 +134,11 @@ REAL, DIMENSION(D%NIJT,D%NKT) :: ZW_UP2                        ! w**2  of the up
 REAL, DIMENSION(D%NIJT)              :: ZT_UP                         ! updraft T
 REAL, DIMENSION(D%NIJT)              :: ZLVOCPEXN                     ! updraft L
 REAL, DIMENSION(D%NIJT)              :: ZCP                           ! updraft cp
-REAL, DIMENSION(D%NIJT,D%NKT) :: ZBUO                          ! Buoyancy 
+REAL, DIMENSION(D%NIJT,D%NKT) :: ZBUO                          ! Buoyancy
 REAL, DIMENSION(D%NIJT,D%NKT) :: ZTHS_UP,ZTHSM
 
-REAL, DIMENSION(D%NIJT,D%NKT) ::  ZCOEF  ! diminution coefficient for too high clouds 
-                        
+REAL, DIMENSION(D%NIJT,D%NKT) ::  ZCOEF  ! diminution coefficient for too high clouds
+
 REAL  :: ZRDORV       ! RD/RV
 REAL  :: ZRVORD       ! RV/RD
 
@@ -163,7 +163,7 @@ REAL,    DIMENSION(D%NIJT) :: ZPHI,ZALIM_STAR_TOT
 REAL,    DIMENSION(D%NIJT,D%NKT) :: ZDTHETASDZ,ZALIM_STAR,ZZDZ,ZZZ
 INTEGER, DIMENSION(D%NIJT) :: IALIM
 
-REAL, DIMENSION(D%NIJT)              ::  ZTEST,ZDZ,ZWUP_MEAN    ! 
+REAL, DIMENSION(D%NIJT)              ::  ZTEST,ZDZ,ZWUP_MEAN    !
 REAL, DIMENSION(D%NIJT)              ::  ZCOE,ZWCOE,ZBUCOE
 REAL, DIMENSION(D%NIJT)              ::  ZDETR_BUO, ZDETR_RT
 REAL, DIMENSION(D%NIJT)              ::  ZW_MAX               ! w**2  max of the updraft
@@ -194,9 +194,9 @@ ZEPS=1.E-15
 !------------------------------------------------------------------------
 !                     INITIALISATION
 
-! Initialisation of the constants   
+! Initialisation of the constants
 ZRDORV   = CST%XRD / CST%XRV   !=0.622
-ZRVORD   = (CST%XRV / CST%XRD) 
+ZRVORD   = (CST%XRV / CST%XRD)
 
 ZDEPTH_MAX1=4500. ! clouds with depth infeRIOr to this value are keeped untouched
 ZDEPTH_MAX2=5000. ! clouds with depth superior to this value are suppressed
@@ -207,7 +207,7 @@ KKLCL(:)=IKE
 KKETL(:)=IKE
 KKCTL(:)=IKE
 
-! 
+!
 ! Initialisation
 !* udraft governing variables
 PEMF(:,:)=0.
@@ -227,7 +227,7 @@ PTHV_UP(:,:)=0.
 PBUO_INTEG(:,:)=0.
 ZBUO(:,:)      =0.
 
-!no ice cloud coded yet 
+!no ice cloud coded yet
 PRI_UP(:,:)=0.
 PFRAC_ICE_UP(:,:)=0.
 !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
@@ -243,13 +243,13 @@ CALL MZM_MF(D, PUM, ZUM_F)
 CALL MZM_MF(D, PVM, ZVM_F)
 CALL MZM_MF(D, PTKEM, ZTKEM_F)
 
-!DO JSV=1,ISV 
+!DO JSV=1,ISV
 ! IF (ONOMIXLG .AND. JSV >= KSV_LGBEG .AND. JSV<= KSV_LGEND) CYCLE
 !   ZSVM_F(IIJB:IIJE,KKB:IKU,JSV) = 0.5*(PSVM(IIJB:IIJE,KKB:IKU,JSV)+PSVM(IIJB:IIJE,1:IKU-1,JSV))
-!   ZSVM_F(IIJB:IIJE,1,JSV)       = ZSVM_F(IIJB:IIJE,KKB,JSV) 
-!ENDDO  
+!   ZSVM_F(IIJB:IIJE,1,JSV)       = ZSVM_F(IIJB:IIJE,KKB,JSV)
+!ENDDO
 
-!          Initialisation of updraft characteristics 
+!          Initialisation of updraft characteristics
 !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 PTHL_UP(IIJB:IIJE,1:IKT)=ZTHLM_F(IIJB:IIJE,1:IKT)
 PRT_UP(IIJB:IIJE,1:IKT)=ZRTM_F(IIJB:IIJE,1:IKT)
@@ -269,7 +269,7 @@ PSV_UP(:,:,:)=0.
 PTHL_UP(IIJB:IIJE,IKB)= ZTHLM_F(IIJB:IIJE,IKB)+ &
                           & MAX(0.,MIN(ZTMAX,(PSFTH(IIJB:IIJE)/SQRT(ZTKEM_F(IIJB:IIJE,IKB)))*PARAMMF%XALP_PERT))
 PRT_UP(IIJB:IIJE,IKB) = ZRTM_F(IIJB:IIJE,IKB)+ &
-                          & MAX(0.,MIN(ZRMAX,(PSFRV(IIJB:IIJE)/SQRT(ZTKEM_F(IIJB:IIJE,IKB)))*PARAMMF%XALP_PERT)) 
+                          & MAX(0.,MIN(ZRMAX,(PSFRV(IIJB:IIJE)/SQRT(ZTKEM_F(IIJB:IIJE,IKB)))*PARAMMF%XALP_PERT))
 
 ZQT_UP(IIJB:IIJE) = PRT_UP(IIJB:IIJE,IKB)/(1.+PRT_UP(IIJB:IIJE,IKB))
 ZTHS_UP(IIJB:IIJE,IKB)=PTHL_UP(IIJB:IIJE,IKB)*(1.+PARAMMF%XLAMBDA_MF*ZQT_UP(IIJB:IIJE))
@@ -281,7 +281,7 @@ CALL MZM_MF(D, PRHODREF, ZRHO_F)
 CALL MZM_MF(D, PRVM, ZRVM_F)
 
 !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
-! thetav at mass and flux levels 
+! thetav at mass and flux levels
 ZTHVM_F(IIJB:IIJE,1:IKT)=ZTHM_F(IIJB:IIJE,1:IKT)*((1.+ZRVORD*ZRVM_F(IIJB:IIJE,1:IKT))/&
                                                              &(1.+ZRTM_F(IIJB:IIJE,1:IKT)))
 ZTHVM(IIJB:IIJE,1:IKT)=PTHM(IIJB:IIJE,1:IKT)*((1.+ZRVORD*PRVM(IIJB:IIJE,1:IKT))/(1.+PRTM(IIJB:IIJE,1:IKT)))
@@ -293,7 +293,7 @@ PRV_UP(IIJB:IIJE,1:IKT) = ZRVM_F(IIJB:IIJE,1:IKT)
 ZW_UP2(:,:)=ZEPS
 !$mnh_expand_array(JIJ=IIJB:IIJE)
 ZW_UP2(IIJB:IIJE,IKB) = MAX(0.0001,(1./6.)*ZTKEM_F(IIJB:IIJE,IKB))
-GTEST(IIJB:IIJE) = (ZW_UP2(IIJB:IIJE,IKB) > ZEPS)  
+GTEST(IIJB:IIJE) = (ZW_UP2(IIJB:IIJE,IKB) > ZEPS)
 !$mnh_end_expand_array(JIJ=IIJB:IIJE)
 
 ! Computation of non conservative variable for the KKB level of the updraft
@@ -309,15 +309,15 @@ CALL TH_R_FROM_THL_RT(D, CST, NEBN, NEBN%CFRAC_ICE_SHALLOW_MF, PFRAC_ICE_UP(:,IK
              PBUF=ZBUF)
 
 !$mnh_expand_array(JIJ=IIJB:IIJE)
-! compute updraft thevav and buoyancy term at KKB level             
-PTHV_UP(IIJB:IIJE,IKB) = PTH_UP(IIJB:IIJE,IKB)*((1+ZRVORD*PRV_UP(IIJB:IIJE,IKB))/(1+PRT_UP(IIJB:IIJE,IKB))) 
+! compute updraft thevav and buoyancy term at KKB level
+PTHV_UP(IIJB:IIJE,IKB) = PTH_UP(IIJB:IIJE,IKB)*((1+ZRVORD*PRV_UP(IIJB:IIJE,IKB))/(1+PRT_UP(IIJB:IIJE,IKB)))
 ! compute mean rsat in updraft
 PRSAT_UP(IIJB:IIJE,IKB) = ZRSATW(IIJB:IIJE)*(1-PFRAC_ICE_UP(IIJB:IIJE,IKB)) + &
                             & ZRSATI(IIJB:IIJE)*PFRAC_ICE_UP(IIJB:IIJE,IKB)
 !$mnh_end_expand_array(JIJ=IIJB:IIJE)
 
-!Tout est commente pour tester dans un premier temps la s�paration en deux de la 
-!  boucle verticale, une pour w et une pour PEMF                                                            
+!Tout est commente pour tester dans un premier temps la s�paration en deux de la
+!  boucle verticale, une pour w et une pour PEMF
 !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 ZG_O_THVREF(IIJB:IIJE,1:IKT)=CST%XG/ZTHVM_F(IIJB:IIJE,1:IKT)
 !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
@@ -333,7 +333,7 @@ DO JK=IKB,IKE-IKL,IKL   !  Vertical loop
   ZZDZ(IIJB:IIJE,JK)   = MAX(ZEPS,PZZ(IIJB:IIJE,JK+IKL)-PZZ(IIJB:IIJE,JK))       ! <== Delta Z between two flux level
   ZZZ(IIJB:IIJE,JK)    = MAX(0.,0.5*(PZZ(IIJB:IIJE,JK+IKL)+PZZ(IIJB:IIJE,JK)) )  ! <== Hight of mass levels
   ZDTHETASDZ(IIJB:IIJE,JK) = (ZTHVM_F(IIJB:IIJE,JK)-ZTHVM_F(IIJB:IIJE,JK+IKL))   ! <== Delta theta_v
-  
+
   WHERE ((ZTHVM_F(IIJB:IIJE,JK+IKL)<ZTHVM_F(IIJB:IIJE,JK)) .AND. &
         &(ZTHVM_F(IIJB:IIJE,IKB)>=ZTHVM_F(IIJB:IIJE,JK)))
      ZALIM_STAR(IIJB:IIJE,JK)  = SQRT(ZZZ(IIJB:IIJE,JK))*ZDTHETASDZ(IIJB:IIJE,JK)/ZZDZ(IIJB:IIJE,JK)
@@ -344,7 +344,7 @@ DO JK=IKB,IKE-IKL,IKL   !  Vertical loop
 ENDDO
 
 ! Normalization of ZALIM_STAR
-DO JK=IKB,IKE-IKL,IKL   !  Vertical loop   
+DO JK=IKB,IKE-IKL,IKL   !  Vertical loop
    !$mnh_expand_where(JIJ=IIJB:IIJE)
    WHERE (ZALIM_STAR_TOT(IIJB:IIJE) > ZEPS)
       ZALIM_STAR(IIJB:IIJE,JK)  = ZALIM_STAR(IIJB:IIJE,JK)/ZALIM_STAR_TOT(IIJB:IIJE)
@@ -354,8 +354,8 @@ ENDDO
 ZALIM_STAR_TOT(:) = 0.
 
 
-! --------- END of alimentation calculation  ---------------------------------------      
-  
+! --------- END of alimentation calculation  ---------------------------------------
+
 
 !--------------------------------------------------------------------------
 
@@ -387,30 +387,30 @@ DO JK=IKB,IKE-IKL,IKL
 
   ! to find the LCL (check if JK is LCL or not)
   WHERE ((PRC_UP(IIJB:IIJE,JK)+PRI_UP(IIJB:IIJE,JK)>0.).AND.(.NOT.(GTESTLCL(IIJB:IIJE))))
-    KKLCL(IIJB:IIJE) = JK           
+    KKLCL(IIJB:IIJE) = JK
     GTESTLCL(IIJB:IIJE)=.TRUE.
   ENDWHERE
 
   ! COMPUTE PENTR and PDETR at mass level JK
 
-    
+
   !  Buoyancy is computed on "flux" levels where updraft variables are known
 
-  ! Compute theta_v of updraft at flux level JK    
-    
+  ! Compute theta_v of updraft at flux level JK
+
   ZRC_UP(IIJB:IIJE)  = PRC_UP(IIJB:IIJE,JK)
-  ZRI_UP(IIJB:IIJE)  = PRI_UP(IIJB:IIJE,JK) ! guess 
+  ZRI_UP(IIJB:IIJE)  = PRI_UP(IIJB:IIJE,JK) ! guess
   ZRV_UP(IIJB:IIJE)  = PRV_UP(IIJB:IIJE,JK)
   ZBUO(IIJB:IIJE,JK) = ZG_O_THVREF(IIJB:IIJE,JK)*(PTHV_UP(IIJB:IIJE,JK) - ZTHVM_F(IIJB:IIJE,JK))
   PBUO_INTEG(IIJB:IIJE,JK) = ZBUO(IIJB:IIJE,JK)*(PZZ(IIJB:IIJE,JK+IKL)-PZZ(IIJB:IIJE,JK))
-  
+
   ZDZ(IIJB:IIJE)   = MAX(ZEPS,PZZ(IIJB:IIJE,JK+IKL)-PZZ(IIJB:IIJE,JK))
   ZTEST(IIJB:IIJE) = PARAMMF%XA1*ZBUO(IIJB:IIJE,JK) -  PARAMMF%XB*ZW_UP2(IIJB:IIJE,JK)
 
   ZCOE(IIJB:IIJE)      = ZDZ(IIJB:IIJE)
   WHERE (ZTEST(IIJB:IIJE)>0.)
     ZCOE(IIJB:IIJE)    = ZDZ(IIJB:IIJE)/(1.+ PARAMMF%XBETA1)
-  ENDWHERE   
+  ENDWHERE
 
   !  Calcul de la vitesse
 
@@ -426,32 +426,32 @@ DO JK=IKB,IKE-IKL,IKL
 
   PENTR(IIJB:IIJE,JK)  = MAX(0.,(PARAMMF%XBETA1/(1.+PARAMMF%XBETA1))* &
                                  &(PARAMMF%XA1*ZBUO(IIJB:IIJE,JK)/ZWUP_MEAN(IIJB:IIJE)-PARAMMF%XB))
-  
+
   ZDETR_BUO(IIJB:IIJE) = MAX(0., -(PARAMMF%XBETA1/(1.+PARAMMF%XBETA1))*PARAMMF%XA1*ZBUO(IIJB:IIJE,JK)/ &
                                    &ZWUP_MEAN(IIJB:IIJE))
   ZDETR_RT(IIJB:IIJE)  = PARAMMF%XC*SQRT(MAX(0.,(PRT_UP(IIJB:IIJE,JK) - ZRTM_F(IIJB:IIJE,JK))) / &
                                           &MAX(ZEPS,ZRTM_F(IIJB:IIJE,JK)) / ZWUP_MEAN(IIJB:IIJE))
   PDETR(IIJB:IIJE,JK)  = ZDETR_RT(IIJB:IIJE)+ZDETR_BUO(IIJB:IIJE)
 
-   
+
   ! If the updraft did not stop, compute cons updraft characteritics at jk+1
-  WHERE(GTEST(IIJB:IIJE))     
+  WHERE(GTEST(IIJB:IIJE))
     ZZTOP(IIJB:IIJE) = MAX(ZZTOP(IIJB:IIJE),PZZ(IIJB:IIJE,JK+IKL))
     ZMIX2(IIJB:IIJE) = (PZZ(IIJB:IIJE,JK+IKL)-PZZ(IIJB:IIJE,JK))*PENTR(IIJB:IIJE,JK) !&
-    ZMIX3(IIJB:IIJE) = (PZZ(IIJB:IIJE,JK+IKL)-PZZ(IIJB:IIJE,JK))*PDETR(IIJB:IIJE,JK) !&                   
-           
-    ZQTM(IIJB:IIJE) = PRTM(IIJB:IIJE,JK)/(1.+PRTM(IIJB:IIJE,JK))            
+    ZMIX3(IIJB:IIJE) = (PZZ(IIJB:IIJE,JK+IKL)-PZZ(IIJB:IIJE,JK))*PDETR(IIJB:IIJE,JK) !&
+
+    ZQTM(IIJB:IIJE) = PRTM(IIJB:IIJE,JK)/(1.+PRTM(IIJB:IIJE,JK))
     ZTHSM(IIJB:IIJE,JK) = PTHLM(IIJB:IIJE,JK)*(1.+PARAMMF%XLAMBDA_MF*ZQTM(IIJB:IIJE))
     ZTHS_UP(IIJB:IIJE,JK+IKL)=(ZTHS_UP(IIJB:IIJE,JK)*(1.-0.5*ZMIX2(IIJB:IIJE)) + &
                                     &ZTHSM(IIJB:IIJE,JK)*ZMIX2(IIJB:IIJE))&
-                          /(1.+0.5*ZMIX2(IIJB:IIJE))   
+                          /(1.+0.5*ZMIX2(IIJB:IIJE))
     PRT_UP(IIJB:IIJE,JK+IKL)=(PRT_UP(IIJB:IIJE,JK)*(1.-0.5*ZMIX2(IIJB:IIJE)) + &
                                    &PRTM(IIJB:IIJE,JK)*ZMIX2(IIJB:IIJE))  &
                           /(1.+0.5*ZMIX2(IIJB:IIJE))
     ZQT_UP(IIJB:IIJE) = PRT_UP(IIJB:IIJE,JK+IKL)/(1.+PRT_UP(IIJB:IIJE,JK+IKL))
-    PTHL_UP(IIJB:IIJE,JK+IKL)=ZTHS_UP(IIJB:IIJE,JK+IKL)/(1.+PARAMMF%XLAMBDA_MF*ZQT_UP(IIJB:IIJE))                      
+    PTHL_UP(IIJB:IIJE,JK+IKL)=ZTHS_UP(IIJB:IIJE,JK+IKL)/(1.+PARAMMF%XLAMBDA_MF*ZQT_UP(IIJB:IIJE))
   ENDWHERE
-  
+
 
   IF(PARAMMF%LMIXUV) THEN
     IF(JK/=IKB) THEN
@@ -459,14 +459,14 @@ DO JK=IKB,IKE-IKL,IKL
         PU_UP(IIJB:IIJE,JK+IKL) = (PU_UP(IIJB:IIJE,JK)*(1-0.5*ZMIX2(IIJB:IIJE)) + &
                                         &PUM(IIJB:IIJE,JK)*ZMIX2(IIJB:IIJE)+ &
                           0.5*PARAMMF%XPRES_UV*(PZZ(IIJB:IIJE,JK+IKL)-PZZ(IIJB:IIJE,JK))*&
-                          ((PUM(IIJB:IIJE,JK+IKL)-PUM(IIJB:IIJE,JK))/PDZZ(IIJB:IIJE,JK+IKL)+&
-                           (PUM(IIJB:IIJE,JK)-PUM(IIJB:IIJE,JK-IKL))/PDZZ(IIJB:IIJE,JK))        )   &
+                          ((PUM(IIJB:IIJE,JK+IKL)-PUM(IIJB:IIJE,JK))*PINV_DZZ(IIJB:IIJE,JK+IKL)+&
+                           (PUM(IIJB:IIJE,JK)-PUM(IIJB:IIJE,JK-IKL))*PINV_DZZ(IIJB:IIJE,JK))        )   &
                           /(1+0.5*ZMIX2(IIJB:IIJE))
         PV_UP(IIJB:IIJE,JK+IKL) = (PV_UP(IIJB:IIJE,JK)*(1-0.5*ZMIX2(IIJB:IIJE)) + &
                                         &PVM(IIJB:IIJE,JK)*ZMIX2(IIJB:IIJE)+ &
                           0.5*PARAMMF%XPRES_UV*(PZZ(IIJB:IIJE,JK+IKL)-PZZ(IIJB:IIJE,JK))*&
-                          ((PVM(IIJB:IIJE,JK+IKL)-PVM(IIJB:IIJE,JK))/PDZZ(IIJB:IIJE,JK+IKL)+&
-                           (PVM(IIJB:IIJE,JK)-PVM(IIJB:IIJE,JK-IKL))/PDZZ(IIJB:IIJE,JK))    )   &
+                          ((PVM(IIJB:IIJE,JK+IKL)-PVM(IIJB:IIJE,JK))*PINV_DZZ(IIJB:IIJE,JK+IKL)+&
+                           (PVM(IIJB:IIJE,JK)-PVM(IIJB:IIJE,JK-IKL))*PINV_DZZ(IIJB:IIJE,JK))    )   &
                           /(1+0.5*ZMIX2(IIJB:IIJE))
       ENDWHERE
     ELSE
@@ -474,12 +474,12 @@ DO JK=IKB,IKE-IKL,IKL
         PU_UP(IIJB:IIJE,JK+IKL) = (PU_UP(IIJB:IIJE,JK)*(1-0.5*ZMIX2(IIJB:IIJE)) + &
                                         &PUM(IIJB:IIJE,JK)*ZMIX2(IIJB:IIJE)+ &
                           0.5*PARAMMF%XPRES_UV*(PZZ(IIJB:IIJE,JK+IKL)-PZZ(IIJB:IIJE,JK))*&
-                          ((PUM(IIJB:IIJE,JK+IKL)-PUM(IIJB:IIJE,JK))/PDZZ(IIJB:IIJE,JK+IKL))        )   &
+                          ((PUM(IIJB:IIJE,JK+IKL)-PUM(IIJB:IIJE,JK))*PINV_DZZ(IIJB:IIJE,JK+IKL))        )   &
                           /(1+0.5*ZMIX2(IIJB:IIJE))
         PV_UP(IIJB:IIJE,JK+IKL) = (PV_UP(IIJB:IIJE,JK)*(1-0.5*ZMIX2(IIJB:IIJE)) + &
                                         &PVM(IIJB:IIJE,JK)*ZMIX2(IIJB:IIJE)+ &
                           0.5*PARAMMF%XPRES_UV*(PZZ(IIJB:IIJE,JK+IKL)-PZZ(IIJB:IIJE,JK))*&
-                          ((PVM(IIJB:IIJE,JK+IKL)-PVM(IIJB:IIJE,JK))/PDZZ(IIJB:IIJE,JK+IKL))    )   &
+                          ((PVM(IIJB:IIJE,JK+IKL)-PVM(IIJB:IIJE,JK))*PINV_DZZ(IIJB:IIJE,JK+IKL))    )   &
                           /(1+0.5*ZMIX2(IIJB:IIJE))
       ENDWHERE
 
@@ -493,15 +493,15 @@ DO JK=IKB,IKE-IKL,IKL
                                   /(1+0.5*ZMIX2(IIJB:IIJE))
     ENDWHERE
   ENDIF
-  !DO JSV=1,ISV 
+  !DO JSV=1,ISV
   !   IF (ONOMIXLG .AND. JSV >= KSV_LGBEG .AND. JSV<= KSV_LGEND) CYCLE
-  !    WHERE(GTEST(IIJB:IIJE)) 
+  !    WHERE(GTEST(IIJB:IIJE))
   !         PSV_UP(IIJB:IIJE,JK+KKL,JSV) = (PSV_UP(IIJB:IIJE,JK,JSV)*(1-0.5*ZMIX2(IIJB:IIJE)) + &
   !                      PSVM(IIJB:IIJE,JK,JSV)*ZMIX2(IIJB:IIJE))  /(1+0.5*ZMIX2(IIJB:IIJE))
-  !    ENDWHERE                        
-  !ENDDO  
-  
-  
+  !    ENDWHERE
+  !ENDDO
+
+
   ! Compute non cons. var. at level JK+KKL
   ZRC_UP(IIJB:IIJE)=PRC_UP(IIJB:IIJE,JK) ! guess = level just below
   ZRI_UP(IIJB:IIJE)=PRI_UP(IIJB:IIJE,JK) ! guess = level just below
@@ -526,9 +526,9 @@ DO JK=IKB,IKE-IKL,IKL
     PRSAT_UP(IIJB:IIJE,JK+IKL) = ZRSATW(IIJB:IIJE)*(1-PFRAC_ICE_UP(IIJB:IIJE,JK+IKL)) + &
                                    & ZRSATI(IIJB:IIJE)*PFRAC_ICE_UP(IIJB:IIJE,JK+IKL)
   ENDWHERE
-  
 
-  ! Compute the updraft theta_v, buoyancy and w**2 for level JK+1   
+
+  ! Compute the updraft theta_v, buoyancy and w**2 for level JK+1
   WHERE(GTEST(IIJB:IIJE))
     !PTHV_UP(IIJB:IIJE,JK+KKL) = PTH_UP(IIJB:IIJE,JK+KKL)*((1+ZRVORD*PRV_UP(IIJB:IIJE,JK+KKL))/(1+PRT_UP(IIJB:IIJE,JK+KKL)))
     PTHV_UP(IIJB:IIJE,JK+IKL) = PTH_UP(IIJB:IIJE,JK+IKL)* &
@@ -557,7 +557,7 @@ DO JK=IKB,IKE-IKL,IKL
     KKCTL(IIJB:IIJE)=JK+IKL
   ENDWHERE
   !$mnh_end_expand_where(JIJ=IIJB:IIJE)
-ENDDO 
+ENDDO
 
 ! Closure assumption for mass flux at KKB+1 level (Mass flux is supposed to be 0 at KKB level !)
 !   Hourdin et al 2002 formulation
@@ -574,7 +574,7 @@ DO JK=IKB+IKL,IKE-IKL,IKL !  Vertical loop
                                                                & ZZDZ(IIJB:IIJE,JK)/PRHODREF(IIJB:IIJE,JK)
    ENDWHERE
   !$mnh_end_expand_where(JIJ=IIJB:IIJE)
-ENDDO   
+ENDDO
 
 !$mnh_expand_where(JIJ=IIJB:IIJE)
 WHERE (ZALIM_STAR_TOT(IIJB:IIJE)*ZZTOP(IIJB:IIJE) > ZEPS)
@@ -593,7 +593,7 @@ PEMF(IIJB:IIJE,IKB+IKL) = ZRHO_F(IIJB:IIJE,IKB+IKL)*PFRAC_UP(IIJB:IIJE,IKB+IKL)*
 
 DO JK=IKB+IKL,IKE-IKL,IKL !  Vertical loop
   DO JIJ=IIJB,IIJE
-    GTEST(JIJ) = (ZW_UP2(JIJ,JK) > ZEPS)  
+    GTEST(JIJ) = (ZW_UP2(JIJ,JK) > ZEPS)
     IF(GTEST(JIJ)) THEN
       IF(JK<IALIM(JIJ)) THEN
       PEMF(JIJ,JK+IKL) = MAX(0.,PEMF(JIJ,JK) + ZPHI(JIJ)*ZZDZ(JIJ,JK)* &
@@ -626,7 +626,7 @@ PEMF(IIJB:IIJE,IKB) =0.
 ! This way, all MF fluxes are diminished by this amount.
 ! Diagnosed cloud fraction is also multiplied by the same coefficient.
 !
-DO JIJ=IIJB,IIJE 
+DO JIJ=IIJB,IIJE
   PDEPTH(JIJ) = MAX(0., PZZ(JIJ,KKCTL(JIJ)) -  PZZ(JIJ,KKLCL(JIJ)) )
 ENDDO
 
@@ -641,7 +641,7 @@ DO JK=1,D%NKT
   !$mnh_end_expand_array(JIJ=IIJB:IIJE)
 ENDDO
 !$mnh_expand_where(JIJ=IIJB:IIJE,JK=1:IKT)
-WHERE (GWORK2(IIJB:IIJE,1:IKT)) 
+WHERE (GWORK2(IIJB:IIJE,1:IKT))
   PEMF(IIJB:IIJE,1:IKT)     = PEMF(IIJB:IIJE,1:IKT)     * ZCOEF(IIJB:IIJE,1:IKT)
   PFRAC_UP(IIJB:IIJE,1:IKT) = PFRAC_UP(IIJB:IIJE,1:IKT) * ZCOEF(IIJB:IIJE,1:IKT)
 ENDWHERE

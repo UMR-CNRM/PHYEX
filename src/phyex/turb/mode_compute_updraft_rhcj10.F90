@@ -1,4 +1,4 @@
-!MNH_LIC Copyright 2012-2019 CNRS, Meteo-France and Universite Paul Sabatier
+!MNH_LIC Copyright 2012-2026 CNRS, Meteo-France and Universite Paul Sabatier
 !MNH_LIC This is part of the Meso-NH software governed by the CeCILL-C licence
 !MNH_LIC version 1. See LICENSE, CeCILL-C_V1-en.txt and CeCILL-C_V1-fr.txt
 !MNH_LIC for details. version 1.
@@ -14,7 +14,7 @@ SUBROUTINE COMPUTE_UPDRAFT_RHCJ10(D,CST,NEBN,PARAMMF,TURBN,CSTURB,&
                                  KSV,                             &
                                  OENTR_DETR,                      &
                                  ONOMIXLG,KSV_LGBEG,KSV_LGEND,    &
-                                 PZZ,PDZZ,                        &
+                                 PZZ,PDZZ,PINV_DZZ,               &
                                  PSFTH,PSFRV,                     &
                                  PPABSM,PRHODREF,PUM,PVM, PTKEM,  &
                                  PTHM,PRVM,PTHLM,PRTM,            &
@@ -95,6 +95,7 @@ INTEGER,                INTENT(IN)   :: KSV_LGBEG ! first index of lag. tracer
 INTEGER,                INTENT(IN)   :: KSV_LGEND ! last  index of lag. tracer
 REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)   :: PZZ       !  Height at the flux point
 REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)   :: PDZZ      !  Metrics coefficient
+REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)   :: PINV_DZZ  !  Inverse metrics coefficient
 
 REAL, DIMENSION(D%NIJT),   INTENT(IN)   ::  PSFTH,PSFRV
 ! normal surface fluxes of theta,rv,(u,v) parallel to the orography
@@ -349,9 +350,9 @@ ZTKEM_F(IIJB:IIJE,IKB)=0.
 !$mnh_end_expand_array(JIJ=IIJB:IIJE)
 !
 IF(TURBN%CTURBLEN=='RM17') THEN
-  CALL GZ_M_W_MF(D, PUM, PDZZ, ZWK)
+  CALL GZ_M_W_MF(D, PUM, PINV_DZZ, ZWK)
   CALL MZF_MF(D, ZWK, ZDUDZ)
-  CALL GZ_M_W_MF(D, PVM, PDZZ, ZWK)
+  CALL GZ_M_W_MF(D, PVM, PINV_DZZ, ZWK)
   CALL MZF_MF(D, ZWK, ZDVDZ)
   !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
   ZSHEAR(IIJB:IIJE,1:IKT) = SQRT(ZDUDZ(IIJB:IIJE,1:IKT)**2 + ZDVDZ(IIJB:IIJE,1:IKT)**2)
@@ -360,7 +361,7 @@ ELSE
   ZSHEAR(IIJB:IIJE,:) = 0. !no shear in bl89 mixing length
 ENDIF
 !
-CALL COMPUTE_BL89_ML(D, CST, CSTURB, PDZZ,ZTKEM_F(:,IKB),ZG_O_THVREF(:,IKB), &
+CALL COMPUTE_BL89_ML(D, CST, CSTURB, PDZZ,PINV_DZZ,ZTKEM_F(:,IKB),ZG_O_THVREF(:,IKB), &
                        ZTHVM_F,IKB,GLMIX,.TRUE.,ZSHEAR,ZLUP)
 !$mnh_expand_array(JIJ=IIJB:IIJE)
 ZLUP(IIJB:IIJE)=MAX(ZLUP(IIJB:IIJE),1.E-10)
@@ -483,13 +484,13 @@ DO JK=IKB,IKE-IKL,IKL
         IF(GTEST(JIJ)) THEN
           PU_UP(JIJ,JK+IKL) = (PU_UP (JIJ,JK)*(1-0.5*ZMIX2(JIJ)) + PUM(JIJ,JK)*ZMIX2(JIJ)+ &
                             0.5*PARAMMF%XPRES_UV*(PZZ(JIJ,JK+IKL)-PZZ(JIJ,JK))*&
-                            ((PUM(JIJ,JK+IKL)-PUM(JIJ,JK))/PDZZ(JIJ,JK+IKL)+&
-                             (PUM(JIJ,JK)-PUM(JIJ,JK-IKL))/PDZZ(JIJ,JK))        )   &
+                            ((PUM(JIJ,JK+IKL)-PUM(JIJ,JK))*PINV_DZZ(JIJ,JK+IKL)+&
+                             (PUM(JIJ,JK)-PUM(JIJ,JK-IKL))*PINV_DZZ(JIJ,JK))        )   &
                             /(1+0.5*ZMIX2(JIJ))
           PV_UP(JIJ,JK+IKL) = (PV_UP (JIJ,JK)*(1-0.5*ZMIX2(JIJ)) + PVM(JIJ,JK)*ZMIX2(JIJ)+ &
                             0.5*PARAMMF%XPRES_UV*(PZZ(JIJ,JK+IKL)-PZZ(JIJ,JK))*&
-                            ((PVM(JIJ,JK+IKL)-PVM(JIJ,JK))/PDZZ(JIJ,JK+IKL)+&
-                             (PVM(JIJ,JK)-PVM(JIJ,JK-IKL))/PDZZ(JIJ,JK))    )   &
+                            ((PVM(JIJ,JK+IKL)-PVM(JIJ,JK))*PINV_DZZ(JIJ,JK+IKL)+&
+                             (PVM(JIJ,JK)-PVM(JIJ,JK-IKL))*PINV_DZZ(JIJ,JK))    )   &
                             /(1+0.5*ZMIX2(JIJ))
         ENDIF
       ENDDO
@@ -498,11 +499,11 @@ DO JK=IKB,IKE-IKL,IKL
         IF(GTEST(JIJ)) THEN
           PU_UP(JIJ,JK+IKL) = (PU_UP (JIJ,JK)*(1-0.5*ZMIX2(JIJ)) + PUM(JIJ,JK)*ZMIX2(JIJ)+ &
                             0.5*PARAMMF%XPRES_UV*(PZZ(JIJ,JK+IKL)-PZZ(JIJ,JK))*&
-                            ((PUM(JIJ,JK+IKL)-PUM(JIJ,JK))/PDZZ(JIJ,JK+IKL))        ) &
+                            ((PUM(JIJ,JK+IKL)-PUM(JIJ,JK))*PINV_DZZ(JIJ,JK+IKL))        ) &
                             /(1+0.5*ZMIX2(JIJ))
           PV_UP(JIJ,JK+IKL) = (PV_UP (JIJ,JK)*(1-0.5*ZMIX2(JIJ)) + PVM(JIJ,JK)*ZMIX2(JIJ)+ &
                             0.5*PARAMMF%XPRES_UV*(PZZ(JIJ,JK+IKL)-PZZ(JIJ,JK))*&
-                            ((PVM(JIJ,JK+IKL)-PVM(JIJ,JK))/PDZZ(JIJ,JK+IKL))    )   &
+                            ((PVM(JIJ,JK+IKL)-PVM(JIJ,JK))*PINV_DZZ(JIJ,JK+IKL))    )   &
                             /(1+0.5*ZMIX2(JIJ))
         ENDIF
       ENDDO

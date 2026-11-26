@@ -1,4 +1,4 @@
-!MNH_LIC Copyright 1994-2025 CNRS, Meteo-France and Universite Paul Sabatier
+!MNH_LIC Copyright 1994-2026 CNRS, Meteo-France and Universite Paul Sabatier
 !MNH_LIC This is part of the Meso-NH software governed by the CeCILL-C licence
 !MNH_LIC version 1. See LICENSE, CeCILL-C_V1-en.txt and CeCILL-C_V1-fr.txt  
 !MNH_LIC for details. version 1.
@@ -10,13 +10,13 @@
 !    #######################
 IMPLICIT NONE
 CONTAINS
-!     ###########################################################
-      SUBROUTINE ROTATE_WIND(D,PU,PV,PW,                          &
-                             PDIRCOSXW, PDIRCOSYW, PDIRCOSZW,   &
-                             PCOSSLOPE,PSINSLOPE,               &
-                             PDXX,PDYY,PDZZ,                    &
-                             PUSLOPE,PVSLOPE                    )
-!     ###########################################################
+!     ###############################################################
+      SUBROUTINE ROTATE_WIND( D, PU, PV, PW,                        &
+                              PDIRCOSXW, PDIRCOSYW, PDIRCOSZW,      &
+                              PCOSSLOPE, PSINSLOPE,                 &
+                              PDXX, PDYY, PDZZ, PINV_DXX, PINV_DYY, &
+                              PUSLOPE, PVSLOPE                      )
+!     ###############################################################
 !
 !
 !!****  *ROTATE_WIND* - computes the wind components along the maximum slope 
@@ -97,6 +97,8 @@ REAL, DIMENSION(D%NIT,D%NJT),   INTENT(IN)   ::  PSINSLOPE       ! sinus of the 
                                  ! between i and the slope vector
 REAL, DIMENSION(D%NIT,D%NJT,D%NKT), INTENT(IN)   ::  PDXX, PDYY, PDZZ
                                  ! Metric coefficients
+REAL, DIMENSION(D%NIT,D%NJT,D%NKT), INTENT(IN)   ::  PINV_DXX, PINV_DYY
+                                 ! Inverse metric coefficients
 REAL, DIMENSION(D%NIT,D%NJT),   INTENT(OUT)  ::  PUSLOPE         ! wind component along 
                                  ! the maximum slope direction
 REAL, DIMENSION(D%NIT,D%NJT),   INTENT(OUT)  ::  PVSLOPE         ! wind component along
@@ -139,7 +141,8 @@ IKB = D%NKB
 !
 !$acc kernels present(pdircosyw,zvint,zwfin,zcoefm,zufin,pdxx,pdircosxw) &
 !$acc present (zwint,zwground,zvfin,puslope,pdircoszw,zuint,psinslope,pw,pcosslope) &
-!$acc present (pdyy,pu,pv,pvslope,zwground,zuint,jloc,zwint,pdzz,iloc)
+!$acc present (pdyy,pu,pv,pvslope,zwground,zuint,jloc,zwint,pdzz,iloc,&
+!$acc          pinv_dxx,pinv_dyy)
 !$mnh_expand_array(JI=1:IIU,JJ=1:IJU)
 PUSLOPE(:IIU,1:IJU)=0.
 PVSLOPE(:IIU,1:IJU)=0.
@@ -165,7 +168,9 @@ DO JJ=1,IJU
                    (1.-ZCOEFF(JI,JJ)) * PU(JI,JJ,IKB)
     !
     ZCOEFM(JI,JJ) = 1. - 0.5 * PDZZ(JI,JJ,IKB) * ABS(PDIRCOSXW(JI,JJ))      & 
-                             / PDXX(JI+(ILOC(JI,JJ)+1)/2,JJ,IKB)
+                             * PINV_DXX(JI+(ILOC(JI,JJ)+1)/2,JJ,IKB)
+    ZVINT(JI,JJ) = ZCOEFM(JI,JJ)      * PV(JI,JJ,IKB)              +        &
+                   (1.-ZCOEFM(JI,JJ)) * PV(JI+ILOC(JI,JJ),JJ,IKB)
     ZVINT(JI,JJ) = ZCOEFM(JI,JJ)      * PV(JI,JJ,IKB)              +        &
                    (1.-ZCOEFM(JI,JJ)) * PV(JI+ILOC(JI,JJ),JJ,IKB)
     !
@@ -188,7 +193,7 @@ DO JJ=IJB,IJE
                    (1.-ZCOEFF(JI,JJ)) * ZVINT(JI,JJ)
     !
     ZCOEFM(JI,JJ) = 1. - 0.5 * PDZZ(JI,JJ,IKB) * ABS(PDIRCOSYW(JI,JJ))   & 
-                             / PDYY(JI,JJ+(JLOC(JI,JJ)+1)/2,IKB)
+                             * PINV_DYY(JI,JJ+(JLOC(JI,JJ)+1)/2,IKB)
     ZUFIN(JI,JJ) = ZCOEFM(JI,JJ)      * ZUINT(JI,JJ)                +    &
                    (1.-ZCOEFM(JI,JJ)) * ZUINT(JI,JJ+JLOC(JI,JJ))
     ZWFIN(JI,JJ) = ZCOEFM(JI,JJ)      * ZWINT(JI,JJ)                +    &
