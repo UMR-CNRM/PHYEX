@@ -341,7 +341,13 @@ class CheckCommitBase:
 
             run_command(['git', 'clone', repo_url], cwd=tmpdir)
             phyex_dir = os.path.join(tmpdir, 'PHYEX')
-            run_command(['git', 'checkout', self.commit], cwd=phyex_dir)
+            if run_command(['git', 'checkout', self.commit], cwd=phyex_dir,
+                           check=False).returncode != 0:
+                # The commit is not reachable from the branches and tags of the clone (e.g.
+                # commit of a pull request, only reachable from refs/pull/*): GitHub allows
+                # fetching it by its (full) hash
+                run_command(['git', 'fetch', 'origin', self.commit], cwd=phyex_dir)
+                run_command(['git', 'checkout', self.commit], cwd=phyex_dir)
 
             if not os.path.isdir(os.path.join(phyex_dir, 'docs')):
                 toolscommit = run_command(
@@ -371,11 +377,12 @@ class CheckCommitBase:
             module = getattr(self, '_module_name', None) or self.__class__.__module__
             cmd = [python_path, '-m', module]
             cmd.extend(self.commitcmd)
+            if '--name' not in cmd:
+                cmd.extend(['--name', self.commit])
+            # positional arguments at the end of the command line
             cmd.append(phyex_dir)
             if self.reference:
                 cmd.append(self.reference)
-            if '--name' not in cmd:
-                cmd.extend(['--name', self.commit])
 
             result = subprocess.run(cmd, check=False)
             if result.returncode != 0:
