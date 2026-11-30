@@ -35,6 +35,12 @@ def make_idealised_dataset():
     T = np.broadcast_to(290. - z * 0.0065, (2, nz))
     # Exponentially decreasing moisture
     qv = np.broadcast_to(0.01 * np.exp(-z / 3000.), (2, nz))
+    # Hydrostatic pressure profile (needed by pressure-based grids), from the surface pressure
+    # and the virtual temperature (trapezoidal integration of dln(p)/dz = -g / (Rd Tv))
+    ps = 101325.
+    tv = T[0] * (1. + 0.608 * qv[0])
+    dlnp = -9.80665 / 287.0597 * np.diff(z) * 0.5 * (1. / tv[1:] + 1. / tv[:-1])
+    pa = np.broadcast_to(ps * np.exp(np.concatenate(([0.], np.cumsum(dlnp)))), (2, nz))
     # Zero wind
     u = np.zeros((2, nz))
     v = np.zeros((2, nz))
@@ -46,7 +52,7 @@ def make_idealised_dataset():
             'Zs': ('time', np.array([0., 0.])),
             'zh': (('time', 'z'), np.broadcast_to(z, (2, nz))),
             'orog': ('time', np.array([0., 0.])),
-            'Ps': ('time', np.array([101325., 101325.])),
+            'Ps': ('time', np.array([ps, ps])),
             'Ts': ('time', np.array([290., 290.])),
             'T': (('time', 'z'), T),
             'qv': (('time', 'z'), qv),
@@ -57,8 +63,10 @@ def make_idealised_dataset():
             'lat': ('time', np.array([0., 0.])),
             'lon': ('time', np.array([0., 0.])),
             'ts_forc': ('time', np.array([290., 290.])),
-            'ps_forc': ('time', np.array([101325., 101325.])),
+            'ps_forc': ('time', np.array([ps, ps])),
             'zh_forc': (('time', 'z'), np.broadcast_to(z, (2, nz))),
+            'pa': (('time', 'z'), pa),
+            'pa_forc': (('time', 'z'), pa),
         },
         coords={'time': time, 'z': z},
         attrs={
