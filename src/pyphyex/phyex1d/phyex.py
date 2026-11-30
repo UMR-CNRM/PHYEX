@@ -533,12 +533,12 @@ class PhysicsArome(PHYEX):
         ##################################################################
         ##################################################################
         klevgrd = 0 if self.grid.ascending else -1
-        if self.case.surface_forcing_temp in ('none', 'ts') or \
-           self.case.surface_forcing_moisture in ('none', 'beta', 'mrsos') or \
-           self.case.surface_forcing_wind in ('none', ):
-            need_scheme = True
-        else:
-            need_scheme = False
+        # Fluxes that must be computed by the surface scheme (the others are prescribed by the
+        # case or computed by the driver)
+        need_heat = self.case.surface_forcing_temp in ('none', 'ts')
+        need_moisture = self.case.surface_forcing_moisture in ('none', 'beta', 'mrsos')
+        need_momentum = self.case.surface_forcing_wind in ('none', )
+        need_scheme = need_heat or need_moisture or need_momentum
 
         def ustar2fluxes(ustar, u, v):
             """
@@ -578,13 +578,15 @@ class PhysicsArome(PHYEX):
         elif not need_scheme:
             pass
         elif self.full_phyex_namel['PHYEX']['SURFACE'] == 'WASP':
-            if self.case.surface_forcing_temp == 'none':
-                raise Phyex1DError('surface_forcing_temp == none not implemented by WASP')
-            if self.case.surface_forcing_moisture in ('beta', 'mrsos'):
-                raise Phyex1DError(
-                    'surface_forcing_moisture == beta or mrsos not implemented by WASP')
-            if self.case.surface_forcing_wind != 'none':
-                raise Phyex1DError('surface_forcing_wind != none not implemented by WASP')
+            # WASP computes the three fluxes from a prescribed surface temperature; only
+            # the fluxes that are needed are used (see below)
+            if need_heat and self.case.surface_forcing_temp == 'none':
+                raise Phyex1DError('surface_forcing_temp == none needs a prognostic surface '
+                                   'temperature, not available with WASP')
+            wasp_temperature = 'Ts' if self.case.surface_type == 'ocean' else 'Tskin'
+            if wasp_temperature not in state:
+                raise Phyex1DError(f'WASP needs the surface temperature ({wasp_temperature}), '
+                                   'not found in the case description')
             windgrd = numpy.sqrt(state['u'][klevgrd]**2 + state['v'][klevgrd]**2)
             exner_surf = (state['Ps'] / 1.E5) ** (self.cst.Rd / self.cst.Cpd)
             if 'qv' in self.prognostic_variables:
@@ -598,7 +600,7 @@ class PhysicsArome(PHYEX):
             result = wasp.WASP_FLUX(
                 state['T'][klevgrd], qv_grd, exner[klevgrd], rho[klevgrd], windgrd,
                 z_mass[klevgrd], z_mass[klevgrd],
-                state['Ts' if self.case.surface_type == 'ocean' else 'Tskin'],
+                state[wasp_temperature],
                 exner_surf, state['Ps'], precip, wave_height, wave_peak_period)
             sshf_scheme, swf_scheme, ustar = result
             sfu_scheme, sfv_scheme = ustar2fluxes(ustar, state['u'][klevgrd],
@@ -609,6 +611,7 @@ class PhysicsArome(PHYEX):
         if self.case.surface_forcing_temp == 'none':
             if sshf_scheme is None:
                 raise Phyex1DError("Surface scheme didn't compute sshf")
+            sshf = sshf_scheme
         elif self.case.surface_forcing_temp == 'kinematic':
             raise NotImplementedError('surface_forcing_temp=kinematic')
         elif self.case.surface_forcing_temp == 'surface_flux':
