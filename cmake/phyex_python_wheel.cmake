@@ -39,6 +39,10 @@ set(PYPHYEX_BINDINGS
     aux/ini_phyex.F90             sub:INI_PHYEX
     micro/lima_adjust_split.F90   sub:LIMA_ADJUST_SPLIT
     micro/lima.F90                sub:LIMA
+    aux/mode_budget_offline.F90   module:MODE_BUDGET_OFFLINE/sub:BUDGET_OFFLINE_CONF
+    aux/mode_budget_offline.F90   module:MODE_BUDGET_OFFLINE/sub:BUDGET_OFFLINE_GET_SIZE
+    aux/mode_budget_offline.F90   module:MODE_BUDGET_OFFLINE/sub:BUDGET_OFFLINE_GET_NAMES
+    aux/mode_budget_offline.F90   module:MODE_BUDGET_OFFLINE/sub:BUDGET_OFFLINE_GET
 )
 
 # Generated files:

@@ -3,6 +3,7 @@ Implementation of PHYEX physics schemes
 """
 # pylint: disable=no-member
 
+import copy
 import datetime
 import importlib.util
 import logging
@@ -35,11 +36,15 @@ class PHYEX(PhysicsBase):
         'namel': 'namelist name or file name (with a .namel extension)',
         'dx': 'mesh size along x (m), for scale aware parametrizations',
         'dy': 'mesh size along y (m), for scale aware parametrizations',
+        'budgets': 'True to add the budgets (contribution of each process, per scheme) '
+                   'to the output (as bu_<scheme>_<variable>_<process> variables)',
     }
 
     def __init__(self, dt, method, name, tag, case, grid, prognostic_variables,
-                 pyecrad=None, namel='default', dx=0., dy=0., attrs=None):
+                 pyecrad=None, namel='default', dx=0., dy=0., attrs=None, budgets=False):
         super().__init__(dt, method, name, tag, case, grid, prognostic_variables)
+        self.budgets = budgets
+        self._kbudgets = len(self.BUDGET_VARIABLES) if budgets else 0
         self._pyphyex = None
         self.pyecrad = pyecrad
         self._pyecrad = None
@@ -134,6 +139,14 @@ class PHYEX(PhysicsBase):
             self.tkemin = self.full_phyex_namel['NAM_TURBn']['XTKEMIN']
             os.remove(f'fort.{numnml}')
 
+        # Budget configuration (always set because the configuration is kept by the library
+        # from one experiment to the other)
+        active = [self.budgets] * len(self.BUDGET_VARIABLES)
+        if self.full_phyex_namel['PHYEX']['CMICRO'] != 'ICE4':
+            active[self.BUDGET_VARIABLES.index('RH')] = False
+        self._pyphyex.PYBUDGET_OFFLINE_CONF(len(active), numpy.array(active))
+        self._budget_active = [var for var, act in zip(self.BUDGET_VARIABLES, active) if act]
+
         # ECRAD SETUP
         if nml['PHYEX']['RAD'] == 'ECRAD' and self.case.radiation == 'on':
             try:
@@ -159,6 +172,44 @@ class PHYEX(PhysicsBase):
             # from the pyecrad package if they are installed with it)
             self._pyecrad = pyecrad.Ecrad(nml)
 
+    def build_init_state(self, init_state):
+        """
+        Build the initial state
+        When budgets are activated, the budget variables are only known after a call to
+        the parametrisations; a first time step is done (on a copy of the initial state) to
+        get them.
+        """
+        init_state = super().build_init_state(init_state)
+        if self.budgets:
+            self._budget_keys = None
+            probe = self.execute(copy.deepcopy(init_state), self._dt, 1)
+            self._budget_keys = sorted(k for k in probe if k.startswith('bu_'))
+            for key in self._budget_keys:
+                init_state[key] = numpy.zeros(init_state['P'].shape)
+        return init_state
+
+    def read_budgets(self, state, scheme, nijt, nkt, rhodj, nvext=0):
+        """
+        Read (and reset) the budgets stored by the PHYEX library and put them in the state
+        :param state: state dictionary to fill with the bu_<scheme>_<variable>_<process>
+                      variables (tendencies in s-1, e.g. K s-1 for TH which is a potential
+                      temperature budget, kg kg-1 s-1 for mixing ratios)
+        :param scheme: name of the scheme (used in the variable names)
+        :param nijt, nkt: dimensions used in the call to the scheme
+        :param rhodj: rhodj (dry density times volume), the budgets are divided by this field
+        :param nvext: number of extra levels added at both ends of the column for the call
+        """
+        if not self.budgets:
+            return
+        nbud = self._pyphyex.PYBUDGET_OFFLINE_GET_SIZE()
+        if nbud == 0:
+            return
+        kbudget, names = self._pyphyex.PYBUDGET_OFFLINE_GET_NAMES(nbud)
+        tend = self._pyphyex.PYBUDGET_OFFLINE_GET(nijt, nkt, nbud)  # shape (nbud, nkt, nijt)
+        for ibud in range(nbud):
+            key = f'bu_{scheme}_{self.BUDGET_VARIABLES[kbudget[ibud] - 1]}_{names[ibud].strip()}'
+            self.budget_add(state, key, tend[ibud, nvext:nkt - nvext, 0] / rhodj)
+
     def finalize(self):
         """Close PHYEX resources"""
         super().finalize()
@@ -177,10 +228,14 @@ class PhysicsArome(PHYEX):
     def step(self, state, timestep, timestep_number):
         """Advance the state by one PHYEX timestep"""
 
-        # Save initial state and control
-        state0 = {k: v.copy() for (k, v) in state.items()}
+        # Minimum value for TKE
+        before = self.budget_fields(state)
         state['tke'] = numpy.maximum(self.full_phyex_namel['NAM_TURBn']['XTKEMIN'],
                                      state['tke'])
+        self.budget_record(state, before, 'driver', 'TKEMIN', ['tke'], timestep)
+
+        # Save initial state and control
+        state0 = {k: v.copy() for (k, v) in state.items()}
 
         # Preparation: grid and other dimensions
         pressure = self.grid.get_pressure('MASS', state, self.prognostic_variables)
@@ -307,7 +362,7 @@ class PhysicsArome(PHYEX):
                 rc[:, x], rvs[:, x], rcs[:, x],
                 theta[:, x], thetas[:, x],
                 True, rr[:, x], ri[:, x],
-                ris[:, x], rs[:, x], rg[:, x], 0,
+                ris[:, x], rs[:, x], rg[:, x], self._kbudgets,
                 PRH=rh if krr == 7 else MISSING,
                 PHLC_HRC_MF=state['HLC_HRC_MF'][:, x],
                 PHLC_HCF_MF=state['HLC_HCF_MF'][:, x],
@@ -316,6 +371,7 @@ class PhysicsArome(PHYEX):
             result = [array[:, 0] for array in result]
             (_, _, _, _, _, rvs, rcs, thetas, src, state['CF'], ris, _, _, _, _,
              hlc_hrc, hlc_hcf, hli_hri, hli_hcf) = result
+            self.read_budgets(state, 'adjust', nijt, nkt, rhodj)
             theta = thetas * timestep
             temperature = theta * exner
             rv = rvs * timestep
@@ -467,10 +523,13 @@ class PhysicsArome(PHYEX):
                     (rho * cp * dzz)
                 state['dt_rad_lw'] = dt_rad_lw
                 state['dt_rad_sw'] = dt_rad_sw
+                if self.budgets:
+                    self.budget_add(state, 'bu_rad_TH_LW', dt_rad_lw / exner)
+                    self.budget_add(state, 'bu_rad_TH_SW', dt_rad_sw / exner)
                 if 'T' in self.prognostic_variables:
                     dtemperature += dt_rad_lw + dt_rad_sw
                 else:
-                    thetas += (dt_rad_lw + dt_rad_sw) * exner
+                    thetas += (dt_rad_lw + dt_rad_sw) / exner
             else:
                 raise Phyex1DError('Wrong RAD scheme choice')
 
@@ -647,8 +706,9 @@ class PhysicsArome(PHYEX):
                 sv[:, :, x], pthl_up[:, x], prt_up[:, x], prv_up[:, x], prc_up[:, x],
                 pri_up[:, x], pu_up[:, x], pv_up[:, x], ptke_up[:, x], pthv_up[:, x],
                 pw_up[:, x], pfrac_up[:, x], pemf[:, x], ptaufunc[:, x],
-                self.dx, self.dy, PRSVS=svs[:, :, x], KBUDGETS=0)
+                self.dx, self.dy, PRSVS=svs[:, :, x], KBUDGETS=self._kbudgets)
             result = [array[..., 0] for array in result]
+            self.read_budgets(state, 'shallow', nijt, nkt, rhodj)
             (du_mf, dv_mf, dtke_mf, dthl_mf, drt_mf, dsv_mf, sigs_mf,
              state['rc_MF'], state['ri_MF'], state['CF_MF'], state['HLC_HRC_MF'],
              state['HLC_HCF_MF'], state['HLI_HRI_MF'], state['HLI_HCF_MF'],
@@ -768,6 +828,7 @@ class PhysicsArome(PHYEX):
                 'PTR', 'PDISS', 'PIBM_XMUT', 'PCURRENT_TKE_DISS'])
 
             result = [x(array, reverse=True) for array in result]
+            self.read_budgets(state, 'turb', nijt, nkt + 2 * nvext_turb, rhodj, nvext_turb)
             (_, _, _, _, us, vs, ws, thetas, prs, svs, tkes, sigs_turb, _,
              _, _, _, _, _, _, _, _, dthetal_turb, drt_turb, _) = result
 
@@ -841,13 +902,14 @@ class PhysicsArome(PHYEX):
                 dummy[:, x], dummy[:, x], dummy[:, x], dummy[:, x],
                 hlc_hrc[:, x], hlc_hcf[:, x], hli_hri[:, x], hli_hcf[:, x],
                 theta[:, x], prm, thetas[:, x], prs, state['sigs'][:, x],
-                0, MISSING, MISSING, MISSING, MISSING, MISSING, MISSING,
+                self._kbudgets, MISSING, MISSING, MISSING, MISSING, MISSING, MISSING,
                 MISSING, MISSING, MISSING, MISSING, MISSING, MISSING, MISSING, MISSING,
                 MISSING, MISSING, MISSING, MISSING, MISSING,
                 MISSING, MISSING)
 
             (state['ni'], hlc_hrc, hlc_hcf, hli_hri, hli_hcf,
              thetas, prs, _, _, _, _, _, _, _, _, _, ) = result
+            self.read_budgets(state, 'micro', nijt, nkt, rhodj)
             state['ni'] = state['ni'][:, 0]
             hlc_hrc = hlc_hrc[:, 0]
             hlc_hcf = hlc_hcf[:, 0]
@@ -916,7 +978,7 @@ class PhysicsAromeTQ(PhysicsArome):
     """
 
     def __init__(self, dt, method, name, tag, case, grid, pyecrad=None,
-                 namel='default', dx=0., dy=0., attrs=None):
+                 namel='default', dx=0., dy=0., attrs=None, budgets=False):
         """
         :param dt: timestep (s)
         :param method: 'step-by-step' or 'one-step'
@@ -928,10 +990,11 @@ class PhysicsAromeTQ(PhysicsArome):
         :param namel: namelist to use: as a file name or a dictionnary
         :param dx, dy: mesh size
         :param attrs: dictionnary holding caes attributes to override
+        :param budgets: True to add the budgets to the output
         """
         super().__init__(dt, method, name, tag, case, grid,
                          ['T', 'qv', 'qc', 'qi', 'qr', 'qs', 'qg', 'qh', 'u', 'v', 'w', 'tke'],
-                         pyecrad, namel, dx, dy, attrs)
+                         pyecrad, namel, dx, dy, attrs, budgets)
 
 
 class PhysicsAromeThetaR(PhysicsArome):
@@ -940,7 +1003,7 @@ class PhysicsAromeThetaR(PhysicsArome):
     """
 
     def __init__(self, dt, method, name, tag, case, grid, pyecrad=None,
-                 namel='default', dx=0., dy=0., attrs=None):
+                 namel='default', dx=0., dy=0., attrs=None, budgets=False):
         """
         :param dt: timestep (s)
         :param method: 'step-by-step' or 'one-step'
@@ -952,10 +1015,11 @@ class PhysicsAromeThetaR(PhysicsArome):
         :param namel: namelist to use: as a file name or a dictionnary
         :param dx, dy: mesh size
         :param attrs: dictionnary holding caes attributes to override
+        :param budgets: True to add the budgets to the output
         """
         super().__init__(dt, method, name, tag, case, grid,
                          ['Theta', 'rv', 'rc', 'ri', 'rr', 'rs', 'rg', 'rh', 'u', 'v', 'w', 'tke'],
-                         pyecrad, namel, dx, dy, attrs)
+                         pyecrad, namel, dx, dy, attrs, budgets)
 
 
 class PhysicsForcingTQ(PHYEX):

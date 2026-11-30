@@ -31,6 +31,25 @@ DEFAULT_COMP_NAME = 'phyex1dcomp'
 # Arguments of the physics classes that are set by ExperimentRunner
 RUNNER_ARGUMENTS = ('dt', 'method', 'name', 'tag', 'case', 'grid', 'attrs')
 
+# Units of the budgets (bu_<scheme>_<variable>_<process> variables), by variable
+BUDGET_UNITS = {'U': 'm s-2', 'V': 'm s-2', 'W': 'm s-2', 'TH': 'K s-1', 'TKE': 'm2 s-3'}
+
+
+def var_legend(var, mfactor):
+    """
+    String used in the plot legends for a variable (replaces the PPPYComp method to
+    deal with the budget variables)
+    :param var: name of the variable
+    :param mfactor: multiplying factor applied to data
+    """
+    if var.startswith('bu_') and var.count('_') >= 3:
+        _, scheme, variable, process = var.split('_', 3)
+        unit = BUDGET_UNITS.get(variable, 'kg kg-1 s-1')
+        if mfactor != 1.:
+            unit = str(1. / mfactor) + ' ' + unit
+        return f'{process} {variable} budget of {scheme} ({unit})'
+    return PPPYComp._var_legend(var, mfactor)  # pylint: disable=protected-access
+
 
 def string2filename(string):
     """
@@ -56,6 +75,8 @@ class ExperimentRunner(PPPYComp):
     """
     Deals with the execution of the 1D model
     """
+    _var_legend = staticmethod(var_legend)
+
     def __init__(self, inputfile_or_case, experiments, output_dir, comp_name=DEFAULT_COMP_NAME):
         """
         :param inputfile_or_case: path to a netCDF driver file or a Case instance
@@ -144,6 +165,8 @@ class ExistingResults(PPPYComp):
     Comparison built from the existing result files (for plotting): neither the case nor
     the description of the experiments are needed
     """
+    _var_legend = staticmethod(var_legend)
+
     def __init__(self, output_dir='.', comp_name=DEFAULT_COMP_NAME, experiments=None):
         """
         :param output_dir: output directory

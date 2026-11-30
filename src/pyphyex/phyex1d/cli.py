@@ -117,15 +117,21 @@ experiments having results are plotted, unless some are selected with --exp (the
 given by phyex1d-exp_list).
 
 Each --plot option is followed by the plot file name, then by options (key=value) and by
-the list of variables to plot. Options:
+the list of variables to plot. By default, the time evolution is plotted; with the times
+option, profiles are plotted at the given output times. Options:
 - y_var: variable used for the y-axis (e.g. y_var=P)
-- title, xlabel, ylabel, legend, only_param_tag: strings
+- title, xlabel, ylabel, legend: strings
+- only_param_tag: comma-separated list of experiment names
 - mfactor, linewidth: floats
-- enable_contourf, switch_cls, colorbar, clabel: True or False
+- enable_contourf, switch_cls, colorbar, clabel: True or False (time evolution only)
+- times: comma-separated list of output times in seconds (profiles)
+- color_by, style_by: var, scheme or time, dimension distinguished by the color or by the
+  line style (profiles only)
 - ymin, ymax: limits of the y-axis
 - vmin, vmax: limits of the plotted values
-Example:
+Examples:
     phyex1d-exp_plot -o out --exp simple --plot rc.png y_var=P rc
+    phyex1d-exp_plot -o out --plot rc_prof.png y_var=P times=3600,7200 rc
 """
 
 
@@ -207,7 +213,7 @@ def runner_from_args(args):
 
 def plot(ph1d, plot_args):
     """
-    Plots the evolution of variables
+    Plots the evolution of variables, or their profiles at given times
     :param ph1d: ExperimentRunner instance
     :param plot_args: arguments of a --plot option (file name, options and variables)
     """
@@ -217,13 +223,20 @@ def plot(ph1d, plot_args):
     options = {}
     ylim = [None, None]  # min max for y-axis
     vlim = [None, None]  # min and max value
+    times = None  # output times for profiles
     for arg in plot_args[1:]:
         if '=' in arg:
             key, value = arg.split('=', 1)
-            if key in ('y_var', 'only_param_tag', 'title', 'xlabel', 'ylabel',
-                       'legend'):
+            if key in ('y_var', 'title', 'xlabel', 'ylabel', 'legend',
+                       'color_by', 'style_by'):
                 # Strings
                 options[key] = value
+            elif key == 'only_param_tag':
+                # List of strings
+                options[key] = value.split(',')
+            elif key == 'times':
+                # List of floats
+                times = [float(time) for time in value.split(',')]
             elif key in ('mfactor', 'linewidth'):
                 # Floats
                 options[key] = float(value)
@@ -244,6 +257,21 @@ def plot(ph1d, plot_args):
                 raise Phyex1DError(f"This plot option does not exist: {key}")
         else:
             var_names.append(arg)
+    if times is None:
+        for key in ('color_by', 'style_by'):
+            if key in options:
+                raise Phyex1DError(f"The {key} plot option is only valid for profiles (times option)")
+    else:
+        for key in ('enable_contourf', 'switch_cls', 'colorbar', 'clabel'):
+            if key in options:
+                raise Phyex1DError(f"The {key} plot option is not valid for profiles (times option)")
+        ph1d.plot_profile(ax, var_names, times, xlim=vlim, **options)
+        if options.get('y_var', 'X') == 'P':
+            ax.invert_yaxis()
+        ax.set_ylim(ylim)
+        fig.savefig(filename)
+        plt.close(fig)
+        return
     kwargs_contourf = {}
     if vlim[0] is not None:
         kwargs_contourf['vmin'] = vlim[0]

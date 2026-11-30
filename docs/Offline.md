@@ -197,3 +197,16 @@ ax[1].set_xlabel('Total water mixing ratio (kg/kg)')
 
 plt.show()
 ```
+
+Budgets can be obtained through the TBUDGETDATA\_OFFLINE implementation of the budget data structure
+(MODE\_BUDGET\_OFFLINE module), which accumulates the contribution of each process until it is read:
+
+- PYBUDGET\_OFFLINE\_CONF(KBUDGETS, OBUDGET) activates the budgets (OBUDGET(i) for the budget variable
+  number i, in the order of the NBUDGET\_\* indexes of MODD\_BUDGET: U, V, W, TH, TKE, RV, RC, RR, RI, RS,
+  RG, RH); the KBUDGETS argument of the parametrisations must then be set to 12;
+- after the call to a parametrisation, PYBUDGET\_OFFLINE\_GET\_SIZE() returns the number of
+  (variable, process) entries, PYBUDGET\_OFFLINE\_GET\_NAMES(N) returns the variable number and the
+  process name of each entry, and PYBUDGET\_OFFLINE\_GET(NIT, NKT, N) returns the contributions
+  (dimensions N, NKT, NIT, multiplied by PRHODJ like the PHYEX budgets) and resets the budgets.
+
+The 1D model uses them (see its budgets option).

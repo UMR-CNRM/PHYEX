@@ -75,6 +75,8 @@ def pybinding(fortran_in, scope, fortran_out, python_out, libso,
     copyList = [] #Instructions to copy public var to local var
                   # to be used to call the original subroutine
     extra = [] #additional variables to read in module
+    copyBackList = [] #Instructions to copy local var to public var
+                      # after the call to the original subroutine
     flush = [] #list of unit to flush
     docstringIN = ["Input arguments:"]
     docstringOUT = ["Output arguments:"]
@@ -192,7 +194,7 @@ def pybinding(fortran_in, scope, fortran_out, python_out, libso,
         elif var['n'] == 'KSPLITR':
             moduleList.append('USE MODD_CLOUDPAR_n, ONLY: KSPLITR => NSPLITR')
             argList2.append('KSPLITR')
-        elif vartype.startswith('CHARACTER(LEN=') and vartype[14].split(')')[0] != '1':
+        elif vartype.startswith('CHARACTER(LEN=') and vartype[14:].split(')')[0] != '1':
             charlen = int(vartype[14:].split(')')[0])
             #We must use a one-character length arrays,
             #we add a dimension to replace the string length
@@ -217,28 +219,34 @@ def pybinding(fortran_in, scope, fortran_out, python_out, libso,
             localvar['arg'] = False
             declList.append(pftin.varSpec2stmt(localvar))
             argList2.append(localvar['n'])
-            #And we need to copy the received characters into the local var
+            #And we need to copy the received characters into the local var (IN and INOUT)
+            #and, after the call, the local var into the characters to return (OUT and INOUT)
             if len(var['as']) == 0:
                 declList.append(f"INTEGER :: ILOOPVAR_{var['n']}")
-                copyList.append(('DO ILOOPVAR_{name}=1, {len}\n' + \
-                                 '  SLOCAL_{name}(ILOOPVAR_{name}:ILOOPVAR_{name})=' + \
-                                      '{name}(ILOOPVAR_{name})\n' + \
-                                 'ENDDO').format(name=var['n'], len=str(charlen)))
+                arrayElem = '{name}(ILOOPVAR_{name})'.format(name=var['n'])
+                strElem = 'SLOCAL_{name}(ILOOPVAR_{name}:ILOOPVAR_{name})'.format(name=var['n'])
+                loopBegin = 'DO ILOOPVAR_{name}=1, {len}\n'.format(name=var['n'], len=str(charlen))
+                loopEnd = 'ENDDO'
             else:
                 loopVars = [f"ILOOPVAR_{var['n']}_{i}" for i in range(len(var['as']) + 1)]
                 declList.append('INTEGER :: ' + ', '.join(loopVars))
-                copystring = ''
+                loopBegin = ''
                 for d in range(len(var['as'])):
-                    copystring += ("DO ILOOPVAR_{varname}_{i}=LBOUND(SLOCAL_{varname}, {i}), " + \
-                                                             "UBOUND(SLOCAL_{varname}, {i})\n"
-                                  ).format(varname=var['n'], i=str(d + 1))
-                copystring += ('DO ILOOPVAR_{name}_0=1, {len}\n' + \
-                               '  SLOCAL_{name}({loopv})(ILOOPVAR_{name}_0:ILOOPVAR_{name}_0)=' + \
-                                    '{name}(ILOOPVAR_{name}_0, {loopv})\n' + \
-                               'ENDDO\n').format(name=var['n'], loopv=', '.join(loopVars[1:]),
-                                                 len=str(charlen))
-                copystring += 'ENDDO\n' * (len(loopVars) - 1)
-                copyList.append(copystring)
+                    loopBegin += ("DO ILOOPVAR_{varname}_{i}=LBOUND(SLOCAL_{varname}, {i}), " + \
+                                                          "UBOUND(SLOCAL_{varname}, {i})\n"
+                                 ).format(varname=var['n'], i=str(d + 1))
+                loopBegin += 'DO ILOOPVAR_{name}_0=1, {len}\n'.format(name=var['n'], len=str(charlen))
+                arrayElem = '{name}(ILOOPVAR_{name}_0, {loopv})'.format(
+                            name=var['n'], loopv=', '.join(loopVars[1:]))
+                strElem = 'SLOCAL_{name}({loopv})(ILOOPVAR_{name}_0:ILOOPVAR_{name}_0)'.format(
+                          name=var['n'], loopv=', '.join(loopVars[1:]))
+                loopEnd = 'ENDDO\n' * len(loopVars)
+            if replvar['i'] in ('IN', 'INOUT'):
+                copyList.append(loopBegin + f'  {strElem}={arrayElem}\n' + loopEnd)
+            if replvar['i'] in ('OUT', 'INOUT'):
+                if replvar['opt']:
+                    raise NotImplementedError('Optional character strings in OUT/INOUT')
+                copyBackList.append(loopBegin + f'  {arrayElem}={strElem}\n' + loopEnd)
         else:
             if var['n'] == 'KLUOUT' and name == "INI_PHYEX":
                 flush.append('KLUOUT')
@@ -325,6 +333,8 @@ def pybinding(fortran_in, scope, fortran_out, python_out, libso,
         f.write('\n'.join(declList) + '\n')
         f.write('\n'.join(copyList) + '\n')
         f.write(f"CALL {name}(" + ', &\n  '.join(argList2) + ")\n")
+        if len(copyBackList) > 0:
+            f.write('\n'.join(copyBackList) + '\n')
         for unit in flush:
             f.write(f"FLUSH({unit})\n")
         f.write(f'END {kind} PY{name}')
@@ -386,6 +396,25 @@ def pybinding(fortran_in, scope, fortran_out, python_out, libso,
         f.write(f"def HPY{name}():\n")
         f.write(f"    return ([], [(numpy.int32, None, OUT)] * {len(argList1 + extra)}, None)\n")
         f.write('\n')
+        # Character strings in OUT/INOUT are returned as 1-char arrays: they must be
+        # converted by the array2string decorator, which needs their position among
+        # the returned values
+        strOutPos = []
+        iout = 0
+        optOutBefore = False
+        for _, vartype, opt, intent, _ in argList1:
+            if intent in ('OUT', 'INOUT'):
+                if vartype.startswith('CHARACTER'):
+                    if optOutBefore:
+                        # position would depend on missingOUT
+                        raise NotImplementedError('Character strings in OUT/INOUT after ' + \
+                                                  'an optional OUT/INOUT argument')
+                    strOutPos.append(iout)
+                if opt:
+                    optOutBefore = True
+                iout += 1
+        if len(strOutPos) > 0:
+            f.write(f"@array2string({strOutPos})\n")
         f.write("@ctypesFF(prefix='', suffix='', castInput=True, " + \
                 f"indexing='{'F' if   Findexing else 'C'}')\n")
         argList = []
@@ -417,7 +446,11 @@ def pybinding(fortran_in, scope, fortran_out, python_out, libso,
         f.write( "    " + "\n    ".join(docstringOUT) + "\n")
         f.write( '    """\n')
         f.write( "    missingOUT = [] if missingOUT is None else missingOUT\n")
-        f.write(f"    kinds = HPY{name}()\n")
+        if len(argList1 + extra) == 1:
+            # With only one value, ctypesForFortran does not return a tuple
+            f.write(f"    kinds = (HPY{name}(), )\n")
+        else:
+            f.write(f"    kinds = HPY{name}()\n")
         if len(extra) > 0:
             f.write(f"    {', '.join(['_' + e for e in extra])}, = kinds[{len(argList1)}:]\n")
         inlist = []
@@ -433,10 +466,6 @@ def pybinding(fortran_in, scope, fortran_out, python_out, libso,
                 npkind = {0: 'str'}
             else:
                 raise NotImplementedError('Argument type not yet implemented: ' + vartype)
-            if vartype.startswith('CHARACTER') and intent in ('OUT', 'INOUT'):
-                # In this case, the array2string decorator must me added with
-                # the indexes of output strings
-                raise NotImplementedError('Character strings in OUT/INOUT')
             if intent in ('IN', 'INOUT'):
                 if vartype.startswith('CHARACTER'):
                     inlist.append(f'string2array({varname}, {dim[0][1]}), #{varname}')

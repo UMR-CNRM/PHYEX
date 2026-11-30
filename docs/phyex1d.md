@@ -53,7 +53,8 @@ phyex1d-exp_run ARMCU/REF -o out --name armcu --exp dt=60 name=phyex \
 phyex1d-exp_list -o out --name armcu
 phyex1d-exp_plot -o out --name armcu --exp phyex --plot rc.png y_var=P rc
 ```
-And a rc plot is available in the rc.png file.
+And a rc plot (time evolution) is available in the rc.png file. With the times option, profiles are
+plotted at the given output times (in seconds), e.g. --plot rc_prof.png y\_var=P times=3600,7200 rc.
 
 Each --exp option describes an experiment with key=value strings: dt (timestep), name, grid, class (physics
 class: PhysicsAromeTQ, PhysicsAromeThetaR, SimplePhysicsTQ or SimplePhysicsThetaR) and the options of the
@@ -63,6 +64,23 @@ physics...). The list of the keys, with their default values, is given by phyex1
 The results are stored in OUTPUT\_DIR/\<comparison name\>/\<experiment name\>.hdf5 (OUTPUT\_DIR is given by
 the -o option and the comparison name by the --name option). An experiment is not run again if its result
 file exists (use --force).
+
+With the budgets=True option of the PhysicsArome\* classes (e.g. --exp class=PhysicsAromeThetaR budgets=True),
+the contribution of each process is added to the output, as bu\_\<scheme\>\_\<variable\>\_\<process\>
+variables. They are tendencies (s-1 units) of the time step ending at the output time, for the variables U, V,
+W, TH (potential temperature, even with the T and q prognostic variables), TKE, RV, RC... (mixing ratios, even
+with the specific contents as prognostic variables). The schemes are:
+
+- adjust, shallow, turb and micro: budgets computed by PHYEX (with the PHYEX names of the processes);
+- rad: radiation computed by ecRad (LW and SW processes);
+- forc: large-scale forcings (ADV for advection, RAD for prescribed radiation, SUBS for the vertical
+  advection by the prescribed vertical velocity, GEO for the geostrophic wind);
+- driver: operations done by the 1D model (TKEMIN for the minimum value of TKE, NEGA for the removal of the
+  negative values after the vertical advection);
+- all: TOT is the total tendency (difference between the end and the beginning of the time step) and RES
+  is the residual (total tendency minus the sum of all the other budgets).
+
+The list of the processes is obtained by computing a first time step on a copy of the initial state.
 
 Grids (.grid files) and namelists (.namel files) are searched in ${PHYEXCONF}/phyex1d/grids and
 ${PHYEXCONF}/phyex1d/namelists, then in the package. The description of the .grid file format is given by

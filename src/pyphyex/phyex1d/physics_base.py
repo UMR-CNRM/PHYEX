@@ -26,6 +26,13 @@ class PhysicsBase(PPPY):
     # those set by ExperimentRunner), used in the help message of phyex1d-exp_run
     OPTIONS_HELP = {}
 
+    # Budget variables, in the order of the NBUDGET_* indexes of MODD_BUDGET (PHYEX),
+    # and corresponding state variables
+    BUDGET_VARIABLES = ('U', 'V', 'W', 'TH', 'TKE', 'RV', 'RC', 'RR', 'RI', 'RS', 'RG', 'RH')
+    BUDGET_STATE_NAMES = {'U': 'u', 'V': 'v', 'W': 'w', 'TH': 'Theta', 'TKE': 'tke',
+                          'RV': 'rv', 'RC': 'rc', 'RR': 'rr', 'RI': 'ri', 'RS': 'rs',
+                          'RG': 'rg', 'RH': 'rh'}
+
     def __init__(self, dt, method, name, tag, case, grid, prognostic_variables):
         # The keyword arguments are stored as attributes of the result files
         super().__init__(dt, method, name, tag, inputfile=case.description,
@@ -36,6 +43,67 @@ class PhysicsBase(PPPY):
         self.prognostic_variables = prognostic_variables
         self.cst = Cst()
         self.tkemin = 1e-6  # minimum TKE (overridden by the PHYEX namelist value)
+        # Budgets: bu_<scheme>_<variable>_<process> variables of the state, tendencies of
+        # the potential temperature (TH), mixing ratios (RV...), wind (U, V, W) and TKE
+        self.budgets = False  # budgets activation
+        self._budget_keys = None  # list of the budget variables (known after a first step)
+        self._budget_active = list(self.BUDGET_VARIABLES)  # budget variables computed
+
+    # Budgets
+
+    def budget_add(self, state, key, value):
+        """
+        Add a contribution to a budget variable of the state
+        :param state: state dictionary
+        :param key: name of the budget variable (bu_<scheme>_<variable>_<process>)
+        :param value: contribution (tendency)
+        """
+        if self._budget_keys is not None and key not in self._budget_keys:
+            logging.warning('Budget %s was not found during the first step, it is ignored', key)
+        else:
+            state[key] = state.get(key, 0.) + value
+
+    def budget_fields(self, state):
+        """
+        Values of the budget variables
+        :param state: state dictionary
+        :return: None if budgets are not activated, a dictionary {budget variable: field} otherwise
+        """
+        if not self.budgets:
+            return None
+        tmp = dict(state)
+        self.add_conversions(tmp)
+        return {var: numpy.array(tmp[self.BUDGET_STATE_NAMES[var]], copy=True)
+                for var in self._budget_active}
+
+    def budget_record(self, state, before, scheme, process, variables, timestep):
+        """
+        Record the contribution of an operation done on the state
+        :param state: state dictionary, after the operation
+        :param before: output of budget_fields called before the operation
+        :param scheme: name of the scheme (forc for forcings, driver for operations done by the
+                       driver...)
+        :param process: name of the process
+        :param variables: list of the state variables modified by the operation
+        :param timestep: timestep (s)
+        """
+        if before is None:
+            return
+        after = self.budget_fields(state)
+        budget_vars = set()
+        for var in variables:
+            if var in ('T', 'Theta'):
+                budget_vars.add('TH')
+            elif var.startswith('q') and var != 'qt':
+                # A specific content modifies all the mixing ratios
+                budget_vars.update(['RV', 'RC', 'RR', 'RI', 'RS', 'RG', 'RH'])
+            else:
+                budget_vars.update([bvar for bvar, name in self.BUDGET_STATE_NAMES.items()
+                                    if name == var])
+        for var in self._budget_active:
+            if var in budget_vars:
+                self.budget_add(state, f'bu_{scheme}_{var}_{process}',
+                                (after[var] - before[var]) / timestep)
 
     def setup(self, init_state, duration):
         """Set up the scheme. Override in subclasses."""
@@ -61,10 +129,29 @@ class PhysicsBase(PPPY):
         dict
             State after time integration
         """
+        if self.budgets:
+            # Budgets of the previous step are reset
+            for key in [key for key in previous_state if key.startswith('bu_')]:
+                del previous_state[key]
+            begin = self.budget_fields(previous_state)
         new_state = self.step(previous_state, timestep, timestep_number)
         new_state = self.forcing(new_state, timestep, timestep_number)
         self.add_vertical_coordinate(new_state)
         self.add_conversions(new_state)
+        if self.budgets:
+            # Total tendency over the step, and part not explained by the budgets
+            end = self.budget_fields(new_state)
+            for var in self._budget_active:
+                total = (end[var] - begin[var]) / timestep
+                explained = sum(value for key, value in new_state.items()
+                                if key.startswith('bu_') and key.split('_')[2] == var)
+                self.budget_add(new_state, f'bu_all_{var}_TOT', total)
+                self.budget_add(new_state, f'bu_all_{var}_RES', total - explained)
+            if self._budget_keys is not None:
+                # Budgets not computed during this step
+                for key in self._budget_keys:
+                    if key not in new_state:
+                        new_state[key] = numpy.zeros(new_state['P'].shape)
         return new_state
 
     def step(self, state, timestep, timestep_number):
@@ -225,79 +312,71 @@ class PhysicsBase(PPPY):
 
         with self.case:
 
+            def profile(name):
+                """Forcing profile at the current time"""
+                interp = self.case.get_interpolator(name, self.grid)
+                return interp(numpy.column_stack(([time] * len(output_coord), output_coord)))
+
             # Temperature advection and nudging, radiative tendency
-            if 'Theta' in self.prognostic_variables:
-                if self.case.adv_theta == 1:
-                    interp = self.case.get_interpolator('tntheta_adv', self.grid)
-                    state['Theta'] += interp(numpy.column_stack(([time] * len(output_coord),
-                                                                 output_coord))) * timestep
-                if self.case.nudging_theta == 1:
-                    raise NotImplementedError('Nudging theta')
+            if 'Theta' in self.prognostic_variables or 'T' in self.prognostic_variables:
+                var = 'Theta' if 'Theta' in self.prognostic_variables else 'T'
+                suffix = 'theta' if var == 'Theta' else 'ta'
+                if getattr(self.case, 'adv_' + suffix) == 1:
+                    before = self.budget_fields(state)
+                    state[var] += profile(f'tn{suffix}_adv') * timestep
+                    self.budget_record(state, before, 'forc', 'ADV', [var], timestep)
+                if getattr(self.case, 'nudging_' + suffix) == 1:
+                    raise NotImplementedError('Nudging ' + suffix)
                 if self.case.radiation == 'tend':
-                    interp = self.case.get_interpolator('tntheta_rad', self.grid)
-                    state['Theta'] += interp(numpy.column_stack(([time] * len(output_coord),
-                                                                 output_coord))) * timestep
-            elif 'T' in self.prognostic_variables:
-                if self.case.adv_ta == 1:
-                    interp = self.case.get_interpolator('tnta_adv', self.grid)
-                    state['T'] += interp(numpy.column_stack(([time] * len(output_coord),
-                                                             output_coord))) * timestep
-                if self.case.nudging_ta == 1:
-                    raise NotImplementedError('Nudging ta')
-                if self.case.radiation == 'tend':
-                    interp = self.case.get_interpolator('tnta_rad', self.grid)
-                    state['T'] += interp(numpy.column_stack(([time] * len(output_coord),
-                                                             output_coord))) * timestep
+                    before = self.budget_fields(state)
+                    state[var] += profile(f'tn{suffix}_rad') * timestep
+                    self.budget_record(state, before, 'forc', 'RAD', [var], timestep)
 
             # Hydrometeors advection and nudging
-            if 'rv' in self.prognostic_variables:
-                if self.case.adv_rv == 1:
-                    interp = self.case.get_interpolator('tnrv_adv', self.grid)
-                    state['rv'] += interp(numpy.column_stack(([time] * len(output_coord),
-                                                              output_coord))) * timestep
-                if self.case.nudging_rv == 1:
-                    raise NotImplementedError('Nudging rv')
-            elif 'qv' in self.prognostic_variables:
-                if self.case.adv_qv == 1:
-                    interp = self.case.get_interpolator('tnqv_adv', self.grid)
-                    state['qv'] += interp(numpy.column_stack(([time] * len(output_coord),
-                                                              output_coord))) * timestep
-                if self.case.nudging_qv == 1:
-                    raise NotImplementedError('Nudging qv')
+            if 'rv' in self.prognostic_variables or 'qv' in self.prognostic_variables:
+                var = 'rv' if 'rv' in self.prognostic_variables else 'qv'
+                if getattr(self.case, 'adv_' + var) == 1:
+                    before = self.budget_fields(state)
+                    state[var] += profile(f'tn{var}_adv') * timestep
+                    self.budget_record(state, before, 'forc', 'ADV', [var], timestep)
+                if getattr(self.case, 'nudging_' + var) == 1:
+                    raise NotImplementedError('Nudging ' + var)
 
             # Wind advection and nudging
-            if self.case.adv_ua == 1:
-                interp = self.case.get_interpolator('tnua_adv', self.grid)
-                state['u'] += interp(numpy.column_stack(([time] * len(output_coord),
-                                                         output_coord))) * timestep
-            if self.case.adv_va == 1:
-                interp = self.case.get_interpolator('tnva_adv', self.grid)
-                state['v'] += interp(numpy.column_stack(([time] * len(output_coord),
-                                                         output_coord))) * timestep
-            if self.case.nudging_ua == 1:
-                raise NotImplementedError('Nudging u')
-            if self.case.nudging_va == 1:
-                raise NotImplementedError('Nudging v')
+            for var, suffix in (('u', 'ua'), ('v', 'va')):
+                if getattr(self.case, 'adv_' + suffix) == 1:
+                    before = self.budget_fields(state)
+                    state[var] += profile(f'tn{suffix}_adv') * timestep
+                    self.budget_record(state, before, 'forc', 'ADV', [var], timestep)
+                if getattr(self.case, 'nudging_' + suffix) == 1:
+                    raise NotImplementedError('Nudging ' + var)
+
+            # Vertical advection (subsidence)
             if self.case.forc_wa == 1:
-                interp = self.case.get_interpolator('wa', self.grid)
-                w = interp(numpy.column_stack(([time] * len(output_coord),
-                                               output_coord)))
+                w = profile('wa')
                 z_mass = self.grid.get_altitude('MASS', state, self.prognostic_variables)
-                for var in [var for var in self.prognostic_variables if var != 'w']:
+                variables = [var for var in self.prognostic_variables if var != 'w']
+                before = self.budget_fields(state)
+                for var in variables:
                     grad = numpy.gradient(state[var], z_mass)
                     state[var] += - grad * w * timestep
-                    if var in ('qv', 'qc', 'qr', 'qi', 'qs', 'qg', 'qh',
-                               'rv', 'rc', 'rr', 'ri', 'rs', 'rg', 'rh',
-                               'tke'):
-                        state[var] = numpy.maximum(state[var], 0.)
+                self.budget_record(state, before, 'forc', 'SUBS', variables, timestep)
+                # Negative values (done by the driver)
+                variables = [var for var in variables
+                             if var in ('qv', 'qc', 'qr', 'qi', 'qs', 'qg', 'qh',
+                                        'rv', 'rc', 'rr', 'ri', 'rs', 'rg', 'rh', 'tke')]
+                before = self.budget_fields(state)
+                for var in variables:
+                    state[var] = numpy.maximum(state[var], 0.)
+                self.budget_record(state, before, 'driver', 'NEGA', variables, timestep)
+
+            # Geostrophic wind (Coriolis force)
             if self.case.forc_geo == 1:
-                interp_ug = self.case.get_interpolator('ug', self.grid)
-                interp_vg = self.case.get_interpolator('vg', self.grid)
+                before = self.budget_fields(state)
                 f = 2. * self.cst.omega * numpy.sin(numpy.radians(state['lat']))
-                state['u'] += +f * (state['v'] - interp_vg(
-                    numpy.column_stack(([time] * len(output_coord), output_coord)))) * timestep
-                state['v'] += -f * (state['u'] - interp_ug(
-                    numpy.column_stack(([time] * len(output_coord), output_coord)))) * timestep
+                state['u'] += +f * (state['v'] - profile('vg')) * timestep
+                state['v'] += -f * (state['u'] - profile('ug')) * timestep
+                self.budget_record(state, before, 'forc', 'GEO', ['u', 'v'], timestep)
 
             # Surface
             for surf_var in ('Ts', 'Tskin', 'Ps'):
