@@ -533,6 +533,7 @@ class PhysicsArome(PHYEX):
         ##################################################################
         ##################################################################
         klevgrd = 0 if self.grid.ascending else -1
+        zgrd = z_mass[klevgrd] - state.get('Zs', 0.)  # height of the first level above the surface
         # Fluxes that must be computed by the surface scheme (the others are prescribed by the
         # case or computed by the driver)
         need_heat = self.case.surface_forcing_temp in ('none', 'ts')
@@ -599,7 +600,7 @@ class PhysicsArome(PHYEX):
             wave_peak_period = 0.
             result = wasp.WASP_FLUX(
                 state['T'][klevgrd], qv_grd, exner[klevgrd], rho[klevgrd], windgrd,
-                z_mass[klevgrd], z_mass[klevgrd],
+                zgrd, zgrd,
                 state[wasp_temperature],
                 exner_surf, state['Ps'], precip, wave_height, wave_peak_period)
             sshf_scheme, swf_scheme, ustar = result
@@ -642,7 +643,7 @@ class PhysicsArome(PHYEX):
             sfv = sfv_scheme
         elif self.case.surface_forcing_wind == 'z0':
             ustar = numpy.sqrt(state['u'][klevgrd]**2 + state['v'][klevgrd]**2) * \
-                self.cst.Karman / numpy.log(z_mass[klevgrd] / state['z0'])
+                self.cst.Karman / numpy.log(zgrd / state['z0'])
             sfu, sfv = ustar2fluxes(ustar, state['u'][klevgrd], state['v'][klevgrd])
         elif self.case.surface_forcing_wind == 'ustar':
             sfu, sfv = ustar2fluxes(state['ustar'], state['u'][klevgrd], state['v'][klevgrd])
