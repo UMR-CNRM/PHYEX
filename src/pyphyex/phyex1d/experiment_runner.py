@@ -2,6 +2,7 @@
 ExperimentRunner is the main object of the phyex1d package; it deals with the execution
 """
 
+import copy
 import glob
 import inspect
 import os
@@ -118,9 +119,15 @@ class ExperimentRunner(PPPYComp):
             kw['method'] = 'step-by-step'
             kw['name'] = kw.get('name', 'Experiment')
             kw['tag'] = string2filename(kw['name'])
-            kw['case'] = case
-            kw['grid'] = Grid(kw.get('grid', 'L90arome'))
             kw['attrs'] = kw.get('attrs', {})
+            if kw['attrs']:
+                # Case attributes overridden for this experiment only
+                kw['case'] = copy.copy(case)
+                for attr, value in kw['attrs'].items():
+                    setattr(kw['case'], attr, value)
+            else:
+                kw['case'] = case
+            kw['grid'] = Grid(kw.get('grid', 'L90arome'))
             schemes.append(cls(**kw))
         super().__init__(schemes=schemes,
                          output_dir=output_dir,
