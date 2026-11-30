@@ -38,7 +38,7 @@ class CheckCommitPhyex1d(CheckCommitBase):
 
     def __init__(self, archfile=None, refarchfile=None, **kwargs):
         super().__init__(**kwargs)
-        self.defaultTest = ['ARMCU/REF']
+        self.defaultTest = ['ARMCU/REF', 'FIRE/REF']
         self.TESTDIR = os.environ.get('PHYEX1DDIR', os.path.expanduser('~/PHYEX1D'))
         self.archfile = archfile or default_arch()
         self.refarchfile = refarchfile or default_arch()
@@ -73,8 +73,9 @@ class CheckCommitPhyex1d(CheckCommitBase):
         parser.description = (
             "Install the pyphyex python package of a specific commit in a virtual "
             "environment, run the phyex1d 1D model on DEPHY-SCM cases (CASE/SUBCASE, "
-            "ARMCU/REF by default, see phyex1d-cases_list) and check if results are "
-            "identical to a given version. The cases are installed automatically in "
+            "ARMCU/REF and FIRE/REF by default, see phyex1d-cases_list) and check if "
+            "results are identical to a given version. The cases are installed "
+            "automatically in "
             f"{os.path.join(PHYEXCONF, 'phyex1d', 'DEPHY-SCM')} if needed.")
         parser.add_argument('-a', dest='archfile', default=None,
                             help='architecture name to build and run the commit (the files '

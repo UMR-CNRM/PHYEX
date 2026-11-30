@@ -68,7 +68,7 @@ This command checks the 1D model (see the [phyex1d documentation](./phyex1d.md))
 as phyex-check\_testprogs: the source code is copied (or cloned) in $PHYEX1DDIR/\<name\>/PHYEX, a virtual environment
 is created next to it (-p), the pyphyex package is compiled and installed in this virtual environment
 (-c, the architecture is given with -a as for phyex-check\_testprogs), the 1D model is run on DEPHY-SCM cases
-(-r, ARMCU/REF by default, -t to give other cases; the cases are installed in ${PHYEXCONF}/phyex1d if needed)
+(-r, ARMCU/REF and FIRE/REF by default, -t to give other cases; the cases are installed in ${PHYEXCONF}/phyex1d if needed)
 and the results are compared to the reference (-C). The reference commits are given, case by case, in the
 'testing' entry of the src/phyex/phyex1d\_version.json file.
 As for phyex-check\_testprogs, the --expand and --shumantrans options apply the corresponding source code
