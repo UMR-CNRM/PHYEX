@@ -89,7 +89,7 @@ with the specific contents as prognostic variables). The schemes are:
 - adjust, shallow, turb and micro: budgets computed by PHYEX (with the PHYEX names of the processes);
 - rad: radiation computed by ecRad (LW and SW processes);
 - forc: large-scale forcings (ADV for advection, RAD for prescribed radiation, SUBS for the vertical
-  advection by the prescribed vertical velocity, GEO for the geostrophic wind);
+  advection by the prescribed vertical velocity, GEO for the geostrophic wind, NUD for nudging);
 - driver: operations done by the 1D model (TKEMIN for the minimum value of TKE, NEGA for the removal of the
   negative values after the vertical advection);
 - all: TOT is the total tendency (difference between the end and the beginning of the time step) and RES

@@ -332,6 +332,52 @@ class PhysicsBase(PPPY):
                 interp = self.case.get_interpolator(name, self.grid)
                 return interp(numpy.column_stack(([time] * len(output_coord), output_coord)))
 
+            def nudging(var, suffix):
+                """
+                Nudging of a state variable towards the <suffix>_nud profile, following the
+                DEPHY common format. The nudging_<suffix> attribute is:
+                  - 0: no nudging
+                  - a positive value: the nudging timescale (s); nudging is then applied above
+                    the zh_nudging_<suffix> height (m, above the surface) for a height-based
+                    grid, or above the pa_nudging_<suffix> pressure level (Pa) for a
+                    pressure-based grid, if defined
+                  - -1: the inverse of the nudging timescale (s-1) is given by the
+                    nudging_constant_<suffix> profile (nudging_coefficient_<suffix> in the
+                    files produced by EMS)
+                """
+                timescale = getattr(self.case, 'nudging_' + suffix, 0)
+                if timescale == 0:
+                    return
+                active = numpy.ones(state[var].shape, dtype=bool)
+                if timescale > 0:
+                    coefficient = 1. / timescale
+                    if self.grid.kind in ('H', 'hybridH'):
+                        zh_nudging = getattr(self.case, 'zh_nudging_' + suffix, None)
+                        if zh_nudging is not None:
+                            height = self.grid.get_altitude('MASS', state,
+                                                            self.prognostic_variables) - \
+                                     state.get('Zs', 0.)
+                            active &= height >= zh_nudging
+                    else:
+                        pa_nudging = getattr(self.case, 'pa_nudging_' + suffix, None)
+                        if pa_nudging is not None:
+                            active &= self.grid.get_pressure('MASS', state,
+                                                             self.prognostic_variables) <= \
+                                      pa_nudging
+                elif timescale == -1:
+                    name = 'nudging_constant_' + suffix
+                    if not self.case.contains(name) and \
+                       self.case.contains('nudging_coefficient_' + suffix):
+                        name = 'nudging_coefficient_' + suffix
+                    coefficient = profile(name)
+                else:
+                    raise Phyex1DError(f'Wrong value for nudging_{suffix}: {timescale}')
+                before = self.budget_fields(state)
+                state[var] += numpy.where(active,
+                                          coefficient * (profile(suffix + '_nud') - state[var]),
+                                          0.) * timestep
+                self.budget_record(state, before, 'forc', 'NUD', [var], timestep)
+
             # Temperature advection and nudging, radiative tendency
             if 'Theta' in self.prognostic_variables or 'T' in self.prognostic_variables:
                 var = 'Theta' if 'Theta' in self.prognostic_variables else 'T'
@@ -340,8 +386,7 @@ class PhysicsBase(PPPY):
                     before = self.budget_fields(state)
                     state[var] += profile(f'tn{suffix}_adv') * timestep
                     self.budget_record(state, before, 'forc', 'ADV', [var], timestep)
-                if getattr(self.case, 'nudging_' + suffix) == 1:
-                    raise NotImplementedError('Nudging ' + suffix)
+                nudging(var, suffix)
                 if self.case.radiation == 'tend':
                     before = self.budget_fields(state)
                     state[var] += profile(f'tn{suffix}_rad') * timestep
@@ -354,8 +399,7 @@ class PhysicsBase(PPPY):
                     before = self.budget_fields(state)
                     state[var] += profile(f'tn{var}_adv') * timestep
                     self.budget_record(state, before, 'forc', 'ADV', [var], timestep)
-                if getattr(self.case, 'nudging_' + var) == 1:
-                    raise NotImplementedError('Nudging ' + var)
+                nudging(var, var)
 
             # Wind advection and nudging
             for var, suffix in (('u', 'ua'), ('v', 'va')):
@@ -363,8 +407,7 @@ class PhysicsBase(PPPY):
                     before = self.budget_fields(state)
                     state[var] += profile(f'tn{suffix}_adv') * timestep
                     self.budget_record(state, before, 'forc', 'ADV', [var], timestep)
-                if getattr(self.case, 'nudging_' + suffix) == 1:
-                    raise NotImplementedError('Nudging ' + var)
+                nudging(var, suffix)
 
             # Vertical advection (subsidence)
             if self.case.forc_wa == 1:
