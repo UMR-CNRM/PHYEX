@@ -12,6 +12,10 @@ from . import Cst
 from . import Phyex1DError
 
 
+# Surface temperatures, and the forcing variables to use (in order of preference)
+SURFACE_TEMPERATURES = {'Ts': ('ts_forc', 'tskin'), 'Tskin': ('tskin', 'ts_forc')}
+
+
 class PhysicsBase(PPPY):
     """
     Base class for 1D model physics schemes
@@ -42,7 +46,8 @@ class PhysicsBase(PPPY):
         self.grid = grid
         self.prognostic_variables = prognostic_variables
         self.cst = Cst()
-        self.tkemin = 1e-6  # minimum TKE (overridden by the PHYEX namelist value)
+        # minimum TKE (overridden by the PHYEX namelist value, None for no minimum value)
+        self.tkemin = 1e-6
         # Budgets: bu_<scheme>_<variable>_<process> variables of the state, tendencies of
         # the potential temperature (TH), mixing ratios (RV...), wind (U, V, W) and TKE
         self.budgets = False  # budgets activation
@@ -235,8 +240,17 @@ class PhysicsBase(PPPY):
                         'SolarIrradiance', 'albedo', 'emissivity', 'sza', 'lat', 'lon'):
                 if self.case.contains(var):
                     init_state[var] = self.case.get(var, 0)
-                else:
+                elif var not in SURFACE_TEMPERATURES:
                     logging.warning('%s not found in the case description!', var)
+            # Surface temperatures not found: forcing values (the variable corresponding the
+            # best is used first)
+            for var, names in SURFACE_TEMPERATURES.items():
+                if var not in init_state:
+                    name = next((name for name in names if self.case.contains(name)), None)
+                    if name is None:
+                        logging.warning('%s not found in the case description!', var)
+                    else:
+                        init_state[var] = self.case.get(name, 0)
 
             # We perform the interpolation on the natural vertical coordinate
             if self.grid.kind in ('H', 'hybridH'):
@@ -259,7 +273,8 @@ class PhysicsBase(PPPY):
                     interp = RegularGridInterpolator((input_coord, ), self.case.get(var, 0),
                                                      bounds_error=False, fill_value=None)
                     init_state[var] = interp(output_coord)
-            init_state['tke'] = numpy.maximum(self.tkemin, init_state['tke'])
+            if self.tkemin is not None:
+                init_state['tke'] = numpy.maximum(self.tkemin, init_state['tke'])
 
         # Vertical coordinates
         self.add_vertical_coordinate(init_state)
@@ -379,10 +394,11 @@ class PhysicsBase(PPPY):
                 self.budget_record(state, before, 'forc', 'GEO', ['u', 'v'], timestep)
 
             # Surface
-            for surf_var in ('Ts', 'Tskin', 'Ps'):
+            for surf_var, names in list(SURFACE_TEMPERATURES.items()) + [('Ps', ('ps_forc', ))]:
                 if surf_var in state:
-                    interp = self.case.get_interpolator(
-                        {'Ts': 'ts_forc', 'Tskin': 'tskin', 'Ps': 'ps_forc'}[surf_var], self.grid)
+                    # The variable corresponding the best is used first
+                    name = next((name for name in names if self.case.contains(name)), names[0])
+                    interp = self.case.get_interpolator(name, self.grid)
                     state[surf_var] = interp([time])[0]
             if self.case.surface_forcing_temp == 'surface_flux':
                 interp = self.case.get_interpolator('hfss', self.grid)

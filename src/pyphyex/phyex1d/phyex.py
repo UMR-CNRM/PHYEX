@@ -125,8 +125,12 @@ class PHYEX(PhysicsBase):
                 LDCHANGEMODEL=False, LDDEFAULTVAL=False, LDREADNAM=False,
                 LDCHECK=False, KPRINT=1, LDINIT=False)
             self.full_phyex_namel = f90nml.read(f'fort.{numnml}')
+            # The PHYEX group (scheme choices of the 1D model) is not a PHYEX namelist
+            self.full_phyex_namel['PHYEX'] = copy.deepcopy(nml['PHYEX'])
             set_default(self.full_phyex_namel)
-            self.tkemin = self.full_phyex_namel['NAM_TURBn']['XTKEMIN']
+            # Minimum value for TKE (only with the TKE turbulence scheme)
+            self.tkemin = self.full_phyex_namel['NAM_TURBn']['XTKEMIN'] \
+                if self.full_phyex_namel['PHYEX']['CTURB'] == 'TKEL' else None
             os.remove(f'fort.{numnml}')
 
         # Budget configuration (always set because the configuration is kept by the library
@@ -219,10 +223,10 @@ class PhysicsArome(PHYEX):
         """Advance the state by one PHYEX timestep"""
 
         # Minimum value for TKE
-        before = self.budget_fields(state)
-        state['tke'] = numpy.maximum(self.full_phyex_namel['NAM_TURBn']['XTKEMIN'],
-                                     state['tke'])
-        self.budget_record(state, before, 'driver', 'TKEMIN', ['tke'], timestep)
+        if self.tkemin is not None:
+            before = self.budget_fields(state)
+            state['tke'] = numpy.maximum(self.tkemin, state['tke'])
+            self.budget_record(state, before, 'driver', 'TKEMIN', ['tke'], timestep)
 
         # Save initial state and control
         state0 = {k: v.copy() for (k, v) in state.items()}
@@ -566,10 +570,11 @@ class PhysicsArome(PHYEX):
         sfu_scheme = None
         sfv_scheme = None
         if self.full_phyex_namel['PHYEX']['SURFACE'] == 'NONE':
-            sshf_scheme = 0.
-            swf_scheme = 0.
-            sfu_scheme = 0.
-            sfv_scheme = 0.
+            # numpy values (and not python floats) because they can be put in the state
+            sshf_scheme = numpy.float64(0.)
+            swf_scheme = numpy.float64(0.)
+            sfu_scheme = numpy.float64(0.)
+            sfv_scheme = numpy.float64(0.)
         elif not need_scheme:
             pass
         elif self.full_phyex_namel['PHYEX']['SURFACE'] == 'WASP':
