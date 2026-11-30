@@ -117,8 +117,10 @@ experiments having results are plotted, unless some are selected with --exp (the
 given by phyex1d-exp_list).
 
 Each --plot option is followed by the plot file name, then by options (key=value) and by
-the list of variables to plot. By default, the time evolution is plotted; with the times
-option, profiles are plotted at the given output times. Options:
+the list of variables to plot. Variable names can contain wildcards (*, ? and [], to be
+quoted to prevent their expansion by the shell), e.g. 'bu_*_RC_*' for all the budgets of rc.
+By default, the time evolution is plotted; with the times option, profiles are plotted at
+the given output times. Options:
 - y_var: variable used for the y-axis (e.g. y_var=P)
 - title, xlabel, ylabel, legend: strings
 - only_param_tag: comma-separated list of experiment names
@@ -129,9 +131,13 @@ option, profiles are plotted at the given output times. Options:
   line style (profiles only)
 - ymin, ymax: limits of the y-axis
 - vmin, vmax: limits of the plotted values
+- nonzero: threshold (float) to remove the negligible variables: a variable is not plotted
+  if its maximum absolute value (over the plotted times and experiments) is lower than
+  nonzero times the maximum of all the variables (0 to remove only the null variables)
 Examples:
     phyex1d-exp_plot -o out --exp simple --plot rc.png y_var=P rc
     phyex1d-exp_plot -o out --plot rc_prof.png y_var=P times=3600,7200 rc
+    phyex1d-exp_plot -o out --plot rc_bu.png y_var=P times=3600 nonzero=1e-3 'bu_*_RC_*'
 """
 
 
@@ -224,6 +230,7 @@ def plot(ph1d, plot_args):
     ylim = [None, None]  # min max for y-axis
     vlim = [None, None]  # min and max value
     times = None  # output times for profiles
+    nonzero = None  # threshold to remove negligible variables
     for arg in plot_args[1:]:
         if '=' in arg:
             key, value = arg.split('=', 1)
@@ -237,6 +244,8 @@ def plot(ph1d, plot_args):
             elif key == 'times':
                 # List of floats
                 times = [float(time) for time in value.split(',')]
+            elif key == 'nonzero':
+                nonzero = float(value)
             elif key in ('mfactor', 'linewidth'):
                 # Floats
                 options[key] = float(value)
@@ -257,6 +266,12 @@ def plot(ph1d, plot_args):
                 raise Phyex1DError(f"This plot option does not exist: {key}")
         else:
             var_names.append(arg)
+    # Wildcards and removal of the negligible variables
+    if nonzero is not None or any(char in var for var in var_names for char in '*?['):
+        var_names = ph1d.expand_var_names(var_names, only_param_tag=options.get('only_param_tag'),
+                                          only_times=times, threshold=nonzero)
+        if len(var_names) == 0:
+            raise Phyex1DError(f"No variable to plot in {filename}")
     if times is None:
         for key in ('color_by', 'style_by'):
             if key in options:

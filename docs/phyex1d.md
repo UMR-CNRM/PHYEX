@@ -55,6 +55,8 @@ phyex1d-exp_plot -o out --name armcu --exp phyex --plot rc.png y_var=P rc
 ```
 And a rc plot (time evolution) is available in the rc.png file. With the times option, profiles are
 plotted at the given output times (in seconds), e.g. --plot rc_prof.png y\_var=P times=3600,7200 rc.
+Variable names can contain wildcards (quoted), and the nonzero=\<threshold\> option removes the negligible
+variables, e.g. --plot rc\_bu.png y\_var=P times=3600 nonzero=1e-3 'bu\_\*\_RC\_\*' for the main budgets of rc.
 
 Each --exp option describes an experiment with key=value strings: dt (timestep), name, grid, class (physics
 class: PhysicsAromeTQ, PhysicsAromeThetaR, SimplePhysicsTQ or SimplePhysicsThetaR) and the options of the
