@@ -48,6 +48,9 @@ class PhysicsBase(PPPY):
         self.cst = Cst()
         # minimum TKE (overridden by the PHYEX namelist value, None for no minimum value)
         self.tkemin = 1e-6
+        # Scalar variables of the state (e.g. LIMA concentrations), transported by the
+        # vertical advection of the forcing
+        self.scalar_variables = []
         # Budgets: bu_<scheme>_<variable>_<process> variables of the state, tendencies of
         # the potential temperature (TH), mixing ratios (RV...), wind (U, V, W) and TKE
         self.budgets = False  # budgets activation
@@ -413,7 +416,8 @@ class PhysicsBase(PPPY):
             if self.case.forc_wa == 1:
                 w = profile('wa')
                 z_mass = self.grid.get_altitude('MASS', state, self.prognostic_variables)
-                variables = [var for var in self.prognostic_variables if var != 'w']
+                variables = [var for var in self.prognostic_variables if var != 'w'] + \
+                            self.scalar_variables
                 before = self.budget_fields(state)
                 for var in variables:
                     grad = numpy.gradient(state[var], z_mass)
@@ -422,7 +426,8 @@ class PhysicsBase(PPPY):
                 # Negative values (done by the driver)
                 variables = [var for var in variables
                              if var in ('qv', 'qc', 'qr', 'qi', 'qs', 'qg', 'qh',
-                                        'rv', 'rc', 'rr', 'ri', 'rs', 'rg', 'rh', 'tke')]
+                                        'rv', 'rc', 'rr', 'ri', 'rs', 'rg', 'rh', 'tke') or
+                             var in self.scalar_variables]
                 before = self.budget_fields(state)
                 for var in variables:
                     state[var] = numpy.maximum(state[var], 0.)

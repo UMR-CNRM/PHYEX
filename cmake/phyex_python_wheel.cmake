@@ -43,6 +43,9 @@ set(PYPHYEX_BINDINGS
     aux/mode_budget_offline.F90   module:MODE_BUDGET_OFFLINE/sub:BUDGET_OFFLINE_GET_SIZE
     aux/mode_budget_offline.F90   module:MODE_BUDGET_OFFLINE/sub:BUDGET_OFFLINE_GET_NAMES
     aux/mode_budget_offline.F90   module:MODE_BUDGET_OFFLINE/sub:BUDGET_OFFLINE_GET
+    aux/mode_lima_nsv_offline.F90 module:MODE_LIMA_NSV_OFFLINE/sub:LIMA_NSV_OFFLINE_GET_SIZE
+    aux/mode_lima_nsv_offline.F90 module:MODE_LIMA_NSV_OFFLINE/sub:LIMA_NSV_OFFLINE_GET_NAMES
+    micro/mode_set_conc_lima.F90  module:MODE_SET_CONC_LIMA/sub:SET_CONC_LIMA
 )
 
 # Generated files:

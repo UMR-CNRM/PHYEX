@@ -20,6 +20,7 @@ from . import Phyex1DError
 from . import user_dir
 from . import wasp
 from . import beta_surface
+from .lima_init import init_aerosol_concentration
 from .grid import FLUX
 from .physics_base import PhysicsBase
 from .namelist import find_namelist
@@ -93,6 +94,8 @@ class PHYEX(PhysicsBase):
             nml['PHYEX']['Z0_TYPE'] = nml['PHYEX'].get('Z0_TYPE', 'CASE')
             # Stability correction (BETA scheme and momentum flux computed from z0)
             nml['PHYEX']['LSTAB'] = nml['PHYEX'].get('LSTAB', False)
+            # LIMA: CCN activation scheme (as CACTCCN in Meso-NH)
+            nml['PHYEX']['CACTCCN'] = nml['PHYEX'].get('CACTCCN', 'NONE')
 
         with tempfile.NamedTemporaryFile() as namel:
             nml = f90nml.read(namel.name)
@@ -139,10 +142,24 @@ class PHYEX(PhysicsBase):
                 if self.full_phyex_namel['PHYEX']['CTURB'] == 'TKEL' else None
             os.remove(f'fort.{numnml}')
 
+        # Number of water species, LIMA scalar variables
+        cmicro = self.full_phyex_namel['PHYEX']['CMICRO']
+        if cmicro == 'LIMA':
+            self.krr = 7 if self.full_phyex_namel['NAM_PARAM_LIMA'].get('NMOM_H', 0) >= 1 else 6
+            nsv = self._pyphyex.PYLIMA_NSV_OFFLINE_GET_SIZE()
+            names = [str(name).strip() for name in
+                     self._pyphyex.PYLIMA_NSV_OFFLINE_GET_NAMES(nsv)] if nsv > 0 else []
+            self.lima_names = names
+            self.scalar_variables = ['lima_' + name for name in names]
+        else:
+            self.krr = {'ICE3': 6, 'ICE4': 7}.get(cmicro, 6)
+            self.lima_names = []
+            self.scalar_variables = []
+
         # Budget configuration (always set because the configuration is kept by the library
         # from one experiment to the other)
         active = [self.budgets] * len(self.BUDGET_VARIABLES)
-        if self.full_phyex_namel['PHYEX']['CMICRO'] != 'ICE4':
+        if self.krr < 7:
             active[self.BUDGET_VARIABLES.index('RH')] = False
         self._pyphyex.PYBUDGET_OFFLINE_CONF(len(active), numpy.array(active))
         self._budget_active = [var for var, act in zip(self.BUDGET_VARIABLES, active) if act]
@@ -180,6 +197,8 @@ class PHYEX(PhysicsBase):
         get them.
         """
         init_state = super().build_init_state(init_state)
+        if self.full_phyex_namel['PHYEX']['CMICRO'] == 'LIMA':
+            self._lima_init_state(init_state)
         if self.budgets:
             self._budget_keys = None
             probe = self.execute(copy.deepcopy(init_state), self._dt, 1)
@@ -187,6 +206,51 @@ class PHYEX(PhysicsBase):
             for key in self._budget_keys:
                 init_state[key] = numpy.zeros(init_state['P'].shape)
         return init_state
+
+    def _lima_init_state(self, init_state):
+        """
+        Initial values of the LIMA variables: aerosol concentrations as in Meso-NH
+        (INIT_AEROSOL_CONCENTRATION), then hydrometeor concentrations deduced from the mixing
+        ratios (SET_CONC_LIMA); ice and precipitation fractions set to 0
+        :param init_state: initial state, completed by the LIMA variables
+        """
+        pressure = self.grid.get_pressure('MASS', init_state, self.prognostic_variables)
+        z_mass = self.grid.get_altitude('MASS', init_state, self.prognostic_variables)
+        rmix = [init_state[var] for var in ('rv', 'rc', 'rr', 'ri', 'rs', 'rg', 'rh')[:self.krr]]
+        rhodref = pressure / ((self.cst.Rd + init_state['rv'] * self.cst.Rv) * init_state['T'])
+        sv = init_aerosol_concentration(self.full_phyex_namel['NAM_PARAM_LIMA'], self.lima_names,
+                                        rhodref, z_mass)
+        if len(self.lima_names) > 0:
+            x = numpy.newaxis
+            _, sv = self._pyphyex.PYSET_CONC_LIMA(
+                len(self.lima_names), 1, len(pressure), 1 if self.grid.ascending else -1, 0,
+                self.krr, 1, 'INI2', rhodref[:, x], numpy.array(rmix)[:, :, x], sv[:, :, x],
+                ODLBC=False)  # optional logicals must be present (pybinding limitation)
+            sv = sv[:, :, 0]
+        for ivar, var in enumerate(self.scalar_variables):
+            init_state[var] = sv[ivar]
+        for var in ('ICEFR', 'PRCFR'):
+            init_state[var] = numpy.zeros(pressure.shape)
+
+    def _lima_activation_velocity(self, state, time, z_mass, pressure):
+        """
+        Vertical velocity used by LIMA for the activation of the aerosols, computed as in Meso-NH
+        (XWT_ACT_NUC in MODEL_n): vertical velocity, plus the prescribed large-scale vertical
+        velocity, plus (2/3 TKE)**0.5 if LACTTKE (with a turbulence scheme)
+        :param state: state dictionary
+        :param time: current time (s)
+        :param z_mass, pressure: altitude and pressure profiles
+        """
+        w_act = numpy.array(state['w'], copy=True)
+        if self.case.forc_wa == 1:
+            coord = z_mass if self.grid.kind in ('H', 'hybridH') else pressure
+            with self.case:
+                interp = self.case.get_interpolator('wa', self.grid)
+                w_act += interp(numpy.column_stack(([time] * len(coord), coord)))
+        if self.full_phyex_namel['PHYEX']['CTURB'] != 'NONE' and \
+           self.full_phyex_namel['NAM_PARAM_LIMA'].get('LACTTKE', True):
+            w_act += (2. / 3. * numpy.maximum(state['tke'], 0.))**0.5
+        return w_act
 
     def _beta_surface_fluxes(self, state, time, temperature, rv, qdm, rho, zgrd, klevgrd):
         """
@@ -319,13 +383,12 @@ class PhysicsArome(PHYEX):
                 dzz[0] = dzz[1]
         nijt = 1
         nkt = len(pressure)
-        if self.full_phyex_namel['PHYEX']['CMICRO'] == 'ICE3':
-            krr = 6
-        elif self.full_phyex_namel['PHYEX']['CMICRO'] == 'ICE4':
-            krr = 7
-        else:
+        cmicro = self.full_phyex_namel['PHYEX']['CMICRO']
+        if cmicro not in ('ICE3', 'ICE4', 'LIMA'):
             raise Phyex1DError('Unknown microphysics scheme')
-        ksv = 0
+        krr = self.krr
+        lima = cmicro == 'LIMA'
+        ksv = len(self.scalar_variables)
 
         # Preparation: conversions
         exner = (pressure / 1.E5) ** (self.cst.Rd / self.cst.Cpd)
@@ -401,8 +464,13 @@ class PhysicsArome(PHYEX):
         # Preparation: misc fields
         sigqsat = numpy.ones((nijt, )) * self.full_phyex_namel['NAM_NEBn']['VSIGQSAT']
         mfconv = numpy.zeros((nkt, ))
-        sv = numpy.zeros((ksv, nkt))
+        sv = numpy.array([state[var] for var in self.scalar_variables]).reshape((ksv, nkt))
         svs = sv / timestep
+        dthrad = numpy.zeros((nkt, ))  # radiative tendency (not used by LIMA in the 1D model)
+        empty_soa = numpy.zeros((0, nkt, nijt))  # no secondary organic aerosols
+        if lima:
+            w_act = self._lima_activation_velocity(state, timestep * timestep_number, z_mass,
+                                                   pressure)
 
         ##################################################################
         ##################################################################
@@ -411,40 +479,75 @@ class PhysicsArome(PHYEX):
         ##################################################################
         if self.full_phyex_namel['PHYEX']['CMICRO'] == 'NONE':
             src = numpy.zeros((nkt, ))
-        elif self.full_phyex_namel['PHYEX']['CMICRO'] in ('ICE3', 'ICE4'):
+        elif cmicro in ('ICE3', 'ICE4', 'LIMA'):
             if 'qv' in self.prognostic_variables:
                 rvsin = rvs.copy()
                 rcsin = rcs.copy()
                 risin = ris.copy()
+                if lima:
+                    rrsin, rssin, rgsin, rhsin = rrs.copy(), rss.copy(), rgs.copy(), rhs.copy()
             if 'T' in self.prognostic_variables:
                 thsin = thetas.copy()
             x = numpy.newaxis
-            result = self._pyphyex.PYICE_ADJUST(
-                nijt, nkt, 1 if self.grid.ascending else -1, 0,
-                krr, 'DEPO', timestep,
-                sigqsat, rhodj[:, x],
-                exner[:, x], rhodref[:, x], state['sigs'][:, x], False,
-                mfconv[:, x], pressure[:, x], z_mass[:, x], exner[:, x],
-                state['CF_MF'][:, x], state['rc_MF'][:, x],
-                state['ri_MF'][:, x], state['WEIGHT_MF_CLOUD'][:, x], rv[:, x],
-                rc[:, x], rvs[:, x], rcs[:, x],
-                theta[:, x], thetas[:, x],
-                True, rr[:, x], ri[:, x],
-                ris[:, x], rs[:, x], rg[:, x], self._kbudgets,
-                PRH=rh[:, x] if krr == 7 else MISSING,
-                PHLC_HRC_MF=state['HLC_HRC_MF'][:, x],
-                PHLC_HCF_MF=state['HLC_HCF_MF'][:, x],
-                PHLI_HRI_MF=state['HLI_HRI_MF'][:, x],
-                PHLI_HCF_MF=state['HLI_HCF_MF'][:, x])
-            result = [array[:, 0] for array in result]
-            (_, _, _, _, _, rvs, rcs, thetas, src, state['CF'], ris, _, _, _, _,
-             hlc_hrc, hlc_hcf, hli_hri, hli_hcf) = result
+            if lima:
+                nml = self.full_phyex_namel
+                prm = numpy.array([rv, rc, rr, ri, rs, rg, rh][:krr])[:, :, x]
+                prs = numpy.array([rvs, rcs, rrs, ris, rss, rgs, rhs][:krr])[:, :, x]
+                result = self._pyphyex.PYLIMA_ADJUST_SPLIT(
+                    ksv, nijt, nkt, 1 if self.grid.ascending else -1, 0, self._kbudgets, krr,
+                    nml['NAM_NEBn']['CCONDENS'], nml['NAM_NEBn']['CLAMBDA3'], 0, 0, 0,
+                    False, False, False,
+                    nml['NAM_NEBn']['LSUBG_COND'], nml['NAM_NEBn']['LSIGMAS'], timestep,
+                    sigqsat, rhodref[:, x], rhodj[:, x], exner[:, x], state['sigs'][:, x],
+                    False, mfconv[:, x], pressure[:, x], z_mass[:, x], dthrad[:, x],
+                    w_act[:, x], prm, prs, sv[:, :, x], svs[:, :, x],
+                    nml['PHYEX']['CACTCCN'], sv[:, :, x].copy(), empty_soa, empty_soa,
+                    thetas[:, x], True,
+                    state['rc_MF'][:, x], state['ri_MF'][:, x], state['CF_MF'][:, x],
+                    PWEIGHT_MF_CLOUD=state['WEIGHT_MF_CLOUD'][:, x],
+                    PHLC_HRC_MF=state['HLC_HRC_MF'][:, x],
+                    PHLC_HCF_MF=state['HLC_HCF_MF'][:, x],
+                    PHLI_HRI_MF=state['HLI_HRI_MF'][:, x],
+                    PHLI_HCF_MF=state['HLI_HCF_MF'][:, x])
+                (prs, svs, _, thetas, src, cldfr, icefr,
+                 hlc_hrc, hlc_hcf, hli_hri, hli_hcf) = result
+                prs, svs = prs[:, :, 0], svs[:, :, 0]
+                thetas, src, hlc_hrc, hlc_hcf, hli_hri, hli_hcf = \
+                    (array[:, 0] for array in (thetas, src, hlc_hrc, hlc_hcf, hli_hri, hli_hcf))
+                state['CF'], state['ICEFR'] = cldfr[:, 0], icefr[:, 0]
+                rvs, rcs, rrs, ris, rss, rgs = prs[:6]
+                if krr == 7:
+                    rhs = prs[6]
+                sv = svs * timestep
+            else:
+                result = self._pyphyex.PYICE_ADJUST(
+                    nijt, nkt, 1 if self.grid.ascending else -1, 0,
+                    krr, 'DEPO', timestep,
+                    sigqsat, rhodj[:, x],
+                    exner[:, x], rhodref[:, x], state['sigs'][:, x], False,
+                    mfconv[:, x], pressure[:, x], z_mass[:, x], exner[:, x],
+                    state['CF_MF'][:, x], state['rc_MF'][:, x],
+                    state['ri_MF'][:, x], state['WEIGHT_MF_CLOUD'][:, x], rv[:, x],
+                    rc[:, x], rvs[:, x], rcs[:, x],
+                    theta[:, x], thetas[:, x],
+                    True, rr[:, x], ri[:, x],
+                    ris[:, x], rs[:, x], rg[:, x], self._kbudgets,
+                    PRH=rh[:, x] if krr == 7 else MISSING,
+                    PHLC_HRC_MF=state['HLC_HRC_MF'][:, x],
+                    PHLC_HCF_MF=state['HLC_HCF_MF'][:, x],
+                    PHLI_HRI_MF=state['HLI_HRI_MF'][:, x],
+                    PHLI_HCF_MF=state['HLI_HCF_MF'][:, x])
+                result = [array[:, 0] for array in result]
+                (_, _, _, _, _, rvs, rcs, thetas, src, state['CF'], ris, _, _, _, _,
+                 hlc_hrc, hlc_hcf, hli_hri, hli_hcf) = result
             self.read_budgets(state, 'adjust', nijt, nkt, rhodj)
             theta = thetas * timestep
             temperature = theta * exner
             rv = rvs * timestep
             rc = rcs * timestep
             ri = ris * timestep
+            if lima:
+                rr, rs, rg, rh = rrs * timestep, rss * timestep, rgs * timestep, rhs * timestep
 
             if 'qv' in self.prognostic_variables:
                 qv = rv * qdm
@@ -463,6 +566,11 @@ class PhysicsArome(PHYEX):
                 dqv += (rvs - rvsin) * qdm
                 dqc += (rcs - rcsin) * qdm
                 dqi += (ris - risin) * qdm
+                if lima:
+                    dqr += (rrs - rrsin) * qdm
+                    dqs += (rss - rssin) * qdm
+                    dqg += (rgs - rgsin) * qdm
+                    dqh += (rhs - rhsin) * qdm
             else:
                 div = 1. + state['rv']
                 for var in ('rc', 'rr', 'ri', 'rs', 'rg', 'rh'):
@@ -788,7 +896,7 @@ class PhysicsArome(PHYEX):
             x = numpy.newaxis
             result = self._pyphyex.PYSHALLOW_MF(
                 nijt, nkt, 1 if self.grid.ascending else -1,
-                0, krr, 2, 3, 0, False, 0, 0,
+                0, krr, 2, 3, ksv, False, 0, 0,
                 timestep, dzz[:, x], z_flux_trunc[:, x], rhodj[:, x],
                 rhodref[:, x], pressure[:, x], exner[:, x],
                 numpy.ones((nijt, )) * sfth, numpy.ones((nijt, )) * sfrv, theta[:, x],
@@ -831,7 +939,11 @@ class PhysicsArome(PHYEX):
             kgradientsleo, kgradientsgog, khalo, ksplit = 0, 0, 1, 1
             ocloudmodiflm = False
             ksv_lgbeg, ksv_lgend = 0, 0
-            ksv_lima_nr, ksv_lima_ns, ksv_lima_ng, ksv_lima_nh = 0, 0, 0, 0
+            # indexes (from 1) of the LIMA concentrations of precipitating species (0 if absent)
+            ksv_lima_nr, ksv_lima_ns, ksv_lima_ng, ksv_lima_nh = (
+                self.scalar_variables.index('lima_' + name) + 1
+                if 'lima_' + name in self.scalar_variables else 0
+                for name in ('NR', 'NS', 'NG', 'NH'))
             o2d, onomixlg, oflat, ocouples = False, False, False, False
             oblowsnow, oibm, oflyer, ocompute_src = False, False, True, True
             rsnow = 1.
@@ -957,7 +1069,7 @@ class PhysicsArome(PHYEX):
         ##################################################################
         if self.full_phyex_namel['PHYEX']['CMICRO'] == 'NONE':
             pass
-        elif self.full_phyex_namel['PHYEX']['CMICRO'] in ('ICE3', 'ICE4'):
+        elif cmicro in ('ICE3', 'ICE4', 'LIMA'):
             if 'qv' in self.prognostic_variables:
                 rvsin = rvs.copy()
                 rcsin = rcs.copy()
@@ -984,21 +1096,43 @@ class PhysicsArome(PHYEX):
 
             dummy = ris.copy() * 0.
 
-            result = self._pyphyex.PYRAIN_ICE(
-                nijt, nkt, 1 if self.grid.ascending else -1, 0, False, False,
-                MISSING, timestep, krr, exner[:, x], dzz[:, x], rhodj[:, x],
-                rhodref[:, x], exner[:, x], pressure[:, x], state['ni'][:, x],
-                state['CF'][:, x],
-                dummy[:, x], dummy[:, x], dummy[:, x], dummy[:, x],
-                hlc_hrc[:, x], hlc_hcf[:, x], hli_hri[:, x], hli_hcf[:, x],
-                theta[:, x], prm, thetas[:, x], prs, state['sigs'][:, x],
-                self._kbudgets, MISSING, MISSING, MISSING, MISSING, MISSING, MISSING,
-                MISSING, MISSING, MISSING, MISSING, MISSING, MISSING, MISSING, MISSING,
-                MISSING, MISSING, MISSING, MISSING, MISSING,
-                MISSING, MISSING)
+            if lima:
+                # reference virtual potential temperature at the first level
+                rall = sum(r[klevgrd] for r in (rv, rc, rr, ri, rs, rg, rh))
+                thvrefzikb = theta[klevgrd] * (1. + rv[klevgrd] * self.cst.Rv / self.cst.Rd) / \
+                    (1. + rall)
+                result = self._pyphyex.PYLIMA(
+                    ksv, nijt, nkt, 1 if self.grid.ascending else -1, 0,
+                    self.full_phyex_namel['PHYEX']['CACTCCN'], self._kbudgets, krr, timestep,
+                    False, rhodref[:, x], exner[:, x], dzz[:, x], thvrefzikb, rhodj[:, x],
+                    pressure[:, x], 0, 0, 0, False, False, False, dthrad[:, x],
+                    theta[:, x], prm, sv[:, :, x], state['ni'][:, x], w_act[:, x],
+                    sv[:, :, x].copy(), empty_soa, empty_soa,
+                    thetas[:, x], prs, svs[:, :, x],
+                    state['CF'][:, x], state['ICEFR'][:, x], state['PRCFR'][:, x],
+                    PHLC_HCF=hlc_hcf[:, x], PHLC_HRC=hlc_hrc[:, x],
+                    PHLI_HCF=hli_hcf[:, x], PHLI_HRI=hli_hri[:, x])
+                (state['ni'], _, thetas, prs, svs, _, _, _, _, _, _, _, _,
+                 cldfr, icefr, prcfr, _, hlc_hcf, hlc_hrc, hli_hcf, hli_hri) = result
+                state['CF'], state['ICEFR'], state['PRCFR'] = \
+                    cldfr[:, 0], icefr[:, 0], prcfr[:, 0]
+                svs = svs[:, :, 0]
+            else:
+                result = self._pyphyex.PYRAIN_ICE(
+                    nijt, nkt, 1 if self.grid.ascending else -1, 0, False, False,
+                    MISSING, timestep, krr, exner[:, x], dzz[:, x], rhodj[:, x],
+                    rhodref[:, x], exner[:, x], pressure[:, x], state['ni'][:, x],
+                    state['CF'][:, x],
+                    dummy[:, x], dummy[:, x], dummy[:, x], dummy[:, x],
+                    hlc_hrc[:, x], hlc_hcf[:, x], hli_hri[:, x], hli_hcf[:, x],
+                    theta[:, x], prm, thetas[:, x], prs, state['sigs'][:, x],
+                    self._kbudgets, MISSING, MISSING, MISSING, MISSING, MISSING, MISSING,
+                    MISSING, MISSING, MISSING, MISSING, MISSING, MISSING, MISSING, MISSING,
+                    MISSING, MISSING, MISSING, MISSING, MISSING,
+                    MISSING, MISSING)
 
-            (state['ni'], hlc_hrc, hlc_hcf, hli_hri, hli_hcf,
-             thetas, prs, _, _, _, _, _, _, _, _, _, ) = result
+                (state['ni'], hlc_hrc, hlc_hcf, hli_hri, hli_hcf,
+                 thetas, prs, _, _, _, _, _, _, _, _, _, ) = result
             self.read_budgets(state, 'micro', nijt, nkt, rhodj)
             state['ni'] = state['ni'][:, 0]
             hlc_hrc = hlc_hrc[:, 0]
@@ -1059,6 +1193,8 @@ class PhysicsArome(PHYEX):
         state['u'] = us * timestep
         state['v'] = vs * timestep
         state['tke'] = tkes * timestep
+        for ivar, var in enumerate(self.scalar_variables):
+            state[var] = svs[ivar] * timestep
         return state
 
 

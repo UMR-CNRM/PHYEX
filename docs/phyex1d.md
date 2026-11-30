@@ -107,7 +107,14 @@ In the same way, phyex1d-namel\_list lists the available namelists (name and loc
 NAMELIST prints the content of a namelist.
 
 Besides the PHYEX namelists, the PHYEX group of the namelist selects the schemes of the 1D model: CMICRO, CSCONV,
-CTURB (PHYEX schemes), RAD (ECRAD or NONE) and SURFACE. The surface scheme computes the surface fluxes that are
+CTURB (PHYEX schemes), RAD (ECRAD or NONE) and SURFACE.
+
+With CMICRO='LIMA' (options in the NAM\_PARAM\_LIMA namelist), the LIMA concentrations are added to the state as
+lima\_\<name\> variables (lima\_NC, lima\_NR, lima\_CCN\_FREE01, lima\_NI...). As in Meso-NH, the free aerosol
+concentrations are initialised from XCCN\_CONC/LCCN\_HOM and XIFN\_CONC/LIFN\_HOM, the hydrometeor concentrations
+are deduced from the initial mixing ratios (SET\_CONC\_LIMA) and the others are null. The concentrations are
+transported by the turbulence, the shallow convection and the large-scale vertical advection. The CACTCCN key of
+the PHYEX group (default 'NONE') gives the CCN activation scheme. The surface scheme computes the surface fluxes that are
 not prescribed by the case (surface\_forcing\_\* attributes of the DEPHY format):
 
 - WASP (default): ocean flux scheme, using the prescribed surface temperature;
