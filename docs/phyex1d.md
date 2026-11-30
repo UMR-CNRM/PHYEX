@@ -106,6 +106,23 @@ which can be used as a starting point for a new grid (phyex1d-grid\_show L90arom
 In the same way, phyex1d-namel\_list lists the available namelists (name and location) and phyex1d-namel\_show
 NAMELIST prints the content of a namelist.
 
+Besides the PHYEX namelists, the PHYEX group of the namelist selects the schemes of the 1D model: CMICRO, CSCONV,
+CTURB (PHYEX schemes), RAD (ECRAD or NONE) and SURFACE. The surface scheme computes the surface fluxes that are
+not prescribed by the case (surface\_forcing\_\* attributes of the DEPHY format):
+
+- WASP (default): ocean flux scheme, using the prescribed surface temperature;
+- BETA: simple bulk scheme of LMDZ, using the prescribed surface temperature, with an evaporation efficiency
+  beta (1 over ocean, smaller values for land surfaces). BETA\_TYPE='CASE' (default) takes beta in the case
+  description (if absent, 1 over ocean, sea ice and land ice, error over land), BETA\_TYPE='CONSTANT' takes the
+  BETA key of the PHYEX group. Z0\_TYPE='CASE' (default) takes the roughness lengths in the case description,
+  Z0\_TYPE='CONSTANT' takes the Z0 and Z0H keys (Z0H defaulting to Z0), Z0\_TYPE='CHARNOCK' computes z0 with
+  the Charnock formula;
+- NONE: null fluxes.
+
+The LSTAB key (default .FALSE.) activates the stability correction of the BETA scheme (Louis functions) and of
+the momentum flux computed from a prescribed roughness length (Monin-Obukhov, surface\_forcing\_wind='z0').
+Example: &PHYEX SURFACE='BETA', LSTAB=.TRUE. /
+
 ## Usage from python
 
 The experiments can also be run from python, with the ExperimentRunner class (pyphyex.phyex1d module).

@@ -19,6 +19,7 @@ from ctypesForFortran import MISSING
 from . import Phyex1DError
 from . import user_dir
 from . import wasp
+from . import beta_surface
 from .grid import FLUX
 from .physics_base import PhysicsBase
 from .namelist import find_namelist
@@ -87,6 +88,11 @@ class PHYEX(PhysicsBase):
             nml['PHYEX']['CTURB'] = nml['PHYEX'].get('CTURB', 'TKEL')
             nml['PHYEX']['RAD'] = nml['PHYEX'].get('RAD', 'ECRAD')
             nml['PHYEX']['SURFACE'] = nml['PHYEX'].get('SURFACE', 'WASP')
+            # BETA surface scheme: origin of beta and of the roughness lengths
+            nml['PHYEX']['BETA_TYPE'] = nml['PHYEX'].get('BETA_TYPE', 'CASE')
+            nml['PHYEX']['Z0_TYPE'] = nml['PHYEX'].get('Z0_TYPE', 'CASE')
+            # Stability correction (BETA scheme and momentum flux computed from z0)
+            nml['PHYEX']['LSTAB'] = nml['PHYEX'].get('LSTAB', False)
 
         with tempfile.NamedTemporaryFile() as namel:
             nml = f90nml.read(namel.name)
@@ -181,6 +187,74 @@ class PHYEX(PhysicsBase):
             for key in self._budget_keys:
                 init_state[key] = numpy.zeros(init_state['P'].shape)
         return init_state
+
+    def _beta_surface_fluxes(self, state, time, temperature, rv, qdm, rho, zgrd, klevgrd):
+        """
+        Surface fluxes computed by the BETA scheme (see the beta_surface module)
+        :param state: state dictionary
+        :param time: current time (s)
+        :param temperature, rv, qdm, rho: temperature, mixing ratio, dry air fraction and
+                                          density profiles
+        :param zgrd: height of the first level above the surface
+        :param klevgrd: index of the first level
+        :return: (sensible heat flux (W/m2), water vapour flux (kg/m2/s), friction velocity (m/s))
+        """
+        nml = self.full_phyex_namel['PHYEX']
+        if self.case.surface_forcing_temp == 'none':
+            raise Phyex1DError('surface_forcing_temp == none needs a prognostic surface '
+                               'temperature, not available with the BETA scheme')
+        ts_name = 'Ts' if self.case.surface_type == 'ocean' else 'Tskin'
+        if ts_name not in state:
+            raise Phyex1DError(f'The BETA scheme needs the surface temperature ({ts_name}), '
+                               'not found in the case description')
+
+        # Evaporation efficiency
+        if nml['BETA_TYPE'] == 'CONSTANT':
+            if 'BETA' not in nml:
+                raise Phyex1DError("BETA_TYPE='CONSTANT' needs the BETA key in the PHYEX "
+                                   "namelist group")
+            beta = float(nml['BETA'])
+        elif nml['BETA_TYPE'] == 'CASE':
+            with self.case:
+                if self.case.contains('beta'):
+                    beta = float(self.case.get_interpolator('beta', self.grid)([time])[0])
+                elif self.case.surface_forcing_moisture == 'beta':
+                    raise Phyex1DError("surface_forcing_moisture == beta but no beta variable "
+                                       "in the case description")
+                elif self.case.surface_type in ('ocean', 'seaice', 'landice'):
+                    beta = 1.
+                else:
+                    raise Phyex1DError("beta must be given for a land surface (beta variable of "
+                                       "the case description, or BETA_TYPE='CONSTANT' and BETA "
+                                       "in the PHYEX namelist group)")
+        else:
+            raise Phyex1DError(f"Wrong BETA_TYPE: {nml['BETA_TYPE']}")
+
+        # Roughness lengths
+        if nml['Z0_TYPE'] == 'CASE':
+            if 'z0' not in state:
+                raise Phyex1DError("Z0_TYPE='CASE' but no z0 in the case description")
+            z0 = float(state['z0'])
+            z0h = float(state['z0h']) if 'z0h' in state else None
+        elif nml['Z0_TYPE'] == 'CONSTANT':
+            if 'Z0' not in nml:
+                raise Phyex1DError("Z0_TYPE='CONSTANT' needs the Z0 key in the PHYEX namelist "
+                                   "group")
+            z0 = float(nml['Z0'])
+            z0h = float(nml['Z0H']) if 'Z0H' in nml else None
+        elif nml['Z0_TYPE'] == 'CHARNOCK':
+            z0 = 'CHARNOCK'
+            z0h = float(nml['Z0H']) if 'Z0H' in nml else None
+        else:
+            raise Phyex1DError(f"Wrong Z0_TYPE: {nml['Z0_TYPE']}")
+
+        result = beta_surface.beta_fluxes(
+            float(temperature[klevgrd]), float(rv[klevgrd] * qdm[klevgrd]), float(rho[klevgrd]),
+            float(state['u'][klevgrd]), float(state['v'][klevgrd]),
+            float(zgrd), float(state[ts_name]),
+            float(state['Ps']), beta, z0, z0h, bool(nml['LSTAB']))
+        # numpy values (and not python floats) because they can be put in the state
+        return tuple(numpy.float64(value) for value in result)
 
     def read_budgets(self, state, scheme, nijt, nkt, rhodj, nvext=0):
         """
@@ -584,6 +658,9 @@ class PhysicsArome(PHYEX):
             if need_heat and self.case.surface_forcing_temp == 'none':
                 raise Phyex1DError('surface_forcing_temp == none needs a prognostic surface '
                                    'temperature, not available with WASP')
+            if need_moisture and self.case.surface_forcing_moisture == 'beta':
+                raise Phyex1DError("surface_forcing_moisture == beta is not handled by WASP, "
+                                   "use SURFACE='BETA'")
             wasp_temperature = 'Ts' if self.case.surface_type == 'ocean' else 'Tskin'
             if wasp_temperature not in state:
                 raise Phyex1DError(f'WASP needs the surface temperature ({wasp_temperature}), '
@@ -604,6 +681,11 @@ class PhysicsArome(PHYEX):
                 state[wasp_temperature],
                 exner_surf, state['Ps'], precip, wave_height, wave_peak_period)
             sshf_scheme, swf_scheme, ustar = result
+            sfu_scheme, sfv_scheme = ustar2fluxes(ustar, state['u'][klevgrd],
+                                                   state['v'][klevgrd])
+        elif self.full_phyex_namel['PHYEX']['SURFACE'] == 'BETA':
+            sshf_scheme, swf_scheme, ustar = self._beta_surface_fluxes(
+                state, timestep * timestep_number, temperature, rv, qdm, rho, zgrd, klevgrd)
             sfu_scheme, sfv_scheme = ustar2fluxes(ustar, state['u'][klevgrd],
                                                    state['v'][klevgrd])
         else:
@@ -632,24 +714,14 @@ class PhysicsArome(PHYEX):
             # W m-2 --> kg m-2 s-1
             swf = state['slhf'] / latent_heat
         elif self.case.surface_forcing_moisture == 'beta':
-            raise NotImplementedError('surface_forcing_moisture=beta')
+            if swf_scheme is None:
+                raise Phyex1DError("Surface scheme didn't compute swf")
+            swf = swf_scheme
         elif self.case.surface_forcing_moisture == 'mrsos':
             raise NotImplementedError('surface_forcing_moisture=mrsos')
         else:
             raise Phyex1DError('Wrong surface_forcing_moisture option')
 
-        if self.case.surface_forcing_wind == 'none':
-            sfu = sfu_scheme
-            sfv = sfv_scheme
-        elif self.case.surface_forcing_wind == 'z0':
-            ustar = numpy.sqrt(state['u'][klevgrd]**2 + state['v'][klevgrd]**2) * \
-                self.cst.Karman / numpy.log(zgrd / state['z0'])
-            sfu, sfv = ustar2fluxes(ustar, state['u'][klevgrd], state['v'][klevgrd])
-        elif self.case.surface_forcing_wind == 'ustar':
-            sfu, sfv = ustar2fluxes(state['ustar'], state['u'][klevgrd], state['v'][klevgrd])
-        else:
-            raise Phyex1DError('Wrong surface_forcing_wind option')
-        sfsv = numpy.zeros((ksv, ))
 
         # The turbulence scheme waits for w'r' and w'th'
         # for the water flux, we want w'r' (division by rhod) and not w'q' (division by rho)
@@ -657,6 +729,25 @@ class PhysicsArome(PHYEX):
         cp = qdm * (self.cst.Cpd + self.cst.Cpv * rv + self.cst.Cl * (rc + rr) +
                     self.cst.Ci * (ri + rs + rg + rh))
         sfth = sshf / (self.cst.Cpd * rho[0 if self.grid.ascending else -1])  # W m-2 --> K m s-1
+
+        # Momentum fluxes (after the heat and moisture fluxes, used by the stability correction)
+        if self.case.surface_forcing_wind == 'none':
+            sfu = sfu_scheme
+            sfv = sfv_scheme
+        elif self.case.surface_forcing_wind == 'z0':
+            windgrd = numpy.sqrt(state['u'][klevgrd]**2 + state['v'][klevgrd]**2)
+            if self.full_phyex_namel['PHYEX']['LSTAB']:
+                ustar = beta_surface.mo_ustar(float(windgrd), float(zgrd),
+                                              float(state['z0']), float(sfth), float(sfrv),
+                                              float(theta[klevgrd]), float(rv[klevgrd]))
+            else:
+                ustar = windgrd * self.cst.Karman / numpy.log(zgrd / state['z0'])
+            sfu, sfv = ustar2fluxes(ustar, state['u'][klevgrd], state['v'][klevgrd])
+        elif self.case.surface_forcing_wind == 'ustar':
+            sfu, sfv = ustar2fluxes(state['ustar'], state['u'][klevgrd], state['v'][klevgrd])
+        else:
+            raise Phyex1DError('Wrong surface_forcing_wind option')
+        sfsv = numpy.zeros((ksv, ))
 
         state['sfrv'] = sfrv  # kg/kg m s-1 (w'r' mixing ratio)
         state['swf'] = swf  # kg m-2 s-1
