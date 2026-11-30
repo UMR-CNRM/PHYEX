@@ -21,6 +21,7 @@ from . import user_dir
 from . import wasp
 from .grid import FLUX
 from .physics_base import PhysicsBase
+from .namelist import find_namelist
 
 
 class PHYEX(PhysicsBase):
@@ -53,19 +54,8 @@ class PHYEX(PhysicsBase):
         self.dx = dx
         self.dy = dy
         if self.namel is not None and not isinstance(namel, dict):
-            if self.namel.endswith('.namel') and os.path.exists(self.namel):
-                # namelist is a filename provided by the user
-                namelist_file = self.namel
-            else:
-                # look for a namelis with the name provided in the user's directory,
-                # then in the package directory
-                package_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'namelists')
-                namelist_file = None
-                for namel_dir in (user_dir('namelists'), package_dir):
-                    filename = os.path.join(namel_dir, self.namel + '.namel')
-                    if os.path.exists(filename):
-                        namelist_file = filename
-                        break
+            # file name, or namelist name searched in the user's directory, then in the package
+            namelist_file = find_namelist(self.namel)
             if namelist_file is None:
                 raise Phyex1DError(f"Namelist {self.namel} not found (in {user_dir('namelists')} "
                                    "and in the package)")

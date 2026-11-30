@@ -57,6 +57,8 @@ phyex1d-cases_install = "pyphyex.phyex1d.case:main_cases_install"
 phyex1d-cases_list = "pyphyex.phyex1d.case:main_cases_list"
 phyex1d-grid_list = "pyphyex.phyex1d.grid:main_grid_list"
 phyex1d-grid_show = "pyphyex.phyex1d.grid:main_grid_show"
+phyex1d-namel_list = "pyphyex.phyex1d.namelist:main_namel_list"
+phyex1d-namel_show = "pyphyex.phyex1d.namelist:main_namel_show"
 
 [project.urls]
 Homepage = "https://github.com/UMR-CNRM/PHYEX"

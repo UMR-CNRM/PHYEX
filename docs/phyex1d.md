@@ -33,6 +33,8 @@ This installs the following commands (each of them has a -h option):
   - phyex1d-exp\_plot: plot the results of experiments
   - phyex1d-grid\_list: list the available vertical grids
   - phyex1d-grid\_show: print the description of a vertical grid
+  - phyex1d-namel\_list: list the available namelists
+  - phyex1d-namel\_show: print the content of a namelist
 
 ## Cases
 
@@ -92,6 +94,8 @@ the docstring of the pyphyex.phyex1d.Grid class. phyex1d-grid\_list lists the av
 number of levels and location: internal for a grid of the package, the file name for a grid of the user
 directory, or internal overridden by the file name), and phyex1d-grid\_show GRID prints a grid description,
 which can be used as a starting point for a new grid (phyex1d-grid\_show L90arome > ${PHYEXCONF}/phyex1d/grids/mygrid.grid).
+In the same way, phyex1d-namel\_list lists the available namelists (name and location) and phyex1d-namel\_show
+NAMELIST prints the content of a namelist.
 
 ## Usage from python
 

@@ -18,6 +18,8 @@ COMMANDS = {
     'phyex1d-exp_plot': 'plot the results of experiments',
     'phyex1d-grid_list': 'list the available vertical grids',
     'phyex1d-grid_show': 'print the description of a vertical grid',
+    'phyex1d-namel_list': 'list the available namelists',
+    'phyex1d-namel_show': 'print the content of a namelist',
 }
 
 
