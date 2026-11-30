@@ -31,6 +31,7 @@ This installs the following commands (each of them has a -h option):
   - phyex1d-exp\_run: run experiments on a case
   - phyex1d-exp\_list: list the experiments having results
   - phyex1d-exp\_plot: plot the results of experiments
+  - phyex1d-exp\_2nc: convert the results of an experiment into a dephycf netCDF file
   - phyex1d-grid\_list: list the available vertical grids
   - phyex1d-grid\_show: print the description of a vertical grid
   - phyex1d-namel\_list: list the available namelists
@@ -70,6 +71,14 @@ physics...). The list of the keys, with their default values, is given by phyex1
 The results are stored in OUTPUT\_DIR/\<comparison name\>/\<experiment name\>.hdf5 (OUTPUT\_DIR is given by
 the -o option and the comparison name by the --name option). An experiment is not run again if its result
 file exists (use --force).
+
+phyex1d-exp\_2nc converts the results of an experiment (designated with the -o, --name and --exp options) into a
+netCDF file following the DEPHY common format for SCM outputs (dephycf, as done by
+[EMS](https://github.com/romainroehrig/EMS): names, units and attributes of examples/post.dephycf/variables.py,
+levf/levh/time dimensions), e.g.
+phyex1d-exp\_2nc -o out --name armcu --exp phyex armcu\_phyex.nc. Variables without dephycf equivalent are written
+with their phyex1d name, and budgets are summed by scheme and converted into the dephycf tendencies (tnta\_turb,
+tnqv\_micro, tnua\_geo...).
 
 With the budgets=True option of the PhysicsArome\* classes (e.g. --exp class=PhysicsAromeThetaR budgets=True),
 the contribution of each process is added to the output, as bu\_\<scheme\>\_\<variable\>\_\<process\>

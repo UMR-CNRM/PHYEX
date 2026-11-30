@@ -15,6 +15,7 @@ from .experiment_runner import (ExperimentRunner, ExistingResults, PHYSICS_CLASS
                                 DEFAULT_CLASS, physics_options, list_experiments,
                                 DEFAULT_COMP_NAME)
 from .case import list_cases
+from .dephycf_export import export
 from . import Phyex1DError, commands_help
 
 
@@ -364,3 +365,48 @@ def main_list():
         width_cls = max(len(cls) for _, cls, _ in experiments)
         for name, cls, filename in experiments:
             print(f'{name:{width_name}s}  {cls:{width_cls}s}  {filename}')
+
+
+def main_2nc():
+    """Entry point of the phyex1d-exp_2nc command: conversion of a result into netCDF"""
+    parser = argparse.ArgumentParser(
+        description=textwrap.fill(
+            'Conversion of the results of an experiment (run with phyex1d-exp_run) into a '
+            'netCDF file following the DEPHY common format for SCM outputs (dephycf: '
+            'variable names, units and attributes as in '
+            'https://github.com/romainroehrig/EMS, examples/post.dephycf/variables.py). '
+            'Budgets (budgets=True option of phyex1d-exp_run) are summed by scheme and '
+            'converted into the dephycf tendencies.'),
+        epilog=commands_help(), formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('NCFILE', help='netCDF file to produce')
+    parser.add_argument('-o', dest='output_dir', type=str, default='.',
+                        help="Output directory of phyex1d-exp_run (default: current directory)")
+    parser.add_argument('--name', default=DEFAULT_COMP_NAME, type=str,
+                        help='Name of the comparison (default: %(default)s)')
+    parser.add_argument('--exp', dest='experiment', metavar='EXP_NAME',
+                        help='name of the experiment to convert (can be omitted if the '
+                             'comparison contains only one experiment)')
+    parser.add_argument('--force', action='store_true',
+                        help='overwrite NCFILE if it exists')
+    args = parser.parse_args()
+    try:
+        experiments = list_experiments(args.output_dir, args.name)
+        if args.experiment is None:
+            if len(experiments) != 1:
+                raise Phyex1DError('The comparison contains several experiments, one must be '
+                                   'chosen with --exp among: ' +
+                                   ', '.join(name for name, _, _ in experiments))
+            filename = experiments[0][2]
+        else:
+            filenames = [filename for name, _, filename in experiments
+                         if name == args.experiment]
+            if len(filenames) == 0:
+                raise Phyex1DError(f'Unknown experiment {args.experiment}, available '
+                                   'experiments are: ' +
+                                   ', '.join(name for name, _, _ in experiments))
+            filename = filenames[0]
+        if os.path.exists(args.NCFILE) and not args.force:
+            raise Phyex1DError(f'{args.NCFILE} already exists (use --force)')
+        export(filename, args.NCFILE)
+    except Phyex1DError as err:
+        sys.exit(f'Error: {err}')
