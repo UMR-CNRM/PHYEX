@@ -169,12 +169,14 @@ def pybinding(fortran_in, scope, fortran_out, python_out, libso,
             copyList.append('TPFILE%NLU=KUNIT')
             argList2.append('TPFILE')
             if var['n'] == 'TPFILE' and name == "INI_PHYEX":
-                declList.append('CHARACTER(LEN=200) :: SLOCAL_NAMFILE')
+                # Maximum length of the namelist file name
+                namfile_len = 512
+                declList.append(f'CHARACTER(LEN={namfile_len}) :: SLOCAL_NAMFILE')
                 declList.append('INTEGER :: ILOOPVAR_NAMFILE')
-                declList.append('CHARACTER, DIMENSION(200), INTENT(IN) :: NAMFILE')
-                argList1.append(('NAMFILE', 'CHARACTER', False, 'IN', ((None, '200'),)))
+                declList.append(f'CHARACTER, DIMENSION({namfile_len}), INTENT(IN) :: NAMFILE')
+                argList1.append(('NAMFILE', 'CHARACTER', False, 'IN', ((None, str(namfile_len)),)))
                 docstringIN.append("    NAMFILE (IN) to replace the FORTRAN TFILEDATA structure")
-                copyList.append('DO ILOOPVAR_NAMFILE=1, 200\n' + \
+                copyList.append(f'DO ILOOPVAR_NAMFILE=1, {namfile_len}\n' + \
                                 '  SLOCAL_NAMFILE(ILOOPVAR_NAMFILE:ILOOPVAR_NAMFILE)=' + \
                                      'NAMFILE(ILOOPVAR_NAMFILE)\n' + \
                                 'ENDDO')
