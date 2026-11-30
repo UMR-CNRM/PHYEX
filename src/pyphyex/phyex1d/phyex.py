@@ -337,7 +337,7 @@ class PhysicsArome(PHYEX):
         ##################################################################
         if self.full_phyex_namel['PHYEX']['CMICRO'] == 'NONE':
             src = numpy.zeros((nkt, ))
-        elif self.full_phyex_namel['PHYEX']['CMICRO'] == 'ICE3':
+        elif self.full_phyex_namel['PHYEX']['CMICRO'] in ('ICE3', 'ICE4'):
             if 'qv' in self.prognostic_variables:
                 rvsin = rvs.copy()
                 rcsin = rcs.copy()
@@ -357,7 +357,7 @@ class PhysicsArome(PHYEX):
                 theta[:, x], thetas[:, x],
                 True, rr[:, x], ri[:, x],
                 ris[:, x], rs[:, x], rg[:, x], self._kbudgets,
-                PRH=rh if krr == 7 else MISSING,
+                PRH=rh[:, x] if krr == 7 else MISSING,
                 PHLC_HRC_MF=state['HLC_HRC_MF'][:, x],
                 PHLC_HCF_MF=state['HLC_HCF_MF'][:, x],
                 PHLI_HRI_MF=state['HLI_HRI_MF'][:, x],
@@ -862,7 +862,7 @@ class PhysicsArome(PHYEX):
         ##################################################################
         if self.full_phyex_namel['PHYEX']['CMICRO'] == 'NONE':
             pass
-        elif self.full_phyex_namel['PHYEX']['CMICRO'] == 'ICE3':
+        elif self.full_phyex_namel['PHYEX']['CMICRO'] in ('ICE3', 'ICE4'):
             if 'qv' in self.prognostic_variables:
                 rvsin = rvs.copy()
                 rcsin = rcs.copy()
@@ -919,7 +919,7 @@ class PhysicsArome(PHYEX):
             rss = prs[4, :, 0]
             rgs = prs[5, :, 0]
             if krr == 7:
-                rhs = prs[6, :, 0] * timestep
+                rhs = prs[6, :, 0]
 
             if 'qv' in self.prognostic_variables:
                 dqv += (prs[0, :, 0] - rvsin) * qdm
