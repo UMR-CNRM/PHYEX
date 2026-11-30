@@ -20,7 +20,6 @@ from . import Phyex1DError
 from . import user_dir
 from . import wasp
 from . import beta_surface
-from .lima_init import init_aerosol_concentration
 from .grid import FLUX
 from .physics_base import PhysicsBase
 from .namelist import find_namelist
@@ -32,6 +31,9 @@ class PHYEX(PhysicsBase):
 
     This class handles the initialisation / setup of PHYEX and ECRAD.
     """
+
+    # Number of levels added at the top and at the bottom of the columns given to the turbulence
+    _NVEXT_TURB = 1
 
     OPTIONS_HELP = {
         'pyecrad': 'path to the pyecrad package directory (or its __init__.py file) to use '
@@ -207,6 +209,60 @@ class PHYEX(PhysicsBase):
                 init_state[key] = numpy.zeros(init_state['P'].shape)
         return init_state
 
+    def _init_aerosol_concentration(self, rhodref, z_mass):
+        """
+        Initial values of the LIMA scalar variables (aerosols only, other variables are null)
+        The free aerosol concentrations (CCN and IFN) are initialised as in Meso-NH
+        (INIT_AEROSOL_CONCENTRATION, case without ORILAM, dust and sea salt), from the
+        XCCN_CONC, LCCN_HOM, XIFN_CONC and LIFN_HOM parameters of the NAM_PARAM_LIMA namelist.
+        :param rhodref: dry air density profile (kg/m3)
+        :param z_mass: altitude profile (m)
+        :return: array (number of LIMA variables, number of levels)
+        """
+        nml = self.full_phyex_namel['NAM_PARAM_LIMA']
+        names = self.lima_names
+
+        def value(key, index=None, default=None):
+            """Value of a namelist key (index-th element for an array)"""
+            val = nml.get(key, default)
+            if index is not None:
+                val = val[index] if isinstance(val, list) else val
+            return val
+
+        def profile(conc, factor, homogeneous, low_conc):
+            """
+            Aerosol concentration profile (#/kg)
+            :param conc: reference concentration (in #/cm3 for CCN, #/L for IFN)
+            :param factor: conversion factor into #/m3
+            :param homogeneous: True for a homogeneous concentration
+            :param low_conc: concentration (same units as conc) above 10 km
+            """
+            if homogeneous:
+                return conc * factor / rhodref
+            return numpy.where(z_mass <= 1000., conc * factor / rhodref,
+                               numpy.where(z_mass <= 10000.,
+                                           conc * factor / rhodref *
+                                           numpy.exp(-numpy.log(conc / low_conc) * z_mass / 10000.),
+                                           low_conc * factor / rhodref))
+
+        sv = numpy.zeros((len(names), len(rhodref)))
+        # CCN
+        if value('NMOM_C', default=0) >= 2 and value('LACTI', default=False):
+            for imode in range(value('NMOD_CCN', default=0)):
+                name = f'CCN_FREE{imode + 1:02d}'
+                if name in names:
+                    sv[names.index(name)] = profile(value('XCCN_CONC', imode), 1.E6,
+                                                    value('LCCN_HOM', default=True), 0.01)
+        # IFN
+        if value('NMOM_I', default=0) >= 2 and value('LNUCL', default=False) and \
+           not value('LMEYERS', default=False):
+            for imode in range(value('NMOD_IFN', default=0)):
+                name = f'IFN_FREE{imode + 1:02d}'
+                if name in names:
+                    sv[names.index(name)] = profile(value('XIFN_CONC', imode), 1.E3,
+                                                    value('LIFN_HOM', default=True), 1.)
+        return sv
+
     def _lima_init_state(self, init_state):
         """
         Initial values of the LIMA variables: aerosol concentrations as in Meso-NH
@@ -218,8 +274,7 @@ class PHYEX(PhysicsBase):
         z_mass = self.grid.get_altitude('MASS', init_state, self.prognostic_variables)
         rmix = [init_state[var] for var in ('rv', 'rc', 'rr', 'ri', 'rs', 'rg', 'rh')[:self.krr]]
         rhodref = pressure / ((self.cst.Rd + init_state['rv'] * self.cst.Rv) * init_state['T'])
-        sv = init_aerosol_concentration(self.full_phyex_namel['NAM_PARAM_LIMA'], self.lima_names,
-                                        rhodref, z_mass)
+        sv = self._init_aerosol_concentration(rhodref, z_mass)
         if len(self.lima_names) > 0:
             x = numpy.newaxis
             _, sv = self._pyphyex.PYSET_CONC_LIMA(
@@ -252,15 +307,45 @@ class PHYEX(PhysicsBase):
             w_act += (2. / 3. * numpy.maximum(state['tke'], 0.))**0.5
         return w_act
 
-    def _beta_surface_fluxes(self, state, time, temperature, rv, qdm, rho, zgrd, klevgrd):
+    def _wasp_surface_fluxes(self, state, t1, q1, exner1, rho1, u1, v1, zgrd):
+        """
+        Surface fluxes computed by the WASP scheme (see the wasp module), from a prescribed
+        surface temperature
+        :param state: state dictionary (surface temperature, surface pressure)
+        :param t1, q1, exner1, rho1: temperature (K), specific humidity (kg/kg), Exner function
+                                     and density (kg/m3) at the first level
+        :param u1, v1: wind components at the first level (m/s)
+        :param zgrd: height of the first level above the surface (m)
+        :return: (sensible heat flux (W/m2), water vapour flux (kg/m2/s), friction velocity (m/s))
+        """
+        if self.case.surface_forcing_temp == 'none':
+            raise Phyex1DError('surface_forcing_temp == none needs a prognostic surface '
+                               'temperature, not available with WASP')
+        if self.case.surface_forcing_moisture == 'beta':
+            raise Phyex1DError("surface_forcing_moisture == beta is not handled by WASP, "
+                               "use SURFACE='BETA'")
+        ts_name = 'Ts' if self.case.surface_type == 'ocean' else 'Tskin'
+        if ts_name not in state:
+            raise Phyex1DError(f'WASP needs the surface temperature ({ts_name}), '
+                               'not found in the case description')
+        wind = numpy.sqrt(u1**2 + v1**2)
+        exner_surf = (state['Ps'] / 1.E5) ** (self.cst.Rd / self.cst.Cpd)
+        # TODO, filled precip in precipitation rate (kg/s/m2)
+        precip = 0.
+        wave_height = 0.
+        wave_peak_period = 0.
+        return wasp.WASP_FLUX(t1, q1, exner1, rho1, wind, zgrd, zgrd, state[ts_name],
+                              exner_surf, state['Ps'], precip, wave_height, wave_peak_period)
+
+    def _beta_surface_fluxes(self, state, time, t1, q1, rho1, u1, v1, zgrd):
         """
         Surface fluxes computed by the BETA scheme (see the beta_surface module)
-        :param state: state dictionary
+        :param state: state dictionary (surface temperature, surface pressure, z0, z0h)
         :param time: current time (s)
-        :param temperature, rv, qdm, rho: temperature, mixing ratio, dry air fraction and
-                                          density profiles
-        :param zgrd: height of the first level above the surface
-        :param klevgrd: index of the first level
+        :param t1, q1, rho1: temperature (K), specific humidity (kg/kg) and density (kg/m3) at
+                             the first level
+        :param u1, v1: wind components at the first level (m/s)
+        :param zgrd: height of the first level above the surface (m)
         :return: (sensible heat flux (W/m2), water vapour flux (kg/m2/s), friction velocity (m/s))
         """
         nml = self.full_phyex_namel['PHYEX']
@@ -313,12 +398,434 @@ class PHYEX(PhysicsBase):
             raise Phyex1DError(f"Wrong Z0_TYPE: {nml['Z0_TYPE']}")
 
         result = beta_surface.beta_fluxes(
-            float(temperature[klevgrd]), float(rv[klevgrd] * qdm[klevgrd]), float(rho[klevgrd]),
-            float(state['u'][klevgrd]), float(state['v'][klevgrd]),
-            float(zgrd), float(state[ts_name]),
-            float(state['Ps']), beta, z0, z0h, bool(nml['LSTAB']))
+            float(t1), float(q1), float(rho1), float(u1), float(v1), float(zgrd),
+            float(state[ts_name]), float(state['Ps']), beta, z0, z0h, bool(nml['LSTAB']))
         # numpy values (and not python floats) because they can be put in the state
         return tuple(numpy.float64(value) for value in result)
+
+    def _adjustment(self, state, timestep, rmix, rsrc, theta, thetas, sv, svs, rhodref, rhodj,
+                    exner, pressure, z_mass, sigqsat, mfconv, dthrad, w_act):
+        """
+        Saturation adjustment: LIMA_ADJUST_SPLIT for LIMA, ICE_ADJUST otherwise
+        :param state: state dictionary (CF, and ICEFR for LIMA, are updated)
+        :param timestep: timestep (s)
+        :param rmix: list of the 7 mixing ratios (rv, rc, rr, ri, rs, rg, rh)
+        :param rsrc: list of the 7 mixing ratio sources (s-1)
+        :param theta, thetas: potential temperature and its source
+        :param sv, svs: LIMA scalar variables and their sources (number of variables, levels)
+        :param rhodref, rhodj, exner, pressure, z_mass: dry density, dry density times volume,
+                                                      Exner function, pressure, altitude
+        :param sigqsat, mfconv, dthrad: PHYEX arguments
+        :param w_act: vertical velocity for the activation (LIMA only)
+        :return: (list of the 7 mixing ratio sources, thetas, src, hlc_hrc, hlc_hcf, hli_hri,
+                  hli_hcf, sv, svs)
+        """
+        rv, rc, rr, ri, rs, rg, rh = rmix
+        rvs, rcs, rrs, ris, rss, rgs, rhs = rsrc
+        krr = self.krr
+        ksv = len(self.scalar_variables)
+        nijt, nkt = 1, len(pressure)
+        x = numpy.newaxis
+        empty_soa = numpy.zeros((0, nkt, nijt))  # no secondary organic aerosols
+        if self.full_phyex_namel['PHYEX']['CMICRO'] == 'LIMA':
+            nml = self.full_phyex_namel
+            prm = numpy.array([rv, rc, rr, ri, rs, rg, rh][:krr])[:, :, x]
+            prs = numpy.array([rvs, rcs, rrs, ris, rss, rgs, rhs][:krr])[:, :, x]
+            result = self._pyphyex.PYLIMA_ADJUST_SPLIT(
+                ksv, nijt, nkt, 1 if self.grid.ascending else -1, 0, self._kbudgets, krr,
+                nml['NAM_NEBn']['CCONDENS'], nml['NAM_NEBn']['CLAMBDA3'], 0, 0, 0,
+                False, False, False,
+                nml['NAM_NEBn']['LSUBG_COND'], nml['NAM_NEBn']['LSIGMAS'], timestep,
+                sigqsat, rhodref[:, x], rhodj[:, x], exner[:, x], state['sigs'][:, x],
+                False, mfconv[:, x], pressure[:, x], z_mass[:, x], dthrad[:, x],
+                w_act[:, x], prm, prs, sv[:, :, x], svs[:, :, x],
+                nml['PHYEX']['CACTCCN'], sv[:, :, x].copy(), empty_soa, empty_soa,
+                thetas[:, x], True,
+                state['rc_MF'][:, x], state['ri_MF'][:, x], state['CF_MF'][:, x],
+                PWEIGHT_MF_CLOUD=state['WEIGHT_MF_CLOUD'][:, x],
+                PHLC_HRC_MF=state['HLC_HRC_MF'][:, x],
+                PHLC_HCF_MF=state['HLC_HCF_MF'][:, x],
+                PHLI_HRI_MF=state['HLI_HRI_MF'][:, x],
+                PHLI_HCF_MF=state['HLI_HCF_MF'][:, x])
+            (prs, svs, _, thetas, src, cldfr, icefr,
+             hlc_hrc, hlc_hcf, hli_hri, hli_hcf) = result
+            prs, svs = prs[:, :, 0], svs[:, :, 0]
+            thetas, src, hlc_hrc, hlc_hcf, hli_hri, hli_hcf = \
+                (array[:, 0] for array in (thetas, src, hlc_hrc, hlc_hcf, hli_hri, hli_hcf))
+            state['CF'], state['ICEFR'] = cldfr[:, 0], icefr[:, 0]
+            rvs, rcs, rrs, ris, rss, rgs = prs[:6]
+            if krr == 7:
+                rhs = prs[6]
+            sv = svs * timestep
+        else:
+            result = self._pyphyex.PYICE_ADJUST(
+                nijt, nkt, 1 if self.grid.ascending else -1, 0,
+                krr, 'DEPO', timestep,
+                sigqsat, rhodj[:, x],
+                exner[:, x], rhodref[:, x], state['sigs'][:, x], False,
+                mfconv[:, x], pressure[:, x], z_mass[:, x], exner[:, x],
+                state['CF_MF'][:, x], state['rc_MF'][:, x],
+                state['ri_MF'][:, x], state['WEIGHT_MF_CLOUD'][:, x], rv[:, x],
+                rc[:, x], rvs[:, x], rcs[:, x],
+                theta[:, x], thetas[:, x],
+                True, rr[:, x], ri[:, x],
+                ris[:, x], rs[:, x], rg[:, x], self._kbudgets,
+                PRH=rh[:, x] if krr == 7 else MISSING,
+                PHLC_HRC_MF=state['HLC_HRC_MF'][:, x],
+                PHLC_HCF_MF=state['HLC_HCF_MF'][:, x],
+                PHLI_HRI_MF=state['HLI_HRI_MF'][:, x],
+                PHLI_HCF_MF=state['HLI_HCF_MF'][:, x])
+            result = [array[:, 0] for array in result]
+            (_, _, _, _, _, rvs, rcs, thetas, src, state['CF'], ris, _, _, _, _,
+             hlc_hrc, hlc_hcf, hli_hri, hli_hcf) = result
+        return ([rvs, rcs, rrs, ris, rss, rgs, rhs], thetas, src, hlc_hrc, hlc_hcf, hli_hri,
+                hli_hcf, sv, svs)
+
+    def _ecrad(self, state, timestep, timestep_number, temperature, rv, rc, ri, qdm):
+        """
+        Call to ecRad
+        :param state: state dictionary
+        :param timestep: timestep (s)
+        :param timestep_number: current time step number
+        :param temperature, rv, rc, ri: temperature and mixing ratio profiles
+        :param qdm: dry air fraction
+        :return: the ecRad result (pyecrad exec method), arrays being dimensioned
+                 (ncol, nlev) with the top of atmosphere first
+        """
+        nijt, nkt = 1, len(temperature)
+        order = -1 if self.grid.ascending else 1
+        pressure_flux = self.grid.get_pressure('FLUX', state, self.prognostic_variables)
+        temperature_flux = numpy.ndarray(pressure_flux.shape)
+        temperature_flux[1:-1] = .5 * (temperature[1:] + temperature[:-1])
+        tskin = state['Ts' if self.case.surface_type == 'ocean' else 'Tskin']
+        if self.grid.ascending:
+            temperature_flux[0] = tskin
+            temperature_flux[-1] = temperature[-1]
+        else:
+            temperature_flux[-1] = tskin
+            temperature_flux[0] = temperature[0]
+
+        x = numpy.newaxis
+        solar_irradiance = state.get('SolarIrradiance', 1366.)
+        spectral_solar_cycle_multiplier = 0.
+        if 'sza' in state:
+            cos_solar_zenith_angle = numpy.ones((nijt, )) * state['sza']
+        else:
+            obs = ephem.Observer()
+            obs.lat = str(state['lat'])
+            obs.long = str(state['lon'])
+            obs.date = datetime.datetime.fromisoformat(self.case.start_date) + \
+                datetime.timedelta(seconds=timestep * timestep_number)
+            sun = ephem.Sun(obs)
+            sun.compute(obs)
+            cos_solar_zenith_angle = numpy.ones((nijt, )) * \
+                numpy.cos(numpy.pi / 2. - sun.alt)
+        fractional_std = numpy.ones((nkt, )) * 1.  # could be computed by the cloud scheme
+        q_liquid = rc * qdm
+        # Simple distinction between land (10um) and ocean (13um) by Zhang and Rossow
+        re_liquid = (10. if self.case.surface_type == 'ocean' else 13.)
+        re_liquid = numpy.ones((nkt, )) * re_liquid * 1.E-6  # convert in m
+        q_ice = ri * qdm
+        # Liou and Ou
+        temperature_c = numpy.minimum(temperature - self.cst.Tt, -0.1)
+        re_ice = 326.3 + temperature_c * \
+            (12.42 + temperature_c * (0.197 + temperature_c * 0.0012))
+        re_ice = numpy.minimum(numpy.maximum(re_ice, 40), 130) * 1.E-6
+        overlap_param = numpy.ones((nkt - 1, ))  # 1 for max
+        tskin = numpy.ones((nijt, )) * tskin
+        sw_albedo = numpy.ones((nijt, )) * state.get('albedo', 1.)  # albedo diffuse
+        sw_albedo_direct = sw_albedo.copy()  # albedo direct
+        lw_emissivity = numpy.ones((nijt, )) * state.get('emissivity', 1.)  # emissivity
+        q = rv * qdm
+
+        # pyecrad arrays are dimensioned (ncol, nlev), top of atmosphere first
+        return self._pyecrad.exec(
+            pressure_flux[x, ::order], temperature_flux[x, ::order],
+            cos_solar_zenith_angle, tskin, sw_albedo, lw_emissivity,
+            cloud_fraction=state['CF'][x, ::order],
+            fractional_std=fractional_std[x, ::order],
+            q_liquid=q_liquid[x, ::order], re_liquid=re_liquid[x, ::order],
+            q_ice=q_ice[x, ::order], re_ice=re_ice[x, ::order],
+            overlap_param=overlap_param[x, ::order],
+            sw_albedo_direct=sw_albedo_direct,
+            solar_irradiance=solar_irradiance,
+            spectral_solar_cycle_multiplier=spectral_solar_cycle_multiplier,
+            h2o=q[x, ::order], h2o_unit=self._pyecrad.IMassMixingRatio)
+
+    def _shallow(self, state, timestep, rmix, theta, sv, svs, rhodj, rhodref, pressure, exner,
+                 dzz, z_flux, sfth, sfrv):
+        """
+        Shallow convection (EDKF mass-flux scheme, SHALLOW_MF)
+        :param state: state dictionary (u, v, tke, and the mass-flux cloud variables rc_MF,
+                      ri_MF, CF_MF, HLC_*_MF, HLI_*_MF and WEIGHT_MF_CLOUD, which are updated)
+        :param timestep: timestep (s)
+        :param rmix: list of the 7 mixing ratios (rv, rc, rr, ri, rs, rg, rh)
+        :param theta: potential temperature
+        :param sv, svs: scalar variables and their sources (number of variables, levels)
+        :param rhodj, rhodref, pressure, exner: dry density times volume, dry density, pressure,
+                                                Exner function
+        :param dzz, z_flux: layer thicknesses and altitudes of the flux levels
+        :param sfth, sfrv: surface fluxes of potential temperature and of vapour mixing ratio
+        :return: (du_mf, dv_mf, dtke_mf, dthl_mf, drt_mf, dsv_mf, sigs_mf, flxzthvmf, flxzumf,
+                  flxzvmf): tendencies, subgrid standard deviation of s and fluxes used by the
+                  turbulence scheme
+        """
+        krr = self.krr
+        ksv = len(self.scalar_variables)
+        nijt, nkt = 1, len(pressure)
+        # Updraft properties
+        pthl_up = numpy.zeros((nkt, ))
+        prt_up = numpy.zeros((nkt, ))
+        prv_up = numpy.zeros((nkt, ))
+        prc_up = numpy.zeros((nkt, ))
+        pri_up = numpy.zeros((nkt, ))
+        pu_up = numpy.zeros((nkt, ))
+        pv_up = numpy.zeros((nkt, ))
+        ptke_up = numpy.zeros((nkt, ))
+        pthv_up = numpy.zeros((nkt, ))
+        pw_up = numpy.zeros((nkt, ))
+        pfrac_up = numpy.zeros((nkt, ))
+        pemf = numpy.zeros((nkt, ))
+        ptaufunc = numpy.zeros((nkt, ))
+
+        # Other arrays
+        rm = numpy.array(rmix)
+        if self.grid.ascending:
+            z_flux_trunc = z_flux[:-1]
+        else:
+            z_flux_trunc = z_flux[1:]
+
+        x = numpy.newaxis
+        result = self._pyphyex.PYSHALLOW_MF(
+            nijt, nkt, 1 if self.grid.ascending else -1,
+            0, krr, 2, 3, ksv, False, 0, 0,
+            timestep, dzz[:, x], z_flux_trunc[:, x], rhodj[:, x],
+            rhodref[:, x], pressure[:, x], exner[:, x],
+            numpy.ones((nijt, )) * sfth, numpy.ones((nijt, )) * sfrv, theta[:, x],
+            rm[:krr, :, x], state['u'][:, x], state['v'][:, x], state['tke'][:, x],
+            sv[:, :, x], pthl_up[:, x], prt_up[:, x], prv_up[:, x], prc_up[:, x],
+            pri_up[:, x], pu_up[:, x], pv_up[:, x], ptke_up[:, x], pthv_up[:, x],
+            pw_up[:, x], pfrac_up[:, x], pemf[:, x], ptaufunc[:, x],
+            self.dx, self.dy, PRSVS=svs[:, :, x], KBUDGETS=self._kbudgets)
+        result = [array[..., 0] for array in result]
+        (du_mf, dv_mf, dtke_mf, dthl_mf, drt_mf, dsv_mf, sigs_mf,
+         state['rc_MF'], state['ri_MF'], state['CF_MF'], state['HLC_HRC_MF'],
+         state['HLC_HCF_MF'], state['HLI_HRI_MF'], state['HLI_HCF_MF'],
+         state['WEIGHT_MF_CLOUD'],
+         flxzthvmf, _, _, flxzumf, flxzvmf, _) = result[:21]
+        return (du_mf, dv_mf, dtke_mf, dthl_mf, drt_mf, dsv_mf, sigs_mf, flxzthvmf, flxzumf,
+                flxzvmf)
+
+    def _turb(self, state, timestep, rmix, rsrc, theta, us, vs, ws, thetas, svs, tkes, sv,
+              src, rhodj, pressure, dzz, z_flux, sfth, sfrv, sfu, sfv, flxzthvmf, flxzumf,
+              flxzvmf):
+        """
+        Turbulence (TURB)
+        :param state: state dictionary (u, v, w, tke and Zs are used)
+        :param timestep: timestep (s)
+        :param rmix: list of the 7 mixing ratios (rv, rc, rr, ri, rs, rg, rh)
+        :param rsrc: list of the 7 mixing ratio sources (rvs, rcs, rrs, ris, rss, rgs, rhs)
+        :param theta: potential temperature
+        :param us, vs, ws, thetas, svs, tkes: sources of wind, potential temperature, scalar
+                                              variables (number of variables, levels) and TKE
+        :param sv: scalar variables (number of variables, levels)
+        :param src: second-order flux s'r'c/2Sigma_s2
+        :param rhodj, pressure: dry density times volume, pressure
+        :param dzz, z_flux: layer thicknesses and altitudes of the flux levels
+        :param sfth, sfrv, sfu, sfv: surface fluxes of potential temperature, of vapour mixing
+                                     ratio and of momentum
+        :param flxzthvmf, flxzumf, flxzvmf: fluxes computed by the mass-flux scheme
+        :return: (us, vs, ws, thetas, prs, svs, tkes, sigs_turb, dthetal_turb, drt_turb):
+                 updated sources (prs: array of the krr mixing ratio sources), subgrid standard
+                 deviation of s and tendencies of the liquid potential temperature and of the
+                 total mixing ratio
+        """
+        krr = self.krr
+        ksv = len(self.scalar_variables)
+        nijt, nkt = 1, len(pressure)
+        rv = rmix[0]
+        sfsv = numpy.zeros((ksv, ))
+        hlbcx = hlbcy = numpy.array(['cycl', 'cycl'], dtype=('S', 4))
+        kgradientsleo, kgradientsgog, khalo, ksplit = 0, 0, 1, 1
+        ocloudmodiflm = False
+        ksv_lgbeg, ksv_lgend = 0, 0
+        # indexes (from 1) of the LIMA concentrations of precipitating species (0 if absent)
+        ksv_lima_nr, ksv_lima_ns, ksv_lima_ng, ksv_lima_nh = (
+            self.scalar_variables.index('lima_' + name) + 1
+            if 'lima_' + name in self.scalar_variables else 0
+            for name in ('NR', 'NS', 'NG', 'NH'))
+        o2d, onomixlg, oflat, ocouples = False, False, False, False
+        oblowsnow, oibm, oflyer, ocompute_src = False, False, True, True
+        rsnow = 1.
+        oocean, odeepoc, odiag_in_run = False, False, False
+        hturblen_cl, helec = 'DELT', 'NONE'
+        dxx = dyy = dzx = dzy = numpy.ndarray((nkt, ))
+        dircosxw = dircosyw = dircoszw = cosslope = 1.
+        sinslope = 0.
+        hgradleo = numpy.ndarray((kgradientsleo, nkt))
+        hgradgog = numpy.ndarray((kgradientsgog, nkt))
+        lengthm, lengthh = numpy.zeros((nkt, )), numpy.zeros((nkt, ))
+        mfmoist = numpy.zeros((nkt, ))
+        cei = numpy.zeros((nkt, ))
+        cei_min, cei_max = 0.001E-06, 0.01E-06
+        coef_ampl_sat = 5.
+        bl_depth, sbl_depth = 0., 0.
+        prm = numpy.array(rmix)
+        prs = numpy.array(rsrc)
+        thvref = theta * (1 + rv * self.cst.Rv / self.cst.Rd) / (1 + prm.sum(axis=0))
+        nvext_turb = self._NVEXT_TURB
+        krrl = 2
+        krri = 3 if krr == 6 else 4
+        psea_ucu = psea_vcu = 0.
+
+        def x(array, reverse=False):
+            """Extend vertical dimension and add horizontal one"""
+            if not reverse:
+                try:
+                    len(array)
+                    if len(array.shape) == 1:
+                        new = numpy.ndarray((array.shape[0] + 2, ))
+                        new[1:-1] = array
+                        new[0] = new[1]
+                        new[-1] = new[-2]
+                        return new[:, numpy.newaxis]
+                    if len(array.shape) == 2:
+                        new = numpy.ndarray((array.shape[0], array.shape[1] + 2))
+                        new[:, 1:-1] = array
+                        new[:, 0] = new[:, 1]
+                        new[:, -1] = new[:, -2]
+                        return new[:, :, numpy.newaxis]
+                except TypeError:
+                    return numpy.ones((nijt, )) * array
+                raise ValueError(type(array), str(array))
+            else:
+                if len(array.shape) == 3:
+                    return array[:, 1:-1, 0]
+                if len(array.shape) == 2:
+                    return array[1:-1, 0]
+
+        us = us * rhodj
+        vs = vs * rhodj
+        ws = ws * rhodj
+        thetas = thetas * rhodj
+        tkes = tkes * rhodj
+        prs = prs * rhodj[numpy.newaxis, :]
+        svs = svs * rhodj
+        if self.grid.ascending:
+            z_flux_trunc = z_flux[:-1]
+        else:
+            z_flux_trunc = z_flux[1:]
+
+        result = self._pyphyex.PYTURB(
+            nijt, nkt + 2 * nvext_turb, 1 if self.grid.ascending else -1, nvext_turb,
+            krr, krrl, krri, hlbcx, hlbcy, kgradientsleo, kgradientsgog,
+            khalo, ksplit, ocloudmodiflm, ksv, ksv_lgbeg, ksv_lgend,
+            ksv_lima_nr, ksv_lima_ns, ksv_lima_ng, ksv_lima_nh,
+            o2d, onomixlg, oflat, ocouples, oblowsnow, oibm, oflyer,
+            ocompute_src, rsnow, oocean, odeepoc, odiag_in_run,
+            hturblen_cl, self.full_phyex_namel['PHYEX']['CMICRO'], helec, timestep, 999,
+            x(dxx), x(dyy), x(dzz), x(dzx), x(dzy), x(z_flux_trunc),
+            x(dircosxw), x(dircosyw), x(dircoszw), x(cosslope), x(sinslope),
+            x(rhodj), x(thvref), x(hgradleo), x(hgradgog), x(state['Zs']),
+            x(sfth), x(sfrv), sfsv[:, numpy.newaxis], x(sfu), x(sfv),
+            x(psea_ucu), x(psea_vcu),
+            x(pressure), x(state['u']), x(state['v']), x(state['w']),
+            x(state['tke']), x(sv), x(src), x(lengthm), x(lengthh), x(mfmoist),
+            x(bl_depth), x(sbl_depth), x(cei), cei_min, cei_max, coef_ampl_sat,
+            x(theta), x(prm[:krr, ...]), x(us), x(vs), x(ws), x(thetas),
+            x(prs[:krr, ...]), x(svs), x(tkes),
+            x(flxzthvmf), x(flxzumf), x(flxzvmf),
+            self._kbudgets, missingOUT=['PEDR', 'PLEM', 'PDPMF', 'PTPMF',
+            'PTR', 'PDISS', 'PIBM_XMUT', 'PCURRENT_TKE_DISS'])
+
+        result = [x(array, reverse=True) for array in result]
+        (_, _, _, _, us, vs, ws, thetas, prs, svs, tkes, sigs_turb, _,
+         _, _, _, _, _, _, _, _, dthetal_turb, drt_turb, _) = result
+
+        us = us / rhodj
+        vs = vs / rhodj
+        ws = ws / rhodj
+        thetas = thetas / rhodj
+        tkes = tkes / rhodj
+        dthetal_turb = dthetal_turb / rhodj
+        drt_turb = drt_turb / rhodj
+        prs = prs / rhodj[numpy.newaxis, :]
+        svs = svs / rhodj
+        return (us, vs, ws, thetas, prs, svs, tkes, sigs_turb, dthetal_turb, drt_turb)
+
+    def _microphysics(self, state, timestep, rmix, rsrc, theta, thetas, sv, svs, rhodref,
+                      rhodj, exner, pressure, dzz, dthrad, w_act, hlc_hrc, hlc_hcf, hli_hri,
+                      hli_hcf):
+        """
+        Microphysics (LIMA or RAIN_ICE)
+        :param state: state dictionary (ni, CF and sigs are used; ni, and CF, ICEFR and PRCFR
+                      with LIMA, are updated)
+        :param timestep: timestep (s)
+        :param rmix: list of the 7 mixing ratios (rv, rc, rr, ri, rs, rg, rh)
+        :param rsrc: list of the 7 mixing ratio sources (rvs, rcs, rrs, ris, rss, rgs, rhs)
+        :param theta, thetas: potential temperature and its source
+        :param sv, svs: scalar variables and their sources (number of variables, levels)
+        :param rhodref, rhodj, exner, pressure: dry density, dry density times volume, Exner
+                                                function, pressure
+        :param dzz: layer thicknesses
+        :param dthrad: radiative tendency (LIMA only)
+        :param w_act: vertical velocity used for the activation (LIMA only)
+        :param hlc_hrc, hlc_hcf, hli_hri, hli_hcf: subgrid cloud (high/low content) variables
+        :return: (thetas, prs, svs, hlc_hrc, hlc_hcf, hli_hri, hli_hcf), prs being the array
+                 of the krr mixing ratio sources (number of variables, levels)
+        """
+        krr = self.krr
+        ksv = len(self.scalar_variables)
+        nijt, nkt = 1, len(pressure)
+        lima = self.full_phyex_namel['PHYEX']['CMICRO'] == 'LIMA'
+        empty_soa = numpy.zeros((0, nkt, nijt))  # no secondary organic aerosols
+        x = numpy.newaxis
+
+        prm = numpy.array([r[:, x] for r in rmix[:krr]])
+        prs = numpy.array([r[:, x] for r in rsrc[:krr]])
+        dummy = rsrc[3].copy() * 0.
+
+        if lima:
+            # reference virtual potential temperature at the first level
+            klevgrd = 0 if self.grid.ascending else -1
+            rall = sum(r[klevgrd] for r in rmix)
+            thvrefzikb = theta[klevgrd] * (1. + rmix[0][klevgrd] * self.cst.Rv / self.cst.Rd) / \
+                (1. + rall)
+            result = self._pyphyex.PYLIMA(
+                ksv, nijt, nkt, 1 if self.grid.ascending else -1, 0,
+                self.full_phyex_namel['PHYEX']['CACTCCN'], self._kbudgets, krr, timestep,
+                False, rhodref[:, x], exner[:, x], dzz[:, x], thvrefzikb, rhodj[:, x],
+                pressure[:, x], 0, 0, 0, False, False, False, dthrad[:, x],
+                theta[:, x], prm, sv[:, :, x], state['ni'][:, x], w_act[:, x],
+                sv[:, :, x].copy(), empty_soa, empty_soa,
+                thetas[:, x], prs, svs[:, :, x],
+                state['CF'][:, x], state['ICEFR'][:, x], state['PRCFR'][:, x],
+                PHLC_HCF=hlc_hcf[:, x], PHLC_HRC=hlc_hrc[:, x],
+                PHLI_HCF=hli_hcf[:, x], PHLI_HRI=hli_hri[:, x])
+            (state['ni'], _, thetas, prs, svs, _, _, _, _, _, _, _, _,
+             cldfr, icefr, prcfr, _, hlc_hcf, hlc_hrc, hli_hcf, hli_hri) = result
+            state['CF'], state['ICEFR'], state['PRCFR'] = \
+                cldfr[:, 0], icefr[:, 0], prcfr[:, 0]
+            svs = svs[:, :, 0]
+        else:
+            result = self._pyphyex.PYRAIN_ICE(
+                nijt, nkt, 1 if self.grid.ascending else -1, 0, False, False,
+                MISSING, timestep, krr, exner[:, x], dzz[:, x], rhodj[:, x],
+                rhodref[:, x], exner[:, x], pressure[:, x], state['ni'][:, x],
+                state['CF'][:, x],
+                dummy[:, x], dummy[:, x], dummy[:, x], dummy[:, x],
+                hlc_hrc[:, x], hlc_hcf[:, x], hli_hri[:, x], hli_hcf[:, x],
+                theta[:, x], prm, thetas[:, x], prs, state['sigs'][:, x],
+                self._kbudgets, MISSING, MISSING, MISSING, MISSING, MISSING, MISSING,
+                MISSING, MISSING, MISSING, MISSING, MISSING, MISSING, MISSING, MISSING,
+                MISSING, MISSING, MISSING, MISSING, MISSING,
+                MISSING, MISSING)
+
+            (state['ni'], hlc_hrc, hlc_hcf, hli_hri, hli_hcf,
+             thetas, prs, _, _, _, _, _, _, _, _, _, ) = result
+        state['ni'] = state['ni'][:, 0]
+        return (thetas[:, 0], prs[:, :, 0], svs, hlc_hrc[:, 0], hlc_hcf[:, 0], hli_hri[:, 0],
+                hli_hcf[:, 0])
 
     def read_budgets(self, state, scheme, nijt, nkt, rhodj, nvext=0):
         """
@@ -467,7 +974,6 @@ class PhysicsArome(PHYEX):
         sv = numpy.array([state[var] for var in self.scalar_variables]).reshape((ksv, nkt))
         svs = sv / timestep
         dthrad = numpy.zeros((nkt, ))  # radiative tendency (not used by LIMA in the 1D model)
-        empty_soa = numpy.zeros((0, nkt, nijt))  # no secondary organic aerosols
         if lima:
             w_act = self._lima_activation_velocity(state, timestep * timestep_number, z_mass,
                                                    pressure)
@@ -488,58 +994,11 @@ class PhysicsArome(PHYEX):
                     rrsin, rssin, rgsin, rhsin = rrs.copy(), rss.copy(), rgs.copy(), rhs.copy()
             if 'T' in self.prognostic_variables:
                 thsin = thetas.copy()
-            x = numpy.newaxis
-            if lima:
-                nml = self.full_phyex_namel
-                prm = numpy.array([rv, rc, rr, ri, rs, rg, rh][:krr])[:, :, x]
-                prs = numpy.array([rvs, rcs, rrs, ris, rss, rgs, rhs][:krr])[:, :, x]
-                result = self._pyphyex.PYLIMA_ADJUST_SPLIT(
-                    ksv, nijt, nkt, 1 if self.grid.ascending else -1, 0, self._kbudgets, krr,
-                    nml['NAM_NEBn']['CCONDENS'], nml['NAM_NEBn']['CLAMBDA3'], 0, 0, 0,
-                    False, False, False,
-                    nml['NAM_NEBn']['LSUBG_COND'], nml['NAM_NEBn']['LSIGMAS'], timestep,
-                    sigqsat, rhodref[:, x], rhodj[:, x], exner[:, x], state['sigs'][:, x],
-                    False, mfconv[:, x], pressure[:, x], z_mass[:, x], dthrad[:, x],
-                    w_act[:, x], prm, prs, sv[:, :, x], svs[:, :, x],
-                    nml['PHYEX']['CACTCCN'], sv[:, :, x].copy(), empty_soa, empty_soa,
-                    thetas[:, x], True,
-                    state['rc_MF'][:, x], state['ri_MF'][:, x], state['CF_MF'][:, x],
-                    PWEIGHT_MF_CLOUD=state['WEIGHT_MF_CLOUD'][:, x],
-                    PHLC_HRC_MF=state['HLC_HRC_MF'][:, x],
-                    PHLC_HCF_MF=state['HLC_HCF_MF'][:, x],
-                    PHLI_HRI_MF=state['HLI_HRI_MF'][:, x],
-                    PHLI_HCF_MF=state['HLI_HCF_MF'][:, x])
-                (prs, svs, _, thetas, src, cldfr, icefr,
-                 hlc_hrc, hlc_hcf, hli_hri, hli_hcf) = result
-                prs, svs = prs[:, :, 0], svs[:, :, 0]
-                thetas, src, hlc_hrc, hlc_hcf, hli_hri, hli_hcf = \
-                    (array[:, 0] for array in (thetas, src, hlc_hrc, hlc_hcf, hli_hri, hli_hcf))
-                state['CF'], state['ICEFR'] = cldfr[:, 0], icefr[:, 0]
-                rvs, rcs, rrs, ris, rss, rgs = prs[:6]
-                if krr == 7:
-                    rhs = prs[6]
-                sv = svs * timestep
-            else:
-                result = self._pyphyex.PYICE_ADJUST(
-                    nijt, nkt, 1 if self.grid.ascending else -1, 0,
-                    krr, 'DEPO', timestep,
-                    sigqsat, rhodj[:, x],
-                    exner[:, x], rhodref[:, x], state['sigs'][:, x], False,
-                    mfconv[:, x], pressure[:, x], z_mass[:, x], exner[:, x],
-                    state['CF_MF'][:, x], state['rc_MF'][:, x],
-                    state['ri_MF'][:, x], state['WEIGHT_MF_CLOUD'][:, x], rv[:, x],
-                    rc[:, x], rvs[:, x], rcs[:, x],
-                    theta[:, x], thetas[:, x],
-                    True, rr[:, x], ri[:, x],
-                    ris[:, x], rs[:, x], rg[:, x], self._kbudgets,
-                    PRH=rh[:, x] if krr == 7 else MISSING,
-                    PHLC_HRC_MF=state['HLC_HRC_MF'][:, x],
-                    PHLC_HCF_MF=state['HLC_HCF_MF'][:, x],
-                    PHLI_HRI_MF=state['HLI_HRI_MF'][:, x],
-                    PHLI_HCF_MF=state['HLI_HCF_MF'][:, x])
-                result = [array[:, 0] for array in result]
-                (_, _, _, _, _, rvs, rcs, thetas, src, state['CF'], ris, _, _, _, _,
-                 hlc_hrc, hlc_hcf, hli_hri, hli_hcf) = result
+            ((rvs, rcs, rrs, ris, rss, rgs, rhs), thetas, src, hlc_hrc, hlc_hcf, hli_hri,
+             hli_hcf, sv, svs) = self._adjustment(
+                state, timestep, [rv, rc, rr, ri, rs, rg, rh], [rvs, rcs, rrs, ris, rss, rgs, rhs],
+                theta, thetas, sv, svs, rhodref, rhodj, exner, pressure, z_mass, sigqsat, mfconv,
+                dthrad, w_act if lima else None)
             self.read_budgets(state, 'adjust', nijt, nkt, rhodj)
             theta = thetas * timestep
             temperature = theta * exner
@@ -627,64 +1086,9 @@ class PhysicsArome(PHYEX):
             if self.full_phyex_namel['PHYEX']['RAD'] == 'NONE':
                 pass
             elif self.full_phyex_namel['PHYEX']['RAD'] == 'ECRAD':
+                result = self._ecrad(state, timestep, timestep_number, temperature, rv, rc,
+                                     ri, qdm)
                 order = -1 if self.grid.ascending else 1
-                pressure_flux = self.grid.get_pressure('FLUX', state, self.prognostic_variables)
-                temperature_flux = numpy.ndarray(pressure_flux.shape)
-                temperature_flux[1:-1] = .5 * (temperature[1:] + temperature[:-1])
-                tskin = state['Ts' if self.case.surface_type == 'ocean' else 'Tskin']
-                if self.grid.ascending:
-                    temperature_flux[0] = tskin
-                    temperature_flux[-1] = temperature[-1]
-                else:
-                    temperature_flux[-1] = tskin
-                    temperature_flux[0] = temperature[0]
-
-                x = numpy.newaxis
-                solar_irradiance = state.get('SolarIrradiance', 1366.)
-                spectral_solar_cycle_multiplier = 0.
-                if 'sza' in state:
-                    cos_solar_zenith_angle = numpy.ones((nijt, )) * state['sza']
-                else:
-                    obs = ephem.Observer()
-                    obs.lat = str(state['lat'])
-                    obs.long = str(state['lon'])
-                    obs.date = datetime.datetime.fromisoformat(self.case.start_date) + \
-                        datetime.timedelta(seconds=timestep * timestep_number)
-                    sun = ephem.Sun(obs)
-                    sun.compute(obs)
-                    cos_solar_zenith_angle = numpy.ones((nijt, )) * \
-                        numpy.cos(numpy.pi / 2. - sun.alt)
-                fractional_std = numpy.ones((nkt, )) * 1.  # could be computed by the cloud scheme
-                q_liquid = rc * qdm
-                # Simple distinction between land (10um) and ocean (13um) by Zhang and Rossow
-                re_liquid = (10. if self.case.surface_type == 'ocean' else 13.)
-                re_liquid = numpy.ones((nkt, )) * re_liquid * 1.E-6  # convert in m
-                q_ice = ri * qdm
-                # Liou and Ou
-                temperature_c = numpy.minimum(temperature - self.cst.Tt, -0.1)
-                re_ice = 326.3 + temperature_c * \
-                    (12.42 + temperature_c * (0.197 + temperature_c * 0.0012))
-                re_ice = numpy.minimum(numpy.maximum(re_ice, 40), 130) * 1.E-6
-                overlap_param = numpy.ones((nkt - 1, ))  # 1 for max
-                tskin = numpy.ones((nijt, )) * tskin
-                sw_albedo = numpy.ones((nijt, )) * state.get('albedo', 1.)  # albedo diffuse
-                sw_albedo_direct = sw_albedo.copy()  # albedo direct
-                lw_emissivity = numpy.ones((nijt, )) * state.get('emissivity', 1.)  # emissivity
-                q = rv * qdm
-
-                # pyecrad arrays are dimensioned (ncol, nlev), top of atmosphere first
-                result = self._pyecrad.exec(
-                    pressure_flux[x, ::order], temperature_flux[x, ::order],
-                    cos_solar_zenith_angle, tskin, sw_albedo, lw_emissivity,
-                    cloud_fraction=state['CF'][x, ::order],
-                    fractional_std=fractional_std[x, ::order],
-                    q_liquid=q_liquid[x, ::order], re_liquid=re_liquid[x, ::order],
-                    q_ice=q_ice[x, ::order], re_ice=re_ice[x, ::order],
-                    overlap_param=overlap_param[x, ::order],
-                    sw_albedo_direct=sw_albedo_direct,
-                    solar_irradiance=solar_irradiance,
-                    spectral_solar_cycle_multiplier=spectral_solar_cycle_multiplier,
-                    h2o=q[x, ::order], h2o_unit=self._pyecrad.IMassMixingRatio)
                 result = {k: v[0, ::order] if len(v.shape) == 2 else v
                           for (k, v) in result.items()}
                 for var in ('lw_up', 'lw_dn', 'sw_up', 'sw_dn'):
@@ -716,6 +1120,15 @@ class PhysicsArome(PHYEX):
         ##################################################################
         klevgrd = 0 if self.grid.ascending else -1
         zgrd = z_mass[klevgrd] - state.get('Zs', 0.)  # height of the first level above the surface
+        # temperature and specific humidity (needed by the surface schemes) at the first level
+        if 'T' in self.prognostic_variables:
+            t_grd = state['T'][klevgrd]
+        else:
+            t_grd = state['Theta'][klevgrd] * exner[klevgrd]
+        if 'qv' in self.prognostic_variables:
+            qv_grd = state['qv'][klevgrd]
+        else:
+            qv_grd = state['rv'][klevgrd] * qdm[klevgrd]
         # Fluxes that must be computed by the surface scheme (the others are prescribed by the
         # case or computed by the driver)
         need_heat = self.case.surface_forcing_temp in ('none', 'ts')
@@ -733,13 +1146,7 @@ class PhysicsArome(PHYEX):
             alpha = numpy.arctan2(v, u)
             return - ustar**2 * numpy.cos(alpha), - ustar**2 * numpy.sin(alpha)
 
-        if 'Ts' in state:
-            surface_temperature = state['Ts']
-        else:
-            if self.grid.ascending:
-                surface_temperature = temperature[0]
-            else:
-                surface_temperature = temperature[-1]
+        surface_temperature = state['Ts'] if 'Ts' in state else t_grd
         if surface_temperature > self.cst.Tt:
             latent_heat = self.cst.LvTt - (self.cst.Cpv - self.cst.Cl) * \
                 (surface_temperature - self.cst.Tt)
@@ -761,39 +1168,16 @@ class PhysicsArome(PHYEX):
         elif not need_scheme:
             pass
         elif self.full_phyex_namel['PHYEX']['SURFACE'] == 'WASP':
-            # WASP computes the three fluxes from a prescribed surface temperature; only
-            # the fluxes that are needed are used (see below)
-            if need_heat and self.case.surface_forcing_temp == 'none':
-                raise Phyex1DError('surface_forcing_temp == none needs a prognostic surface '
-                                   'temperature, not available with WASP')
-            if need_moisture and self.case.surface_forcing_moisture == 'beta':
-                raise Phyex1DError("surface_forcing_moisture == beta is not handled by WASP, "
-                                   "use SURFACE='BETA'")
-            wasp_temperature = 'Ts' if self.case.surface_type == 'ocean' else 'Tskin'
-            if wasp_temperature not in state:
-                raise Phyex1DError(f'WASP needs the surface temperature ({wasp_temperature}), '
-                                   'not found in the case description')
-            windgrd = numpy.sqrt(state['u'][klevgrd]**2 + state['v'][klevgrd]**2)
-            exner_surf = (state['Ps'] / 1.E5) ** (self.cst.Rd / self.cst.Cpd)
-            if 'qv' in self.prognostic_variables:
-                qv_grd = state['rv'][klevgrd] * qdm[klevgrd]
-            else:
-                qv_grd = state['qv'][klevgrd]
-            # TODO, filled precip in precipitation rate (kg/s/m2)
-            precip = 0.
-            wave_height = 0.
-            wave_peak_period = 0.
-            result = wasp.WASP_FLUX(
-                state['T'][klevgrd], qv_grd, exner[klevgrd], rho[klevgrd], windgrd,
-                zgrd, zgrd,
-                state[wasp_temperature],
-                exner_surf, state['Ps'], precip, wave_height, wave_peak_period)
-            sshf_scheme, swf_scheme, ustar = result
+            # WASP computes the three fluxes; only the fluxes that are needed are used (see below)
+            sshf_scheme, swf_scheme, ustar = self._wasp_surface_fluxes(
+                state, t_grd, qv_grd, exner[klevgrd], rho[klevgrd],
+                state['u'][klevgrd], state['v'][klevgrd], zgrd)
             sfu_scheme, sfv_scheme = ustar2fluxes(ustar, state['u'][klevgrd],
                                                    state['v'][klevgrd])
         elif self.full_phyex_namel['PHYEX']['SURFACE'] == 'BETA':
             sshf_scheme, swf_scheme, ustar = self._beta_surface_fluxes(
-                state, timestep * timestep_number, temperature, rv, qdm, rho, zgrd, klevgrd)
+                state, timestep * timestep_number, t_grd, qv_grd, rho[klevgrd],
+                state['u'][klevgrd], state['v'][klevgrd], zgrd)
             sfu_scheme, sfv_scheme = ustar2fluxes(ustar, state['u'][klevgrd],
                                                    state['v'][klevgrd])
         else:
@@ -855,7 +1239,6 @@ class PhysicsArome(PHYEX):
             sfu, sfv = ustar2fluxes(state['ustar'], state['u'][klevgrd], state['v'][klevgrd])
         else:
             raise Phyex1DError('Wrong surface_forcing_wind option')
-        sfsv = numpy.zeros((ksv, ))
 
         state['sfrv'] = sfrv  # kg/kg m s-1 (w'r' mixing ratio)
         state['swf'] = swf  # kg m-2 s-1
@@ -871,47 +1254,11 @@ class PhysicsArome(PHYEX):
         if self.full_phyex_namel['PHYEX']['CSCONV'] == 'NONE':
             flxzthvmf = flxzumf = flxzvmf = sigs_mf = numpy.zeros((nkt, ))
         elif self.full_phyex_namel['PHYEX']['CSCONV'] == 'EDKF':
-            # Updraft properties
-            pthl_up = numpy.zeros((nkt, ))
-            prt_up = numpy.zeros((nkt, ))
-            prv_up = numpy.zeros((nkt, ))
-            prc_up = numpy.zeros((nkt, ))
-            pri_up = numpy.zeros((nkt, ))
-            pu_up = numpy.zeros((nkt, ))
-            pv_up = numpy.zeros((nkt, ))
-            ptke_up = numpy.zeros((nkt, ))
-            pthv_up = numpy.zeros((nkt, ))
-            pw_up = numpy.zeros((nkt, ))
-            pfrac_up = numpy.zeros((nkt, ))
-            pemf = numpy.zeros((nkt, ))
-            ptaufunc = numpy.zeros((nkt, ))
-
-            # Other arrays
-            rm = numpy.array([rv, rc, rr, ri, rs, rg, rh])
-            if self.grid.ascending:
-                z_flux_trunc = z_flux[:-1]
-            else:
-                z_flux_trunc = z_flux[1:]
-
-            x = numpy.newaxis
-            result = self._pyphyex.PYSHALLOW_MF(
-                nijt, nkt, 1 if self.grid.ascending else -1,
-                0, krr, 2, 3, ksv, False, 0, 0,
-                timestep, dzz[:, x], z_flux_trunc[:, x], rhodj[:, x],
-                rhodref[:, x], pressure[:, x], exner[:, x],
-                numpy.ones((nijt, )) * sfth, numpy.ones((nijt, )) * sfrv, theta[:, x],
-                rm[:krr, :, x], state['u'][:, x], state['v'][:, x], state['tke'][:, x],
-                sv[:, :, x], pthl_up[:, x], prt_up[:, x], prv_up[:, x], prc_up[:, x],
-                pri_up[:, x], pu_up[:, x], pv_up[:, x], ptke_up[:, x], pthv_up[:, x],
-                pw_up[:, x], pfrac_up[:, x], pemf[:, x], ptaufunc[:, x],
-                self.dx, self.dy, PRSVS=svs[:, :, x], KBUDGETS=self._kbudgets)
-            result = [array[..., 0] for array in result]
-            self.read_budgets(state, 'shallow', nijt, nkt, rhodj)
             (du_mf, dv_mf, dtke_mf, dthl_mf, drt_mf, dsv_mf, sigs_mf,
-             state['rc_MF'], state['ri_MF'], state['CF_MF'], state['HLC_HRC_MF'],
-             state['HLC_HCF_MF'], state['HLI_HRI_MF'], state['HLI_HCF_MF'],
-             state['WEIGHT_MF_CLOUD'],
-             flxzthvmf, flxzthmf, flxzrmf, flxzumf, flxzvmf, flxztkemf) = result[:21]
+             flxzthvmf, flxzumf, flxzvmf) = self._shallow(
+                state, timestep, [rv, rc, rr, ri, rs, rg, rh], theta, sv, svs, rhodj, rhodref,
+                pressure, exner, dzz, z_flux, sfth, sfrv)
+            self.read_budgets(state, 'shallow', nijt, nkt, rhodj)
             us += du_mf
             vs += dv_mf
             tkes += dtke_mf
@@ -935,114 +1282,13 @@ class PhysicsArome(PHYEX):
         if self.full_phyex_namel['PHYEX']['CTURB'] == 'NONE':
             pass
         elif self.full_phyex_namel['PHYEX']['CTURB'] == 'TKEL':
-            hlbcx = hlbcy = numpy.array(['cycl', 'cycl'], dtype=('S', 4))
-            kgradientsleo, kgradientsgog, khalo, ksplit = 0, 0, 1, 1
-            ocloudmodiflm = False
-            ksv_lgbeg, ksv_lgend = 0, 0
-            # indexes (from 1) of the LIMA concentrations of precipitating species (0 if absent)
-            ksv_lima_nr, ksv_lima_ns, ksv_lima_ng, ksv_lima_nh = (
-                self.scalar_variables.index('lima_' + name) + 1
-                if 'lima_' + name in self.scalar_variables else 0
-                for name in ('NR', 'NS', 'NG', 'NH'))
-            o2d, onomixlg, oflat, ocouples = False, False, False, False
-            oblowsnow, oibm, oflyer, ocompute_src = False, False, True, True
-            rsnow = 1.
-            oocean, odeepoc, odiag_in_run = False, False, False
-            hturblen_cl, helec = 'DELT', 'NONE'
-            dxx = dyy = dzx = dzy = numpy.ndarray((nkt, ))
-            dircosxw = dircosyw = dircoszw = cosslope = 1.
-            sinslope = 0.
-            hgradleo = numpy.ndarray((kgradientsleo, nkt))
-            hgradgog = numpy.ndarray((kgradientsgog, nkt))
-            lengthm, lengthh = numpy.zeros((nkt, )), numpy.zeros((nkt, ))
-            mfmoist = numpy.zeros((nkt, ))
-            cei = numpy.zeros((nkt, ))
-            cei_min, cei_max = 0.001E-06, 0.01E-06
-            coef_ampl_sat = 5.
-            kbudgets = 12
-            bl_depth, sbl_depth = 0., 0.
-            prm = numpy.array([rv, rc, rr, ri, rs, rg, rh])
-            prs = numpy.array([rvs, rcs, rrs, ris, rss, rgs, rhs])
-            thvref = theta * (1 + rv * self.cst.Rv / self.cst.Rd) / (1 + prm.sum(axis=0))
-            nvext_turb = 1
-            krrl = 2
-            krri = 3 if krr == 6 else 4
-            psea_ucu = psea_vcu = 0.
-
-            def x(array, reverse=False):
-                """Extend vertical dimension and add horizontal one"""
-                if not reverse:
-                    try:
-                        len(array)
-                        if len(array.shape) == 1:
-                            new = numpy.ndarray((array.shape[0] + 2, ))
-                            new[1:-1] = array
-                            new[0] = new[1]
-                            new[-1] = new[-2]
-                            return new[:, numpy.newaxis]
-                        if len(array.shape) == 2:
-                            new = numpy.ndarray((array.shape[0], array.shape[1] + 2))
-                            new[:, 1:-1] = array
-                            new[:, 0] = new[:, 1]
-                            new[:, -1] = new[:, -2]
-                            return new[:, :, numpy.newaxis]
-                    except TypeError:
-                        return numpy.ones((nijt, )) * array
-                    raise ValueError(type(array), str(array))
-                else:
-                    if len(array.shape) == 3:
-                        return array[:, 1:-1, 0]
-                    if len(array.shape) == 2:
-                        return array[1:-1, 0]
-
-            us = us * rhodj
-            vs = vs * rhodj
-            ws = ws * rhodj
-            thetas = thetas * rhodj
-            tkes = tkes * rhodj
-            prs = prs * rhodj[numpy.newaxis, :]
-            svs = svs * rhodj
-            if self.grid.ascending:
-                z_flux_trunc = z_flux[:-1]
-            else:
-                z_flux_trunc = z_flux[1:]
-
-            result = self._pyphyex.PYTURB(
-                nijt, nkt + 2 * nvext_turb, 1 if self.grid.ascending else -1, nvext_turb,
-                krr, krrl, krri, hlbcx, hlbcy, kgradientsleo, kgradientsgog,
-                khalo, ksplit, ocloudmodiflm, ksv, ksv_lgbeg, ksv_lgend,
-                ksv_lima_nr, ksv_lima_ns, ksv_lima_ng, ksv_lima_nh,
-                o2d, onomixlg, oflat, ocouples, oblowsnow, oibm, oflyer,
-                ocompute_src, rsnow, oocean, odeepoc, odiag_in_run,
-                hturblen_cl, self.full_phyex_namel['PHYEX']['CMICRO'], helec, timestep, 999,
-                x(dxx), x(dyy), x(dzz), x(dzx), x(dzy), x(z_flux_trunc),
-                x(dircosxw), x(dircosyw), x(dircoszw), x(cosslope), x(sinslope),
-                x(rhodj), x(thvref), x(hgradleo), x(hgradgog), x(state['Zs']),
-                x(sfth), x(sfrv), sfsv[:, numpy.newaxis], x(sfu), x(sfv),
-                x(psea_ucu), x(psea_vcu),
-                x(pressure), x(state['u']), x(state['v']), x(state['w']),
-                x(state['tke']), x(sv), x(src), x(lengthm), x(lengthh), x(mfmoist),
-                x(bl_depth), x(sbl_depth), x(cei), cei_min, cei_max, coef_ampl_sat,
-                x(theta), x(prm[:krr, ...]), x(us), x(vs), x(ws), x(thetas),
-                x(prs[:krr, ...]), x(svs), x(tkes),
-                x(flxzthvmf), x(flxzumf), x(flxzvmf),
-                kbudgets, missingOUT=['PEDR', 'PLEM', 'PDPMF', 'PTPMF',
-                'PTR', 'PDISS', 'PIBM_XMUT', 'PCURRENT_TKE_DISS'])
-
-            result = [x(array, reverse=True) for array in result]
-            self.read_budgets(state, 'turb', nijt, nkt + 2 * nvext_turb, rhodj, nvext_turb)
-            (_, _, _, _, us, vs, ws, thetas, prs, svs, tkes, sigs_turb, _,
-             _, _, _, _, _, _, _, _, dthetal_turb, drt_turb, _) = result
-
-            us = us / rhodj
-            vs = vs / rhodj
-            ws = ws / rhodj
-            thetas = thetas / rhodj
-            tkes = tkes / rhodj
-            dthetal_turb = dthetal_turb / rhodj
-            drt_turb = drt_turb / rhodj
-            prs = prs / rhodj[numpy.newaxis, :]
-            svs = svs / rhodj
+            (us, vs, ws, thetas, prs, svs, tkes, sigs_turb, dthetal_turb,
+             drt_turb) = self._turb(
+                state, timestep, [rv, rc, rr, ri, rs, rg, rh], [rvs, rcs, rrs, ris, rss, rgs, rhs],
+                theta, us, vs, ws, thetas, svs, tkes, sv, src, rhodj, pressure, dzz, z_flux,
+                sfth, sfrv, sfu, sfv, flxzthvmf, flxzumf, flxzvmf)
+            self.read_budgets(state, 'turb', nijt, nkt + 2 * self._NVEXT_TURB, rhodj,
+                              self._NVEXT_TURB)
 
             if 'T' in self.prognostic_variables:
                 dtemperature += dthetal_turb * exner
@@ -1081,84 +1327,30 @@ class PhysicsArome(PHYEX):
             if 'T' in self.prognostic_variables:
                 thsin = thetas.copy()
 
-            x = numpy.newaxis
-
-            if krr == 7:
-                prm = numpy.array([rv[:, x], rc[:, x], rr[:, x], ri[:, x],
-                                   rs[:, x], rg[:, x], rh[:, x]])
-                prs = numpy.array([rvs[:, x], rcs[:, x], rrs[:, x], ris[:, x],
-                                   rss[:, x], rgs[:, x], rhs[:, x]])
-            else:
-                prm = numpy.array([rv[:, x], rc[:, x], rr[:, x], ri[:, x],
-                                   rs[:, x], rg[:, x]])
-                prs = numpy.array([rvs[:, x], rcs[:, x], rrs[:, x], ris[:, x],
-                                   rss[:, x], rgs[:, x]])
-
-            dummy = ris.copy() * 0.
-
-            if lima:
-                # reference virtual potential temperature at the first level
-                rall = sum(r[klevgrd] for r in (rv, rc, rr, ri, rs, rg, rh))
-                thvrefzikb = theta[klevgrd] * (1. + rv[klevgrd] * self.cst.Rv / self.cst.Rd) / \
-                    (1. + rall)
-                result = self._pyphyex.PYLIMA(
-                    ksv, nijt, nkt, 1 if self.grid.ascending else -1, 0,
-                    self.full_phyex_namel['PHYEX']['CACTCCN'], self._kbudgets, krr, timestep,
-                    False, rhodref[:, x], exner[:, x], dzz[:, x], thvrefzikb, rhodj[:, x],
-                    pressure[:, x], 0, 0, 0, False, False, False, dthrad[:, x],
-                    theta[:, x], prm, sv[:, :, x], state['ni'][:, x], w_act[:, x],
-                    sv[:, :, x].copy(), empty_soa, empty_soa,
-                    thetas[:, x], prs, svs[:, :, x],
-                    state['CF'][:, x], state['ICEFR'][:, x], state['PRCFR'][:, x],
-                    PHLC_HCF=hlc_hcf[:, x], PHLC_HRC=hlc_hrc[:, x],
-                    PHLI_HCF=hli_hcf[:, x], PHLI_HRI=hli_hri[:, x])
-                (state['ni'], _, thetas, prs, svs, _, _, _, _, _, _, _, _,
-                 cldfr, icefr, prcfr, _, hlc_hcf, hlc_hrc, hli_hcf, hli_hri) = result
-                state['CF'], state['ICEFR'], state['PRCFR'] = \
-                    cldfr[:, 0], icefr[:, 0], prcfr[:, 0]
-                svs = svs[:, :, 0]
-            else:
-                result = self._pyphyex.PYRAIN_ICE(
-                    nijt, nkt, 1 if self.grid.ascending else -1, 0, False, False,
-                    MISSING, timestep, krr, exner[:, x], dzz[:, x], rhodj[:, x],
-                    rhodref[:, x], exner[:, x], pressure[:, x], state['ni'][:, x],
-                    state['CF'][:, x],
-                    dummy[:, x], dummy[:, x], dummy[:, x], dummy[:, x],
-                    hlc_hrc[:, x], hlc_hcf[:, x], hli_hri[:, x], hli_hcf[:, x],
-                    theta[:, x], prm, thetas[:, x], prs, state['sigs'][:, x],
-                    self._kbudgets, MISSING, MISSING, MISSING, MISSING, MISSING, MISSING,
-                    MISSING, MISSING, MISSING, MISSING, MISSING, MISSING, MISSING, MISSING,
-                    MISSING, MISSING, MISSING, MISSING, MISSING,
-                    MISSING, MISSING)
-
-                (state['ni'], hlc_hrc, hlc_hcf, hli_hri, hli_hcf,
-                 thetas, prs, _, _, _, _, _, _, _, _, _, ) = result
+            (thetas, prs, svs, hlc_hrc, hlc_hcf, hli_hri, hli_hcf) = self._microphysics(
+                state, timestep, [rv, rc, rr, ri, rs, rg, rh], [rvs, rcs, rrs, ris, rss, rgs, rhs],
+                theta, thetas, sv, svs, rhodref, rhodj, exner, pressure, dzz, dthrad,
+                w_act if lima else None, hlc_hrc, hlc_hcf, hli_hri, hli_hcf)
             self.read_budgets(state, 'micro', nijt, nkt, rhodj)
-            state['ni'] = state['ni'][:, 0]
-            hlc_hrc = hlc_hrc[:, 0]
-            hlc_hcf = hlc_hcf[:, 0]
-            hli_hri = hli_hri[:, 0]
-            hli_hcf = hli_hcf[:, 0]
-            thetas = thetas[:, 0]
 
-            rvs = prs[0, :, 0]
-            rcs = prs[1, :, 0]
-            rrs = prs[2, :, 0]
-            ris = prs[3, :, 0]
-            rss = prs[4, :, 0]
-            rgs = prs[5, :, 0]
+            rvs = prs[0]
+            rcs = prs[1]
+            rrs = prs[2]
+            ris = prs[3]
+            rss = prs[4]
+            rgs = prs[5]
             if krr == 7:
-                rhs = prs[6, :, 0]
+                rhs = prs[6]
 
             if 'qv' in self.prognostic_variables:
-                dqv += (prs[0, :, 0] - rvsin) * qdm
-                dqc += (prs[1, :, 0] - rcsin) * qdm
-                dqr += (prs[2, :, 0] - rrsin) * qdm
-                dqi += (prs[3, :, 0] - risin) * qdm
-                dqs += (prs[4, :, 0] - rssin) * qdm
-                dqg += (prs[5, :, 0] - rgsin) * qdm
+                dqv += (prs[0] - rvsin) * qdm
+                dqc += (prs[1] - rcsin) * qdm
+                dqr += (prs[2] - rrsin) * qdm
+                dqi += (prs[3] - risin) * qdm
+                dqs += (prs[4] - rssin) * qdm
+                dqg += (prs[5] - rgsin) * qdm
                 if krr == 7:
-                    dqh += (prs[6, :, 0] - rhsin) * qdm
+                    dqh += (prs[6] - rhsin) * qdm
 
             if 'T' in self.prognostic_variables:
                 dtemperature += (thetas - thsin) * exner
