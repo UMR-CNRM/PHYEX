@@ -31,6 +31,8 @@ This installs the following commands (each of them has a -h option):
   - phyex1d-exp\_run: run experiments on a case
   - phyex1d-exp\_list: list the experiments having results
   - phyex1d-exp\_plot: plot the results of experiments
+  - phyex1d-grid\_list: list the available vertical grids
+  - phyex1d-grid\_show: print the description of a vertical grid
 
 ## Cases
 
@@ -86,7 +88,10 @@ The list of the processes is obtained by computing a first time step on a copy o
 
 Grids (.grid files) and namelists (.namel files) are searched in ${PHYEXCONF}/phyex1d/grids and
 ${PHYEXCONF}/phyex1d/namelists, then in the package. The description of the .grid file format is given by
-the docstring of the pyphyex.phyex1d.Grid class.
+the docstring of the pyphyex.phyex1d.Grid class. phyex1d-grid\_list lists the available grids (name, kind,
+number of levels and location: internal for a grid of the package, the file name for a grid of the user
+directory, or internal overridden by the file name), and phyex1d-grid\_show GRID prints a grid description,
+which can be used as a starting point for a new grid (phyex1d-grid\_show L90arome > ${PHYEXCONF}/phyex1d/grids/mygrid.grid).
 
 ## Usage from python
 

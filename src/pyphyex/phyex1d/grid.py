@@ -4,16 +4,65 @@ The grib module defines the Grib class that handles the vertical grids:
 - conversion between half/full and Height/Pressure
 """
 
+import argparse
 import os
 import glob
 import json
+import sys
+import textwrap
 import numpy
 from . import Phyex1DError
 from . import Cst
 from . import user_dir
+from . import commands_help
 
 FLUX = ['FLUX', 'HALF', 'INTERFACE']
 MASS = ['MASS', 'FULL']
+
+# Directory of the grids provided with the package
+PACKAGE_GRID_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'grids')
+
+
+def grid_files(name):
+    """
+    Files defining a grid
+    :param name: grid name
+    :return: (user file, package file), each being None if the file does not exist; the user
+             file, if any, is the one used (it overrides the package file)
+    """
+    return tuple(os.path.join(grid_dir, name + '.grid')
+                 if os.path.exists(os.path.join(grid_dir, name + '.grid')) else None
+                 for grid_dir in (user_dir('grids'), PACKAGE_GRID_DIR))
+
+
+def list_grids():
+    """
+    List of the available grids (in the user directory and in the package)
+    :return: list of (name, kind, number of levels, location) tuples, sorted by name;
+             location is 'internal' for a grid of the package, the file name for a grid of the
+             user directory and 'internal overridden by <file name>' for a grid of the package
+             replaced by a grid of the user directory; kind and number of levels are None if
+             the grid file cannot be read
+    """
+    names = sorted(set(os.path.basename(filename)[:-len('.grid')]
+                       for grid_dir in (user_dir('grids'), PACKAGE_GRID_DIR)
+                       for filename in glob.glob(os.path.join(grid_dir, '*.grid'))))
+    result = []
+    for name in names:
+        user_file, package_file = grid_files(name)
+        if user_file is None:
+            location = 'internal'
+        elif package_file is None:
+            location = user_file
+        else:
+            location = 'internal overridden by ' + user_file
+        try:
+            grid = Grid(name)
+            kind, nlev = grid.kind, grid.nlevels
+        except (Phyex1DError, AssertionError, ValueError, KeyError, TypeError, OSError):
+            kind, nlev = None, None
+        result.append((name, kind, nlev, location))
+    return result
 
 
 class Grid():
@@ -43,6 +92,7 @@ class Grid():
 
         :param grid: a filename (if ending with the '.grid' extension or a grid name
         """
+        grid_descr = None
         if grid.endswith('.grid') and os.path.exists(grid):
             # grid is a filename provided by the user
             grid_descr = self._read_gridfile(grid)
@@ -50,15 +100,13 @@ class Grid():
         else:
             # look for a grid with the name provided in the user's directory,
             # then in the package directory
-            package_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'grids')
-            for grid_dir in (user_dir('grids'), package_dir):
-                gridfile = os.path.join(grid_dir, grid + '.grid')
-                if os.path.exists(gridfile):
+            for gridfile in grid_files(grid):
+                if gridfile is not None:
                     grid_descr = self._read_gridfile(gridfile)
                     self.filename = gridfile
                     break
         if grid_descr is None:
-            raise Phyex1DError('Grid not found')
+            raise Phyex1DError(f'Grid not found: {grid}')
         self.position = grid_descr['position']
         self.mean = grid_descr['mean']
         self.kind = grid_descr['kind']
@@ -82,6 +130,8 @@ class Grid():
             assert self.len == len(self.description[1]), \
                 "Both elements of grid description must have the same length"
         assert self.len > 0, 'grid must contain at least one level'
+        # Number of model levels (mass levels)
+        self.nlevels = self.len - 1 if self.position in FLUX else self.len
 
         self.ascending = None
 
@@ -271,3 +321,43 @@ class Grid():
         else:
             raise Phyex1DError("Wrong grid's kind")
         return altitude
+
+
+def main_grid_list():
+    """Entry point of the phyex1d-grid_list command"""
+    parser = argparse.ArgumentParser(
+        description=textwrap.fill(
+            'Lists the available vertical grids (name, kind, number of levels and location). '
+            f'Grids are searched in {user_dir("grids")}, then in the package; a grid of the '
+            'package can be overridden by a file with the same name in the user directory. '
+            'The grid name can be given to phyex1d-exp_run (grid key).'),
+        epilog=commands_help(), formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.parse_args()
+    grids = list_grids()
+    lines = [(name, '?' if kind is None else kind, '?' if nlev is None else str(nlev),
+              location + (' (unreadable)' if kind is None else ''))
+             for name, kind, nlev, location in grids]
+    header = ('name', 'kind', 'levels', 'location')
+    widths = [max(len(item) for item in column) for column in zip(header, *lines)]
+    for line in [header] + lines:
+        print('  '.join(f'{item:{width}s}' for item, width in zip(line[:-1], widths)) +
+              '  ' + line[-1])
+
+
+def main_grid_show():
+    """Entry point of the phyex1d-grid_show command"""
+    parser = argparse.ArgumentParser(
+        description=textwrap.fill(
+            'Prints the description (content of the .grid file) of a vertical grid. The '
+            'output can be used as a starting point to define a new grid in '
+            f'{user_dir("grids")}. The format of the .grid files is given by the docstring '
+            'of the pyphyex.phyex1d.Grid class.'),
+        epilog=commands_help(), formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('GRID', help='grid name (see phyex1d-grid_list)')
+    args = parser.parse_args()
+    filename = next((gridfile for gridfile in grid_files(args.GRID) if gridfile is not None),
+                    None)
+    if filename is None:
+        sys.exit(f'Error: grid {args.GRID} not found (see phyex1d-grid_list)')
+    with open(filename, 'r', encoding='UTF-8') as f:
+        sys.stdout.write(f.read())

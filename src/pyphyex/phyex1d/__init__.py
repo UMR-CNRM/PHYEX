@@ -16,6 +16,8 @@ COMMANDS = {
     'phyex1d-exp_run': 'run experiments on a case',
     'phyex1d-exp_list': 'list the experiments having results',
     'phyex1d-exp_plot': 'plot the results of experiments',
+    'phyex1d-grid_list': 'list the available vertical grids',
+    'phyex1d-grid_show': 'print the description of a vertical grid',
 }
 
 
