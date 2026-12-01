@@ -78,6 +78,7 @@ $(function() {
 <div class="header">
   <div class="summary">
 <a href="#nested-classes">Classes</a> &#124;
+<a href="#func-members">Functions</a> &#124;
 <a href="#var-members">Variables</a>  </div>
   <div class="headertitle"><div class="title">pyphyex.phyex1d.grid Namespace Reference</div></div>
 </div><!--header-->
@@ -87,16 +88,189 @@ $(function() {
 Classes</h2></td></tr>
 <tr class="memitem:Grid" id="r_Grid"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classpyphyex_1_1phyex1d_1_1grid_1_1Grid.html">Grid</a></td></tr>
 </table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
+Functions</h2></td></tr>
+<tr class="memitem:ad746dbe3af5aefa01314ee65f125c595" id="r_ad746dbe3af5aefa01314ee65f125c595"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad746dbe3af5aefa01314ee65f125c595">grid_files</a> (name)</td></tr>
+<tr class="memitem:a05de18066c597a28487678f530af9a78" id="r_a05de18066c597a28487678f530af9a78"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a05de18066c597a28487678f530af9a78">list_grids</a> ()</td></tr>
+<tr class="memitem:a42e3f218bd56a5790ce8acad6a4d5f5c" id="r_a42e3f218bd56a5790ce8acad6a4d5f5c"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a42e3f218bd56a5790ce8acad6a4d5f5c">main_grid_list</a> ()</td></tr>
+<tr class="memitem:a010f306d45847afa97568c4f3c478361" id="r_a010f306d45847afa97568c4f3c478361"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a010f306d45847afa97568c4f3c478361">main_grid_show</a> ()</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
 <tr class="memitem:ad02a530b724863af0b448b8ad4b878e3" id="r_ad02a530b724863af0b448b8ad4b878e3"><td class="memItemLeft" align="right" valign="top">list&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad02a530b724863af0b448b8ad4b878e3">FLUX</a> = ['FLUX', 'HALF', 'INTERFACE']</td></tr>
 <tr class="memitem:a2f6b589e7e14079602effdce60321111" id="r_a2f6b589e7e14079602effdce60321111"><td class="memItemLeft" align="right" valign="top">list&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2f6b589e7e14079602effdce60321111">MASS</a> = ['MASS', 'FULL']</td></tr>
+<tr class="memitem:a2c54c54378ca5d9f01568542f061deba" id="r_a2c54c54378ca5d9f01568542f061deba"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2c54c54378ca5d9f01568542f061deba">PACKAGE_GRID_DIR</a> = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'grids')</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><pre class="fragment">The grib module defines the Grib class that handles the vertical grids:
 - reading
 - conversion between half/full and Height/Pressure
-</pre> </div><a name="doc-var-members" id="doc-var-members"></a><h2 id="header-doc-var-members" class="groupheader">Variable Documentation</h2>
+</pre> </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="ad746dbe3af5aefa01314ee65f125c595" name="ad746dbe3af5aefa01314ee65f125c595"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad746dbe3af5aefa01314ee65f125c595">&#9670;&#160;</a></span>grid_files()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">pyphyex.phyex1d.grid.grid_files </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>name</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<pre class="fragment">Files defining a grid
+:param name: grid name
+:return: (user file, package file), each being None if the file does not exist; the user
+         file, if any, is the one used (it overrides the package file)
+</pre> 
+<p class="definition">Definition at line <a class="el" href="grid_8py_source.html#l00026">26</a> of file <a class="el" href="grid_8py_source.html">grid.py</a>.</p>
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="namespacepyphyex_1_1phyex1d_1_1grid_ad746dbe3af5aefa01314ee65f125c595_cgraph.png" border="0" usemap="#anamespacepyphyex_1_1phyex1d_1_1grid_ad746dbe3af5aefa01314ee65f125c595_cgraph" loading="lazy" alt=""/></div>
+<map name="anamespacepyphyex_1_1phyex1d_1_1grid_ad746dbe3af5aefa01314ee65f125c595_cgraph" id="anamespacepyphyex_1_1phyex1d_1_1grid_ad746dbe3af5aefa01314ee65f125c595_cgraph">
+<area shape="rect" title=" " alt="" coords="5,5,201,50"/>
+<area shape="rect" href="namespacepyphyex_1_1phyex1d.html#aea27a541b9b9bfc173d8436a0b8ccbd7" title=" " alt="" coords="249,14,442,42"/>
+<area shape="poly" title=" " alt="" coords="201,25,235,27,230,28,201,30"/>
+</map>
+</div>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="namespacepyphyex_1_1phyex1d_1_1grid_ad746dbe3af5aefa01314ee65f125c595_icgraph.png" border="0" usemap="#anamespacepyphyex_1_1phyex1d_1_1grid_ad746dbe3af5aefa01314ee65f125c595_icgraph" loading="lazy" alt=""/></div>
+<map name="anamespacepyphyex_1_1phyex1d_1_1grid_ad746dbe3af5aefa01314ee65f125c595_icgraph" id="anamespacepyphyex_1_1phyex1d_1_1grid_ad746dbe3af5aefa01314ee65f125c595_icgraph">
+<area shape="rect" title=" " alt="" coords="508,40,703,85"/>
+<area shape="rect" href="namespacepyphyex_1_1phyex1d_1_1grid.html#a05de18066c597a28487678f530af9a78" title=" " alt="" coords="263,5,454,50"/>
+<area shape="poly" title=" " alt="" coords="490,47,454,44,454,38,495,46"/>
+<area shape="rect" href="namespacepyphyex_1_1phyex1d_1_1grid.html#a010f306d45847afa97568c4f3c478361" title=" " alt="" coords="257,75,460,119"/>
+<area shape="poly" title=" " alt="" coords="495,78,461,85,460,80,490,78"/>
+<area shape="rect" href="namespacepyphyex_1_1phyex1d_1_1grid.html#a42e3f218bd56a5790ce8acad6a4d5f5c" title=" " alt="" coords="5,5,209,50"/>
+<area shape="poly" title=" " alt="" coords="245,28,210,30,209,25,250,27"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="a05de18066c597a28487678f530af9a78" name="a05de18066c597a28487678f530af9a78"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a05de18066c597a28487678f530af9a78">&#9670;&#160;</a></span>list_grids()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">pyphyex.phyex1d.grid.list_grids </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<pre class="fragment">List of the available grids (in the user directory and in the package)
+:return: list of (name, kind, number of levels, location) tuples, sorted by name;
+         location is 'internal' for a grid of the package, the file name for a grid of the
+         user directory and 'internal overridden by &lt;file name&gt;' for a grid of the package
+         replaced by a grid of the user directory; kind and number of levels are None if
+         the grid file cannot be read
+</pre> 
+<p class="definition">Definition at line <a class="el" href="grid_8py_source.html#l00038">38</a> of file <a class="el" href="grid_8py_source.html">grid.py</a>.</p>
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="namespacepyphyex_1_1phyex1d_1_1grid_a05de18066c597a28487678f530af9a78_cgraph.png" border="0" usemap="#anamespacepyphyex_1_1phyex1d_1_1grid_a05de18066c597a28487678f530af9a78_cgraph" loading="lazy" alt=""/></div>
+<map name="anamespacepyphyex_1_1phyex1d_1_1grid_a05de18066c597a28487678f530af9a78_cgraph" id="anamespacepyphyex_1_1phyex1d_1_1grid_a05de18066c597a28487678f530af9a78_cgraph">
+<area shape="rect" title=" " alt="" coords="5,36,196,81"/>
+<area shape="rect" href="namespacepyphyex_1_1phyex1d_1_1grid.html#ad746dbe3af5aefa01314ee65f125c595" title=" " alt="" coords="244,5,439,50"/>
+<area shape="poly" title=" " alt="" coords="196,44,231,42,226,42,197,49"/>
+<area shape="rect" href="namespacepyphyex_1_1phyex1d.html#aea27a541b9b9bfc173d8436a0b8ccbd7" title=" " alt="" coords="487,44,680,72"/>
+<area shape="poly" title=" " alt="" coords="196,59,244,60,439,60,474,62,468,62,439,65,244,65,196,64"/>
+<area shape="poly" title=" " alt="" coords="440,37,474,44,469,44,439,43"/>
+</map>
+</div>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="namespacepyphyex_1_1phyex1d_1_1grid_a05de18066c597a28487678f530af9a78_icgraph.png" border="0" usemap="#anamespacepyphyex_1_1phyex1d_1_1grid_a05de18066c597a28487678f530af9a78_icgraph" loading="lazy" alt=""/></div>
+<map name="anamespacepyphyex_1_1phyex1d_1_1grid_a05de18066c597a28487678f530af9a78_icgraph" id="anamespacepyphyex_1_1phyex1d_1_1grid_a05de18066c597a28487678f530af9a78_icgraph">
+<area shape="rect" title=" " alt="" coords="257,5,447,50"/>
+<area shape="rect" href="namespacepyphyex_1_1phyex1d_1_1grid.html#a42e3f218bd56a5790ce8acad6a4d5f5c" title=" " alt="" coords="5,5,209,50"/>
+<area shape="poly" title=" " alt="" coords="238,28,209,30,209,25,244,27"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="a42e3f218bd56a5790ce8acad6a4d5f5c" name="a42e3f218bd56a5790ce8acad6a4d5f5c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a42e3f218bd56a5790ce8acad6a4d5f5c">&#9670;&#160;</a></span>main_grid_list()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">pyphyex.phyex1d.grid.main_grid_list </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<pre class="fragment">Entry point of the phyex1d-grid_list command</pre> 
+<p class="definition">Definition at line <a class="el" href="grid_8py_source.html#l00326">326</a> of file <a class="el" href="grid_8py_source.html">grid.py</a>.</p>
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="namespacepyphyex_1_1phyex1d_1_1grid_a42e3f218bd56a5790ce8acad6a4d5f5c_cgraph.png" border="0" usemap="#anamespacepyphyex_1_1phyex1d_1_1grid_a42e3f218bd56a5790ce8acad6a4d5f5c_cgraph" loading="lazy" alt=""/></div>
+<map name="anamespacepyphyex_1_1phyex1d_1_1grid_a42e3f218bd56a5790ce8acad6a4d5f5c_cgraph" id="anamespacepyphyex_1_1phyex1d_1_1grid_a42e3f218bd56a5790ce8acad6a4d5f5c_cgraph">
+<area shape="rect" title=" " alt="" coords="5,28,209,72"/>
+<area shape="rect" href="namespacepyphyex_1_1phyex1d.html#ae8a04da48e925fef23c0f953e74db844" title=" " alt="" coords="257,5,505,33"/>
+<area shape="poly" title=" " alt="" coords="209,36,244,34,239,35,210,41"/>
+<area shape="rect" href="namespacepyphyex_1_1phyex1d_1_1grid.html#a05de18066c597a28487678f530af9a78" title=" " alt="" coords="286,57,476,102"/>
+<area shape="poly" title=" " alt="" coords="209,58,273,67,267,68,209,63"/>
+<area shape="rect" href="namespacepyphyex_1_1phyex1d_1_1grid.html#ad746dbe3af5aefa01314ee65f125c595" title=" " alt="" coords="553,26,748,71"/>
+<area shape="poly" title=" " alt="" coords="476,66,535,62,540,61,477,71"/>
+<area shape="rect" href="namespacepyphyex_1_1phyex1d.html#aea27a541b9b9bfc173d8436a0b8ccbd7" title=" " alt="" coords="796,65,990,93"/>
+<area shape="poly" title=" " alt="" coords="477,79,553,81,748,81,783,83,778,83,748,86,553,86,477,84"/>
+<area shape="poly" title=" " alt="" coords="749,58,783,65,778,65,749,64"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="a010f306d45847afa97568c4f3c478361" name="a010f306d45847afa97568c4f3c478361"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a010f306d45847afa97568c4f3c478361">&#9670;&#160;</a></span>main_grid_show()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">pyphyex.phyex1d.grid.main_grid_show </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<pre class="fragment">Entry point of the phyex1d-grid_show command</pre> 
+<p class="definition">Definition at line <a class="el" href="grid_8py_source.html#l00347">347</a> of file <a class="el" href="grid_8py_source.html">grid.py</a>.</p>
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="namespacepyphyex_1_1phyex1d_1_1grid_a010f306d45847afa97568c4f3c478361_cgraph.png" border="0" usemap="#anamespacepyphyex_1_1phyex1d_1_1grid_a010f306d45847afa97568c4f3c478361_cgraph" loading="lazy" alt=""/></div>
+<map name="anamespacepyphyex_1_1phyex1d_1_1grid_a010f306d45847afa97568c4f3c478361_cgraph" id="anamespacepyphyex_1_1phyex1d_1_1grid_a010f306d45847afa97568c4f3c478361_cgraph">
+<area shape="rect" title=" " alt="" coords="5,28,209,72"/>
+<area shape="rect" href="namespacepyphyex_1_1phyex1d.html#ae8a04da48e925fef23c0f953e74db844" title=" " alt="" coords="257,5,505,33"/>
+<area shape="poly" title=" " alt="" coords="209,36,244,34,239,35,210,41"/>
+<area shape="rect" href="namespacepyphyex_1_1phyex1d_1_1grid.html#ad746dbe3af5aefa01314ee65f125c595" title=" " alt="" coords="283,57,478,102"/>
+<area shape="poly" title=" " alt="" coords="209,58,271,67,266,67,209,63"/>
+<area shape="rect" href="namespacepyphyex_1_1phyex1d.html#aea27a541b9b9bfc173d8436a0b8ccbd7" title=" " alt="" coords="553,65,746,93"/>
+<area shape="poly" title=" " alt="" coords="479,77,540,79,534,79,479,82"/>
+</map>
+</div>
+
+</div>
+</div>
+<a name="doc-var-members" id="doc-var-members"></a><h2 id="header-doc-var-members" class="groupheader">Variable Documentation</h2>
 <a id="ad02a530b724863af0b448b8ad4b878e3" name="ad02a530b724863af0b448b8ad4b878e3"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ad02a530b724863af0b448b8ad4b878e3">&#9670;&#160;</a></span>FLUX</h2>
 
@@ -109,7 +283,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="grid_8py_source.html#l00015">15</a> of file <a class="el" href="grid_8py_source.html">grid.py</a>.</p>
+<p class="definition">Definition at line <a class="el" href="grid_8py_source.html#l00019">19</a> of file <a class="el" href="grid_8py_source.html">grid.py</a>.</p>
 
 </div>
 </div>
@@ -125,7 +299,23 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="grid_8py_source.html#l00016">16</a> of file <a class="el" href="grid_8py_source.html">grid.py</a>.</p>
+<p class="definition">Definition at line <a class="el" href="grid_8py_source.html#l00020">20</a> of file <a class="el" href="grid_8py_source.html">grid.py</a>.</p>
+
+</div>
+</div>
+<a id="a2c54c54378ca5d9f01568542f061deba" name="a2c54c54378ca5d9f01568542f061deba"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2c54c54378ca5d9f01568542f061deba">&#9670;&#160;</a></span>PACKAGE_GRID_DIR</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">pyphyex.phyex1d.grid.PACKAGE_GRID_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'grids')</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="grid_8py_source.html#l00023">23</a> of file <a class="el" href="grid_8py_source.html">grid.py</a>.</p>
 
 </div>
 </div>

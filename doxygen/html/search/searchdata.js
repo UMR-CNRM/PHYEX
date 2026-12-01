@@ -3,9 +3,9 @@ var indexSectionsWithContent =
   0: "1_abcdefghijklmnopqrstuvwxyz",
   1: "_bcdefghilmnpqrstux",
   2: "acgmpsx",
-  3: "_acdeghilmoprstwx",
-  4: "_abcdefghilmnopqrstuwxz",
-  5: "_abcdefghijklmnoprstuvxyz",
+  3: "_abcdeghilmnoprstwx",
+  4: "_abcdefghilmnopqrstuvwxz",
+  5: "_abcdefghijklmnoprstuvwxyz",
   6: "1abcdefhilmnoprstuvw"
 };
 

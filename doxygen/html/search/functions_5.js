@@ -17,5 +17,6 @@ var searchData=
   ['execute_14',['execute',['../classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase.html#af8c78cd4496bf8dff5fca0b61793dfc9',1,'pyphyex::phyex1d::physics_base::PhysicsBase']]],
   ['experiments_5ffrom_5fargs_15',['experiments_from_args',['../namespacepyphyex_1_1phyex1d_1_1cli.html#ab9dd42ab550df2186deca83a02a137bc',1,'pyphyex::phyex1d::cli']]],
   ['experiments_5fparser_16',['experiments_parser',['../namespacepyphyex_1_1phyex1d_1_1cli.html#aa5739a5586bd77ac1b1c01d0b5461504',1,'pyphyex::phyex1d::cli']]],
-  ['explicit_5fshape_17',['explicit_shape',['../mode__argslist__ll__phy_8F90.html#a36cc4350d38eba79ee32cb33329a7307',1,'mode_argslist_ll_phy.F90']]]
+  ['explicit_5fshape_17',['explicit_shape',['../mode__argslist__ll__phy_8F90.html#a36cc4350d38eba79ee32cb33329a7307',1,'mode_argslist_ll_phy.F90']]],
+  ['export_18',['export',['../namespacepyphyex_1_1phyex1d_1_1dephycf__export.html#ad045474bd86e6d6d6307b1b6faa1a620',1,'pyphyex::phyex1d::dephycf_export']]]
 ];

@@ -78,10 +78,15 @@ $(function() {
 <div class="header">
   <div class="summary">
 <a href="#nested-classes">Data Types</a> &#124;
-<a href="#namespaces">Modules</a>  </div>
+<a href="#namespaces">Modules</a> &#124;
+<a href="#func-members">Functions/Subroutines</a> &#124;
+<a href="#var-members">Variables</a>  </div>
   <div class="headertitle"><div class="title">mode_budget_offline.F90 File Reference</div></div>
 </div><!--header-->
 <div class="contents">
+
+<p>MODE_BUDGET_OFFLINE - simple implementation of the budget data structure for offline use.  
+<a href="#details">More...</a></p>
 
 <p><a href="mode__budget__offline_8F90_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
@@ -92,8 +97,45 @@ Data Types</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-namespaces" class="groupheader"><a id="namespaces" name="namespaces"></a>
 Modules</h2></td></tr>
 <tr class="memitem:mode_5Fbudget_5Foffline" id="r_mode_5Fbudget_5Foffline"><td class="memItemLeft" align="right" valign="top">module &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacemode__budget__offline.html">mode_budget_offline</a></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
+Functions/Subroutines</h2></td></tr>
+<tr class="memitem:a7379cec64c574cae61942bd49eb6b5a1" id="r_a7379cec64c574cae61942bd49eb6b5a1"><td class="memItemLeft" align="right" valign="top">subroutine, public&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacemode__budget__offline.html#a7379cec64c574cae61942bd49eb6b5a1">mode_budget_offline::budget_offline_conf</a> (kbudgets, obudget)</td></tr>
+<tr class="memitem:a5e3c2c0a1a68f37c9e7f3b63e4cf7d67" id="r_a5e3c2c0a1a68f37c9e7f3b63e4cf7d67"><td class="memItemLeft" align="right" valign="top">subroutine, public&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacemode__budget__offline.html#a5e3c2c0a1a68f37c9e7f3b63e4cf7d67">mode_budget_offline::budget_offline_get_size</a> (knbud)</td></tr>
+<tr class="memitem:aa73267f704c773e3dda4c761496ce9b6" id="r_aa73267f704c773e3dda4c761496ce9b6"><td class="memItemLeft" align="right" valign="top">subroutine, public&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacemode__budget__offline.html#aa73267f704c773e3dda4c761496ce9b6">mode_budget_offline::budget_offline_get_names</a> (knbud, kbudget, hnames)</td></tr>
+<tr class="memitem:a5c18933c069b49268e61d4094537e036" id="r_a5c18933c069b49268e61d4094537e036"><td class="memItemLeft" align="right" valign="top">subroutine, public&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacemode__budget__offline.html#a5c18933c069b49268e61d4094537e036">mode_budget_offline::budget_offline_get</a> (kdimij, kdimk, knbud, ptend)</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
+Variables</h2></td></tr>
+<tr class="memitem:a849cbe4f87bc252aacf48dbf458e09ed" id="r_a849cbe4f87bc252aacf48dbf458e09ed"><td class="memItemLeft" align="right" valign="top">integer, parameter&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacemode__budget__offline.html#a849cbe4f87bc252aacf48dbf458e09ed">mode_budget_offline::nbuoff_max</a> =200</td></tr>
+<tr class="memitem:a61651f818c43f71a66ed19e23242a72c" id="r_a61651f818c43f71a66ed19e23242a72c"><td class="memItemLeft" align="right" valign="top">integer, parameter&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacemode__budget__offline.html#a61651f818c43f71a66ed19e23242a72c">mode_budget_offline::nbuoff_namelen</a> =16</td></tr>
+<tr class="memitem:a02db4c1b20a539112cb5eaf944f4e2ee" id="r_a02db4c1b20a539112cb5eaf944f4e2ee"><td class="memItemLeft" align="right" valign="top">integer&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacemode__budget__offline.html#a02db4c1b20a539112cb5eaf944f4e2ee">mode_budget_offline::nbuoff_n</a> =0</td></tr>
+<tr class="memitem:a2350e10a73ff546a30152e0d41494a84" id="r_a2350e10a73ff546a30152e0d41494a84"><td class="memItemLeft" align="right" valign="top">integer, dimension(<a class="el" href="namespacemode__budget__offline.html#a849cbe4f87bc252aacf48dbf458e09ed">nbuoff_max</a>)&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacemode__budget__offline.html#a2350e10a73ff546a30152e0d41494a84">mode_budget_offline::nbuoff_budget</a> =0</td></tr>
+<tr class="memitem:ac0615f2415eede20c628c60128ef21a4" id="r_ac0615f2415eede20c628c60128ef21a4"><td class="memItemLeft" align="right" valign="top">character(len=<a class="el" href="namespacemode__budget__offline.html#a61651f818c43f71a66ed19e23242a72c">nbuoff_namelen</a>), dimension(<a class="el" href="namespacemode__budget__offline.html#a849cbe4f87bc252aacf48dbf458e09ed">nbuoff_max</a>)&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacemode__budget__offline.html#ac0615f2415eede20c628c60128ef21a4">mode_budget_offline::cbuoff_name</a> =' '</td></tr>
+<tr class="memitem:af73375b9f42bc394e1fdfa5faf0fd8f4" id="r_af73375b9f42bc394e1fdfa5faf0fd8f4"><td class="memItemLeft" align="right" valign="top">real, dimension(:,:,:), allocatable&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacemode__budget__offline.html#af73375b9f42bc394e1fdfa5faf0fd8f4">mode_budget_offline::xbuoff_tend</a></td></tr>
+<tr class="memitem:a9c8e767488945df89f9d8af27988fa70" id="r_a9c8e767488945df89f9d8af27988fa70"><td class="memItemLeft" align="right" valign="top">real, dimension(:,:,:), allocatable&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacemode__budget__offline.html#a9c8e767488945df89f9d8af27988fa70">mode_budget_offline::xbuoff_init</a></td></tr>
+<tr class="memitem:a05ecf6d87a5041d43699128853862779" id="r_a05ecf6d87a5041d43699128853862779"><td class="memItemLeft" align="right" valign="top">character(len=<a class="el" href="namespacemode__budget__offline.html#a61651f818c43f71a66ed19e23242a72c">nbuoff_namelen</a>), dimension(nbudget_rh)&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacemode__budget__offline.html#a05ecf6d87a5041d43699128853862779">mode_budget_offline::cbuoff_pending</a> =' '</td></tr>
 </table>
-</div><!-- contents -->
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>MODE_BUDGET_OFFLINE - simple implementation of the budget data structure for offline use. </p>
+<p>The contributions of the different processes are stored in a module array, as long as budgets are not read (and reset) with BUDGET_OFFLINE_GET. This array is indexed by entries, an entry being a (budget variable, process name) couple. Entries are registered the first time they are encountered.</p>
+<p>The intended use (python binding) is:</p><ul>
+<li>BUDGET_OFFLINE_CONF to set the budget configuration (TBUCONF)</li>
+<li>call to a parametrisation with TBUDGETS objects of type TBUDGETDATA_OFFLINE</li>
+<li>BUDGET_OFFLINE_GET_SIZE to get the number of entries</li>
+<li>BUDGET_OFFLINE_GET_NAMES to get the budget variable number and the process name of each entry</li>
+<li>BUDGET_OFFLINE_GET to get the contributions (with the units of PVARS of the INIT_PHY, END_PHY and ADD_PHY procedures) and to reset the budgets</li>
+</ul>
+<p>The INIT_PHY/END_PHY pairs contribute with the difference between the field given to END_PHY and the field given to INIT_PHY; ADD_PHY adds directly the field. In all cases, contributions are accumulated until the next call to BUDGET_OFFLINE_GET.</p>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md3"></a>
+AUTHOR</h2>
+<p>S. Riette</p>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md4"></a>
+MODIFICATIONS</h2>
+<p>Original Nov 2026 </p>
+
+<p class="definition">Definition in file <a class="el" href="mode__budget__offline_8F90_source.html">mode_budget_offline.F90</a>.</p>
+</div></div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
 Generated by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.15.0

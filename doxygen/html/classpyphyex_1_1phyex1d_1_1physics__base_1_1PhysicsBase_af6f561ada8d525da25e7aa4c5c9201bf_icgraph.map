@@ -1,6 +1,16 @@
 <map id="pyphyex.phyex1d.physics_base.PhysicsBase.add_conversions" name="pyphyex.phyex1d.physics_base.PhysicsBase.add_conversions">
-<area shape="rect" id="Node000001" title=" " alt="" coords="244,29,434,91"/>
-<area shape="rect" id="Node000002" href="$classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase.html#ac23cd2433319ca6416956f53b419f2c1" title=" " alt="" coords="5,29,196,91"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="225,60,196,63,196,58,231,60"/>
-<area shape="poly" id="edge2_Node000002_Node000002" title=" " alt="" coords="137,15,124,11,100,8,80,10,66,15,60,21,59,30,54,28,55,19,64,10,79,5,101,3,126,5,142,15"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="770,102,961,164"/>
+<area shape="rect" id="Node000002" href="$classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase.html#a4e086b299024ee717c5dfbd6126d1cca" title=" " alt="" coords="529,48,722,109"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="752,108,723,103,723,98,758,108"/>
+<area shape="rect" id="Node000006" href="$classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase.html#ac23cd2433319ca6416956f53b419f2c1" title=" " alt="" coords="530,157,721,218"/>
+<area shape="poly" id="edge7_Node000001_Node000006" title=" " alt="" coords="758,158,722,169,721,163,752,159"/>
+<area shape="rect" id="Node000003" href="$classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase.html#a6f2ac1f3b88631be03385c3caedf894b" title=" " alt="" coords="288,48,481,109"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="511,79,482,81,481,76,516,78"/>
+<area shape="rect" id="Node000004" href="$classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase.html#a184dac2eed0d474ecd8edacd979adeda" title=" " alt="" coords="26,5,219,50"/>
+<area shape="poly" id="edge5_Node000002_Node000004" title=" " alt="" coords="515,43,481,38,413,30,344,26,220,26,219,20,345,21,414,25,481,33,520,43"/>
+<area shape="rect" id="Node000005" href="$classpyphyex_1_1phyex1d_1_1phyex_1_1PhysicsArome.html#ac2b44cde736a83d61659f0bca58bd131" title=" " alt="" coords="5,91,240,135"/>
+<area shape="poly" id="edge6_Node000002_Node000005" title=" " alt="" coords="516,114,481,124,420,130,357,132,240,128,240,123,357,127,419,125,481,118,521,113"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="270,58,220,49,219,44,275,56"/>
+<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="270,94,241,100,240,95,275,92"/>
+<area shape="poly" id="edge8_Node000006_Node000006" title=" " alt="" coords="662,142,649,138,626,135,605,137,591,142,585,149,583,159,579,155,580,146,589,138,604,132,626,130,651,133,668,143"/>
 </map>

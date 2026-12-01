@@ -92,6 +92,7 @@ Classes</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
+<tr class="memitem:a846d2ab25eddb3c297cd941444245a5e" id="r_a846d2ab25eddb3c297cd941444245a5e"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a846d2ab25eddb3c297cd941444245a5e">var_legend</a> (var, mfactor)</td></tr>
 <tr class="memitem:abc1f50ec3b0221cb5a6874467b0b9d49" id="r_abc1f50ec3b0221cb5a6874467b0b9d49"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abc1f50ec3b0221cb5a6874467b0b9d49">string2filename</a> (string)</td></tr>
 <tr class="memitem:a31397b814c178ac5a5029ccb26e47927" id="r_a31397b814c178ac5a5029ccb26e47927"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a31397b814c178ac5a5029ccb26e47927">physics_options</a> (cls)</td></tr>
 <tr class="memitem:ad60305bed9632d807f20c7c55a4a626d" id="r_ad60305bed9632d807f20c7c55a4a626d"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad60305bed9632d807f20c7c55a4a626d">list_experiments</a> (output_dir='.', comp_name=<a class="el" href="#a3c767ecaeba0f965c522d7184b7e308e">DEFAULT_COMP_NAME</a>)</td></tr>
@@ -102,6 +103,7 @@ Variables</h2></td></tr>
 <tr class="memitem:a62b92eed2f0a0b7335d7defb14f6bb5c" id="r_a62b92eed2f0a0b7335d7defb14f6bb5c"><td class="memItemLeft" align="right" valign="top">dict&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a62b92eed2f0a0b7335d7defb14f6bb5c">PHYSICS_CLASSES</a></td></tr>
 <tr class="memitem:a3c767ecaeba0f965c522d7184b7e308e" id="r_a3c767ecaeba0f965c522d7184b7e308e"><td class="memItemLeft" align="right" valign="top">str&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3c767ecaeba0f965c522d7184b7e308e">DEFAULT_COMP_NAME</a> = 'phyex1dcomp'</td></tr>
 <tr class="memitem:a2021e90aeacf799578f07efda1351e84" id="r_a2021e90aeacf799578f07efda1351e84"><td class="memItemLeft" align="right" valign="top">tuple&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2021e90aeacf799578f07efda1351e84">RUNNER_ARGUMENTS</a> = ('dt', 'method', 'name', 'tag', '<a class="el" href="namespacepyphyex_1_1phyex1d_1_1case.html">case</a>', '<a class="el" href="namespacepyphyex_1_1phyex1d_1_1grid.html">grid</a>', 'attrs')</td></tr>
+<tr class="memitem:abcce00972672a48d5289731d274d3b32" id="r_abcce00972672a48d5289731d274d3b32"><td class="memItemLeft" align="right" valign="top">dict&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abcce00972672a48d5289731d274d3b32">BUDGET_UNITS</a> = {'U': 'm s-2', 'V': 'm s-2', 'W': 'm s-2', 'TH': 'K s-1', 'TKE': 'm2 s-3'}</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><pre class="fragment">ExperimentRunner is the main object of the phyex1d package; it deals with the execution
@@ -130,7 +132,7 @@ Variables</h2></td></tr>
 :return: list of tuples (experiment name, physics class, result file); the name and
          class are '?' for results produced by older versions
 </pre> 
-<p class="definition">Definition at line <a class="el" href="experiment__runner_8py_source.html#l00112">112</a> of file <a class="el" href="experiment__runner_8py_source.html">experiment_runner.py</a>.</p>
+<p class="definition">Definition at line <a class="el" href="experiment__runner_8py_source.html#l00140">140</a> of file <a class="el" href="experiment__runner_8py_source.html">experiment_runner.py</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -174,7 +176,7 @@ value, except the ones set by ExperimentRunner
 :param cls: physics class
 :return: dictionary {option name: default value}
 </pre> 
-<p class="definition">Definition at line <a class="el" href="experiment__runner_8py_source.html#l00043">43</a> of file <a class="el" href="experiment__runner_8py_source.html">experiment_runner.py</a>.</p>
+<p class="definition">Definition at line <a class="el" href="experiment__runner_8py_source.html#l00063">63</a> of file <a class="el" href="experiment__runner_8py_source.html">experiment_runner.py</a>.</p>
 
 </div>
 </div>
@@ -195,7 +197,7 @@ value, except the ones set by ExperimentRunner
 <pre class="fragment">Tag (usable in file names) corresponding to a comparison or an experiment name:
 quotes are removed, spaces and slashes are replaced by underscores
 </pre> 
-<p class="definition">Definition at line <a class="el" href="experiment__runner_8py_source.html#l00035">35</a> of file <a class="el" href="experiment__runner_8py_source.html">experiment_runner.py</a>.</p>
+<p class="definition">Definition at line <a class="el" href="experiment__runner_8py_source.html#l00055">55</a> of file <a class="el" href="experiment__runner_8py_source.html">experiment_runner.py</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -213,7 +215,50 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
+<a id="a846d2ab25eddb3c297cd941444245a5e" name="a846d2ab25eddb3c297cd941444245a5e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a846d2ab25eddb3c297cd941444245a5e">&#9670;&#160;</a></span>var_legend()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">pyphyex.phyex1d.experiment_runner.var_legend </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>var</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>mfactor</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<pre class="fragment">String used in the plot legends for a variable (replaces the PPPYComp method to
+deal with the budget variables)
+:param var: name of the variable
+:param mfactor: multiplying factor applied to data
+</pre> 
+<p class="definition">Definition at line <a class="el" href="experiment__runner_8py_source.html#l00039">39</a> of file <a class="el" href="experiment__runner_8py_source.html">experiment_runner.py</a>.</p>
+
+</div>
+</div>
 <a name="doc-var-members" id="doc-var-members"></a><h2 id="header-doc-var-members" class="groupheader">Variable Documentation</h2>
+<a id="abcce00972672a48d5289731d274d3b32" name="abcce00972672a48d5289731d274d3b32"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abcce00972672a48d5289731d274d3b32">&#9670;&#160;</a></span>BUDGET_UNITS</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">dict pyphyex.phyex1d.experiment_runner.BUDGET_UNITS = {'U': 'm s-2', 'V': 'm s-2', 'W': 'm s-2', 'TH': 'K s-1', 'TKE': 'm2 s-3'}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="experiment__runner_8py_source.html#l00036">36</a> of file <a class="el" href="experiment__runner_8py_source.html">experiment_runner.py</a>.</p>
+
+</div>
+</div>
 <a id="a0769bf9a9d3f85580cdd58930874b920" name="a0769bf9a9d3f85580cdd58930874b920"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a0769bf9a9d3f85580cdd58930874b920">&#9670;&#160;</a></span>DEFAULT_CLASS</h2>
 
@@ -226,7 +271,7 @@ Here is the caller graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="experiment__runner_8py_source.html#l00019">19</a> of file <a class="el" href="experiment__runner_8py_source.html">experiment_runner.py</a>.</p>
+<p class="definition">Definition at line <a class="el" href="experiment__runner_8py_source.html#l00020">20</a> of file <a class="el" href="experiment__runner_8py_source.html">experiment_runner.py</a>.</p>
 
 </div>
 </div>
@@ -242,7 +287,7 @@ Here is the caller graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="experiment__runner_8py_source.html#l00029">29</a> of file <a class="el" href="experiment__runner_8py_source.html">experiment_runner.py</a>.</p>
+<p class="definition">Definition at line <a class="el" href="experiment__runner_8py_source.html#l00030">30</a> of file <a class="el" href="experiment__runner_8py_source.html">experiment_runner.py</a>.</p>
 
 </div>
 </div>
@@ -262,7 +307,7 @@ Here is the caller graph for this function:</div>
 <div class="line"><span class="lineno">    3</span>                   <span class="stringliteral">&#39;SimplePhysicsTQ&#39;</span>: SimplePhysicsTQ,</div>
 <div class="line"><span class="lineno">    4</span>                   <span class="stringliteral">&#39;SimplePhysicsThetaR&#39;</span>: SimplePhysicsThetaR}</div>
 </div><!-- fragment -->
-<p class="definition">Definition at line <a class="el" href="experiment__runner_8py_source.html#l00022">22</a> of file <a class="el" href="experiment__runner_8py_source.html">experiment_runner.py</a>.</p>
+<p class="definition">Definition at line <a class="el" href="experiment__runner_8py_source.html#l00023">23</a> of file <a class="el" href="experiment__runner_8py_source.html">experiment_runner.py</a>.</p>
 
 </div>
 </div>
@@ -278,7 +323,7 @@ Here is the caller graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="experiment__runner_8py_source.html#l00032">32</a> of file <a class="el" href="experiment__runner_8py_source.html">experiment_runner.py</a>.</p>
+<p class="definition">Definition at line <a class="el" href="experiment__runner_8py_source.html#l00033">33</a> of file <a class="el" href="experiment__runner_8py_source.html">experiment_runner.py</a>.</p>
 
 </div>
 </div>

@@ -6,7 +6,7 @@ var searchData=
   ['kgradientsleo_3',['kgradientsleo',['../structmodd__misc__offline_1_1misc__offline__t.html#a03c8b5e6993e303a799a7aacde7c85a4',1,'modd_misc_offline::misc_offline_t']]],
   ['khalo_4',['khalo',['../structmodd__misc__offline_1_1misc__offline__t.html#aa36605838758706e0e849be7f515f605',1,'modd_misc_offline::misc_offline_t']]],
   ['kind_5',['kind',['../classpyphyex_1_1phyex1d_1_1grid_1_1Grid.html#a4e13025cc45366acc98228d4ab3d6bff',1,'pyphyex::phyex1d::grid::Grid']]],
-  ['krr_6',['krr',['../structmodd__misc__offline_1_1misc__offline__t.html#a6c83efca4c0355f3e04936ef2d48a49f',1,'modd_misc_offline::misc_offline_t']]],
+  ['krr_6',['krr',['../structmodd__misc__offline_1_1misc__offline__t.html#a6c83efca4c0355f3e04936ef2d48a49f',1,'modd_misc_offline::misc_offline_t::krr'],['../classpyphyex_1_1phyex1d_1_1phyex_1_1PHYEX.html#a844776cda87d8ad583320b63db2cb58f',1,'pyphyex.phyex1d.phyex.PHYEX.krr']]],
   ['krri_7',['krri',['../structmodd__misc__offline_1_1misc__offline__t.html#aee87590a39a3f95904b3a62684a07177',1,'modd_misc_offline::misc_offline_t']]],
   ['krrl_8',['krrl',['../structmodd__misc__offline_1_1misc__offline__t.html#ace13d9767e7426d8b949342e23043155',1,'modd_misc_offline::misc_offline_t']]],
   ['ksv_9',['ksv',['../structmodd__misc__offline_1_1misc__offline__t.html#ad831b59654af947d8d661986840b3c9f',1,'modd_misc_offline::misc_offline_t']]],

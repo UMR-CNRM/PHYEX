@@ -1,0 +1,11 @@
+<map id="pyphyex.phyex1d.physics_base.PhysicsBase.budget_add" name="pyphyex.phyex1d.physics_base.PhysicsBase.budget_add">
+<area shape="rect" id="Node000001" title=" " alt="" coords="597,79,821,123"/>
+<area shape="rect" id="Node000002" href="$classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase.html#a6f2ac1f3b88631be03385c3caedf894b" title=" " alt="" coords="322,32,515,93"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="579,84,515,78,515,73,584,84"/>
+<area shape="rect" id="Node000005" href="$classpyphyex_1_1phyex1d_1_1phyex_1_1PHYEX.html#a8e1caf08dda6e760191543f5ea279009" title=" " alt="" coords="288,117,549,162"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="584,118,550,125,549,120,579,118"/>
+<area shape="rect" id="Node000003" href="$classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase.html#a184dac2eed0d474ecd8edacd979adeda" title=" " alt="" coords="26,5,219,50"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="303,50,220,42,219,36,308,48"/>
+<area shape="rect" id="Node000004" href="$classpyphyex_1_1phyex1d_1_1phyex_1_1PhysicsArome.html#ac2b44cde736a83d61659f0bca58bd131" title=" " alt="" coords="5,75,240,119"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="304,76,240,86,239,81,309,75"/>
+</map>

@@ -1,0 +1,9 @@
+<map id="pyphyex.phyex1d.beta_surface.beta_fluxes" name="pyphyex.phyex1d.beta_surface.beta_fluxes">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,75,176,119"/>
+<area shape="rect" id="Node000002" href="$namespacepyphyex_1_1phyex1d_1_1beta__surface.html#af8cbfdb7b7203d96877625f901da74f8" title=" " alt="" coords="228,5,411,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="165,72,231,54,227,56,168,77"/>
+<area shape="rect" id="Node000003" href="$namespacepyphyex_1_1phyex1d_1_1beta__surface.html#ab59b3467752c10d5fc583cdb115dba30" title=" " alt="" coords="234,75,404,119"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="176,94,221,96,216,98,177,100"/>
+<area shape="rect" id="Node000004" href="$namespacepyphyex_1_1phyex1d_1_1beta__surface.html#ae6b39cca6310f9d7cae0160c4a75c6fa" title=" " alt="" coords="224,144,415,189"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="167,117,232,138,226,140,166,123"/>
+</map>

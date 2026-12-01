@@ -75,11 +75,11 @@ $(function() {
   <div class="headertitle"><div class="title">PHYEX1D: 1D MODEL USING PHYEX </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md65"></a></p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md66"></a>
+<div class="textblock"><p><a class="anchor" id="autotoc_md69"></a></p>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md70"></a>
 About this section</h1>
 <p>The phyex1d module of the pyphyex python package runs 1D atmospheric simulations using ideal cases described in a "common format" file (or built from xarray data). The physics is provided by the PHYEX package (through the python binding, pyphyex.lowlevel), the same as the one used by the Meso-NH and AROME models. A simplified physics, not using PHYEX, is also available.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md67"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md71"></a>
 Installation</h1>
 <p>phyex1d is part of the pyphyex package (see the <a class="el" href="md__2home_2runner_2work_2PHYEX_2PHYEX_2docs_2Offline.html">Offline documentation</a>): </p><div class="fragment"><div class="line">pip install pyphyex       # from PyPI</div>
 <div class="line">pip install ./PHYEX       # or from a clone of the PHYEX repository</div>
@@ -91,23 +91,46 @@ Installation</h1>
 <li>phyex1d-exp_run: run experiments on a case</li>
 <li>phyex1d-exp_list: list the experiments having results</li>
 <li>phyex1d-exp_plot: plot the results of experiments</li>
+<li>phyex1d-exp_2nc: convert the results of an experiment into a dephycf netCDF file</li>
+<li>phyex1d-grid_list: list the available vertical grids</li>
+<li>phyex1d-grid_show: print the description of a vertical grid</li>
+<li>phyex1d-namel_list: list the available namelists</li>
+<li>phyex1d-namel_show: print the content of a namelist</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md68"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md72"></a>
 Cases</h1>
 <p>The cases in the common format are provided by the <a href="https://github.com/GdR-DEPHY/DEPHY-SCM">DEPHY-SCM</a> repository. They are installed in ${PHYEXCONF}/phyex1d/DEPHY-SCM (the PHYEXCONF environment variable defaults to ${HOME}/.phyex): </p><div class="fragment"><div class="line">phyex1d-cases_install download       # clone (or update) the DEPHY-SCM repository (about 1 GB)</div>
 <div class="line">phyex1d-cases_install link PATH      # or use an existing DEPHY-SCM repository (symbolic link)</div>
 <div class="line">phyex1d-cases_list                   # list of the cases (CASE/SUBCASE) and of their driver files</div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md69"></a>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md73"></a>
 Experiments</h1>
 <p>An experiment is run on a case given by the name of an installed case (CASE/SUBCASE) or by the path to a netCDF driver file. For instance, the ARMCU case can be run with the PHYEX physics (default) and with the simplified physics: </p><div class="fragment"><div class="line">phyex1d-exp_run ARMCU/REF -o out --name armcu --exp dt=60 name=phyex \</div>
 <div class="line">                                              --exp dt=60 name=simple class=SimplePhysicsTQ</div>
 <div class="line">phyex1d-exp_list -o out --name armcu</div>
 <div class="line">phyex1d-exp_plot -o out --name armcu --exp phyex --plot rc.png y_var=P rc</div>
-</div><!-- fragment --><p> And a rc plot is available in the rc.png file.</p>
+</div><!-- fragment --><p> And a rc plot (time evolution) is available in the rc.png file. With the times option, profiles are plotted at the given output times (in seconds), e.g. &ndash;plot rc_prof.png y_var=P times=3600,7200 rc. Variable names can contain wildcards (quoted), and the nonzero=&lt;threshold&gt; option removes the negligible variables, e.g. &ndash;plot rc_bu.png y_var=P times=3600 nonzero=1e-3 'bu_*_RC_*' for the main budgets of rc.</p>
 <p>Each &ndash;exp option describes an experiment with key=value strings: dt (timestep), name, grid, class (physics class: PhysicsAromeTQ, PhysicsAromeThetaR, SimplePhysicsTQ or SimplePhysicsThetaR) and the options of the physics class (namelist for the PHYEX physics, activation of the different processes for the simplified physics...). The list of the keys, with their default values, is given by phyex1d-exp_run -h.</p>
 <p>The results are stored in OUTPUT_DIR/&lt;comparison name&gt;/&lt;experiment name&gt;.hdf5 (OUTPUT_DIR is given by the -o option and the comparison name by the &ndash;name option). An experiment is not run again if its result file exists (use &ndash;force).</p>
-<p>Grids (.grid files) and namelists (.namel files) are searched in ${PHYEXCONF}/phyex1d/grids and ${PHYEXCONF}/phyex1d/namelists, then in the package. The description of the .grid file format is given by the docstring of the <a class="el" href="classpyphyex_1_1phyex1d_1_1grid_1_1Grid.html">pyphyex.phyex1d.Grid</a> class.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md70"></a>
+<p>phyex1d-exp_2nc converts the results of an experiment (designated with the -o, &ndash;name and &ndash;exp options) into a netCDF file following the DEPHY common format for SCM outputs (dephycf, as done by <a href="https://github.com/romainroehrig/EMS">EMS</a>: names, units and attributes of examples/post.dephycf/variables.py, levf/levh/time dimensions), e.g. phyex1d-exp_2nc -o out &ndash;name armcu &ndash;exp phyex armcu_phyex.nc. Variables without dephycf equivalent are written with their phyex1d name, and budgets are summed by scheme and converted into the dephycf tendencies (tnta_turb, tnqv_micro, tnua_geo...).</p>
+<p>With the budgets=True option of the PhysicsArome* classes (e.g. &ndash;exp class=PhysicsAromeThetaR budgets=True), the contribution of each process is added to the output, as bu_&lt;scheme&gt;_&lt;variable&gt;_&lt;process&gt; variables. They are tendencies (s-1 units) of the time step ending at the output time, for the variables U, V, W, TH (potential temperature, even with the T and q prognostic variables), TKE, RV, RC... (mixing ratios, even with the specific contents as prognostic variables). The schemes are:</p>
+<ul>
+<li>adjust, shallow, turb and micro: budgets computed by PHYEX (with the PHYEX names of the processes);</li>
+<li>rad: radiation computed by ecRad (LW and SW processes);</li>
+<li>forc: large-scale forcings (ADV for advection, RAD for prescribed radiation, SUBS for the vertical advection by the prescribed vertical velocity, GEO for the geostrophic wind, NUD for nudging);</li>
+<li>driver: operations done by the 1D model (TKEMIN for the minimum value of TKE, NEGA for the removal of the negative values after the vertical advection);</li>
+<li>all: TOT is the total tendency (difference between the end and the beginning of the time step) and RES is the residual (total tendency minus the sum of all the other budgets).</li>
+</ul>
+<p>The list of the processes is obtained by computing a first time step on a copy of the initial state.</p>
+<p>Grids (.grid files) and namelists (.namel files) are searched in ${PHYEXCONF}/phyex1d/grids and ${PHYEXCONF}/phyex1d/namelists, then in the package. The description of the .grid file format is given by the docstring of the <a class="el" href="classpyphyex_1_1phyex1d_1_1grid_1_1Grid.html">pyphyex.phyex1d.Grid</a> class. phyex1d-grid_list lists the available grids (name, kind, number of levels and location: internal for a grid of the package, the file name for a grid of the user directory, or internal overridden by the file name), and phyex1d-grid_show GRID prints a grid description, which can be used as a starting point for a new grid (phyex1d-grid_show L90arome &gt; ${PHYEXCONF}/phyex1d/grids/mygrid.grid). In the same way, phyex1d-namel_list lists the available namelists (name and location) and phyex1d-namel_show NAMELIST prints the content of a namelist.</p>
+<p>Besides the PHYEX namelists, the PHYEX group of the namelist selects the schemes of the 1D model: CMICRO, CSCONV, CTURB (PHYEX schemes), RAD (ECRAD or NONE) and SURFACE.</p>
+<p>With CMICRO='LIMA' (options in the NAM_PARAM_LIMA namelist), the LIMA concentrations are added to the state as lima_&lt;name&gt; variables (lima_NC, lima_NR, lima_CCN_FREE01, lima_NI...). As in Meso-NH, the free aerosol concentrations are initialised from XCCN_CONC/LCCN_HOM and XIFN_CONC/LIFN_HOM, the hydrometeor concentrations are deduced from the initial mixing ratios (SET_CONC_LIMA) and the others are null. The concentrations are transported by the turbulence, the shallow convection and the large-scale vertical advection. The CACTCCN key of the PHYEX group (default 'NONE') gives the CCN activation scheme. The surface scheme computes the surface fluxes that are not prescribed by the case (surface_forcing_* attributes of the DEPHY format):</p>
+<ul>
+<li>WASP (default): ocean flux scheme, using the prescribed surface temperature;</li>
+<li>BETA: simple bulk scheme of LMDZ, using the prescribed surface temperature, with an evaporation efficiency beta (1 over ocean, smaller values for land surfaces). BETA_TYPE='CASE' (default) takes beta in the case description (if absent, 1 over ocean, sea ice and land ice, error over land), BETA_TYPE='CONSTANT' takes the BETA key of the PHYEX group. Z0_TYPE='CASE' (default) takes the roughness lengths in the case description, Z0_TYPE='CONSTANT' takes the Z0 and Z0H keys (Z0H defaulting to Z0), Z0_TYPE='CHARNOCK' computes z0 with the Charnock formula;</li>
+<li>NONE: null fluxes.</li>
+</ul>
+<p>The LSTAB key (default .FALSE.) activates the stability correction of the BETA scheme (Louis functions) and of the momentum flux computed from a prescribed roughness length (Monin-Obukhov, surface_forcing_wind='z0'). Example: &amp;PHYEX SURFACE='BETA', LSTAB=.TRUE. /</p>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md74"></a>
 Usage from python</h1>
 <p>The experiments can also be run from python, with the ExperimentRunner class (<a class="el" href="namespacepyphyex_1_1phyex1d.html">pyphyex.phyex1d</a> module). Instead of using a netCDF driver file, a case can be built programmatically from an xarray Dataset using the CaseXarray class. Complete examples with profiles, forcing and plots are available in the src/pyphyex/phyex1d/examples directory (<a class="el" href="case__xarray__demo_8py.html">case_xarray_demo.py</a> with the PHYEX physics, and <a class="el" href="case__xarray__simple_8py.html">case_xarray_simple.py</a> with the simplified physics). </p>
 </div></div><!-- contents -->

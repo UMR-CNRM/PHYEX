@@ -79,7 +79,9 @@ $(function() {
   <div class="summary">
 <a href="#pub-methods">Public Member Functions</a> &#124;
 <a href="#pub-attribs">Public Attributes</a> &#124;
+<a href="#pro-methods">Protected Member Functions</a> &#124;
 <a href="#pro-attribs">Protected Attributes</a> &#124;
+<a href="#pro-static-attribs">Static Protected Attributes</a> &#124;
 <a href="classpyphyex_1_1phyex1d_1_1phyex_1_1PHYEX-members.html">List of all members</a>  </div>
   <div class="headertitle"><div class="title">pyphyex.phyex1d.phyex.PHYEX Class Reference</div></div>
 </div><!--header-->
@@ -121,16 +123,20 @@ Collaboration diagram for pyphyex.phyex1d.phyex.PHYEX:</div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a0d7b1b4bef30e343954cf4ec97f4f065" id="r_a0d7b1b4bef30e343954cf4ec97f4f065"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0d7b1b4bef30e343954cf4ec97f4f065">__init__</a> (self, dt, method, name, tag, <a class="el" href="classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase.html#a418be566872f752d9455a3464cd82fd5">case</a>, <a class="el" href="classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase.html#a1dc0205b7217359d0ee99a44a3bdb36e">grid</a>, <a class="el" href="classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase.html#a80a1177ed75b4ebd42f342f34f3029ca">prognostic_variables</a>, <a class="el" href="#a34a4f97f49c6bfcb7f22e19a616fe143">pyecrad</a>=None, <a class="el" href="#a5652ecca0f9e4ac50a2cb031b72a92e8">namel</a>='default', <a class="el" href="#a9cdb9ca64f93e2fd77de04dfe9c654d7">dx</a>=0., <a class="el" href="#a4c65982f1a17b27185fb3d66cb56ca37">dy</a>=0., attrs=None)</td></tr>
+<tr class="memitem:a9b7e9309d11ccc67dead2d14740913b7" id="r_a9b7e9309d11ccc67dead2d14740913b7"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9b7e9309d11ccc67dead2d14740913b7">__init__</a> (self, dt, method, name, tag, <a class="el" href="classpyphyex_1_1phyex1d_1_1phyex_1_1PHYEX.html">case</a>, <a class="el" href="classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase.html#a1dc0205b7217359d0ee99a44a3bdb36e">grid</a>, <a class="el" href="classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase.html#a80a1177ed75b4ebd42f342f34f3029ca">prognostic_variables</a>, <a class="el" href="#a34a4f97f49c6bfcb7f22e19a616fe143">pyecrad</a>=None, <a class="el" href="#a5652ecca0f9e4ac50a2cb031b72a92e8">namel</a>='default', <a class="el" href="#a9cdb9ca64f93e2fd77de04dfe9c654d7">dx</a>=0., <a class="el" href="#a4c65982f1a17b27185fb3d66cb56ca37">dy</a>=0., attrs=None, <a class="el" href="classpyphyex_1_1phyex1d_1_1phyex_1_1PHYEX.html">budgets</a>=False)</td></tr>
 <tr class="memitem:a4dd4da7d9ba8cedf9b26945b7afd949b" id="r_a4dd4da7d9ba8cedf9b26945b7afd949b"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4dd4da7d9ba8cedf9b26945b7afd949b">setup</a> (self, init_state, duration)</td></tr>
+<tr class="memitem:a44ee8886fa7d020861af338285f1a33b" id="r_a44ee8886fa7d020861af338285f1a33b"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a44ee8886fa7d020861af338285f1a33b">build_init_state</a> (self, init_state)</td></tr>
+<tr class="memitem:a8e1caf08dda6e760191543f5ea279009" id="r_a8e1caf08dda6e760191543f5ea279009"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8e1caf08dda6e760191543f5ea279009">read_budgets</a> (self, state, scheme, nijt, nkt, rhodj, nvext=0)</td></tr>
 <tr class="memitem:a4ea646407470a894b9d08c4b430950a8" id="r_a4ea646407470a894b9d08c4b430950a8"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4ea646407470a894b9d08c4b430950a8">finalize</a> (self)</td></tr>
 <tr class="inherit_header pub_methods_classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_methods_classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Public Member Functions inherited from <a class="el" href="classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase.html">pyphyex.phyex1d.physics_base.PhysicsBase</a></td></tr>
 <tr class="memitem:ae1bfe53d50fd225623be34cdd492e5fd inherit pub_methods_classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase" id="r_ae1bfe53d50fd225623be34cdd492e5fd"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase.html#ae1bfe53d50fd225623be34cdd492e5fd">__init__</a> (self, dt, method, name, tag, <a class="el" href="classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase.html#a418be566872f752d9455a3464cd82fd5">case</a>, <a class="el" href="classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase.html#a1dc0205b7217359d0ee99a44a3bdb36e">grid</a>, <a class="el" href="classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase.html#a80a1177ed75b4ebd42f342f34f3029ca">prognostic_variables</a>)</td></tr>
+<tr class="memitem:a5940f3ebd0a7360c40c070c00bebde4e inherit pub_methods_classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase" id="r_a5940f3ebd0a7360c40c070c00bebde4e"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase.html#a5940f3ebd0a7360c40c070c00bebde4e">budget_add</a> (self, state, key, value)</td></tr>
+<tr class="memitem:a4e086b299024ee717c5dfbd6126d1cca inherit pub_methods_classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase" id="r_a4e086b299024ee717c5dfbd6126d1cca"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase.html#a4e086b299024ee717c5dfbd6126d1cca">budget_fields</a> (self, state)</td></tr>
+<tr class="memitem:a6f2ac1f3b88631be03385c3caedf894b inherit pub_methods_classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase" id="r_a6f2ac1f3b88631be03385c3caedf894b"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase.html#a6f2ac1f3b88631be03385c3caedf894b">budget_record</a> (self, state, before, scheme, process, variables, timestep)</td></tr>
 <tr class="memitem:af8c78cd4496bf8dff5fca0b61793dfc9 inherit pub_methods_classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase" id="r_af8c78cd4496bf8dff5fca0b61793dfc9"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase.html#af8c78cd4496bf8dff5fca0b61793dfc9">execute</a> (self, previous_state, timestep, timestep_number)</td></tr>
 <tr class="memitem:ae2902589fbd65d37d2c49bcd0de98285 inherit pub_methods_classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase" id="r_ae2902589fbd65d37d2c49bcd0de98285"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase.html#ae2902589fbd65d37d2c49bcd0de98285">step</a> (self, state, timestep, timestep_number)</td></tr>
 <tr class="memitem:a476a330ee10d46ff056e0ee2cff9c2a7 inherit pub_methods_classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase" id="r_a476a330ee10d46ff056e0ee2cff9c2a7"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase.html#a476a330ee10d46ff056e0ee2cff9c2a7">add_vertical_coordinate</a> (self, state)</td></tr>
 <tr class="memitem:af6f561ada8d525da25e7aa4c5c9201bf inherit pub_methods_classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase" id="r_af6f561ada8d525da25e7aa4c5c9201bf"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase.html#af6f561ada8d525da25e7aa4c5c9201bf">add_conversions</a> (self, state)</td></tr>
-<tr class="memitem:ac23cd2433319ca6416956f53b419f2c1 inherit pub_methods_classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase" id="r_ac23cd2433319ca6416956f53b419f2c1"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase.html#ac23cd2433319ca6416956f53b419f2c1">build_init_state</a> (self, init_state)</td></tr>
 <tr class="memitem:a184dac2eed0d474ecd8edacd979adeda inherit pub_methods_classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase" id="r_a184dac2eed0d474ecd8edacd979adeda"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase.html#a184dac2eed0d474ecd8edacd979adeda">forcing</a> (self, state, timestep, timestep_number)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
@@ -140,33 +146,60 @@ Public Attributes</h2></td></tr>
 <tr class="memitem:a3a30affb07a277b8ec019ada2a4d2970" id="r_a3a30affb07a277b8ec019ada2a4d2970"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3a30affb07a277b8ec019ada2a4d2970">full_phyex_namel</a> = None</td></tr>
 <tr class="memitem:a9cdb9ca64f93e2fd77de04dfe9c654d7" id="r_a9cdb9ca64f93e2fd77de04dfe9c654d7"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9cdb9ca64f93e2fd77de04dfe9c654d7">dx</a> = dx</td></tr>
 <tr class="memitem:a4c65982f1a17b27185fb3d66cb56ca37" id="r_a4c65982f1a17b27185fb3d66cb56ca37"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4c65982f1a17b27185fb3d66cb56ca37">dy</a> = dy</td></tr>
+<tr class="memitem:a844776cda87d8ad583320b63db2cb58f" id="r_a844776cda87d8ad583320b63db2cb58f"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a844776cda87d8ad583320b63db2cb58f">krr</a> = 1 else 6</td></tr>
+<tr class="memitem:a5d200f207c75a17ecf56c960b860a167" id="r_a5d200f207c75a17ecf56c960b860a167"><td class="memItemLeft" align="right" valign="top">list&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5d200f207c75a17ecf56c960b860a167">lima_names</a> = names</td></tr>
 <tr class="inherit_header pub_attribs_classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_attribs_classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Public Attributes inherited from <a class="el" href="classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase.html">pyphyex.phyex1d.physics_base.PhysicsBase</a></td></tr>
 <tr class="memitem:a418be566872f752d9455a3464cd82fd5 inherit pub_attribs_classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase" id="r_a418be566872f752d9455a3464cd82fd5"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase.html#a418be566872f752d9455a3464cd82fd5">case</a> = case</td></tr>
 <tr class="memitem:a1dc0205b7217359d0ee99a44a3bdb36e inherit pub_attribs_classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase" id="r_a1dc0205b7217359d0ee99a44a3bdb36e"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase.html#a1dc0205b7217359d0ee99a44a3bdb36e">grid</a> = grid</td></tr>
 <tr class="memitem:a80a1177ed75b4ebd42f342f34f3029ca inherit pub_attribs_classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase" id="r_a80a1177ed75b4ebd42f342f34f3029ca"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase.html#a80a1177ed75b4ebd42f342f34f3029ca">prognostic_variables</a> = prognostic_variables</td></tr>
 <tr class="memitem:a8350885cb222f8fab2a53a41f5b3a342 inherit pub_attribs_classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase" id="r_a8350885cb222f8fab2a53a41f5b3a342"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase.html#a8350885cb222f8fab2a53a41f5b3a342">cst</a> = <a class="el" href="classpyphyex_1_1phyex1d_1_1Cst.html">Cst</a>()</td></tr>
 <tr class="memitem:aa94ed59988b591947ef65b1f3ec1c30a inherit pub_attribs_classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase" id="r_aa94ed59988b591947ef65b1f3ec1c30a"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase.html#aa94ed59988b591947ef65b1f3ec1c30a">tkemin</a> = 1e-6</td></tr>
+<tr class="memitem:ad0130a137b67967ebe995555b1200406 inherit pub_attribs_classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase" id="r_ad0130a137b67967ebe995555b1200406"><td class="memItemLeft" align="right" valign="top">list&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase.html#ad0130a137b67967ebe995555b1200406">scalar_variables</a> = []</td></tr>
+<tr class="memitem:a4092383a2cd7b0ffd55b4c6e1576c32e inherit pub_attribs_classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase" id="r_a4092383a2cd7b0ffd55b4c6e1576c32e"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase.html#a4092383a2cd7b0ffd55b4c6e1576c32e">budgets</a> = False</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pro-methods" class="groupheader"><a id="pro-methods" name="pro-methods"></a>
+Protected Member Functions</h2></td></tr>
+<tr class="memitem:ab0eda74ad74175657ead479780ff0a6b" id="r_ab0eda74ad74175657ead479780ff0a6b"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab0eda74ad74175657ead479780ff0a6b">_init_aerosol_concentration</a> (self, rhodref, z_mass)</td></tr>
+<tr class="memitem:a928a4de27140fb7b65711e970560f6bb" id="r_a928a4de27140fb7b65711e970560f6bb"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a928a4de27140fb7b65711e970560f6bb">_lima_init_state</a> (self, init_state)</td></tr>
+<tr class="memitem:a653b94618bc0b57eb334c7439b14383c" id="r_a653b94618bc0b57eb334c7439b14383c"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a653b94618bc0b57eb334c7439b14383c">_lima_activation_velocity</a> (self, state, time, z_mass, pressure)</td></tr>
+<tr class="memitem:a426eb09279eb3bbaebfa766e52e2ae5f" id="r_a426eb09279eb3bbaebfa766e52e2ae5f"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a426eb09279eb3bbaebfa766e52e2ae5f">_wasp_surface_fluxes</a> (self, state, t1, q1, exner1, rho1, u1, v1, zgrd)</td></tr>
+<tr class="memitem:a667461c34c7144edaceb50f757fcfb20" id="r_a667461c34c7144edaceb50f757fcfb20"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a667461c34c7144edaceb50f757fcfb20">_beta_surface_fluxes</a> (self, state, time, t1, q1, rho1, u1, v1, zgrd)</td></tr>
+<tr class="memitem:afc57ade9da896d0b93877f4de86f72a8" id="r_afc57ade9da896d0b93877f4de86f72a8"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afc57ade9da896d0b93877f4de86f72a8">_adjustment</a> (self, state, timestep, rmix, rsrc, theta, thetas, sv, svs, rhodref, rhodj, exner, pressure, z_mass, sigqsat, mfconv, dthrad, w_act)</td></tr>
+<tr class="memitem:ac2e6859184b380be141602fe959ba54f" id="r_ac2e6859184b380be141602fe959ba54f"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac2e6859184b380be141602fe959ba54f">_ecrad</a> (self, state, timestep, timestep_number, temperature, rv, rc, ri, qdm)</td></tr>
+<tr class="memitem:a7ef9ba5ac0fc092907fc3d57c4c0b7bd" id="r_a7ef9ba5ac0fc092907fc3d57c4c0b7bd"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7ef9ba5ac0fc092907fc3d57c4c0b7bd">_shallow</a> (self, state, timestep, rmix, theta, sv, svs, rhodj, rhodref, pressure, exner, dzz, z_flux, sfth, sfrv)</td></tr>
+<tr class="memitem:a621b33f2b1af0b64a1d1a1a629c2c6fa" id="r_a621b33f2b1af0b64a1d1a1a629c2c6fa"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a621b33f2b1af0b64a1d1a1a629c2c6fa">_turb</a> (self, state, timestep, rmix, rsrc, theta, us, vs, ws, thetas, svs, tkes, sv, src, rhodj, pressure, dzz, z_flux, sfth, sfrv, sfu, sfv, flxzthvmf, flxzumf, flxzvmf)</td></tr>
+<tr class="memitem:a8795961c1e2017a1b5add9abce1e7a0c" id="r_a8795961c1e2017a1b5add9abce1e7a0c"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8795961c1e2017a1b5add9abce1e7a0c">_microphysics</a> (self, state, timestep, rmix, rsrc, theta, thetas, sv, svs, rhodref, rhodj, exner, pressure, dzz, dthrad, w_act, hlc_hrc, hlc_hcf, hli_hri, hli_hcf)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-attribs" class="groupheader"><a id="pro-attribs" name="pro-attribs"></a>
 Protected Attributes</h2></td></tr>
+<tr class="memitem:a4323fc35ba661f620f7a744f0727e91b" id="r_a4323fc35ba661f620f7a744f0727e91b"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4323fc35ba661f620f7a744f0727e91b">_kbudgets</a> = len(self.BUDGET_VARIABLES) if <a class="el" href="classpyphyex_1_1phyex1d_1_1phyex_1_1PHYEX.html">budgets</a> else 0</td></tr>
 <tr class="memitem:a86694b43847045395574432be27343db" id="r_a86694b43847045395574432be27343db"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a86694b43847045395574432be27343db">_pyphyex</a> = None</td></tr>
 <tr class="memitem:a8abeb37ffde903832faf8484d5a03cd7" id="r_a8abeb37ffde903832faf8484d5a03cd7"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8abeb37ffde903832faf8484d5a03cd7">_pyecrad</a> = None</td></tr>
 <tr class="memitem:afce3b413d23c4d42f67fee14b6cff317" id="r_afce3b413d23c4d42f67fee14b6cff317"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afce3b413d23c4d42f67fee14b6cff317">_dt</a></td></tr>
+<tr class="inherit_header pro_attribs_classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pro_attribs_classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Protected Attributes inherited from <a class="el" href="classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase.html">pyphyex.phyex1d.physics_base.PhysicsBase</a></td></tr>
+<tr class="memitem:a710cc9f81554942377f912cee0afab28 inherit pro_attribs_classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase" id="r_a710cc9f81554942377f912cee0afab28"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase.html#a710cc9f81554942377f912cee0afab28">_budget_keys</a> = None</td></tr>
+<tr class="memitem:a871b9628d39749f20cfc50e1b2edc8a3 inherit pro_attribs_classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase" id="r_a871b9628d39749f20cfc50e1b2edc8a3"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase.html#a871b9628d39749f20cfc50e1b2edc8a3">_budget_active</a> = list(self.BUDGET_VARIABLES)</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pro-static-attribs" class="groupheader"><a id="pro-static-attribs" name="pro-static-attribs"></a>
+Static Protected Attributes</h2></td></tr>
+<tr class="memitem:a69f93075fc4b6001057c23148ffb8dc9" id="r_a69f93075fc4b6001057c23148ffb8dc9"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a69f93075fc4b6001057c23148ffb8dc9">_NVEXT_TURB</a> = 1</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-inherited" class="groupheader"><a id="inherited" name="inherited"></a>
 Additional Inherited Members</h2></td></tr>
 <tr class="inherit_header pub_static_attribs_classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_static_attribs_classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Static Public Attributes inherited from <a class="el" href="classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase.html">pyphyex.phyex1d.physics_base.PhysicsBase</a></td></tr>
 <tr class="memitem:aeddb99b9f2c7640f1e19d5394da9325b inherit pub_static_attribs_classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase" id="r_aeddb99b9f2c7640f1e19d5394da9325b"><td class="memItemLeft" align="right" valign="top">dict&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase.html#aeddb99b9f2c7640f1e19d5394da9325b">OPTIONS_HELP</a> = {}</td></tr>
+<tr class="memitem:a4a580d203b40f943d2e273604cf113a4 inherit pub_static_attribs_classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase" id="r_a4a580d203b40f943d2e273604cf113a4"><td class="memItemLeft" align="right" valign="top">tuple&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase.html#a4a580d203b40f943d2e273604cf113a4">BUDGET_VARIABLES</a> = ('U', 'V', 'W', 'TH', 'TKE', 'RV', 'RC', 'RR', 'RI', 'RS', 'RG', 'RH')</td></tr>
+<tr class="memitem:a3208369607b79f8d8d96b755649006d8 inherit pub_static_attribs_classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase" id="r_a3208369607b79f8d8d96b755649006d8"><td class="memItemLeft" align="right" valign="top">dict&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase.html#a3208369607b79f8d8d96b755649006d8">BUDGET_STATE_NAMES</a></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><pre class="fragment">PHYEX-based physics scheme
 
 This class handles the initialisation / setup of PHYEX and ECRAD.
 </pre> 
-<p class="definition">Definition at line <a class="el" href="phyex_8py_source.html#l00025">25</a> of file <a class="el" href="phyex_8py_source.html">phyex.py</a>.</p>
+<p class="definition">Definition at line <a class="el" href="phyex_8py_source.html#l00028">28</a> of file <a class="el" href="phyex_8py_source.html">phyex.py</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="a0d7b1b4bef30e343954cf4ec97f4f065" name="a0d7b1b4bef30e343954cf4ec97f4f065"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a0d7b1b4bef30e343954cf4ec97f4f065">&#9670;&#160;</a></span>__init__()</h2>
+<a id="a9b7e9309d11ccc67dead2d14740913b7" name="a9b7e9309d11ccc67dead2d14740913b7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9b7e9309d11ccc67dead2d14740913b7">&#9670;&#160;</a></span>__init__()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -234,17 +267,22 @@ This class handles the initialisation / setup of PHYEX and ECRAD.
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>attrs</em></span><span class="paramdefsep"> = </span><span class="paramdefval">None</span>&#160;)</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>attrs</em></span><span class="paramdefsep"> = </span><span class="paramdefval">None</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>budgets</em></span><span class="paramdefsep"> = </span><span class="paramdefval">False</span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="phyex_8py_source.html#l00040">40</a> of file <a class="el" href="phyex_8py_source.html">phyex.py</a>.</p>
+<p class="definition">Definition at line <a class="el" href="phyex_8py_source.html#l00048">48</a> of file <a class="el" href="phyex_8py_source.html">phyex.py</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><img src="classpyphyex_1_1phyex1d_1_1phyex_1_1PHYEX_a0d7b1b4bef30e343954cf4ec97f4f065_cgraph.png" border="0" usemap="#aclasspyphyex_1_1phyex1d_1_1phyex_1_1PHYEX_a0d7b1b4bef30e343954cf4ec97f4f065_cgraph" loading="lazy" alt=""/></div>
-<map name="aclasspyphyex_1_1phyex1d_1_1phyex_1_1PHYEX_a0d7b1b4bef30e343954cf4ec97f4f065_cgraph" id="aclasspyphyex_1_1phyex1d_1_1phyex_1_1PHYEX_a0d7b1b4bef30e343954cf4ec97f4f065_cgraph">
+<div class="center"><img src="classpyphyex_1_1phyex1d_1_1phyex_1_1PHYEX_a9b7e9309d11ccc67dead2d14740913b7_cgraph.png" border="0" usemap="#aclasspyphyex_1_1phyex1d_1_1phyex_1_1PHYEX_a9b7e9309d11ccc67dead2d14740913b7_cgraph" loading="lazy" alt=""/></div>
+<map name="aclasspyphyex_1_1phyex1d_1_1phyex_1_1PHYEX_a9b7e9309d11ccc67dead2d14740913b7_cgraph" id="aclasspyphyex_1_1phyex1d_1_1phyex_1_1PHYEX_a9b7e9309d11ccc67dead2d14740913b7_cgraph">
 <area shape="rect" title=" " alt="" coords="5,29,238,74"/>
 <area shape="poly" title=" " alt="" coords="77,28,76,19,83,10,99,5,122,3,147,5,163,14,158,14,145,10,121,8,100,10,86,15,81,21,82,30"/>
 </map>
@@ -252,8 +290,8 @@ Here is the call graph for this function:</div>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><img src="classpyphyex_1_1phyex1d_1_1phyex_1_1PHYEX_a0d7b1b4bef30e343954cf4ec97f4f065_icgraph.png" border="0" usemap="#aclasspyphyex_1_1phyex1d_1_1phyex_1_1PHYEX_a0d7b1b4bef30e343954cf4ec97f4f065_icgraph" loading="lazy" alt=""/></div>
-<map name="aclasspyphyex_1_1phyex1d_1_1phyex_1_1PHYEX_a0d7b1b4bef30e343954cf4ec97f4f065_icgraph" id="aclasspyphyex_1_1phyex1d_1_1phyex_1_1PHYEX_a0d7b1b4bef30e343954cf4ec97f4f065_icgraph">
+<div class="center"><img src="classpyphyex_1_1phyex1d_1_1phyex_1_1PHYEX_a9b7e9309d11ccc67dead2d14740913b7_icgraph.png" border="0" usemap="#aclasspyphyex_1_1phyex1d_1_1phyex_1_1PHYEX_a9b7e9309d11ccc67dead2d14740913b7_icgraph" loading="lazy" alt=""/></div>
+<map name="aclasspyphyex_1_1phyex1d_1_1phyex_1_1PHYEX_a9b7e9309d11ccc67dead2d14740913b7_icgraph" id="aclasspyphyex_1_1phyex1d_1_1phyex_1_1PHYEX_a9b7e9309d11ccc67dead2d14740913b7_icgraph">
 <area shape="rect" title=" " alt="" coords="5,29,238,74"/>
 <area shape="poly" title=" " alt="" coords="158,14,145,10,121,8,100,10,86,15,81,21,82,30,77,28,76,19,83,10,99,5,122,3,147,5,163,14"/>
 </map>
@@ -262,6 +300,979 @@ Here is the caller graph for this function:</div>
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="afc57ade9da896d0b93877f4de86f72a8" name="afc57ade9da896d0b93877f4de86f72a8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afc57ade9da896d0b93877f4de86f72a8">&#9670;&#160;</a></span>_adjustment()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">pyphyex.phyex1d.phyex.PHYEX._adjustment </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>state</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>timestep</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>rmix</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>rsrc</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>theta</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>thetas</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>sv</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>svs</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>rhodref</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>rhodj</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>exner</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>pressure</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>z_mass</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>sigqsat</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>mfconv</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>dthrad</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>w_act</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<pre class="fragment">Saturation adjustment: LIMA_ADJUST_SPLIT for LIMA, ICE_ADJUST otherwise
+:param state: state dictionary (CF, and ICEFR for LIMA, are updated)
+:param timestep: timestep (s)
+:param rmix: list of the 7 mixing ratios (rv, rc, rr, ri, rs, rg, rh)
+:param rsrc: list of the 7 mixing ratio sources (s-1)
+:param theta, thetas: potential temperature and its source
+:param sv, svs: LIMA scalar variables and their sources (number of variables, levels)
+:param rhodref, rhodj, exner, pressure, z_mass: dry density, dry density times volume,
+                                              Exner function, pressure, altitude
+:param sigqsat, mfconv, dthrad: PHYEX arguments
+:param w_act: vertical velocity for the activation (LIMA only)
+:return: (list of the 7 mixing ratio sources, thetas, src, hlc_hrc, hlc_hcf, hli_hri,
+          hli_hcf, sv, svs)
+</pre> 
+<p class="definition">Definition at line <a class="el" href="phyex_8py_source.html#l00406">406</a> of file <a class="el" href="phyex_8py_source.html">phyex.py</a>.</p>
+
+</div>
+</div>
+<a id="a667461c34c7144edaceb50f757fcfb20" name="a667461c34c7144edaceb50f757fcfb20"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a667461c34c7144edaceb50f757fcfb20">&#9670;&#160;</a></span>_beta_surface_fluxes()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">pyphyex.phyex1d.phyex.PHYEX._beta_surface_fluxes </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>state</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>time</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>t1</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>q1</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>rho1</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>u1</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>v1</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>zgrd</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<pre class="fragment">Surface fluxes computed by the BETA scheme (see the beta_surface module)
+:param state: state dictionary (surface temperature, surface pressure, z0, z0h)
+:param time: current time (s)
+:param t1, q1, rho1: temperature (K), specific humidity (kg/kg) and density (kg/m3) at
+                     the first level
+:param u1, v1: wind components at the first level (m/s)
+:param zgrd: height of the first level above the surface (m)
+:return: (sensible heat flux (W/m2), water vapour flux (kg/m2/s), friction velocity (m/s))
+</pre> 
+<p class="definition">Definition at line <a class="el" href="phyex_8py_source.html#l00340">340</a> of file <a class="el" href="phyex_8py_source.html">phyex.py</a>.</p>
+
+</div>
+</div>
+<a id="ac2e6859184b380be141602fe959ba54f" name="ac2e6859184b380be141602fe959ba54f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac2e6859184b380be141602fe959ba54f">&#9670;&#160;</a></span>_ecrad()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">pyphyex.phyex1d.phyex.PHYEX._ecrad </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>state</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>timestep</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>timestep_number</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>temperature</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>rv</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>rc</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>ri</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>qdm</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<pre class="fragment">Call to ecRad
+:param state: state dictionary
+:param timestep: timestep (s)
+:param timestep_number: current time step number
+:param temperature, rv, rc, ri: temperature and mixing ratio profiles
+:param qdm: dry air fraction
+:return: the ecRad result (pyecrad exec method), arrays being dimensioned
+         (ncol, nlev) with the top of atmosphere first
+</pre> 
+<p class="definition">Definition at line <a class="el" href="phyex_8py_source.html#l00484">484</a> of file <a class="el" href="phyex_8py_source.html">phyex.py</a>.</p>
+
+</div>
+</div>
+<a id="ab0eda74ad74175657ead479780ff0a6b" name="ab0eda74ad74175657ead479780ff0a6b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab0eda74ad74175657ead479780ff0a6b">&#9670;&#160;</a></span>_init_aerosol_concentration()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">pyphyex.phyex1d.phyex.PHYEX._init_aerosol_concentration </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>rhodref</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>z_mass</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<pre class="fragment">Initial values of the LIMA scalar variables (aerosols only, other variables are null)
+The free aerosol concentrations (CCN and IFN) are initialised as in Meso-NH
+(INIT_AEROSOL_CONCENTRATION, case without ORILAM, dust and sea salt), from the
+XCCN_CONC, LCCN_HOM, XIFN_CONC and LIFN_HOM parameters of the NAM_PARAM_LIMA namelist.
+:param rhodref: dry air density profile (kg/m3)
+:param z_mass: altitude profile (m)
+:return: array (number of LIMA variables, number of levels)
+</pre> 
+<p class="definition">Definition at line <a class="el" href="phyex_8py_source.html#l00212">212</a> of file <a class="el" href="phyex_8py_source.html">phyex.py</a>.</p>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classpyphyex_1_1phyex1d_1_1phyex_1_1PHYEX_ab0eda74ad74175657ead479780ff0a6b_icgraph.png" border="0" usemap="#aclasspyphyex_1_1phyex1d_1_1phyex_1_1PHYEX_ab0eda74ad74175657ead479780ff0a6b_icgraph" loading="lazy" alt=""/></div>
+<map name="aclasspyphyex_1_1phyex1d_1_1phyex_1_1PHYEX_ab0eda74ad74175657ead479780ff0a6b_icgraph" id="aclasspyphyex_1_1phyex1d_1_1phyex_1_1PHYEX_ab0eda74ad74175657ead479780ff0a6b_icgraph">
+<area shape="rect" title=" " alt="" coords="598,29,830,74"/>
+<area shape="rect" href="classpyphyex_1_1phyex1d_1_1phyex_1_1PHYEX.html#a928a4de27140fb7b65711e970560f6bb" title=" " alt="" coords="318,29,550,74"/>
+<area shape="poly" title=" " alt="" coords="580,52,551,54,551,49,585,52"/>
+<area shape="rect" href="classpyphyex_1_1phyex1d_1_1phyex_1_1PHYEX.html#a44ee8886fa7d020861af338285f1a33b" title=" " alt="" coords="5,29,270,74"/>
+<area shape="poly" title=" " alt="" coords="299,52,270,54,270,49,305,52"/>
+<area shape="poly" title=" " alt="" coords="184,14,168,10,137,8,110,10,92,15,85,21,87,30,82,28,80,19,89,10,109,5,138,3,169,5,190,14"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="a653b94618bc0b57eb334c7439b14383c" name="a653b94618bc0b57eb334c7439b14383c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a653b94618bc0b57eb334c7439b14383c">&#9670;&#160;</a></span>_lima_activation_velocity()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">pyphyex.phyex1d.phyex.PHYEX._lima_activation_velocity </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>state</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>time</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>z_mass</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>pressure</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<pre class="fragment">Vertical velocity used by LIMA for the activation of the aerosols, computed as in Meso-NH
+(XWT_ACT_NUC in MODEL_n): vertical velocity, plus the prescribed large-scale vertical
+velocity, plus (2/3 TKE)**0.5 if LACTTKE (with a turbulence scheme)
+:param state: state dictionary
+:param time: current time (s)
+:param z_mass, pressure: altitude and pressure profiles
+</pre> 
+<p class="definition">Definition at line <a class="el" href="phyex_8py_source.html#l00290">290</a> of file <a class="el" href="phyex_8py_source.html">phyex.py</a>.</p>
+
+</div>
+</div>
+<a id="a928a4de27140fb7b65711e970560f6bb" name="a928a4de27140fb7b65711e970560f6bb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a928a4de27140fb7b65711e970560f6bb">&#9670;&#160;</a></span>_lima_init_state()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">pyphyex.phyex1d.phyex.PHYEX._lima_init_state </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>init_state</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<pre class="fragment">Initial values of the LIMA variables: aerosol concentrations as in Meso-NH
+(INIT_AEROSOL_CONCENTRATION), then hydrometeor concentrations deduced from the mixing
+ratios (SET_CONC_LIMA); ice and precipitation fractions set to 0
+:param init_state: initial state, completed by the LIMA variables
+</pre> 
+<p class="definition">Definition at line <a class="el" href="phyex_8py_source.html#l00266">266</a> of file <a class="el" href="phyex_8py_source.html">phyex.py</a>.</p>
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classpyphyex_1_1phyex1d_1_1phyex_1_1PHYEX_a928a4de27140fb7b65711e970560f6bb_cgraph.png" border="0" usemap="#aclasspyphyex_1_1phyex1d_1_1phyex_1_1PHYEX_a928a4de27140fb7b65711e970560f6bb_cgraph" loading="lazy" alt=""/></div>
+<map name="aclasspyphyex_1_1phyex1d_1_1phyex_1_1PHYEX_a928a4de27140fb7b65711e970560f6bb_cgraph" id="aclasspyphyex_1_1phyex1d_1_1phyex_1_1PHYEX_a928a4de27140fb7b65711e970560f6bb_cgraph">
+<area shape="rect" title=" " alt="" coords="5,5,238,50"/>
+<area shape="rect" href="classpyphyex_1_1phyex1d_1_1phyex_1_1PHYEX.html#ab0eda74ad74175657ead479780ff0a6b" title=" " alt="" coords="286,5,518,50"/>
+<area shape="poly" title=" " alt="" coords="238,25,273,28,267,28,238,30"/>
+</map>
+</div>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classpyphyex_1_1phyex1d_1_1phyex_1_1PHYEX_a928a4de27140fb7b65711e970560f6bb_icgraph.png" border="0" usemap="#aclasspyphyex_1_1phyex1d_1_1phyex_1_1PHYEX_a928a4de27140fb7b65711e970560f6bb_icgraph" loading="lazy" alt=""/></div>
+<map name="aclasspyphyex_1_1phyex1d_1_1phyex_1_1PHYEX_a928a4de27140fb7b65711e970560f6bb_icgraph" id="aclasspyphyex_1_1phyex1d_1_1phyex_1_1PHYEX_a928a4de27140fb7b65711e970560f6bb_icgraph">
+<area shape="rect" title=" " alt="" coords="318,29,550,74"/>
+<area shape="rect" href="classpyphyex_1_1phyex1d_1_1phyex_1_1PHYEX.html#a44ee8886fa7d020861af338285f1a33b" title=" " alt="" coords="5,29,270,74"/>
+<area shape="poly" title=" " alt="" coords="299,52,270,54,270,49,305,52"/>
+<area shape="poly" title=" " alt="" coords="184,14,168,10,137,8,110,10,92,15,85,21,87,30,82,28,80,19,89,10,109,5,138,3,169,5,190,14"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="a8795961c1e2017a1b5add9abce1e7a0c" name="a8795961c1e2017a1b5add9abce1e7a0c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8795961c1e2017a1b5add9abce1e7a0c">&#9670;&#160;</a></span>_microphysics()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">pyphyex.phyex1d.phyex.PHYEX._microphysics </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>state</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>timestep</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>rmix</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>rsrc</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>theta</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>thetas</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>sv</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>svs</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>rhodref</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>rhodj</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>exner</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>pressure</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>dzz</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>dthrad</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>w_act</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>hlc_hrc</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>hlc_hcf</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>hli_hri</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>hli_hcf</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<pre class="fragment">Microphysics (LIMA or RAIN_ICE)
+:param state: state dictionary (ni, CF and sigs are used; ni, and CF, ICEFR and PRCFR
+              with LIMA, are updated)
+:param timestep: timestep (s)
+:param rmix: list of the 7 mixing ratios (rv, rc, rr, ri, rs, rg, rh)
+:param rsrc: list of the 7 mixing ratio sources (rvs, rcs, rrs, ris, rss, rgs, rhs)
+:param theta, thetas: potential temperature and its source
+:param sv, svs: scalar variables and their sources (number of variables, levels)
+:param rhodref, rhodj, exner, pressure: dry density, dry density times volume, Exner
+                                        function, pressure
+:param dzz: layer thicknesses
+:param dthrad: radiative tendency (LIMA only)
+:param w_act: vertical velocity used for the activation (LIMA only)
+:param hlc_hrc, hlc_hcf, hli_hri, hli_hcf: subgrid cloud (high/low content) variables
+:return: (thetas, prs, svs, hlc_hrc, hlc_hcf, hli_hri, hli_hcf), prs being the array
+         of the krr mixing ratio sources (number of variables, levels)
+</pre> 
+<p class="definition">Definition at line <a class="el" href="phyex_8py_source.html#l00756">756</a> of file <a class="el" href="phyex_8py_source.html">phyex.py</a>.</p>
+
+</div>
+</div>
+<a id="a7ef9ba5ac0fc092907fc3d57c4c0b7bd" name="a7ef9ba5ac0fc092907fc3d57c4c0b7bd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7ef9ba5ac0fc092907fc3d57c4c0b7bd">&#9670;&#160;</a></span>_shallow()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">pyphyex.phyex1d.phyex.PHYEX._shallow </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>state</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>timestep</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>rmix</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>theta</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>sv</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>svs</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>rhodj</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>rhodref</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>pressure</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>exner</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>dzz</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>z_flux</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>sfth</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>sfrv</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<pre class="fragment">Shallow convection (EDKF mass-flux scheme, SHALLOW_MF)
+:param state: state dictionary (u, v, tke, and the mass-flux cloud variables rc_MF,
+              ri_MF, CF_MF, HLC_*_MF, HLI_*_MF and WEIGHT_MF_CLOUD, which are updated)
+:param timestep: timestep (s)
+:param rmix: list of the 7 mixing ratios (rv, rc, rr, ri, rs, rg, rh)
+:param theta: potential temperature
+:param sv, svs: scalar variables and their sources (number of variables, levels)
+:param rhodj, rhodref, pressure, exner: dry density times volume, dry density, pressure,
+                                        Exner function
+:param dzz, z_flux: layer thicknesses and altitudes of the flux levels
+:param sfth, sfrv: surface fluxes of potential temperature and of vapour mixing ratio
+:return: (du_mf, dv_mf, dtke_mf, dthl_mf, drt_mf, dsv_mf, sigs_mf, flxzthvmf, flxzumf,
+          flxzvmf): tendencies, subgrid standard deviation of s and fluxes used by the
+          turbulence scheme
+</pre> 
+<p class="definition">Definition at line <a class="el" href="phyex_8py_source.html#l00555">555</a> of file <a class="el" href="phyex_8py_source.html">phyex.py</a>.</p>
+
+</div>
+</div>
+<a id="a621b33f2b1af0b64a1d1a1a629c2c6fa" name="a621b33f2b1af0b64a1d1a1a629c2c6fa"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a621b33f2b1af0b64a1d1a1a629c2c6fa">&#9670;&#160;</a></span>_turb()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">pyphyex.phyex1d.phyex.PHYEX._turb </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>state</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>timestep</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>rmix</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>rsrc</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>theta</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>us</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>vs</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>ws</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>thetas</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>svs</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>tkes</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>sv</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>src</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>rhodj</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>pressure</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>dzz</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>z_flux</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>sfth</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>sfrv</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>sfu</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>sfv</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>flxzthvmf</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>flxzumf</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>flxzvmf</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<pre class="fragment">Turbulence (TURB)
+:param state: state dictionary (u, v, w, tke and Zs are used)
+:param timestep: timestep (s)
+:param rmix: list of the 7 mixing ratios (rv, rc, rr, ri, rs, rg, rh)
+:param rsrc: list of the 7 mixing ratio sources (rvs, rcs, rrs, ris, rss, rgs, rhs)
+:param theta: potential temperature
+:param us, vs, ws, thetas, svs, tkes: sources of wind, potential temperature, scalar
+                                      variables (number of variables, levels) and TKE
+:param sv: scalar variables (number of variables, levels)
+:param src: second-order flux s'r'c/2Sigma_s2
+:param rhodj, pressure: dry density times volume, pressure
+:param dzz, z_flux: layer thicknesses and altitudes of the flux levels
+:param sfth, sfrv, sfu, sfv: surface fluxes of potential temperature, of vapour mixing
+                             ratio and of momentum
+:param flxzthvmf, flxzumf, flxzvmf: fluxes computed by the mass-flux scheme
+:return: (us, vs, ws, thetas, prs, svs, tkes, sigs_turb, dthetal_turb, drt_turb):
+         updated sources (prs: array of the krr mixing ratio sources), subgrid standard
+         deviation of s and tendencies of the liquid potential temperature and of the
+         total mixing ratio
+</pre> 
+<p class="definition">Definition at line <a class="el" href="phyex_8py_source.html#l00619">619</a> of file <a class="el" href="phyex_8py_source.html">phyex.py</a>.</p>
+
+</div>
+</div>
+<a id="a426eb09279eb3bbaebfa766e52e2ae5f" name="a426eb09279eb3bbaebfa766e52e2ae5f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a426eb09279eb3bbaebfa766e52e2ae5f">&#9670;&#160;</a></span>_wasp_surface_fluxes()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">pyphyex.phyex1d.phyex.PHYEX._wasp_surface_fluxes </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>state</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>t1</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>q1</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>exner1</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>rho1</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>u1</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>v1</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>zgrd</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<pre class="fragment">Surface fluxes computed by the WASP scheme (see the wasp module), from a prescribed
+surface temperature
+:param state: state dictionary (surface temperature, surface pressure)
+:param t1, q1, exner1, rho1: temperature (K), specific humidity (kg/kg), Exner function
+                             and density (kg/m3) at the first level
+:param u1, v1: wind components at the first level (m/s)
+:param zgrd: height of the first level above the surface (m)
+:return: (sensible heat flux (W/m2), water vapour flux (kg/m2/s), friction velocity (m/s))
+</pre> 
+<p class="definition">Definition at line <a class="el" href="phyex_8py_source.html#l00310">310</a> of file <a class="el" href="phyex_8py_source.html">phyex.py</a>.</p>
+
+</div>
+</div>
+<a id="a44ee8886fa7d020861af338285f1a33b" name="a44ee8886fa7d020861af338285f1a33b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a44ee8886fa7d020861af338285f1a33b">&#9670;&#160;</a></span>build_init_state()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">pyphyex.phyex1d.phyex.PHYEX.build_init_state </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>init_state</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<pre class="fragment">Build the initial state
+When budgets are activated, the budget variables are only known after a call to
+the parametrisations; a first time step is done (on a copy of the initial state) to
+get them.
+</pre> 
+<p>Reimplemented from <a class="el" href="classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase.html#ac23cd2433319ca6416956f53b419f2c1">pyphyex.phyex1d.physics_base.PhysicsBase</a>.</p>
+
+<p class="definition">Definition at line <a class="el" href="phyex_8py_source.html#l00194">194</a> of file <a class="el" href="phyex_8py_source.html">phyex.py</a>.</p>
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classpyphyex_1_1phyex1d_1_1phyex_1_1PHYEX_a44ee8886fa7d020861af338285f1a33b_cgraph.png" border="0" usemap="#aclasspyphyex_1_1phyex1d_1_1phyex_1_1PHYEX_a44ee8886fa7d020861af338285f1a33b_cgraph" loading="lazy" alt=""/></div>
+<map name="aclasspyphyex_1_1phyex1d_1_1phyex_1_1PHYEX_a44ee8886fa7d020861af338285f1a33b_cgraph" id="aclasspyphyex_1_1phyex1d_1_1phyex_1_1PHYEX_a44ee8886fa7d020861af338285f1a33b_cgraph">
+<area shape="rect" title=" " alt="" coords="5,29,270,74"/>
+<area shape="poly" title=" " alt="" coords="82,28,80,19,89,10,109,5,138,3,169,5,190,14,184,14,168,10,137,8,110,10,92,15,85,21,87,30"/>
+<area shape="rect" href="classpyphyex_1_1phyex1d_1_1phyex_1_1PHYEX.html#a928a4de27140fb7b65711e970560f6bb" title=" " alt="" coords="318,29,550,74"/>
+<area shape="poly" title=" " alt="" coords="270,49,305,52,300,52,270,54"/>
+<area shape="rect" href="classpyphyex_1_1phyex1d_1_1phyex_1_1PHYEX.html#ab0eda74ad74175657ead479780ff0a6b" title=" " alt="" coords="598,29,830,74"/>
+<area shape="poly" title=" " alt="" coords="550,49,585,52,580,52,551,54"/>
+</map>
+</div>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classpyphyex_1_1phyex1d_1_1phyex_1_1PHYEX_a44ee8886fa7d020861af338285f1a33b_icgraph.png" border="0" usemap="#aclasspyphyex_1_1phyex1d_1_1phyex_1_1PHYEX_a44ee8886fa7d020861af338285f1a33b_icgraph" loading="lazy" alt=""/></div>
+<map name="aclasspyphyex_1_1phyex1d_1_1phyex_1_1PHYEX_a44ee8886fa7d020861af338285f1a33b_icgraph" id="aclasspyphyex_1_1phyex1d_1_1phyex_1_1PHYEX_a44ee8886fa7d020861af338285f1a33b_icgraph">
+<area shape="rect" title=" " alt="" coords="5,29,270,74"/>
+<area shape="poly" title=" " alt="" coords="179,14,165,10,137,8,113,10,97,15,91,21,92,30,87,28,86,19,94,10,112,5,138,3,166,5,185,14"/>
+</map>
+</div>
+
+</div>
+</div>
 <a id="a4ea646407470a894b9d08c4b430950a8" name="a4ea646407470a894b9d08c4b430950a8"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a4ea646407470a894b9d08c4b430950a8">&#9670;&#160;</a></span>finalize()</h2>
 
@@ -279,7 +1290,7 @@ Here is the caller graph for this function:</div>
 <pre class="fragment">Close PHYEX resources</pre> 
 <p>Reimplemented from <a class="el" href="classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase.html#aae1def073702de8b9cc6e9a1a5844463">pyphyex.phyex1d.physics_base.PhysicsBase</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="phyex_8py_source.html#l00162">162</a> of file <a class="el" href="phyex_8py_source.html">phyex.py</a>.</p>
+<p class="definition">Definition at line <a class="el" href="phyex_8py_source.html#l00852">852</a> of file <a class="el" href="phyex_8py_source.html">phyex.py</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -296,6 +1307,72 @@ Here is the caller graph for this function:</div>
 <map name="aclasspyphyex_1_1phyex1d_1_1phyex_1_1PHYEX_a4ea646407470a894b9d08c4b430950a8_icgraph" id="aclasspyphyex_1_1phyex1d_1_1phyex_1_1PHYEX_a4ea646407470a894b9d08c4b430950a8_icgraph">
 <area shape="rect" title=" " alt="" coords="5,29,285,57"/>
 <area shape="poly" title=" " alt="" coords="192,14,177,10,145,8,116,10,99,15,95,20,103,29,97,28,90,20,96,11,115,5,145,3,178,5,197,14"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="a8e1caf08dda6e760191543f5ea279009" name="a8e1caf08dda6e760191543f5ea279009"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8e1caf08dda6e760191543f5ea279009">&#9670;&#160;</a></span>read_budgets()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">pyphyex.phyex1d.phyex.PHYEX.read_budgets </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>state</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>scheme</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>nijt</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>nkt</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>rhodj</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>nvext</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0</span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<pre class="fragment">Read (and reset) the budgets stored by the PHYEX library and put them in the state
+:param state: state dictionary to fill with the bu_&lt;scheme&gt;_&lt;variable&gt;_&lt;process&gt;
+              variables (tendencies in s-1, e.g. K s-1 for TH which is a potential
+              temperature budget, kg kg-1 s-1 for mixing ratios)
+:param scheme: name of the scheme (used in the variable names)
+:param nijt, nkt: dimensions used in the call to the scheme
+:param rhodj: rhodj (dry density times volume), the budgets are divided by this field
+:param nvext: number of extra levels added at both ends of the column for the call
+</pre> 
+<p class="definition">Definition at line <a class="el" href="phyex_8py_source.html#l00830">830</a> of file <a class="el" href="phyex_8py_source.html">phyex.py</a>.</p>
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classpyphyex_1_1phyex1d_1_1phyex_1_1PHYEX_a8e1caf08dda6e760191543f5ea279009_cgraph.png" border="0" usemap="#aclasspyphyex_1_1phyex1d_1_1phyex_1_1PHYEX_a8e1caf08dda6e760191543f5ea279009_cgraph" loading="lazy" alt=""/></div>
+<map name="aclasspyphyex_1_1phyex1d_1_1phyex_1_1PHYEX_a8e1caf08dda6e760191543f5ea279009_cgraph" id="aclasspyphyex_1_1phyex1d_1_1phyex_1_1PHYEX_a8e1caf08dda6e760191543f5ea279009_cgraph">
+<area shape="rect" title=" " alt="" coords="5,5,267,50"/>
+<area shape="rect" href="classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase.html#a5940f3ebd0a7360c40c070c00bebde4e" title=" " alt="" coords="315,5,539,50"/>
+<area shape="poly" title=" " alt="" coords="267,25,301,28,296,28,267,30"/>
 </map>
 </div>
 
@@ -327,7 +1404,7 @@ Here is the caller graph for this function:</div>
 <pre class="fragment">Initialise PHYEX and ECRAD</pre> 
 <p>Reimplemented from <a class="el" href="classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase.html#a1755ae7dab2c1846377a91cfd1841387">pyphyex.phyex1d.physics_base.PhysicsBase</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="phyex_8py_source.html#l00071">71</a> of file <a class="el" href="phyex_8py_source.html">phyex.py</a>.</p>
+<p class="definition">Definition at line <a class="el" href="phyex_8py_source.html#l00070">70</a> of file <a class="el" href="phyex_8py_source.html">phyex.py</a>.</p>
 
 </div>
 </div>
@@ -352,7 +1429,55 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="phyex_8py_source.html#l00117">117</a> of file <a class="el" href="phyex_8py_source.html">phyex.py</a>.</p>
+<p class="definition">Definition at line <a class="el" href="phyex_8py_source.html#l00123">123</a> of file <a class="el" href="phyex_8py_source.html">phyex.py</a>.</p>
+
+</div>
+</div>
+<a id="a4323fc35ba661f620f7a744f0727e91b" name="a4323fc35ba661f620f7a744f0727e91b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4323fc35ba661f620f7a744f0727e91b">&#9670;&#160;</a></span>_kbudgets</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int pyphyex.phyex1d.phyex.PHYEX._kbudgets = len(self.BUDGET_VARIABLES) if <a class="el" href="classpyphyex_1_1phyex1d_1_1phyex_1_1PHYEX.html">budgets</a> else 0</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="phyex_8py_source.html#l00052">52</a> of file <a class="el" href="phyex_8py_source.html">phyex.py</a>.</p>
+
+</div>
+</div>
+<a id="a69f93075fc4b6001057c23148ffb8dc9" name="a69f93075fc4b6001057c23148ffb8dc9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a69f93075fc4b6001057c23148ffb8dc9">&#9670;&#160;</a></span>_NVEXT_TURB</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int pyphyex.phyex1d.phyex.PHYEX._NVEXT_TURB = 1</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="phyex_8py_source.html#l00036">36</a> of file <a class="el" href="phyex_8py_source.html">phyex.py</a>.</p>
 
 </div>
 </div>
@@ -376,7 +1501,7 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="phyex_8py_source.html#l00045">45</a> of file <a class="el" href="phyex_8py_source.html">phyex.py</a>.</p>
+<p class="definition">Definition at line <a class="el" href="phyex_8py_source.html#l00055">55</a> of file <a class="el" href="phyex_8py_source.html">phyex.py</a>.</p>
 
 </div>
 </div>
@@ -400,7 +1525,7 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="phyex_8py_source.html#l00043">43</a> of file <a class="el" href="phyex_8py_source.html">phyex.py</a>.</p>
+<p class="definition">Definition at line <a class="el" href="phyex_8py_source.html#l00053">53</a> of file <a class="el" href="phyex_8py_source.html">phyex.py</a>.</p>
 
 </div>
 </div>
@@ -416,7 +1541,7 @@ Here is the caller graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="phyex_8py_source.html#l00048">48</a> of file <a class="el" href="phyex_8py_source.html">phyex.py</a>.</p>
+<p class="definition">Definition at line <a class="el" href="phyex_8py_source.html#l00058">58</a> of file <a class="el" href="phyex_8py_source.html">phyex.py</a>.</p>
 
 </div>
 </div>
@@ -432,7 +1557,7 @@ Here is the caller graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="phyex_8py_source.html#l00049">49</a> of file <a class="el" href="phyex_8py_source.html">phyex.py</a>.</p>
+<p class="definition">Definition at line <a class="el" href="phyex_8py_source.html#l00059">59</a> of file <a class="el" href="phyex_8py_source.html">phyex.py</a>.</p>
 
 </div>
 </div>
@@ -448,7 +1573,39 @@ Here is the caller graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="phyex_8py_source.html#l00047">47</a> of file <a class="el" href="phyex_8py_source.html">phyex.py</a>.</p>
+<p class="definition">Definition at line <a class="el" href="phyex_8py_source.html#l00057">57</a> of file <a class="el" href="phyex_8py_source.html">phyex.py</a>.</p>
+
+</div>
+</div>
+<a id="a844776cda87d8ad583320b63db2cb58f" name="a844776cda87d8ad583320b63db2cb58f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a844776cda87d8ad583320b63db2cb58f">&#9670;&#160;</a></span>krr</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int pyphyex.phyex1d.phyex.PHYEX.krr = 1 else 6</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="phyex_8py_source.html#l00150">150</a> of file <a class="el" href="phyex_8py_source.html">phyex.py</a>.</p>
+
+</div>
+</div>
+<a id="a5d200f207c75a17ecf56c960b860a167" name="a5d200f207c75a17ecf56c960b860a167"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5d200f207c75a17ecf56c960b860a167">&#9670;&#160;</a></span>lima_names</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">pyphyex.phyex1d.phyex.PHYEX.lima_names = names</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="phyex_8py_source.html#l00154">154</a> of file <a class="el" href="phyex_8py_source.html">phyex.py</a>.</p>
 
 </div>
 </div>
@@ -464,7 +1621,7 @@ Here is the caller graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="phyex_8py_source.html#l00046">46</a> of file <a class="el" href="phyex_8py_source.html">phyex.py</a>.</p>
+<p class="definition">Definition at line <a class="el" href="phyex_8py_source.html#l00056">56</a> of file <a class="el" href="phyex_8py_source.html">phyex.py</a>.</p>
 
 </div>
 </div>
@@ -480,7 +1637,7 @@ Here is the caller graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="phyex_8py_source.html#l00044">44</a> of file <a class="el" href="phyex_8py_source.html">phyex.py</a>.</p>
+<p class="definition">Definition at line <a class="el" href="phyex_8py_source.html#l00054">54</a> of file <a class="el" href="phyex_8py_source.html">phyex.py</a>.</p>
 
 </div>
 </div>

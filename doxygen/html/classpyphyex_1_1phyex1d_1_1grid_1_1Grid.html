@@ -99,6 +99,7 @@ Public Attributes</h2></td></tr>
 <tr class="memitem:a4e13025cc45366acc98228d4ab3d6bff" id="r_a4e13025cc45366acc98228d4ab3d6bff"><td class="memItemLeft" align="right" valign="top">str&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4e13025cc45366acc98228d4ab3d6bff">kind</a> = grid_descr['kind']</td></tr>
 <tr class="memitem:aa9d507cd7ed22467a64849be48c2960f" id="r_aa9d507cd7ed22467a64849be48c2960f"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa9d507cd7ed22467a64849be48c2960f">description</a> = grid_descr['description']</td></tr>
 <tr class="memitem:a2c801a5beadb2f695438321d045fcf09" id="r_a2c801a5beadb2f695438321d045fcf09"><td class="memItemLeft" align="right" valign="top">str&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2c801a5beadb2f695438321d045fcf09">len</a> = len(self.description)</td></tr>
+<tr class="memitem:a058f8b9a16fecb175814aa70f1712819" id="r_a058f8b9a16fecb175814aa70f1712819"><td class="memItemLeft" align="right" valign="top">str&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a058f8b9a16fecb175814aa70f1712819">nlevels</a> = self.len - 1 if self.position in <a class="el" href="namespacepyphyex_1_1phyex1d_1_1grid.html#ad02a530b724863af0b448b8ad4b878e3">FLUX</a> else self.len</td></tr>
 <tr class="memitem:a866ce7899e90f16776207bf177e13064" id="r_a866ce7899e90f16776207bf177e13064"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a866ce7899e90f16776207bf177e13064">ascending</a> = None</td></tr>
 <tr class="memitem:a658cea21f250d70ab60424190e49fd37" id="r_a658cea21f250d70ab60424190e49fd37"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a658cea21f250d70ab60424190e49fd37">cst</a> = <a class="el" href="classpyphyex_1_1phyex1d_1_1Cst.html">Cst</a>()</td></tr>
 </table><table class="memberdecls">
@@ -125,7 +126,7 @@ Theses files contains a dictionary as a json string with the folowing content:
                a list containing a list for the a(i) coefficients and a list for the b(i)
                coefficients if kind is 'hybridP' or 'hybridH'.
 </pre> 
-<p class="definition">Definition at line <a class="el" href="grid_8py_source.html#l00019">19</a> of file <a class="el" href="grid_8py_source.html">grid.py</a>.</p>
+<p class="definition">Definition at line <a class="el" href="grid_8py_source.html#l00068">68</a> of file <a class="el" href="grid_8py_source.html">grid.py</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a9a76b81b8247f54e8ca7d02f85dee9df" name="a9a76b81b8247f54e8ca7d02f85dee9df"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a9a76b81b8247f54e8ca7d02f85dee9df">&#9670;&#160;</a></span>__init__()</h2>
@@ -150,7 +151,7 @@ already known grid.
 
 :param grid: a filename (if ending with the '.grid' extension or a grid name
 </pre> 
-<p class="definition">Definition at line <a class="el" href="grid_8py_source.html#l00039">39</a> of file <a class="el" href="grid_8py_source.html">grid.py</a>.</p>
+<p class="definition">Definition at line <a class="el" href="grid_8py_source.html#l00088">88</a> of file <a class="el" href="grid_8py_source.html">grid.py</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -199,7 +200,7 @@ Here is the call graph for this function:</div>
 <pre class="fragment">Computes the mean
 :param method: must be 'linear' or 'quadartic'
 </pre> 
-<p class="definition">Definition at line <a class="el" href="grid_8py_source.html#l00098">98</a> of file <a class="el" href="grid_8py_source.html">grid.py</a>.</p>
+<p class="definition">Definition at line <a class="el" href="grid_8py_source.html#l00148">148</a> of file <a class="el" href="grid_8py_source.html">grid.py</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -247,7 +248,7 @@ Here is the caller graph for this function:</div>
 </div><div class="memdoc">
 <pre class="fragment">Reads a grid
 </pre> 
-<p class="definition">Definition at line <a class="el" href="grid_8py_source.html#l00090">90</a> of file <a class="el" href="grid_8py_source.html">grid.py</a>.</p>
+<p class="definition">Definition at line <a class="el" href="grid_8py_source.html#l00140">140</a> of file <a class="el" href="grid_8py_source.html">grid.py</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -294,7 +295,7 @@ Here is the caller graph for this function:</div>
 :param state: dictionary containing the current state
 :param pronostic_variables: list of pronostic variables
 </pre> 
-<p class="definition">Definition at line <a class="el" href="grid_8py_source.html#l00204">204</a> of file <a class="el" href="grid_8py_source.html">grid.py</a>.</p>
+<p class="definition">Definition at line <a class="el" href="grid_8py_source.html#l00254">254</a> of file <a class="el" href="grid_8py_source.html">grid.py</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -360,7 +361,7 @@ Here is the caller graph for this function:</div>
 :param state: dictionary containing the current state
 :param pronostic_variables: list of pronostic variables
 </pre> 
-<p class="definition">Definition at line <a class="el" href="grid_8py_source.html#l00121">121</a> of file <a class="el" href="grid_8py_source.html">grid.py</a>.</p>
+<p class="definition">Definition at line <a class="el" href="grid_8py_source.html#l00171">171</a> of file <a class="el" href="grid_8py_source.html">grid.py</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -406,7 +407,7 @@ Here is the caller graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="grid_8py_source.html#l00086">86</a> of file <a class="el" href="grid_8py_source.html">grid.py</a>.</p>
+<p class="definition">Definition at line <a class="el" href="grid_8py_source.html#l00136">136</a> of file <a class="el" href="grid_8py_source.html">grid.py</a>.</p>
 
 </div>
 </div>
@@ -422,7 +423,7 @@ Here is the caller graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="grid_8py_source.html#l00088">88</a> of file <a class="el" href="grid_8py_source.html">grid.py</a>.</p>
+<p class="definition">Definition at line <a class="el" href="grid_8py_source.html#l00138">138</a> of file <a class="el" href="grid_8py_source.html">grid.py</a>.</p>
 
 </div>
 </div>
@@ -438,7 +439,7 @@ Here is the caller graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="grid_8py_source.html#l00065">65</a> of file <a class="el" href="grid_8py_source.html">grid.py</a>.</p>
+<p class="definition">Definition at line <a class="el" href="grid_8py_source.html#l00113">113</a> of file <a class="el" href="grid_8py_source.html">grid.py</a>.</p>
 
 </div>
 </div>
@@ -454,7 +455,7 @@ Here is the caller graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="grid_8py_source.html#l00049">49</a> of file <a class="el" href="grid_8py_source.html">grid.py</a>.</p>
+<p class="definition">Definition at line <a class="el" href="grid_8py_source.html#l00099">99</a> of file <a class="el" href="grid_8py_source.html">grid.py</a>.</p>
 
 </div>
 </div>
@@ -470,7 +471,7 @@ Here is the caller graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="grid_8py_source.html#l00064">64</a> of file <a class="el" href="grid_8py_source.html">grid.py</a>.</p>
+<p class="definition">Definition at line <a class="el" href="grid_8py_source.html#l00112">112</a> of file <a class="el" href="grid_8py_source.html">grid.py</a>.</p>
 
 </div>
 </div>
@@ -486,7 +487,7 @@ Here is the caller graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="grid_8py_source.html#l00073">73</a> of file <a class="el" href="grid_8py_source.html">grid.py</a>.</p>
+<p class="definition">Definition at line <a class="el" href="grid_8py_source.html#l00121">121</a> of file <a class="el" href="grid_8py_source.html">grid.py</a>.</p>
 
 </div>
 </div>
@@ -502,7 +503,23 @@ Here is the caller graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="grid_8py_source.html#l00063">63</a> of file <a class="el" href="grid_8py_source.html">grid.py</a>.</p>
+<p class="definition">Definition at line <a class="el" href="grid_8py_source.html#l00111">111</a> of file <a class="el" href="grid_8py_source.html">grid.py</a>.</p>
+
+</div>
+</div>
+<a id="a058f8b9a16fecb175814aa70f1712819" name="a058f8b9a16fecb175814aa70f1712819"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a058f8b9a16fecb175814aa70f1712819">&#9670;&#160;</a></span>nlevels</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">str pyphyex.phyex1d.grid.Grid.nlevels = self.len - 1 if self.position in <a class="el" href="namespacepyphyex_1_1phyex1d_1_1grid.html#ad02a530b724863af0b448b8ad4b878e3">FLUX</a> else self.len</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="grid_8py_source.html#l00134">134</a> of file <a class="el" href="grid_8py_source.html">grid.py</a>.</p>
 
 </div>
 </div>
@@ -518,7 +535,7 @@ Here is the caller graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="grid_8py_source.html#l00062">62</a> of file <a class="el" href="grid_8py_source.html">grid.py</a>.</p>
+<p class="definition">Definition at line <a class="el" href="grid_8py_source.html#l00110">110</a> of file <a class="el" href="grid_8py_source.html">grid.py</a>.</p>
 
 </div>
 </div>

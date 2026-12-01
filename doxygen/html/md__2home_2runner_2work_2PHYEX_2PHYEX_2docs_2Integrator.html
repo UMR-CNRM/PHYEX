@@ -75,11 +75,11 @@ $(function() {
   <div class="headertitle"><div class="title">PHYEX INTEGRATOR DOCUMENTATION </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md41"></a></p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md42"></a>
+<div class="textblock"><p><a class="anchor" id="autotoc_md45"></a></p>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md46"></a>
 About this section</h1>
 <p>This document is intended for integrators who are in charge of assembling contributions received through pull requests.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md43"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md47"></a>
 Branches and norms</h1>
 <p>Regarding array-syntax, the <a class="el" href="md__2home_2runner_2work_2PHYEX_2PHYEX_2docs_2CodingNorms.html">applicable norm</a> depends on the branch:</p>
 <ul>
@@ -88,7 +88,7 @@ Branches and norms</h1>
 <li>mesonh specific branches are written using array-syntax</li>
 </ul>
 <p>Pull requests can be received on all these kind of branches and must be merged into the master branch with according norm.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md44"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md48"></a>
 Normal workflow for a contribution developed in AROME and HARMONIE-AROME</h1>
 <p><img src="./AROMEworkflow2.svg" alt="" style="pointer-events: none;" class="inline"/></p>
 <p>The pull request comes directly from a developer. It must be based on the arome branch. When the interfaces with the rest of the model are modified, a pull request is also sent to the IAL repository (modifications of the CALL statements).</p>
@@ -103,11 +103,11 @@ Normal workflow for a contribution developed in AROME and HARMONIE-AROME</h1>
 <li>Then, a new commit is added on the IAL working branch (on which the IAL pull request is based) to reference the new PHYEX commit (arome branch) in the bundle/bundle.yml file of IAL</li>
 <li>The IAL integrator integrates the IAL pull request</li>
 </ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md45"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md49"></a>
 PHYEX - IAL compatibility</h2>
 <p>Because the interfaces between the physics and the rest of the model can change, the IAL version to use with PHYEX must be referenced in the 'src/phyex/ial_version.json' file (repository, commit and cycle of IAL, used by the phyex-check_ial tool). On the IAL side, the PHYEX version is referenced in the bundle/bundle.yml file.</p>
 <p>In addition, if some files must be excluded from the IAL compilation, they must be listed in the 'src/phyex/gmkpack_ignored_files' file.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md46"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md50"></a>
 Normal workflow for a contribution developed in MESONH</h1>
 <p>The developer sends its pull request on the Méso-NH repository (the physics source code is embedded in the model source code).</p>
 <p>Integration details:</p>
@@ -123,7 +123,7 @@ Normal workflow for a contribution developed in MESONH</h1>
 </li>
 </ul>
 <p>The Meso-NH version used to test PHYEX is described in the 'src/phyex/mesonh_version.json' file.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md47"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md51"></a>
 Normal workflow for another contribution</h1>
 <p>Pull requests must be based on the master branch.</p>
 <p>The PHYEX administrator:</p>
@@ -132,7 +132,7 @@ Normal workflow for another contribution</h1>
 <li>integrates the contribution in the master branch</li>
 <li>regularly, he tags a new (minor) version of the master branch</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md48"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md52"></a>
 Releases</h1>
 <p>A release is a tag vX.Y.Z of the master branch, X.Y.Z being the version stored in the src/phyex/VERSION file. The push of such a tag triggers the "Release" GitHub workflow (.github/workflows/release.yaml), which:</p>
 <ul>
@@ -142,7 +142,7 @@ Releases</h1>
 <li>publishes the wheels and the sdist on PyPI (the PYPI_API_TOKEN secret of the repository must contain a PyPI API token allowed to upload the pyphyex package); then, creates the GitHub release of the tag (<a href="https://github.com/UMR-CNRM/PHYEX/releases">https://github.com/UMR-CNRM/PHYEX/releases</a>), with the release note as description and the wheels and the sdist attached.</li>
 </ul>
 <p>The workflow can also be run manually, on any branch (Actions tab, "Release" workflow, "Run workflow" button): everything is built as for a release, without checking the version and without publishing; the release note then lists the commits since the last release tag. This is useful to check that a release would succeed before tagging.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md49"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md53"></a>
 Tests</h1>
 <p>The source code must follow the coding norms and the strict mnh_expand directives (described in the <a class="el" href="md__2home_2runner_2work_2PHYEX_2PHYEX_2docs_2CodingNorms.html">Coding Norms documentation</a>). They are checked by the phyex-check_norms tool (also run by the "tests" GitHub workflow).</p>
 <p>In addition to the scientific validation, the following tests must give the same results (with bit-reproducibility) in each of the model (arome, mesonh, lmdz and testprogs):</p>
@@ -153,7 +153,7 @@ Tests</h1>
 </ul>
 <p>When possible, the new version of PHYEX must reproduce the old results (scientific modifications must be activated with namelist keys).</p>
 <p>These tests are performed by the phyex-check_&lt;model&gt; tools; the reference commits for the test cases of each model are given in the 'testing' entry of the src/phyex/&lt;model&gt;_version.json files. The phyex-check_commit tool performs all the checks (coding norms, consistency, documentation generation, python wheel creation and test cases of the different models) and the clone_and_test.sh script can run them automatically (e.g. by cron) on the last commit of a branch, the result being attached to the commit on GitHub. These tools are described in the <a class="el" href="md__2home_2runner_2work_2PHYEX_2PHYEX_2docs_2Tools.html">Tools documentation</a>.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md50"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md54"></a>
 Code preparation</h1>
 <p>The source code stored in the master branches must be usable by all the models. But these models can have contradictory constraints. To bypass this difficulty, the source code is preprocessed before being included in the compilation environment of each model.</p>
 <p>This preprocessing step can be done on the fly (in this case the preprocessing tools must be available aside of the compilation tools, it is the case of the CMake build system of PHYEX, see the PHYEX_TRANSFORMATION option in the <a class="el" href="md__2home_2runner_2work_2PHYEX_2PHYEX_2docs_2Offline.html">Offline documentation</a>), or the result of the preprocessing can be stored in the PHYEX package (in this case, the preprocessing is done once and can be used by several users). This second possibility is useful to historize the source code really used during the model compilation and enables contributions to the PHYEX package without the need of the preprocessing tools.</p>
