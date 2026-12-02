@@ -163,7 +163,11 @@ class CheckCommitPhyex1d(CheckCommitBase):
         # (searched in ${PHYEXCONF}/arch then in the arch directory of the source code)
         venv = self._venv()
         if not os.path.isdir(venv):
-            run_command([sys.executable, '-m', 'venv', venv])
+            # The python interpreter of the virtual environment is a link to the interpreter
+            # used to create it: the real interpreter is used because sys.executable can
+            # belong to a temporary virtual environment (when the tool is re-invoked by
+            # clone_and_run, the environment is suppressed at the end of the execution)
+            run_command([os.path.realpath(sys.executable), '-m', 'venv', venv])
         for ext in ('env', 'ecbuild'):
             shutil.copy(arch_file(self.archfile, phyex_dir, ext),
                         os.path.join(venv, f'arch.{ext}'))
