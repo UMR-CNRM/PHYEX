@@ -58,6 +58,8 @@ CONTAINS
 !!                         suppression of useless initialisations
 !!     A. Marcel Jan 2025: TKE mixing
 !!      A. Marcel Jan 2025: relaxation of the small fraction assumption
+!!      S. Riette Dec 2026: CMF_SUBSIDENCE, centred or upwind environmental value at the flux levels
+!!      S. Riette Dec 2026: CMF_SUBSIDENCE='FCTP'/'FCTM', flux-corrected transport
 !!
 !! --------------------------------------------------------------------------
 !       
@@ -67,7 +69,8 @@ CONTAINS
 USE MODD_DIMPHYEX,        ONLY: DIMPHYEX_t
 USE MODD_PARAM_MFSHALL_n, ONLY: PARAM_MFSHALL_t
 !
-USE MODE_SHUMAN_MF, ONLY: MZM_MF
+USE MODE_SHUMAN_MF, ONLY: MZW_MF, MZM_MF
+USE MODE_MF_FCT, ONLY: MF_FCT_STEP
 USE MODE_TRIDIAG_MASSFLUX, ONLY: TRIDIAG_MASSFLUX
 !
 USE YOMHOOK , ONLY : LHOOK, DR_HOOK, JPHOOK
@@ -137,6 +140,11 @@ INTEGER :: JIJ, JK
 INTEGER :: IIJB,IIJE ! physical horizontal domain indices
 INTEGER :: IKT
 REAL, DIMENSION(D%NIJT,D%NKT) :: ZRELAX_ALPHA_COEFF ! 1/(1-fraction)
+REAL :: ZWUP ! weight of the mass level above the flux level for the environmental value at the flux level
+LOGICAL :: GFCT ! .TRUE. for the flux-corrected transport
+INTEGER :: IBOUND, IBOUND_UV ! kind of bounds used by the FCT (see MF_FCT)
+REAL, DIMENSION(D%NIJT,D%NKT) :: ZEMF   ! mass flux (with the relaxation coefficient)
+REAL, DIMENSION(D%NIJT,D%NKT) :: ZCONV  ! MZM(PRHODJ)/PDZZ
 REAL(KIND=JPHOOK) :: ZHOOK_HANDLE
 !
 !----------------------------------------------------------------------------
@@ -153,6 +161,26 @@ IKT=D%NKT
 PFLXZSVMF(:,:,:) = 0.
 PSVDT(:,:,:)     = 0.
 !
+! Environmental value at the flux levels for the compensating subsidence:
+! centred (mean of the two adjacent mass levels) or upwind (mass level above,
+! the environment subsiding), the latter being positive definite.
+! With the flux-corrected transport (FCT), the upwind solution is corrected by the
+! limited difference between the centred and upwind fluxes; the limitation ensures
+! positivity ('FCTP', u and v not limited) or monotonicity ('FCTM')
+GFCT=PARAMMF%CMF_SUBSIDENCE=='FCTP' .OR. PARAMMF%CMF_SUBSIDENCE=='FCTM'
+IF(PARAMMF%CMF_SUBSIDENCE=='UPWD' .OR. GFCT) THEN
+  ZWUP=1.
+ELSE
+  ZWUP=0.5
+ENDIF
+IF(PARAMMF%CMF_SUBSIDENCE=='FCTM') THEN
+  IBOUND=2
+  IBOUND_UV=2
+ELSE
+  IBOUND=1
+  IBOUND_UV=0
+ENDIF
+!
 IF(PARAMMF%LRELAX_ALPHA_MF) THEN
   !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
   ZRELAX_ALPHA_COEFF(IIJB:IIJE, 1:IKT)=1./(1.-PFRAC_UP(IIJB:IIJE, 1:IKT))
@@ -161,6 +189,13 @@ IF(PARAMMF%LRELAX_ALPHA_MF) THEN
 ELSE
   ZRELAX_ALPHA_COEFF(IIJB:IIJE, 1:IKT)=1.
   ZMEMF(:,:) = -PEMF(:,:)
+ENDIF
+IF(GFCT) THEN
+  CALL MZM_MF(D, PRHODJ, ZCONV)
+  !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
+  ZCONV(IIJB:IIJE,1:IKT)=ZCONV(IIJB:IIJE,1:IKT)/PDZZ(IIJB:IIJE,1:IKT)
+  ZEMF(IIJB:IIJE,1:IKT)=-ZMEMF(IIJB:IIJE,1:IKT)
+  !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 ENDIF
 !
 !----------------------------------------------------------------------------
@@ -172,9 +207,9 @@ ENDIF
 !   ( Resulting fluxes are in flux level (w-point) as PEMF and PTHL_UP )
 !
 
-CALL MZM_MF(D, PTHLM, PFLXZTHMF)
-CALL MZM_MF(D, PRTM, PFLXZRMF)
-CALL MZM_MF(D, PTHVM, PFLXZTHVMF)
+CALL MZW_MF(D, ZWUP, PTHLM, PFLXZTHMF)
+CALL MZW_MF(D, ZWUP, PRTM, PFLXZRMF)
+CALL MZW_MF(D, ZWUP, PTHVM, PFLXZTHVMF)
 
 !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 PFLXZTHMF(IIJB:IIJE,1:IKT) = PEMF(IIJB:IIJE,1:IKT)*ZRELAX_ALPHA_COEFF(IIJB:IIJE,1:IKT)*&
@@ -186,8 +221,8 @@ PFLXZTHVMF(IIJB:IIJE,1:IKT) = PEMF(IIJB:IIJE,1:IKT)*ZRELAX_ALPHA_COEFF(IIJB:IIJE
 !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 
 IF (PARAMMF%LMIXUV) THEN
-  CALL MZM_MF(D, PUM, PFLXZUMF)
-  CALL MZM_MF(D, PVM, PFLXZVMF)
+  CALL MZW_MF(D, ZWUP, PUM, PFLXZUMF)
+  CALL MZW_MF(D, ZWUP, PVM, PFLXZVMF)
   !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
   PFLXZUMF(IIJB:IIJE,1:IKT) = PEMF(IIJB:IIJE,1:IKT)*ZRELAX_ALPHA_COEFF(IIJB:IIJE,1:IKT)*&
                             & (PU_UP(IIJB:IIJE,1:IKT)-PFLXZUMF(IIJB:IIJE,1:IKT))
@@ -200,7 +235,7 @@ ELSE
 ENDIF
 
 IF (PARAMMF%LMIXTKE) THEN
-  CALL MZM_MF(D, PTKEM, PFLXZTKEMF)
+  CALL MZW_MF(D, ZWUP, PTKEM, PFLXZTKEMF)
   !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
   PFLXZTKEMF(IIJB:IIJE,1:IKT) = PEMF(IIJB:IIJE,1:IKT)*ZRELAX_ALPHA_COEFF(IIJB:IIJE,1:IKT)*&
                               & (PTKE_UP(IIJB:IIJE,1:IKT)-PFLXZTKEMF(IIJB:IIJE,1:IKT))
@@ -222,26 +257,32 @@ ENDIF
 ! 3.1 Compute the tendency for the conservative potential temperature
 !     (PDZZ and flux in w-point and PRHODJ is mass point, result in mass point)
 !
-CALL TRIDIAG_MASSFLUX(D,PTHLM,PFLXZTHMF,ZMEMF,PTSTEP,PARAMMF%XIMPL_MF,  &
+CALL TRIDIAG_MASSFLUX(D,PTHLM,PFLXZTHMF,ZMEMF,PTSTEP,PARAMMF%XIMPL_MF,ZWUP,  &
                       PDZZ,PRHODJ,ZVARS )
 ! compute new flux and THL tendency
-CALL MZM_MF(D, ZVARS, PFLXZTHMF)
+CALL MZW_MF(D, ZWUP, ZVARS, PFLXZTHMF)
 !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 PFLXZTHMF(IIJB:IIJE,1:IKT) = PEMF(IIJB:IIJE,1:IKT)*ZRELAX_ALPHA_COEFF(IIJB:IIJE,1:IKT)*&
                            & (PTHL_UP(IIJB:IIJE,1:IKT)-PFLXZTHMF(IIJB:IIJE,1:IKT))
+!$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
+IF(GFCT) CALL MF_FCT_STEP(D, IBOUND, PTSTEP, PARAMMF%XIMPL_MF, ZEMF, ZCONV, PRHODJ, PTHLM, ZVARS, PFLXZTHMF)
+!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 PTHLDT(IIJB:IIJE,1:IKT)= (ZVARS(IIJB:IIJE,1:IKT)-PTHLM(IIJB:IIJE,1:IKT))/PTSTEP
 !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 
 !
 ! 3.2 Compute the tendency for the conservative mixing ratio
 !
-CALL TRIDIAG_MASSFLUX(D,PRTM,PFLXZRMF,ZMEMF,PTSTEP,PARAMMF%XIMPL_MF,  &
+CALL TRIDIAG_MASSFLUX(D,PRTM,PFLXZRMF,ZMEMF,PTSTEP,PARAMMF%XIMPL_MF,ZWUP,  &
                                  PDZZ,PRHODJ,ZVARS )
 ! compute new flux and RT tendency
-CALL MZM_MF(D, ZVARS, PFLXZRMF)
+CALL MZW_MF(D, ZWUP, ZVARS, PFLXZRMF)
 !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 PFLXZRMF(IIJB:IIJE,1:IKT) = PEMF(IIJB:IIJE,1:IKT)*ZRELAX_ALPHA_COEFF(IIJB:IIJE,1:IKT)*&
                           & (PRT_UP(IIJB:IIJE,1:IKT)-PFLXZRMF(IIJB:IIJE,1:IKT))
+!$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
+IF(GFCT) CALL MF_FCT_STEP(D, IBOUND, PTSTEP, PARAMMF%XIMPL_MF, ZEMF, ZCONV, PRHODJ, PRTM, ZVARS, PFLXZRMF)
+!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 PRTDT(IIJB:IIJE,1:IKT) = (ZVARS(IIJB:IIJE,1:IKT)-PRTM(IIJB:IIJE,1:IKT))/PTSTEP
 !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 !
@@ -252,13 +293,16 @@ IF (PARAMMF%LMIXUV) THEN
   !     (PDZZ and flux in w-point and PRHODJ is mass point, result in mass point)
   !
 
-  CALL TRIDIAG_MASSFLUX(D,PUM,PFLXZUMF,ZMEMF,PTSTEP,PARAMMF%XIMPL_MF,  &
+  CALL TRIDIAG_MASSFLUX(D,PUM,PFLXZUMF,ZMEMF,PTSTEP,PARAMMF%XIMPL_MF,ZWUP,  &
                                  PDZZ,PRHODJ,ZVARS )
   ! compute new flux and U tendency
-  CALL MZM_MF(D, ZVARS, PFLXZUMF)
+  CALL MZW_MF(D, ZWUP, ZVARS, PFLXZUMF)
   !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
   PFLXZUMF(IIJB:IIJE,1:IKT) = PEMF(IIJB:IIJE,1:IKT)*ZRELAX_ALPHA_COEFF(IIJB:IIJE,1:IKT)*&
                             & (PU_UP(IIJB:IIJE,1:IKT)-PFLXZUMF(IIJB:IIJE,1:IKT))
+  !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
+  IF(GFCT) CALL MF_FCT_STEP(D, IBOUND_UV, PTSTEP, PARAMMF%XIMPL_MF, ZEMF, ZCONV, PRHODJ, PUM, ZVARS, PFLXZUMF)
+  !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
   PUDT(IIJB:IIJE,1:IKT)= (ZVARS(IIJB:IIJE,1:IKT)-PUM(IIJB:IIJE,1:IKT))/PTSTEP
   !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
   !
@@ -267,13 +311,16 @@ IF (PARAMMF%LMIXUV) THEN
   !                                  meridian momentum
   !     (PDZZ and flux in w-point and PRHODJ is mass point, result in mass point)
   !
-  CALL TRIDIAG_MASSFLUX(D,PVM,PFLXZVMF,ZMEMF,PTSTEP,PARAMMF%XIMPL_MF,  &
+  CALL TRIDIAG_MASSFLUX(D,PVM,PFLXZVMF,ZMEMF,PTSTEP,PARAMMF%XIMPL_MF,ZWUP,  &
                                  PDZZ,PRHODJ,ZVARS )
   ! compute new flux and V tendency
-  CALL MZM_MF(D, ZVARS, PFLXZVMF)
+  CALL MZW_MF(D, ZWUP, ZVARS, PFLXZVMF)
   !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
   PFLXZVMF(IIJB:IIJE,1:IKT) = PEMF(IIJB:IIJE,1:IKT)*ZRELAX_ALPHA_COEFF(IIJB:IIJE,1:IKT)*&
                             & (PV_UP(IIJB:IIJE,1:IKT)-PFLXZVMF(IIJB:IIJE,1:IKT))
+  !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
+  IF(GFCT) CALL MF_FCT_STEP(D, IBOUND_UV, PTSTEP, PARAMMF%XIMPL_MF, ZEMF, ZCONV, PRHODJ, PVM, ZVARS, PFLXZVMF)
+  !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
   PVDT(IIJB:IIJE,1:IKT)= (ZVARS(IIJB:IIJE,1:IKT)-PVM(IIJB:IIJE,1:IKT))/PTSTEP
   !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 ELSE
@@ -288,7 +335,7 @@ DO JSV=1,KSV
   !*     compute mean flux of scalar variables at time t-dt
   !   ( Resulting fluxes are in flux level (w-point) as PEMF and PTHL_UP )
 
-  CALL MZM_MF(D, PSVM(:,:,JSV), PFLXZSVMF(:,:,JSV))
+  CALL MZW_MF(D, ZWUP, PSVM(:,:,JSV), PFLXZSVMF(:,:,JSV))
   !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
   PFLXZSVMF(IIJB:IIJE,1:IKT,JSV) = PEMF(IIJB:IIJE,1:IKT)*ZRELAX_ALPHA_COEFF(IIJB:IIJE,1:IKT)*&
                                  & (PSV_UP(IIJB:IIJE,1:IKT,JSV)-PFLXZSVMF(IIJB:IIJE,1:IKT,JSV))
@@ -298,12 +345,16 @@ DO JSV=1,KSV
   !     (PDZZ and flux in w-point and PRHODJ is mass point, result in mass point)
   !
   CALL TRIDIAG_MASSFLUX(D,PSVM(:,:,JSV),PFLXZSVMF(:,:,JSV),&
-                        ZMEMF,PTSTEP,PARAMMF%XIMPL_MF,PDZZ,PRHODJ,ZVARS )
+                        ZMEMF,PTSTEP,PARAMMF%XIMPL_MF,ZWUP,PDZZ,PRHODJ,ZVARS )
   ! compute new flux and Sv tendency
-  CALL MZM_MF(D, ZVARS, PFLXZSVMF(:,:,JSV))
+  CALL MZW_MF(D, ZWUP, ZVARS, PFLXZSVMF(:,:,JSV))
   !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
   PFLXZSVMF(IIJB:IIJE,1:IKT,JSV) = PEMF(IIJB:IIJE,1:IKT)*ZRELAX_ALPHA_COEFF(IIJB:IIJE,1:IKT)*&
                                  & (PSV_UP(IIJB:IIJE,1:IKT,JSV)-PFLXZSVMF(IIJB:IIJE,1:IKT,JSV))
+  !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
+  IF(GFCT) CALL MF_FCT_STEP(D, IBOUND, PTSTEP, PARAMMF%XIMPL_MF, ZEMF, ZCONV, PRHODJ, PSVM(:,:,JSV), ZVARS, &
+                          & PFLXZSVMF(:,:,JSV))
+  !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
   PSVDT(IIJB:IIJE,1:IKT,JSV)= (ZVARS(IIJB:IIJE,1:IKT)-PSVM(IIJB:IIJE,1:IKT,JSV))/PTSTEP
   !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 
@@ -314,12 +365,13 @@ ENDDO
 !     (PDZZ and flux in w-point and PRHODJ is mass point, result in mass point)
 !
 IF (PARAMMF%LMIXTKE) THEN                                                                                                          
-  CALL TRIDIAG_MASSFLUX(D,PTKEM,PFLXZTKEMF,ZMEMF,PTSTEP,PARAMMF%XIMPL_MF,PDZZ,PRHODJ,ZVARS)
+  CALL TRIDIAG_MASSFLUX(D,PTKEM,PFLXZTKEMF,ZMEMF,PTSTEP,PARAMMF%XIMPL_MF,ZWUP,PDZZ,PRHODJ,ZVARS)
 
   ! compute new flux and TKE tendency
-  CALL MZM_MF(D, ZVARS, PFLXZTKEMF)
+  CALL MZW_MF(D, ZWUP, ZVARS, PFLXZTKEMF)
   PFLXZTKEMF(IIJB:IIJE,1:IKT) = PEMF(IIJB:IIJE,1:IKT)*ZRELAX_ALPHA_COEFF(IIJB:IIJE,1:IKT)*&
                               & (PTKE_UP(IIJB:IIJE,1:IKT)-PFLXZTKEMF(IIJB:IIJE,1:IKT))
+  IF(GFCT) CALL MF_FCT_STEP(D, IBOUND, PTSTEP, PARAMMF%XIMPL_MF, ZEMF, ZCONV, PRHODJ, PTKEM, ZVARS, PFLXZTKEMF)
   PTKEDT(IIJB:IIJE,1:IKT)= (ZVARS(IIJB:IIJE,1:IKT)-PTKEM(IIJB:IIJE,1:IKT))/PTSTEP
 ELSE
   PTKEDT(:,:)=0.

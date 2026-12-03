@@ -74,6 +74,7 @@ CONTAINS
 !!      A. Marcel Jan 2025: relaxation of the small fraction assumption
 !!     S. Riette Jan 2025: BF in weighting of ZMIX2_CLD and ZMIX3_CLD
 !!     S. Riette Dec 2026: BF environmental TKE (mass level PTKEM) in the PTKE_UP computation
+!!     S. Riette Dec 2026: exact (exponential) vertical integration of the updraft variables (CUPDRAFT_INTEG)
 !! --------------------------------------------------------------------------
 !
 !*      0. DECLARATIONS
@@ -180,6 +181,13 @@ REAL  :: ZRVORD       ! RV/RD
 
 
 REAL, DIMENSION(D%NIJT) :: ZMIX1,ZMIX2,ZMIX3_CLD,ZMIX2_CLD
+REAL, PARAMETER :: ZXTHR = 1.E-2   ! threshold for the Taylor expansions of ZGX and ZFX
+REAL, DIMENSION(D%NIJT) :: ZR      ! weight R of the updraft value at the bottom edge (exp(-x) or its Pade approximant)
+REAL, DIMENSION(D%NIJT) :: ZGX     ! weight G of the environmental variation across the layer
+REAL, DIMENSION(D%NIJT) :: ZFX     ! weight F of a source term constant in the layer
+REAL :: ZX                         ! entrainment integrated over the layer
+REAL :: ZSRC                       ! source term integrated over the layer
+REAL :: ZRMIN                      ! minimum value of the updraft positive variables (LUPDRAFT_CLIP)
 
 REAL, DIMENSION(D%NIJT) :: ZLUPSURF         ! Upward Mixing length from the ground
 REAL, DIMENSION(D%NIJT) :: ZLUP, ZLDOWN     ! Upward and downward mixing length
@@ -584,71 +592,113 @@ DO JK=IKB,IKE-IKL,IKL
       !multiplication by (1-part_dry) already done in compute_entr_detr
       ZMIX3_CLD(JIJ) = (PZZ(JIJ,JK+IKL)-PZZ(JIJ,JK))*ZDETR_CLD(JIJ,JK) !&                   
       ZMIX2_CLD(JIJ) = (PZZ(JIJ,JK+IKL)-PZZ(JIJ,JK))*ZENTR_CLD(JIJ,JK)
-      PTHL_UP(JIJ,JK+IKL)=(PTHL_UP(JIJ,JK)*(1.-0.5*ZRELAX_ALPHA_COEFF(JIJ)*ZMIX2(JIJ)) + &
-                           PTHLM(JIJ,JK)*ZRELAX_ALPHA_COEFF(JIJ)*ZMIX2(JIJ)) &
-                          /(1.+0.5*ZRELAX_ALPHA_COEFF(JIJ)*ZMIX2(JIJ))   
-      PRT_UP(JIJ,JK+IKL) =(PRT_UP (JIJ,JK)*(1.-0.5*ZRELAX_ALPHA_COEFF(JIJ)*ZMIX2(JIJ)) + &
-                           PRTM(JIJ,JK)*ZRELAX_ALPHA_COEFF(JIJ)*ZMIX2(JIJ))  &
-                          /(1.+0.5*ZRELAX_ALPHA_COEFF(JIJ)*ZMIX2(JIJ))
     ENDIF
   ENDDO
   
-  IF(PARAMMF%LMIXUV) THEN
-    IF(JK/=IKB) THEN
-      !$mnh_expand_where(JIJ=IIJB:IIJE)
-      WHERE(GTEST(IIJB:IIJE))
-        PU_UP(IIJB:IIJE,JK+IKL) = (PU_UP(IIJB:IIJE,JK)*(1-0.5*ZRELAX_ALPHA_COEFF(IIJB:IIJE)*ZMIX2(IIJB:IIJE)) + &
-                                        &PUM(IIJB:IIJE,JK)*ZRELAX_ALPHA_COEFF(IIJB:IIJE)*ZMIX2(IIJB:IIJE)+ &
-                          0.5*PARAMMF%XPRES_UV*(PZZ(IIJB:IIJE,JK+IKL)-PZZ(IIJB:IIJE,JK))*&
-                          ((PUM(IIJB:IIJE,JK+IKL)-PUM(IIJB:IIJE,JK))/PDZZ(IIJB:IIJE,JK+IKL)+&
-                           (PUM(IIJB:IIJE,JK)-PUM(IIJB:IIJE,JK-IKL))/PDZZ(IIJB:IIJE,JK))        )   &
-                          /(1+0.5*ZRELAX_ALPHA_COEFF(IIJB:IIJE)*ZMIX2(IIJB:IIJE))
-        PV_UP(IIJB:IIJE,JK+IKL) = (PV_UP(IIJB:IIJE,JK)*(1-0.5*ZRELAX_ALPHA_COEFF(IIJB:IIJE)*ZMIX2(IIJB:IIJE)) + &
-                                        &PVM(IIJB:IIJE,JK)*ZRELAX_ALPHA_COEFF(IIJB:IIJE)*ZMIX2(IIJB:IIJE)+ &
-                          0.5*PARAMMF%XPRES_UV*(PZZ(IIJB:IIJE,JK+IKL)-PZZ(IIJB:IIJE,JK))*&
-                          ((PVM(IIJB:IIJE,JK+IKL)-PVM(IIJB:IIJE,JK))/PDZZ(IIJB:IIJE,JK+IKL)+&
-                           (PVM(IIJB:IIJE,JK)-PVM(IIJB:IIJE,JK-IKL))/PDZZ(IIJB:IIJE,JK))    )   &
-                          /(1+0.5*ZRELAX_ALPHA_COEFF(IIJB:IIJE)*ZMIX2(IIJB:IIJE))
-      ENDWHERE
-      !$mnh_end_expand_where(JIJ=IIJB:IIJE)
-    ELSE
-      !$mnh_expand_where(JIJ=IIJB:IIJE)
-      WHERE(GTEST(IIJB:IIJE))
-        PU_UP(IIJB:IIJE,JK+IKL) = (PU_UP(IIJB:IIJE,JK)*(1-0.5*ZRELAX_ALPHA_COEFF(IIJB:IIJE)*ZMIX2(IIJB:IIJE)) + &
-                                        &PUM(IIJB:IIJE,JK)*ZRELAX_ALPHA_COEFF(IIJB:IIJE)*ZMIX2(IIJB:IIJE)+ &
-                          0.5*PARAMMF%XPRES_UV*(PZZ(IIJB:IIJE,JK+IKL)-PZZ(IIJB:IIJE,JK))*&
-                          ((PUM(IIJB:IIJE,JK+IKL)-PUM(IIJB:IIJE,JK))/PDZZ(IIJB:IIJE,JK+IKL))        )   &
-                          /(1+0.5*ZRELAX_ALPHA_COEFF(IIJB:IIJE)*ZMIX2(IIJB:IIJE))
-        PV_UP(IIJB:IIJE,JK+IKL) = (PV_UP(IIJB:IIJE,JK)*(1-0.5*ZRELAX_ALPHA_COEFF(IIJB:IIJE)*ZMIX2(IIJB:IIJE)) + &
-                                        &PVM(IIJB:IIJE,JK)*ZRELAX_ALPHA_COEFF(IIJB:IIJE)*ZMIX2(IIJB:IIJE)+ &
-                          0.5*PARAMMF%XPRES_UV*(PZZ(IIJB:IIJE,JK+IKL)-PZZ(IIJB:IIJE,JK))*&
-                          ((PVM(IIJB:IIJE,JK+IKL)-PVM(IIJB:IIJE,JK))/PDZZ(IIJB:IIJE,JK+IKL))    )   &
-                          /(1+0.5*ZRELAX_ALPHA_COEFF(IIJB:IIJE)*ZMIX2(IIJB:IIJE))
-      ENDWHERE
-      !$mnh_end_expand_where(JIJ=IIJB:IIJE)
+
+  ! Updraft variables at level JK+IKL:
+  !   Phi_up(JK+IKL)=R*Phi_up(JK)+(1-R)*Phi_env(JK)+DPhi_env*G+S*dz*F
+  ! x=eps*dz is the entrainment integrated over the layer, eps being only known through its mean value.
+  ! The mean value over the layer is the mass level value Phi_env(JK). DPhi_env is the environmental variation
+  ! across the layer (profile linear in the entrained mass), estimated by the difference of the flux level
+  ! values Phi_env_F(JK+IKL)-Phi_env_F(JK). S is a source term constant in the layer (pressure term for
+  ! momentum).
+  ! - 'EXPC' and 'EXPL': exact solution of dPhi_up/dz=-eps*(Phi_up-Phi_env)+S
+  !     R=exp(-x), F=(1-exp(-x))/x, G=(1+exp(-x))/2-(1-exp(-x))/x ('EXPL') or G=0 ('EXPC')
+  !   For small x, 1-exp(-x) loses all precision (G=1 instead of 0): Taylor expansions are used.
+  ! - 'CRNI': Crank-Nicolson (trapezoidal) discretisation, R being the (1,1) Pade approximant of exp(-x)
+  !     R=(1-x/2)/(1+x/2), F=1/(1+x/2), G=0
+  ! In the first layer, the flux level value at the bottom edge is not used (G=0; moreover, ZTKEM_F(:,IKB)
+  ! has been set to 0).
+  ! With 'EXPL', the linear profile can be negative at the layer edges; with 'CRNI', R<0 for x>2: the result
+  ! can be clipped for the positive variables (rt, tke, sv) with LUPDRAFT_CLIP.
+  IF(PARAMMF%LUPDRAFT_CLIP) THEN
+    ZRMIN=0.
+  ELSE
+    ZRMIN=-HUGE(1.)
+  ENDIF
+  DO JIJ=IIJB,IIJE
+    IF(GTEST(JIJ)) THEN
+      ZX=ZRELAX_ALPHA_COEFF(JIJ)*ZMIX2(JIJ)
+      IF(PARAMMF%CUPDRAFT_INTEG=='CRNI') THEN
+        ZR(JIJ)=(1.-0.5*ZX)/(1.+0.5*ZX)
+        ZFX(JIJ)=1./(1.+0.5*ZX)
+        ZGX(JIJ)=0.
+      ELSE
+        ZR(JIJ)=EXP(-ZX)
+        IF(ZX<ZXTHR) THEN
+          ZGX(JIJ)=ZX*ZX/12.*(1.-0.5*ZX)
+          ZFX(JIJ)=1.-ZX*(0.5-ZX*(1./6.-ZX/24.))
+        ELSE
+          ZGX(JIJ)=0.5*(1.+ZR(JIJ))-(1.-ZR(JIJ))/ZX
+          ZFX(JIJ)=(1.-ZR(JIJ))/ZX
+        ENDIF
+        IF(PARAMMF%CUPDRAFT_INTEG=='EXPC' .OR. JK==IKB) ZGX(JIJ)=0.
+      ENDIF
     ENDIF
+  ENDDO
+
+  DO JIJ=IIJB,IIJE
+    IF(GTEST(JIJ)) THEN
+      PTHL_UP(JIJ,JK+IKL)=ZR(JIJ)*PTHL_UP(JIJ,JK) &
+        & +(1.-ZR(JIJ))*PTHLM(JIJ,JK) &
+        & +ZGX(JIJ)*(ZTHLM_F(JIJ,JK+IKL)-ZTHLM_F(JIJ,JK))
+      PRT_UP(JIJ,JK+IKL)=MAX(ZRMIN, ZR(JIJ)*PRT_UP(JIJ,JK) &
+        & +(1.-ZR(JIJ))*PRTM(JIJ,JK) &
+        & +ZGX(JIJ)*(ZRTM_F(JIJ,JK+IKL)-ZRTM_F(JIJ,JK)))
+    ENDIF
+  ENDDO
+
+  IF(PARAMMF%LMIXUV) THEN
+    DO JIJ=IIJB,IIJE
+      IF(GTEST(JIJ)) THEN
+        ! Pressure term
+        IF(JK/=IKB) THEN
+          ZSRC=0.5*PARAMMF%XPRES_UV*(PZZ(JIJ,JK+IKL)-PZZ(JIJ,JK))*&
+               ((PUM(JIJ,JK+IKL)-PUM(JIJ,JK))/PDZZ(JIJ,JK+IKL)+(PUM(JIJ,JK)-PUM(JIJ,JK-IKL))/PDZZ(JIJ,JK))
+        ELSE
+          ZSRC=0.5*PARAMMF%XPRES_UV*(PZZ(JIJ,JK+IKL)-PZZ(JIJ,JK))*&
+               ((PUM(JIJ,JK+IKL)-PUM(JIJ,JK))/PDZZ(JIJ,JK+IKL))
+        ENDIF
+        PU_UP(JIJ,JK+IKL)=ZR(JIJ)*PU_UP(JIJ,JK) &
+          & +(1.-ZR(JIJ))*PUM(JIJ,JK) &
+          & +ZGX(JIJ)*(ZUM_F(JIJ,JK+IKL)-ZUM_F(JIJ,JK)) &
+          & +ZSRC*ZFX(JIJ)
+        IF(JK/=IKB) THEN
+          ZSRC=0.5*PARAMMF%XPRES_UV*(PZZ(JIJ,JK+IKL)-PZZ(JIJ,JK))*&
+               ((PVM(JIJ,JK+IKL)-PVM(JIJ,JK))/PDZZ(JIJ,JK+IKL)+(PVM(JIJ,JK)-PVM(JIJ,JK-IKL))/PDZZ(JIJ,JK))
+        ELSE
+          ZSRC=0.5*PARAMMF%XPRES_UV*(PZZ(JIJ,JK+IKL)-PZZ(JIJ,JK))*&
+               ((PVM(JIJ,JK+IKL)-PVM(JIJ,JK))/PDZZ(JIJ,JK+IKL))
+        ENDIF
+        PV_UP(JIJ,JK+IKL)=ZR(JIJ)*PV_UP(JIJ,JK) &
+          & +(1.-ZR(JIJ))*PVM(JIJ,JK) &
+          & +ZGX(JIJ)*(ZVM_F(JIJ,JK+IKL)-ZVM_F(JIJ,JK)) &
+          & +ZSRC*ZFX(JIJ)
+      ENDIF
+    ENDDO
   ENDIF !PARAMMF%LMIXUV
 
   IF(PARAMMF%LMIXTKE) THEN
-    !$mnh_expand_where(JIJ=IIJB:IIJE)
-    WHERE(GTEST(IIJB:IIJE))
-      PTKE_UP(IIJB:IIJE,JK+IKL) = (PTKE_UP(IIJB:IIJE,JK)*(1-0.5*ZRELAX_ALPHA_COEFF(IIJB:IIJE)*ZMIX2(IIJB:IIJE)) + &
-                                   PTKEM(IIJB:IIJE,JK)*ZRELAX_ALPHA_COEFF(IIJB:IIJE)*ZMIX2(IIJB:IIJE)) &
-                                  /(1+0.5*ZRELAX_ALPHA_COEFF(IIJB:IIJE)*ZMIX2(IIJB:IIJE))
-    ENDWHERE
-    !$mnh_end_expand_where(JIJ=IIJB:IIJE)
+    DO JIJ=IIJB,IIJE
+      IF(GTEST(JIJ)) THEN
+        PTKE_UP(JIJ,JK+IKL)=MAX(ZRMIN, ZR(JIJ)*PTKE_UP(JIJ,JK) &
+          & +(1.-ZR(JIJ))*PTKEM(JIJ,JK) &
+          & +ZGX(JIJ)*(ZTKEM_F(JIJ,JK+IKL)-ZTKEM_F(JIJ,JK)))
+      ENDIF
+    ENDDO
   ENDIF
 
-  DO JSV=1,KSV 
+  DO JSV=1,KSV
     IF (ONOMIXLG .AND. JSV >= KSV_LGBEG .AND. JSV<= KSV_LGEND) CYCLE
-    !$mnh_expand_where(JIJ=IIJB:IIJE)
-    WHERE(GTEST(IIJB:IIJE)) 
-      PSV_UP(IIJB:IIJE,JK+IKL,JSV) = (PSV_UP(IIJB:IIJE,JK,JSV)*(1-0.5*ZRELAX_ALPHA_COEFF(IIJB:IIJE)*ZMIX2(IIJB:IIJE)) + &
-                                      PSVM(IIJB:IIJE,JK,JSV)*ZRELAX_ALPHA_COEFF(IIJB:IIJE)*ZMIX2(IIJB:IIJE)) &
-                                     /(1+0.5*ZRELAX_ALPHA_COEFF(IIJB:IIJE)*ZMIX2(IIJB:IIJE))
-    ENDWHERE
-    !$mnh_end_expand_where(JIJ=IIJB:IIJE)
-  END DO  
+    DO JIJ=IIJB,IIJE
+      IF(GTEST(JIJ)) THEN
+        PSV_UP(JIJ,JK+IKL,JSV)=MAX(ZRMIN, ZR(JIJ)*PSV_UP(JIJ,JK,JSV) &
+          & +(1.-ZR(JIJ))*PSVM(JIJ,JK,JSV) &
+          & +ZGX(JIJ)*(ZSVM_F(JIJ,JK+IKL,JSV)-ZSVM_F(JIJ,JK,JSV)))
+      ENDIF
+    ENDDO
+  ENDDO
   
   IF (OENTR_DETR) THEN
 

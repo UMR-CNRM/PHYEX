@@ -5,7 +5,7 @@
 MODULE MODE_TRIDIAG_MASSFLUX
 IMPLICIT NONE
 CONTAINS
-SUBROUTINE TRIDIAG_MASSFLUX(D,PVARM,PF,PDFDT,PTSTEP,PIMPL,  &
+SUBROUTINE TRIDIAG_MASSFLUX(D,PVARM,PF,PDFDT,PTSTEP,PIMPL,PWUP,  &
                                  PDZZ,PRHODJ,PVARP             )
 
 !$ACDC singlecolumn
@@ -118,6 +118,8 @@ SUBROUTINE TRIDIAG_MASSFLUX(D,PVARM,PF,PDFDT,PTSTEP,PIMPL,  &
 !!       Original        07/2006
 !!       V.Masson : Optimization
 !!       S. Riette Jan 2012: support for both order of vertical levels
+!!       S. Riette Dec 2026: PWUP, weight of the mass level above the flux level in the implicit
+!!                           part (0.5 for the centred value written below, 1 for the upwind value)
 !! ---------------------------------------------------------------------
 !
 !*       0. DECLARATIONS
@@ -137,6 +139,8 @@ REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN) :: PF      ! flux in dT/dt=-dF/dz at f
 REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN) :: PDFDT   ! dF/dT                at flux point
 REAL,                   INTENT(IN) :: PTSTEP  ! Double time step
 REAL,                   INTENT(IN) :: PIMPL   ! implicit weight
+REAL,                   INTENT(IN) :: PWUP    ! weight of the mass level above the flux level for the
+                                              ! variable at the flux level (0.5: centred, 1.: upwind)
 REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN) :: PDZZ    ! Dz                   at flux point
 REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN) :: PRHODJ  ! (dry rho)*J          at mass point
 !
@@ -195,8 +199,8 @@ ZY(:,:)=0.
 ZY(IIJB:IIJE,IKB) = PRHODJ(IIJB:IIJE,IKB)*PVARM(IIJB:IIJE,IKB)/PTSTEP             &
     - ZMZM_RHODJ(IIJB:IIJE,IKB+IKL) * PF(IIJB:IIJE,IKB+IKL)/PDZZ(IIJB:IIJE,IKB+IKL)     &
     + ZMZM_RHODJ(IIJB:IIJE,IKB  ) * PF(IIJB:IIJE,IKB  )/PDZZ(IIJB:IIJE,IKB  )     &
-    + ZRHODJ_DFDT_O_DZ(IIJB:IIJE,IKB+IKL) * 0.5*PIMPL * PVARM(IIJB:IIJE,IKB+IKL)    &
-    + ZRHODJ_DFDT_O_DZ(IIJB:IIJE,IKB+IKL) * 0.5*PIMPL * PVARM(IIJB:IIJE,IKB  )
+    + ZRHODJ_DFDT_O_DZ(IIJB:IIJE,IKB+IKL) * PWUP*PIMPL * PVARM(IIJB:IIJE,IKB+IKL)    &
+    + ZRHODJ_DFDT_O_DZ(IIJB:IIJE,IKB+IKL) * (1.-PWUP)*PIMPL * PVARM(IIJB:IIJE,IKB  )
 !$mnh_end_expand_array(JIJ=IIJB:IIJE)
 !
 DO JK=1+IKTB,IKTE-1
@@ -204,10 +208,10 @@ DO JK=1+IKTB,IKTE-1
   ZY(IIJB:IIJE,JK) = PRHODJ(IIJB:IIJE,JK)*PVARM(IIJB:IIJE,JK)/PTSTEP          &
     - ZMZM_RHODJ(IIJB:IIJE,JK+IKL) * PF(IIJB:IIJE,JK+IKL)/PDZZ(IIJB:IIJE,JK+IKL)    &
     + ZMZM_RHODJ(IIJB:IIJE,JK  ) * PF(IIJB:IIJE,JK  )/PDZZ(IIJB:IIJE,JK  )    &
-    + ZRHODJ_DFDT_O_DZ(IIJB:IIJE,JK+IKL) * 0.5*PIMPL * PVARM(IIJB:IIJE,JK+IKL)  &
-    + ZRHODJ_DFDT_O_DZ(IIJB:IIJE,JK+IKL) * 0.5*PIMPL * PVARM(IIJB:IIJE,JK  )  &
-    - ZRHODJ_DFDT_O_DZ(IIJB:IIJE,JK  ) * 0.5*PIMPL * PVARM(IIJB:IIJE,JK  )  &
-    - ZRHODJ_DFDT_O_DZ(IIJB:IIJE,JK  ) * 0.5*PIMPL * PVARM(IIJB:IIJE,JK-IKL)
+    + ZRHODJ_DFDT_O_DZ(IIJB:IIJE,JK+IKL) * PWUP*PIMPL * PVARM(IIJB:IIJE,JK+IKL)  &
+    + ZRHODJ_DFDT_O_DZ(IIJB:IIJE,JK+IKL) * (1.-PWUP)*PIMPL * PVARM(IIJB:IIJE,JK  )  &
+    - ZRHODJ_DFDT_O_DZ(IIJB:IIJE,JK  ) * PWUP*PIMPL * PVARM(IIJB:IIJE,JK  )  &
+    - ZRHODJ_DFDT_O_DZ(IIJB:IIJE,JK  ) * (1.-PWUP)*PIMPL * PVARM(IIJB:IIJE,JK-IKL)
   !$mnh_end_expand_array(JIJ=IIJB:IIJE)
 END DO
 ! 
@@ -220,8 +224,8 @@ ELSE
   ZY(IIJB:IIJE,IKE) = PRHODJ(IIJB:IIJE,IKE)*PVARM(IIJB:IIJE,IKE)/PTSTEP &
    - ZMZM_RHODJ(IIJB:IIJE,IKE+IKL) * PF(IIJB:IIJE,IKE+IKL)/PDZZ(IIJB:IIJE,IKE+IKL) &
    + ZMZM_RHODJ(IIJB:IIJE,IKE  ) * PF(IIJB:IIJE,IKE  )/PDZZ(IIJB:IIJE,IKE  ) &
-   - ZRHODJ_DFDT_O_DZ(IIJB:IIJE,IKE ) * 0.5*PIMPL * PVARM(IIJB:IIJE,IKE  ) &
-   - ZRHODJ_DFDT_O_DZ(IIJB:IIJE,IKE ) * 0.5*PIMPL * PVARM(IIJB:IIJE,IKE-IKL)
+   - ZRHODJ_DFDT_O_DZ(IIJB:IIJE,IKE ) * PWUP*PIMPL * PVARM(IIJB:IIJE,IKE  ) &
+   - ZRHODJ_DFDT_O_DZ(IIJB:IIJE,IKE ) * (1.-PWUP)*PIMPL * PVARM(IIJB:IIJE,IKE-IKL)
   !$mnh_end_expand_array(JIJ=IIJB:IIJE)
 ENDIF
 !
@@ -236,23 +240,23 @@ IF ( PIMPL > 1.E-10 ) THEN
 !
   !$mnh_expand_array(JIJ=IIJB:IIJE)
   ZB(IIJB:IIJE,IKB) =   PRHODJ(IIJB:IIJE,IKB)/PTSTEP                   &
-                + ZRHODJ_DFDT_O_DZ(IIJB:IIJE,IKB+IKL) * 0.5*PIMPL
-  ZC(IIJB:IIJE,IKB) =   ZRHODJ_DFDT_O_DZ(IIJB:IIJE,IKB+IKL) * 0.5*PIMPL
+                + ZRHODJ_DFDT_O_DZ(IIJB:IIJE,IKB+IKL) * (1.-PWUP)*PIMPL
+  ZC(IIJB:IIJE,IKB) =   ZRHODJ_DFDT_O_DZ(IIJB:IIJE,IKB+IKL) * PWUP*PIMPL
   !$mnh_end_expand_array(JIJ=IIJB:IIJE)
 
   DO JK=1+IKTB,IKTE-1
     !$mnh_expand_array(JIJ=IIJB:IIJE)
-    ZA(IIJB:IIJE,JK) = - ZRHODJ_DFDT_O_DZ(IIJB:IIJE,JK  ) * 0.5*PIMPL
+    ZA(IIJB:IIJE,JK) = - ZRHODJ_DFDT_O_DZ(IIJB:IIJE,JK  ) * (1.-PWUP)*PIMPL
     ZB(IIJB:IIJE,JK) =   PRHODJ(IIJB:IIJE,JK)/PTSTEP                   &
-                 + ZRHODJ_DFDT_O_DZ(IIJB:IIJE,JK+IKL) * 0.5*PIMPL &
-                 - ZRHODJ_DFDT_O_DZ(IIJB:IIJE,JK  ) * 0.5*PIMPL
-    ZC(IIJB:IIJE,JK) =   ZRHODJ_DFDT_O_DZ(IIJB:IIJE,JK+IKL) * 0.5*PIMPL
+                 + ZRHODJ_DFDT_O_DZ(IIJB:IIJE,JK+IKL) * (1.-PWUP)*PIMPL &
+                 - ZRHODJ_DFDT_O_DZ(IIJB:IIJE,JK  ) * PWUP*PIMPL
+    ZC(IIJB:IIJE,JK) =   ZRHODJ_DFDT_O_DZ(IIJB:IIJE,JK+IKL) * PWUP*PIMPL
     !$mnh_end_expand_array(JIJ=IIJB:IIJE)
   END DO
   !$mnh_expand_array(JIJ=IIJB:IIJE)
-  ZA(IIJB:IIJE,IKE) = - ZRHODJ_DFDT_O_DZ(IIJB:IIJE,IKE  ) * 0.5*PIMPL
+  ZA(IIJB:IIJE,IKE) = - ZRHODJ_DFDT_O_DZ(IIJB:IIJE,IKE  ) * (1.-PWUP)*PIMPL
   ZB(IIJB:IIJE,IKE) =   PRHODJ(IIJB:IIJE,IKE)/PTSTEP                   &
-                - ZRHODJ_DFDT_O_DZ(IIJB:IIJE,IKE  ) * 0.5*PIMPL
+                - ZRHODJ_DFDT_O_DZ(IIJB:IIJE,IKE  ) * PWUP*PIMPL
   !$mnh_end_expand_array(JIJ=IIJB:IIJE)
 !
 !*       3.2 going up
