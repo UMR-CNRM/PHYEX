@@ -73,6 +73,7 @@ CONTAINS
 !!     A. Marcel Jan 2025: w_up equation update (XBRIO and XAADVEC)
 !!      A. Marcel Jan 2025: relaxation of the small fraction assumption
 !!     S. Riette Jan 2025: BF in weighting of ZMIX2_CLD and ZMIX3_CLD
+!!     S. Riette Dec 2026: BF environmental TKE (mass level PTKEM) in the PTKE_UP computation
 !! --------------------------------------------------------------------------
 !
 !*      0. DECLARATIONS
@@ -632,7 +633,7 @@ DO JK=IKB,IKE-IKL,IKL
     !$mnh_expand_where(JIJ=IIJB:IIJE)
     WHERE(GTEST(IIJB:IIJE))
       PTKE_UP(IIJB:IIJE,JK+IKL) = (PTKE_UP(IIJB:IIJE,JK)*(1-0.5*ZRELAX_ALPHA_COEFF(IIJB:IIJE)*ZMIX2(IIJB:IIJE)) + &
-                                   ZTKEM_F(IIJB:IIJE,JK)*ZRELAX_ALPHA_COEFF(IIJB:IIJE)*ZMIX2(IIJB:IIJE)) &
+                                   PTKEM(IIJB:IIJE,JK)*ZRELAX_ALPHA_COEFF(IIJB:IIJE)*ZMIX2(IIJB:IIJE)) &
                                   /(1+0.5*ZRELAX_ALPHA_COEFF(IIJB:IIJE)*ZMIX2(IIJB:IIJE))
     ENDWHERE
     !$mnh_end_expand_where(JIJ=IIJB:IIJE)

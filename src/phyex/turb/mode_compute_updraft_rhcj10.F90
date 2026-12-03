@@ -57,6 +57,7 @@ SUBROUTINE COMPUTE_UPDRAFT_RHCJ10(D,CST,NEBN,PARAMMF,TURBN,CSTURB,&
 !!     R. Honert Janv 2013 ==> corection of some bugs
 !!     R. El Khatib 15-Oct-2014 Optimization
 !!     Q.Rodier  01/2019 : support RM17 mixing length
+!!     S. Riette Dec 2026: BF environmental TKE (mass level PTKEM) in the PTKE_UP computation
 !! --------------------------------------------------------------------------
 
 ! WARNING ==>  This updraft is not yet ready to use scalar variables
@@ -512,7 +513,7 @@ DO JK=IKB,IKE-IKL,IKL
   IF(PARAMMF%LMIXTKE) THEN
     DO JIJ=IIJB,IIJE
       IF(GTEST(JIJ)) THEN
-        PTKE_UP(JIJ,JK+IKL) = (PTKE_UP(JIJ,JK)*(1-0.5*ZMIX2(JIJ)) + ZTKEM_F(JIJ,JK)*ZMIX2(JIJ)) &
+        PTKE_UP(JIJ,JK+IKL) = (PTKE_UP(JIJ,JK)*(1-0.5*ZMIX2(JIJ)) + PTKEM(JIJ,JK)*ZMIX2(JIJ)) &
                               /(1+0.5*ZMIX2(JIJ))
       ENDIF
     ENDDO

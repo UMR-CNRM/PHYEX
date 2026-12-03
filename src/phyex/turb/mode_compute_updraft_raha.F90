@@ -56,6 +56,7 @@ CONTAINS
 !!     Y. Bouteloup (2012)
 !!     R. Honnert Janv 2013 ==> corection of some coding bugs
 !!     Y. Bouteloup Janv 2014 ==> Allow the use of loops in the both direction
+!!     S. Riette Dec 2026: BF environmental TKE (mass level PTKEM) in the PTKE_UP computation
 !! --------------------------------------------------------------------------
 !
 !*      0. DECLARATIONS
@@ -489,7 +490,7 @@ DO JK=IKB,IKE-IKL,IKL
   IF(PARAMMF%LMIXTKE) THEN
     WHERE(GTEST(IIJB:IIJE))
       PTKE_UP(IIJB:IIJE,JK+IKL) = (PTKE_UP(IIJB:IIJE,JK)*(1-0.5*ZMIX2(IIJB:IIJE)) + &
-                                   ZTKEM_F(IIJB:IIJE,JK)*ZMIX2(IIJB:IIJE)) &
+                                   PTKEM(IIJB:IIJE,JK)*ZMIX2(IIJB:IIJE)) &
                                   /(1+0.5*ZMIX2(IIJB:IIJE))
     ENDWHERE
   ENDIF
