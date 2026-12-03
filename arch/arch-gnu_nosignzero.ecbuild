@@ -1,12 +1,12 @@
 # Compilation
 set(CMAKE_Fortran_COMPILER gfortran)
 set(CMAKE_Fortran_FLAGS "-fPIC -ffree-line-length-none -fopenmp -fconvert=swap -fallow-argument-mismatch -fno-sign-zero")
-set(CMAKE_Fortran_FLAGS_RELEASE "-O3")
-set(CMAKE_Fortran_FLAGS_DEBUG "-O0 -g -fbounds-check -finit-real=snan -ffpe-trap=invalid,zero,overflow")
+set(ECBUILD_Fortran_FLAGS_RELEASE "-O3")
+set(ECBUILD_Fortran_FLAGS_DEBUG "-O0 -g -fbounds-check -finit-real=snan -ffpe-trap=invalid,zero,overflow")
 set(CMAKE_C_COMPILER gcc)
 set(CMAKE_C_FLAGS "-fPIC -fopenmp")
-set(CMAKE_C_FLAGS_RELEASE "-O3")
-set(CMAKE_C_FLAGS_DEBUG "-fbounds-check")
+set(ECBUILD_C_FLAGS_RELEASE "-O3")
+set(ECBUILD_C_FLAGS_DEBUG "-fbounds-check")
 
 # Preprocessor
 add_compile_definitions("$<$<COMPILE_LANGUAGE:C,CXX>:WITHOUT_CXXDEMANGLE>")

@@ -1,11 +1,11 @@
 # Compilation
 set(CMAKE_Fortran_COMPILER mpigfortran.9.2.0)
 set(CMAKE_Fortran_FLAGS "-fconvert=swap -fno-second-underscore -fbacktrace -m64 -fopenmp -ffree-line-length-none -fno-sign-zero -fpic -fno-range-check -g -pipe")
-set(CMAKE_Fortran_FLAGS_RELEASE "-g -O2")
-set(CMAKE_Fortran_FLAGS_DEBUG "-g -O0  -fbounds-check  -finit-real=snan -ffpe-trap=invalid,zero,overflow")
+set(ECBUILD_Fortran_FLAGS_RELEASE "-g -O2")
+set(ECBUILD_Fortran_FLAGS_DEBUG "-g -O0  -fbounds-check  -finit-real=snan -ffpe-trap=invalid,zero,overflow")
 set(CMAKE_C_COMPILER mpigcc.9.2.0)
 set(CMAKE_C_FLAGS "-m64 -fopenmp -fpic -g -pipe")
-set(CMAKE_C_FLAGS_RELEASE "-g -O2")
+set(ECBUILD_C_FLAGS_RELEASE "-g -O2")
 
 # Preprocessor
 add_compile_definitions("$<$<COMPILE_LANGUAGE:C,CXX>:WITHOUT_CXXDEMANGLE>")

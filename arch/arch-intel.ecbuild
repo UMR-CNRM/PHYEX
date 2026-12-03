@@ -1,12 +1,12 @@
 # Compilation
 set(CMAKE_Fortran_COMPILER ifort)
 set(CMAKE_Fortran_FLAGS "-convert big_endian -fpic -i4 -auto -align all -fp-model strict -qopenmp -qopenmp-threadprivate=compat")
-set(CMAKE_Fortran_FLAGS_RELEASE "-g -traceback -O3 -xHost -qopt-zmm-usage=high")
-set(CMAKE_Fortran_FLAGS_DEBUG "-g -traceback -check bounds")
+set(ECBUILD_Fortran_FLAGS_RELEASE "-g -traceback -O3 -xHost -qopt-zmm-usage=high")
+set(ECBUILD_Fortran_FLAGS_DEBUG "-g -traceback -check bounds")
 set(CMAKE_C_COMPILER icc)
 set(CMAKE_C_FLAGS "-fpic")
-set(CMAKE_C_FLAGS_RELEASE "-O3")
-set(CMAKE_C_FLAGS_DEBUG "-check bounds")
+set(ECBUILD_C_FLAGS_RELEASE "-O3")
+set(ECBUILD_C_FLAGS_DEBUG "-check bounds")
 
 # Preprocessor
 add_compile_definitions("$<$<COMPILE_LANGUAGE:C,CXX>:WITHOUT_CXXDEMANGLE>")

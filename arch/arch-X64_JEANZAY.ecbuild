@@ -1,8 +1,8 @@
 # Compilation
 set(CMAKE_Fortran_COMPILER mpiifort)
 set(CMAKE_Fortran_FLAGS "-fPIC -i4 -auto -align all -fp-model strict -qopenmp -qopenmp-threadprivate=compat")
-set(CMAKE_Fortran_FLAGS_RELEASE "-g -traceback -O3 -xHost -qopt-zmm-usage=high")
-set(CMAKE_Fortran_FLAGS_DEBUG "-g -traceback -check bounds")
+set(ECBUILD_Fortran_FLAGS_RELEASE "-g -traceback -O3 -xHost -qopt-zmm-usage=high")
+set(ECBUILD_Fortran_FLAGS_DEBUG "-g -traceback -check bounds")
 set(CMAKE_C_COMPILER )
 
 # Preprocessor

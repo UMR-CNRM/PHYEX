@@ -1,11 +1,11 @@
 # Compilation
 set(CMAKE_Fortran_COMPILER nvfortran)
 set(CMAKE_Fortran_FLAGS "-g -byteswapio -Mlarge_arrays -fPIC -Mbackslash -Kieee -acc=gpu -gpu=nofma,lineinfo -Minfo=accel,all,ccff -cuda")
-set(CMAKE_Fortran_FLAGS_RELEASE "-O2")
-set(CMAKE_Fortran_FLAGS_DEBUG "-O0 -Ktrap=fp -C")
+set(ECBUILD_Fortran_FLAGS_RELEASE "-O2")
+set(ECBUILD_Fortran_FLAGS_DEBUG "-O0 -Ktrap=fp -C")
 set(CMAKE_C_COMPILER pgcc)
 set(CMAKE_C_FLAGS "-fPIC")
-set(CMAKE_C_FLAGS_RELEASE "-O2")
+set(ECBUILD_C_FLAGS_RELEASE "-O2")
 
 # Preprocessor
 add_compile_definitions("$<$<COMPILE_LANGUAGE:C,CXX>:WITHOUT_CXXDEMANGLE>")

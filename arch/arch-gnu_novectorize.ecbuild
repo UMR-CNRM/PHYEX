@@ -1,0 +1,28 @@
+# Same as arch-gnu but without vectorization (-fno-tree-vectorize).
+# In vectorized loops, gfortran calls the glibc vector math functions (libmvec,
+# e.g. _ZGVbN2v_log) whose results can differ in the last bits from the scalar
+# ones. Disabling vectorization makes results independent of the way loops are
+# written (e.g. array syntax vs DO loops after the source-to-source transformations).
+# The flag is set in CMAKE_Fortran_FLAGS (base flags) to be applied whatever the build type.
+
+# Compilation
+set(CMAKE_Fortran_COMPILER gfortran)
+set(CMAKE_Fortran_FLAGS "-fPIC -ffree-line-length-none -fopenmp -fconvert=swap -fallow-argument-mismatch -fno-tree-vectorize")
+set(ECBUILD_Fortran_FLAGS_RELEASE "-O2")
+set(ECBUILD_Fortran_FLAGS_DEBUG "-O0 -g -fbounds-check -finit-real=snan -ffpe-trap=invalid,zero,overflow")
+set(CMAKE_C_COMPILER gcc)
+set(CMAKE_C_FLAGS "-fPIC -fopenmp -fno-tree-vectorize")
+set(ECBUILD_C_FLAGS_RELEASE "-O2")
+set(ECBUILD_C_FLAGS_DEBUG "-fbounds-check")
+
+# Preprocessor
+add_compile_definitions("LINUX")
+add_compile_definitions("LITTLE_ENDIAN")
+add_compile_definitions("LITTLE")
+add_compile_definitions("$<$<COMPILE_LANGUAGE:C,CXX>:WITHOUT_CXXDEMANGLE>")
+set(FPP_FLAGS_TESTPROGS USE_OPENMP)
+
+# Link
+set(CMAKE_AR ar)
+link_libraries('rt')
+link_libraries('dl')
