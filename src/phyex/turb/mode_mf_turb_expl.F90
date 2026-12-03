@@ -50,6 +50,7 @@ CONTAINS
 !!    -------------
 !!  A. Marcel Jan 2025: TKE mixing
 !!      A. Marcel Jan 2025: relaxation of the small fraction assumption
+!!      S. Riette Dec 2026: CMF_SUBSIDENCE, centred or upwind environmental value at the flux levels
 !!
 !! --------------------------------------------------------------------------
 !       
@@ -59,7 +60,7 @@ USE MODD_DIMPHYEX,        ONLY: DIMPHYEX_t
 USE MODD_PARAM_MFSHALL_n, ONLY: PARAM_MFSHALL_t
 !
 USE YOMHOOK , ONLY : LHOOK, DR_HOOK, JPHOOK
-USE MODE_SHUMAN_MF, ONLY: MZM_MF
+USE MODE_SHUMAN_MF, ONLY: MZMW_MF
 
 IMPLICIT NONE
 
@@ -109,6 +110,7 @@ REAL, DIMENSION(D%NIJT,D%NKT) :: ZRELAX_ALPHA_COEFF ! 1/(1-fraction)
 INTEGER                              :: JK, JIJ            ! loop counter
 INTEGER :: IIJB,IIJE ! physical horizontal domain indices
 INTEGER :: IKT,IKB,IKE,IKL
+REAL :: ZWUP ! weight of the mass level above the flux level for the environmental value at the flux level
 REAL(KIND=JPHOOK) :: ZHOOK_HANDLE
 
 !----------------------------------------------------------------------------
@@ -137,6 +139,15 @@ PUDT(:,:)       = 0.
 PVDT(:,:)       = 0.
 PTKEDT(:,:)     = 0.
 !
+! Environmental value at the flux levels for the compensating subsidence:
+! centred (mean of the two adjacent mass levels) or upwind (mass level above,
+! the environment subsiding), the latter being positive definite
+IF(PARAMMF%CMF_SUBSIDENCE=='UPWD') THEN
+  ZWUP=1.
+ELSE
+  ZWUP=0.5
+ENDIF
+!
 IF(PARAMMF%LRELAX_ALPHA_MF) THEN
   !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
   ZRELAX_ALPHA_COEFF(IIJB:IIJE, 1:IKT)=1./(1.-PFRAC_UP(IIJB:IIJE, 1:IKT))
@@ -153,8 +164,8 @@ ENDIF
 !          -----------------------------------------------
 !   ( Resulting fluxes are in flux level (w-point) as PEMF and PTHL_UP )
 
-CALL MZM_MF(D, PRTM , ZRTM_F)
-CALL MZM_MF(D, PTHLM, ZTHLM_F)
+CALL MZMW_MF(D, ZWUP, PRTM , ZRTM_F)
+CALL MZMW_MF(D, ZWUP, PTHLM, ZTHLM_F)
 !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 ZQTM(IIJB:IIJE,1:IKT)   = ZRTM_F(IIJB:IIJE,1:IKT)/(1.+ZRTM_F(IIJB:IIJE,1:IKT))
 ZQT_UP(IIJB:IIJE,1:IKT) = PRT_UP(IIJB:IIJE,1:IKT)/(1.+PRT_UP(IIJB:IIJE,1:IKT))
@@ -162,9 +173,9 @@ ZTHS_UP(IIJB:IIJE,1:IKT)= PTHL_UP(IIJB:IIJE,1:IKT)*(1.+PARAMMF%XLAMBDA_MF*ZQT_UP
 ZTHSM(IIJB:IIJE,1:IKT)  = ZTHLM_F(IIJB:IIJE,1:IKT)*(1.+PARAMMF%XLAMBDA_MF*ZQTM(IIJB:IIJE,1:IKT))
 !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 
-CALL MZM_MF(D, PTHLM, PFLXZTHLMF)
-CALL MZM_MF(D, PRTM, PFLXZRMF)
-CALL MZM_MF(D, PTHVM, PFLXZTHVMF)
+CALL MZMW_MF(D, ZWUP, PTHLM, PFLXZTHLMF)
+CALL MZMW_MF(D, ZWUP, PRTM, PFLXZRMF)
+CALL MZMW_MF(D, ZWUP, PTHVM, PFLXZTHVMF)
 !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 PFLXZTHLMF(IIJB:IIJE,1:IKT)  = PEMF(IIJB:IIJE,1:IKT)*ZRELAX_ALPHA_COEFF(IIJB:IIJE,1:IKT)*&
                              & (PTHL_UP(IIJB:IIJE,1:IKT)-PFLXZTHLMF(IIJB:IIJE,1:IKT))  ! ThetaL
@@ -178,8 +189,8 @@ ZFLXZTHSMF(IIJB:IIJE,1:IKT)  = PEMF(IIJB:IIJE,1:IKT)*ZRELAX_ALPHA_COEFF(IIJB:IIJ
 !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 
 IF (PARAMMF%LMIXUV) THEN
-  CALL MZM_MF(D, PUM, PFLXZUMF)
-  CALL MZM_MF(D, PVM, PFLXZVMF)
+  CALL MZMW_MF(D, ZWUP, PUM, PFLXZUMF)
+  CALL MZMW_MF(D, ZWUP, PVM, PFLXZVMF)
   !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
   PFLXZUMF(IIJB:IIJE,1:IKT)  = PEMF(IIJB:IIJE,1:IKT)*ZRELAX_ALPHA_COEFF(IIJB:IIJE,1:IKT)*&
                              & (PU_UP(IIJB:IIJE,1:IKT)-PFLXZUMF(IIJB:IIJE,1:IKT))  ! U
@@ -192,7 +203,7 @@ ELSE
 ENDIF
 
 IF (PARAMMF%LMIXTKE) THEN
-  CALL MZM_MF(D, PTKEM, PFLXZTKEMF)
+  CALL MZMW_MF(D, ZWUP, PTKEM, PFLXZTKEMF)
   !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
   PFLXZTKEMF(IIJB:IIJE,1:IKT) = PEMF(IIJB:IIJE,1:IKT)*ZRELAX_ALPHA_COEFF(IIJB:IIJE,1:IKT)*&
                               & (PTKE_UP(IIJB:IIJE,1:IKT)-PFLXZTKEMF(IIJB:IIJE,1:IKT))

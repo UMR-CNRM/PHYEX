@@ -196,6 +196,84 @@ PMZM(IIJB:IIJE,IKU) = 0.5*( PA(IIJB:IIJE,IKU)+PA(IIJB:IIJE,IKU-IKL) )
 !-------------------------------------------------------------------------------
 !
 END SUBROUTINE MZM_MF
+!
+!     ###############################
+      SUBROUTINE MZMW_MF(D, PWUP, PA, PMZW)
+!     ###############################
+!
+!!****  *MZMW_MF* -  SHUMAN_MF operator : weighted mean operator in z direction
+!!                                     for a mass variable
+!!
+!!    PURPOSE
+!!    -------
+!       The purpose of this function is to compute a weighted mean along the
+!     z direction (K index) for a field PA localized at a mass point. The result
+!     is localized at a z-flux point (w point).
+!
+!!**  METHOD
+!!    ------
+!!        The result PMZW(:,k) is defined by PWUP*PA(:,k)+(1-PWUP)*PA(:,k-KL),
+!!        PA(:,k) being the mass level above the flux level k.
+!!        PWUP=0.5 gives the MZM_MF operator, PWUP=1 the upwind value for a
+!!        downward motion.
+!!        At k=KA, PMZW(:,KA) is defined by PA(:,KA).
+!!
+!!    AUTHOR
+!!    ------
+!!      S. Riette       * Meteo France *
+!!
+!!    MODIFICATIONS
+!!    -------------
+!!      Original    Dec 2026
+!-------------------------------------------------------------------------------
+!
+!*       0.    DECLARATIONS
+!              ------------
+!
+USE MODD_DIMPHYEX,        ONLY: DIMPHYEX_t
+IMPLICIT NONE
+!
+!*       0.1   Declarations of argument and result
+!              ------------------------------------
+!
+TYPE(DIMPHYEX_t),             INTENT(IN)  :: D
+REAL,                          INTENT(IN)  :: PWUP   ! weight of the mass level above the flux level
+REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)  :: PA     ! variable at mass localization
+REAL, DIMENSION(D%NIJT,D%NKT), INTENT(OUT) :: PMZW   ! result at flux localization
+!
+!*       0.2   Declarations of local variables
+!              -------------------------------
+!
+INTEGER :: JK, JIJ
+INTEGER :: IIJB,IIJE ! physical horizontal domain indices
+INTEGER :: IKA,IKU,IKT,IKL
+!
+!
+IIJE=D%NIJE
+IIJB=D%NIJB
+IKA=D%NKA
+IKU=D%NKU
+IKT=D%NKT
+IKL=D%NKL
+!
+!-------------------------------------------------------------------------------
+!
+!*       1.    DEFINITION OF MZW
+!              ------------------
+!
+DO JK=2,IKT-1
+  !$mnh_expand_array(JIJ=IIJB:IIJE)
+  PMZW(IIJB:IIJE,JK) = PWUP*PA(IIJB:IIJE,JK)+(1.-PWUP)*PA(IIJB:IIJE,JK-IKL)
+  !$mnh_end_expand_array(JIJ=IIJB:IIJE)
+END DO
+!$mnh_expand_array(JIJ=IIJB:IIJE)
+PMZW(IIJB:IIJE,IKA) = PA(IIJB:IIJE,IKA)
+PMZW(IIJB:IIJE,IKU) = PWUP*PA(IIJB:IIJE,IKU)+(1.-PWUP)*PA(IIJB:IIJE,IKU-IKL)
+!$mnh_end_expand_array(JIJ=IIJB:IIJE)
+!
+!-------------------------------------------------------------------------------
+!
+END SUBROUTINE MZMW_MF
 !     ###############################
       SUBROUTINE DZF_MF(D, PA, PDZF)
 !     ###############################
