@@ -43,6 +43,8 @@
 !!      A. Marcel Jan 2025: minimum dry detrainment computed with LUP in updraft
 !!      A. Marcel Jan 2025: w_up equation update (XBRIO and XAADVEC)
 !!      A. Marcel Jan 2025: relaxation of the small fraction assumption
+!!      S. Riette Dec 2026: CUPDRAFT_INTEG to choose the vertical integration of the updraft variables,
+!!                          LUPDRAFT_CLIP to prevent new extrema in the updraft values
 !-------------------------------------------------------------------------------
 !
 !*       0.   DECLARATIONS
@@ -104,6 +106,14 @@ LOGICAL       :: LPZ_EXP_LOG    !< .TRUE. to exp/log during dP/dZ conversion
 REAL          :: XBRIO          !< coefficient to slow down wup equa like Rio 2010
 REAL          :: XAADVEC        !< coeff for advective pressure perturbation like Jia he 2022
 LOGICAL       :: LRELAX_ALPHA_MF !< .TRUE. to relax the small fraction assumption
+CHARACTER(LEN=4) :: CUPDRAFT_INTEG !< Vertical integration of the entraining updraft variables (EDKF):
+                                   !! 'CRNI' Crank-Nicolson (trapezoidal) discretisation,
+                                   !! 'EXPC' exact (exponential) solution, environment constant in the layer,
+                                   !! 'EXPL' exact (exponential) solution, environment linear in the layer
+                                   !!        (variation given by the flux level values)
+LOGICAL       :: LUPDRAFT_CLIP  !< .TRUE. to clip the updraft values to prevent new extrema (bounds: updraft value
+                                !! at the bottom of the layer, environmental values at the mass level and
+                                !! at both flux levels of the layer; mixing part only for u and v)
 
 END TYPE PARAM_MFSHALL_t
 
@@ -152,6 +162,8 @@ LOGICAL, POINTER       :: LPZ_EXP_LOG=>NULL()
 REAL, POINTER          :: XBRIO=>NULL()
 REAL, POINTER          :: XAADVEC=>NULL()
 LOGICAL, POINTER       :: LRELAX_ALPHA_MF=>NULL()
+CHARACTER(LEN=4), POINTER :: CUPDRAFT_INTEG=>NULL()
+LOGICAL, POINTER       :: LUPDRAFT_CLIP=>NULL()
 !
 NAMELIST/NAM_PARAM_MFSHALLn/XIMPL_MF,CMF_UPDRAFT,CMF_CLOUD,CWET_MIXING,LMIXUV,LMIXTKE,LMF_FLX,&
                             XALP_PERT,XABUO,XBENTR,XBDETR,XCMF,XENTR_MF,&
@@ -159,7 +171,7 @@ NAMELIST/NAM_PARAM_MFSHALLn/XIMPL_MF,CMF_UPDRAFT,CMF_CLOUD,CWET_MIXING,LMIXUV,LM
                             XKRC_MF,XTAUSIGMF,XPRES_UV,XALPHA_MF,XSIGMA_MF,XSIGMA_ENV,&
                             XFRAC_UP_MAX,XA1,XB,XC,XBETA1,XR,LTHETAS_MF,LGZ,XGZ,&
                             LVERLIMUP,LPZ_EXP_LOG,CKIC_COMPUTE,CDETR_DRY_LUP,&
-                            XBRIO, XAADVEC, LRELAX_ALPHA_MF
+                            XBRIO, XAADVEC, LRELAX_ALPHA_MF, CUPDRAFT_INTEG, LUPDRAFT_CLIP
 !
 !-------------------------------------------------------------------------------
 !
@@ -220,6 +232,8 @@ LPZ_EXP_LOG=>PARAM_MFSHALL_MODEL(KTO)%LPZ_EXP_LOG
 XBRIO=>PARAM_MFSHALL_MODEL(KTO)%XBRIO
 XAADVEC=>PARAM_MFSHALL_MODEL(KTO)%XAADVEC
 LRELAX_ALPHA_MF=>PARAM_MFSHALL_MODEL(KTO)%LRELAX_ALPHA_MF
+CUPDRAFT_INTEG=>PARAM_MFSHALL_MODEL(KTO)%CUPDRAFT_INTEG
+LUPDRAFT_CLIP=>PARAM_MFSHALL_MODEL(KTO)%LUPDRAFT_CLIP
 !
 ENDIF
 !
@@ -340,6 +354,8 @@ IF(LLDEFAULTVAL) THEN
   XBRIO=0.
   XAADVEC=0.
   LRELAX_ALPHA_MF=.FALSE.
+  CUPDRAFT_INTEG='CRNI'
+  LUPDRAFT_CLIP=.FALSE.
   IF(HPROGRAM=='MESONH') LVERLIMUP=.TRUE.
 ENDIF
 !
@@ -359,6 +375,7 @@ IF(LLCHECK) THEN
   CALL CHECK_NAM_VAL_CHAR(KLUOUT, 'CWET_MIXING', CWET_MIXING, 'PKFB', 'LR01')
   CALL CHECK_NAM_VAL_CHAR(KLUOUT, 'CKIC_COMPUTE', CKIC_COMPUTE, 'KFB', 'RS08')
   CALL CHECK_NAM_VAL_CHAR(KLUOUT, 'CDETR_DRY_LUP', CDETR_DRY_LUP, 'SURF', 'UPDR')
+  CALL CHECK_NAM_VAL_CHAR(KLUOUT, 'CUPDRAFT_INTEG', CUPDRAFT_INTEG, 'CRNI', 'EXPC', 'EXPL')
   IF(HPROGRAM=='AROME') THEN
     CALL CHECK_NAM_VAL_CHAR(KLUOUT, 'CMF_UPDRAFT', CMF_UPDRAFT, 'NONE', 'EDKF', 'RHCJ', 'RAHA', 'DUAL')
   ELSE
