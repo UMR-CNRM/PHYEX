@@ -19,7 +19,11 @@ from pyphyextools.testing.check_common import (
     run_tool, timed)
 from pyphyextools import REPO_DIR, run_command
 from pyphyextools.prep_code import prep_code
-from pyphyextools.testing.compare import comp_binary, comp_NODE
+from pyphyextools.testing.compare import comp_binary, comp_DDH, comp_NODE
+
+# Files compared for the small 3D tests (FA history file and DDH file) and for the other tests
+SMALL_3D_FILES = ('ICMSHFPOS+0002:00', 'DHFDLFPOS+0002')
+OTHER_FILES = ('NODE.001_01', )
 
 
 class CheckCommitIAL(CheckCommitBase):
@@ -379,34 +383,33 @@ class CheckCommitIAL(CheckCommitBase):
 
     def comparison(self):
         """Compare output files against the reference commit."""
-        ialdir_full = os.path.join(self.HOMEPACK, self.ialdir)
         print(f"### Check commit {self.commit} against commit {self.reference}")
         refByTest = self.resolve_ref_per_test(self.json_content)
 
-        # First part: build test info dict, collect missing refs by caseref
+        # First part: build test info dict (one entry per file to compare),
+        # collect missing refs by caseref
         test_info = {}
         missing_by_ref = {}
         for t in self.tests:
             if t in self.allowedTests:
-                if 'small' in t:
-                    filepath = f"conf_tests/{t}/ICMSHFPOS+0002:00"
-                else:
-                    filepath = f"conf_tests/{t}/NODE.001_01"
-
                 caseref = refByTest.get(t, '')
                 if '/' in caseref:
                     refname = f"PHYEX/*_{escape_commit(caseref)}.01.{self.gmkpack_l}.{self.gmkpack_o}"
                 else:
                     refname = f"PHYEX/*_{caseref}.01.{self.gmkpack_l}.{self.gmkpack_o}"
 
-                file1 = os.path.join(self.HOMEPACK, self.ialdir, filepath)
-                ref_glob = os.path.join(self.HOMEPACK, refname, filepath)
-                matched = glob.glob(ref_glob)
-                file2 = matched[0] if matched else ref_glob
+                files = []
+                for basename in (SMALL_3D_FILES if 'small' in t else OTHER_FILES):
+                    filepath = f"conf_tests/{t}/{basename}"
+                    file1 = os.path.join(self.HOMEPACK, self.ialdir, filepath)
+                    ref_glob = os.path.join(self.HOMEPACK, refname, filepath)
+                    matched = glob.glob(ref_glob)
+                    file2 = matched[0] if matched else ref_glob
+                    files.append(dict(filepath=filepath, file1=file1, file2=file2,
+                                      ref_glob=ref_glob))
 
-                test_info[t] = dict(filepath=filepath, file1=file1, file2=file2,
-                                    caseref=caseref, refname=refname, ref_glob=ref_glob)
-                if not os.path.isfile(file2):
+                test_info[t] = dict(files=files, caseref=caseref, refname=refname)
+                if any(not os.path.isfile(f['file2']) for f in files):
                     missing_by_ref.setdefault(caseref, []).append(t)
 
         # Between parts: compute missing references in batch (one per caseref)
@@ -418,43 +421,37 @@ class CheckCommitIAL(CheckCommitBase):
                      '--onlyIfNeeded', caseref])
                 # Re-resolve file2 for the newly computed refs
                 for t in tests_list:
-                    info = test_info[t]
-                    matched = glob.glob(info['ref_glob'])
-                    if matched:
-                        info['file2'] = matched[0]
+                    for info in test_info[t]['files']:
+                        matched = glob.glob(info['ref_glob'])
+                        if matched:
+                            info['file2'] = matched[0]
 
-        # Second part: compare each test
+        # Second part: compare each file of each test
         allt = 0
         message = ""
-        for t, info in test_info.items():
-            file1 = info['file1']
-            file2 = info['file2']
-            filepath = info['filepath']
-            mess = ""
-            t_status = 0
-            if not os.path.isfile(file1):
-                mess = f"Result ({file1}) for commit {self.commit} does not exist, " \
-                       "please run the simulation"
-                t_status = 1
-            if not os.path.isfile(file2):
-                mess2 = f"Reference result ({file2}) for commit {info['caseref']} does not exist, " \
-                        "please run the simulation"
-                t_status = 1
-                mess = mess2 if not mess else f"{mess} and {mess2}"
-
-            if t_status == 0:
-                basename = os.path.basename(filepath)
-                if basename == 'ICMSHFPOS+0002:00':
-                    t_status = comp_binary(file1, file2, 256)
-                elif basename == 'NODE.001_01':
-                    t_status = comp_NODE(file1, file2)
-                else:
-                    t_status = comp_binary(file1, file2, 0)
+        for t, tinfo in test_info.items():
+            for info in tinfo['files']:
+                file1 = info['file1']
+                file2 = info['file2']
+                filepath = info['filepath']
                 mess = ""
+                t_status = 0
+                if not os.path.isfile(file1):
+                    mess = f"Result ({file1}) for commit {self.commit} does not exist, " \
+                           "please run the simulation"
+                    t_status = 1
+                if not os.path.isfile(file2):
+                    mess2 = f"Reference result ({file2}) for commit {tinfo['caseref']} " \
+                            "does not exist, please run the simulation"
+                    t_status = 1
+                    mess = mess2 if not mess else f"{mess} and {mess2}"
 
-            if t_status != 0:
-                message += f" {filepath} : {mess}\n"
-            allt += t_status
+                if t_status == 0:
+                    t_status, mess = self._compare_file(file1, file2, tinfo['caseref'])
+
+                if t_status != 0:
+                    message += f" {filepath} : {mess}\n"
+                allt += t_status
 
         if allt == 0:
             print("SUCCESS, files are (nearly) identical")
@@ -463,6 +460,38 @@ class CheckCommitIAL(CheckCommitBase):
             print("*************** Files are different *******************")
             print(message)
             return 50
+
+    @staticmethod
+    def _compare_file(file1, file2, caseref):
+        """
+        Compare a result file with its reference, the comparison method depending on the
+        file name.
+        :param file1: result file
+        :param file2: reference file
+        :param caseref: reference commit (used to name the images)
+        :return: (status, message), status being 0 if files are (nearly) identical
+        """
+        basename = os.path.basename(file1)
+        mess = ""
+        if basename == 'ICMSHFPOS+0002:00':
+            t_status = comp_binary(file1, file2, 256)
+        elif basename == 'NODE.001_01':
+            t_status = comp_NODE(file1, file2)
+        elif basename.startswith('DHFDL'):
+            # Images of the differences are saved in the execution directory, next to the
+            # DDH file
+            image = os.path.join(os.path.dirname(file1),
+                                 f"{basename}_vs_{escape_commit(caseref) or 'ref'}.png")
+            if os.path.exists(image):
+                os.remove(image)  # image of a previous comparison
+            t_status = comp_DDH(file1, file2, [image])
+            if t_status != 0:
+                mess = "DDH files are different"
+                if os.path.isfile(image):
+                    mess += f", differences are plotted in {image}"
+        else:
+            t_status = comp_binary(file1, file2, 0)
+        return t_status, mess
 
     def cleaning(self):
         """Remove the pack directory."""
