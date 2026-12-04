@@ -366,7 +366,8 @@ IF ( TLES%LLES_CALL .OR.                         &
 !
 ! Compute the whole turbulent TRansport of TKE:
 !
-  PTR(IIJB:IIJE,:)= PTR(IIJB:IIJE,:) - DZF( MZM(PRHODJ(IIJB:IIJE,:)) * ZFLX(IIJB:IIJE,:) * PINV_DZZ(IIJB:IIJE,:) ) /PRHODJ(IIJB:IIJE,:)
+  PTR(IIJB:IIJE,:)= PTR(IIJB:IIJE,:) - DZF( MZM(PRHODJ(IIJB:IIJE,:)) * ZFLX(IIJB:IIJE,:) * PINV_DZZ(IIJB:IIJE,:) ) &
+                    /PRHODJ(IIJB:IIJE,:)
 !
 ! Storage in the LES configuration
 !

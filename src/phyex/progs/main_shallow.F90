@@ -315,7 +315,7 @@ DO ITIME = 1, NTIME
        &KRR=MISC%KRR, KRRL=MISC%KRRL, KRRI=MISC%KRRI, KSV=MISC%KSV,                                             &
        &ONOMIXLG=MISC%ONOMIXLG,KSV_LGBEG=MISC%KSV_LGBEG,KSV_LGEND=MISC%KSV_LGEND,      &
        &PTSTEP=MISC%PTSTEP, &
-       &PDZZ=PDZZF(:,:,IBL),PINV_DZZ=ZINV_DZZF(:,:,IBL),PZZ=PZZ(:,:,IBL),                                                                 &
+       &PDZZ=PDZZF(:,:,IBL),PINV_DZZ=ZINV_DZZF(:,:,IBL),PZZ=PZZ(:,:,IBL),                                     &
        &PRHODJ=PRHODJ(:,:,IBL),PRHODREF=PRHODREF(:,:,IBL),                                                    &
        &PPABSM=PPABSM(:,:,IBL),PEXNM=PEXNM(:,:,IBL),                                                          &
        &PSFTH=PSFTH(:,IBL),PSFRV=PSFRV(:,IBL),                                                            &

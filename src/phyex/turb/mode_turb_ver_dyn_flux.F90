@@ -537,7 +537,8 @@ PWU(IIJB:IIJE,1:IKT) = ZFLXZ(IIJB:IIJE,1:IKT)
 ! Contribution to the TKE dynamic production of TKE
 ! (computed at mass point)
 !
-PDP(IIJB:IIJE,:)=-MZF(MXF(ZFLXZ(IIJB:IIJE,:) * GZ_U_UW(TURBN%XIMPL*ZRES(IIJB:IIJE,:) + PEXPL*PUM(IIJB:IIJE,:), PINV_DZZ(IIJB:IIJE,:))))
+PDP(IIJB:IIJE,:)=-MZF(MXF(ZFLXZ(IIJB:IIJE,:) * GZ_U_UW(TURBN%XIMPL*ZRES(IIJB:IIJE,:) + PEXPL*PUM(IIJB:IIJE,:), &
+                                                        PINV_DZZ(IIJB:IIJE,:))))
 !
 ! Special cases near surface
 IF (GOCEAN) THEN
@@ -660,7 +661,8 @@ END IF
 !
 ! Preparation of the arguments for TRIDIAG_WIND
 !!
-ZA(IIJB:IIJE,:) = -PTSTEP * ZCMFS(IIJB:IIJE,:) * MYM(ZKEFF(IIJB:IIJE,:)) * MYM(MZM(PRHODJ(IIJB:IIJE,:))) * MYM(PINV_DZZ(IIJB:IIJE,:))**2
+ZA(IIJB:IIJE,:) = -PTSTEP * ZCMFS(IIJB:IIJE,:) * MYM(ZKEFF(IIJB:IIJE,:)) * MYM(MZM(PRHODJ(IIJB:IIJE,:))) &
+                  * MYM(PINV_DZZ(IIJB:IIJE,:))**2
 !
 ! Compute the source of V wind component
 ! compute the coefficient between the vertical flux and the 2 components of the
@@ -787,7 +789,8 @@ PWV(IIJB:IIJE,1:IKT) = ZFLXZ(IIJB:IIJE,1:IKT)
 !  Contribution to the TKE dynamical production
 !    computed at mass point
 !
-ZA(IIJB:IIJE,:)=-MZF(MYF(ZFLXZ(IIJB:IIJE,:) * GZ_V_VW(TURBN%XIMPL*ZRES(IIJB:IIJE,:) + PEXPL*PVM(IIJB:IIJE,:), PINV_DZZ(IIJB:IIJE,:))))
+ZA(IIJB:IIJE,:)=-MZF(MYF(ZFLXZ(IIJB:IIJE,:) * GZ_V_VW(TURBN%XIMPL*ZRES(IIJB:IIJE,:) + PEXPL*PVM(IIJB:IIJE,:), &
+                                                       PINV_DZZ(IIJB:IIJE,:))))
 !
 ! Special cases at surface
 IF (GOCEAN) THEN
