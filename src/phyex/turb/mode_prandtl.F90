@@ -1,17 +1,17 @@
-!MNH_LIC Copyright 1994-2025 CNRS, Meteo-France and Universite Paul Sabatier
+!MNH_LIC Copyright 1994-2026 CNRS, Meteo-France and Universite Paul Sabatier
 !MNH_LIC This is part of the Meso-NH software governed by the CeCILL-C licence
 !MNH_LIC version 1. See LICENSE, CeCILL-C_V1-en.txt and CeCILL-C_V1-fr.txt
 !MNH_LIC for details. version 1.
 !-----------------------------------------------------------------
-!    #################### 
+!    ####################
      MODULE MODE_PRANDTL
 
 !$ACDC singlecolumn
 
 USE YOMHOOK , ONLY : LHOOK, DR_HOOK, JPHOOK
-!    #################### 
+!    ####################
 !
-!* modification 08/2010  V. Masson  smoothing of the discontinuity in functions 
+!* modification 08/2010  V. Masson  smoothing of the discontinuity in functions
 !                                   used for implicitation of exchange coefficients
 !               05/2020   V. Masson and C. Lac : bug in D_PHI3DTDZ2_O_DDTDZ
 !               06/2023   S. Riette add the LSMOOTH_PRANDTL key
@@ -23,7 +23,7 @@ CONTAINS
       SUBROUTINE PRANDTL(D,CST,CSTURB,TURBN,KRR,KSV,KRRI,OTURB_DIAG,&
                          HTURBDIM,OOCEAN,OHARAT,O2D,OCOMPUTE_SRC,&
                          TPFILE, OFLAT,                        &
-                         PDXX,PDYY,PDZZ,PDZX,PDZY,             &
+                         PDZX,PDZY,PINV_DXX,PINV_DYY,PINV_DZZ,               &
                          PTHVREF,PLOCPEXNM,PATHETA,PAMOIST,    &
                          PLM,PLEPS,PTKEM,PTHLM,PRM,PSVM,PSRCM, &
                          PTURB_SPP,                            &
@@ -39,7 +39,7 @@ CONTAINS
 !!
 !!    PURPOSE
 !!    -------
-!       The purpose of this routine is to compute the Redelsperger 
+!       The purpose of this routine is to compute the Redelsperger
 !     numbers and then get the turbulent Prandtl and Schmidt numbers:
 !       * for the heat fluxes     - PHI3 = 1/ Prandtl
 !       * for the moisture fluxes - PSI3 = 1/ Schmidt
@@ -50,27 +50,27 @@ CONTAINS
 !!
 !!     1 - default values of 1 are taken for phi3 and psi3 and different masks
 !!       are defined depending on the presence of turbulence, stratification and
-!!       humidity. The 1D Redelsperger numbers are computed  
-!!         * ZREDTH1 : (g / THVREF ) (LT**2 / TKE ) ETHETA (D Theta / Dz)   
-!!         * ZREDR1  : (g / THVREF ) (LT**2 / TKE ) EMOIST (D TW    / Dz)  
-!!     2 - 3D Redelsperger numbers are computed only for turbulent 
+!!       humidity. The 1D Redelsperger numbers are computed
+!!         * ZREDTH1 : (g / THVREF ) (LT**2 / TKE ) ETHETA (D Theta / Dz)
+!!         * ZREDR1  : (g / THVREF ) (LT**2 / TKE ) EMOIST (D TW    / Dz)
+!!     2 - 3D Redelsperger numbers are computed only for turbulent
 !!       grid points where  ZREDTH1 or ZREDR1 are > 0.
 !!     3 - PHI3 is  computed only for turbulent grid points where ZREDTH1 > 0
 !!      (turbulent thermally stratified points)
 !!     4 - PSI3 is computed only for turbulent grid points where ZREDR1 > 0
 !!      (turbulent moist points)
-!!    
+!!
 !!
 !!    EXTERNAL
 !!    --------
-!!      FUNCTIONs ETHETA and EMOIST  :  
-!!            allows to compute the coefficients 
+!!      FUNCTIONs ETHETA and EMOIST  :
+!!            allows to compute the coefficients
 !!            for the turbulent correlation between any variable
-!!            and the virtual potential temperature, of its correlations 
-!!            with the conservative potential temperature and the humidity 
+!!            and the virtual potential temperature, of its correlations
+!!            with the conservative potential temperature and the humidity
 !!            conservative variable:
 !!            -------              -------              -------
-!!            A' Thv'  =  ETHETA   A' Thl'  +  EMOIST   A' Rnp'  
+!!            A' Thv'  =  ETHETA   A' Thl'  +  EMOIST   A' Rnp'
 !!
 !!      GX_M_M, GY_M_M, GZ_M_M :  Cartesian gradient operators
 !!      MZM : Shuman function (mean operator in the z direction)
@@ -99,9 +99,9 @@ CONTAINS
 !!    MODIFICATIONS
 !!    -------------
 !!      Original         18/10/94
-!!      Modifications: Feb 14, 1995 (J.Cuxart and J.Stein) 
+!!      Modifications: Feb 14, 1995 (J.Cuxart and J.Stein)
 !!                                  Doctorization and Optimization
-!!      Modifications: March 21, 1995 (J.M. Carriere) 
+!!      Modifications: March 21, 1995 (J.M. Carriere)
 !!                                  Introduction of cloud water
 !!      Modifications: March 21, 1995 (J. Cuxart and J.Stein)
 !!                                  Phi3 and Psi3 at w point + cleaning
@@ -124,14 +124,14 @@ CONTAINS
 !!                     July    2005 (Tomas, Masson) implicitation of PHI3 and PSI3
 !!                     October 2009 (G. Tanguy) add ILENCH=LEN(YCOMMENT) after
 !!                                              change of YCOMMENT
-!!                     2012-02 Y. Seity,  add possibility to run with reversed 
+!!                     2012-02 Y. Seity,  add possibility to run with reversed
 !!                                               vertical levels
 !!      Modifications: July 2015    (Wim de Rooy) OHARAT (Racmo turbulence) switch
-!!                     2017-09 J.Escobar, use epsilon XMNH_TINY_12 for R*4 
+!!                     2017-09 J.Escobar, use epsilon XMNH_TINY_12 for R*4
 !!  Philippe Wautelet: 05/2016-04/2018: new data structures and calls for I/O
-!! JL Redelsperger 03/2021 : adding Ocean case for temperature only 
+!! JL Redelsperger 03/2021 : adding Ocean case for temperature only
 !! --------------------------------------------------------------------------
-!       
+!
 !*      0. DECLARATIONS
 !          ------------
 !
@@ -176,23 +176,23 @@ LOGICAL,                INTENT(IN)   :: O2D           ! Logical for 2D model ver
 LOGICAL,                INTENT(IN)   ::  OFLAT        ! Logical for zero ororography
 CHARACTER(LEN=4),       INTENT(IN)   ::  HTURBDIM     ! Kind of turbulence param.
 TYPE(TFILEDATA),        INTENT(INOUT)   ::  TPFILE       ! Output file
-REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)   ::  PDXX,PDYY,PDZZ,PDZX,PDZY
+REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)   ::  PDZX,PDZY, PINV_DXX, PINV_DYY, PINV_DZZ
                                                   ! metric coefficients
 !
 REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)   ::  PTHVREF  ! Virtual Potential Temp.
                                                   ! of the reference state
-REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)   ::  PLOCPEXNM ! Lv(T)/Cp/Exner at t-1 
-REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)   ::  PATHETA      ! coefficients between 
+REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)   ::  PLOCPEXNM ! Lv(T)/Cp/Exner at t-1
+REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)   ::  PATHETA      ! coefficients between
 REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)   ::  PAMOIST      ! s and Thetal and Rnp
 !
 REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)   ::  PLM      ! Turbulent Mixing length
 REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)   ::  PLEPS    ! Dissipative length
-REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)   ::  PTHLM,PTKEM! Conservative Potential 
+REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)   ::  PTHLM,PTKEM! Conservative Potential
                                                   ! Temperature and TKE at t-1
 REAL, DIMENSION(D%NIJT,D%NKT,KRR), INTENT(IN) ::  PRM      ! Mixing ratios at  t-1
                                                   ! with PRM(:,:,:,1) = cons.
                                                   ! mixing ratio
-REAL, DIMENSION(D%NIJT,D%NKT,KSV), INTENT(IN) ::  PSVM     ! Scalars at t-1      
+REAL, DIMENSION(D%NIJT,D%NKT,KSV), INTENT(IN) ::  PSVM     ! Scalars at t-1
 REAL, DIMENSION(MERGE(D%NIJT,0,OCOMPUTE_SRC),&
                 MERGE(D%NKT,0,OCOMPUTE_SRC)),  INTENT(IN)   ::  PSRCM
                                   ! s'r'c/2Sigma_s2 at t-1 multiplied by Lambda_3
@@ -220,7 +220,7 @@ REAL, DIMENSION(D%NIJT,D%NKT) ::  &
                   ZWORK1,ZWORK2,ZWORK3,ZWORK4, &
                   ZGXMM_PTH,ZGYMM_PTH,ZGXMM_PRM,ZGYMM_PRM, ZGXMM_PSV,ZGYMM_PSV
 !                                                 working variables for explicit array
-!                                                     
+!
 INTEGER :: IKB      ! vertical index value for the first inner mass point
 INTEGER :: IKE      ! vertical index value for the last inner mass point
 INTEGER::  JSV,JIJ,JK ! loop index
@@ -230,7 +230,7 @@ REAL    :: ZMINVAL
 TYPE(TFIELDMETADATA) :: TZFIELD
 ! ---------------------------------------------------------------------------
 !
-!*      1.  DEFAULT VALUES,  1D REDELSPERGER NUMBERS 
+!*      1.  DEFAULT VALUES,  1D REDELSPERGER NUMBERS
 !           ----------------------------------------
 !
 REAL(KIND=JPHOOK) :: ZHOOK_HANDLE
@@ -249,7 +249,7 @@ PBLL_O_E(:,:)=0.
 ENDIF
 !
 IKB=D%NKTB
-IKE=D%NKTE 
+IKE=D%NKTE
 IIJE=D%NIJE
 IIJB=D%NIJB
 IKT=D%NKT
@@ -275,21 +275,21 @@ IF (.NOT. OHARAT) THEN
 IF (OOCEAN) THEN
 !$acc kernels
   !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
-  ZWORK1(IIJB:IIJE,1:IKT) = CST%XG * CST%XALPHAOC * PLM(IIJB:IIJE,1:IKT) & 
+  ZWORK1(IIJB:IIJE,1:IKT) = CST%XG * CST%XALPHAOC * PLM(IIJB:IIJE,1:IKT) &
                                     * PLEPS(IIJB:IIJE,1:IKT) / PTKEM(IIJB:IIJE,1:IKT)
   !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 !$acc end kernels
 ELSE
 !$acc kernels
   !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
-  ZWORK1(IIJB:IIJE,1:IKT) = CST%XG / PTHVREF(IIJB:IIJE,1:IKT) * PLM(IIJB:IIJE,1:IKT) & 
+  ZWORK1(IIJB:IIJE,1:IKT) = CST%XG / PTHVREF(IIJB:IIJE,1:IKT) * PLM(IIJB:IIJE,1:IKT) &
                                     * PLEPS(IIJB:IIJE,1:IKT) / PTKEM(IIJB:IIJE,1:IKT)
   !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 !$acc end kernels
 END IF
 !
 PBLL_O_E=MZM(ZWORK1)
-ZWORK1=GZ_M_W(PTHLM,PDZZ)
+ZWORK1=GZ_M_W(PTHLM,PINV_DZZ)
 !
 IF (OOCEAN) THEN
 !$acc kernels
@@ -300,7 +300,7 @@ IF (OOCEAN) THEN
 !$acc end kernels
 ELSE
   IF (KRR /= 0) THEN                ! moist case
-    ZWORK2=GZ_M_W(PRM(:,:,1),PDZZ)
+    ZWORK2=GZ_M_W(PRM(:,:,1),PINV_DZZ)
 !$acc kernels
     !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
     PREDTH1(IIJB:IIJE,1:IKT)= PTURB_SPP(IIJB:IIJE,1:IKT,NCTV)*PBLL_O_E(IIJB:IIJE,1:IKT) * PETHETA(IIJB:IIJE,1:IKT) &
@@ -309,7 +309,7 @@ ELSE
                                       * ZWORK2(IIJB:IIJE,1:IKT)
     !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 !$acc end kernels
-  ELSE    
+  ELSE
                           ! dry case
 !$acc kernels
     !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
@@ -381,7 +381,7 @@ END DO
 !
 !          For the scalar variables
 DO JSV=1,KSV
-  ZWORK1=GZ_M_W(PSVM(:,:,JSV),PDZZ)
+  ZWORK1=GZ_M_W(PSVM(:,:,JSV),PINV_DZZ)
 !$acc kernels
   !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
   PREDS1(IIJB:IIJE,1:IKT,JSV)=PTURB_SPP(IIJB:IIJE,1:IKT,NCTV)*PBLL_O_E(IIJB:IIJE,1:IKT)*ZWORK1(IIJB:IIJE,1:IKT)
@@ -391,8 +391,8 @@ END DO
 !
 !$acc kernels present_cr(ZW2)
 DO JSV=1,KSV
- DO JK=1,IKT 
-   DO JIJ=IIJB,IIJE 
+ DO JK=1,IKT
+   DO JIJ=IIJB,IIJE
     IF(PREDS1(JIJ,JK,JSV) < 0.) THEN
      ZW2(JIJ,JK)=-1.
     ELSE
@@ -424,7 +424,7 @@ IF(HTURBDIM=='1DIM') THEN        ! 1D case
 !
 ELSE IF (O2D) THEN                      ! 3D case in a 2D model
 !
-    ZGXMM_PTH=GX_M_M(OFLAT,PTHLM,PDXX,PDZZ,PDZX)
+    ZGXMM_PTH=GX_M_M(OFLAT,PTHLM,PINV_DXX,PINV_DZZ,PDZX)
 !$acc kernels
     !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
     ZWORK1(IIJB:IIJE,1:IKT) = ZGXMM_PTH(IIJB:IIJE,1:IKT)**2
@@ -433,7 +433,7 @@ ELSE IF (O2D) THEN                      ! 3D case in a 2D model
     ZWORK2=MZM(ZWORK1)
     !
   IF (KRR /= 0) THEN                 ! moist 3D case
-    ZGXMM_PRM=GX_M_M(OFLAT,PRM(:,:,1),PDXX,PDZZ,PDZX)
+    ZGXMM_PRM=GX_M_M(OFLAT,PRM(:,:,1),PINV_DXX,PINV_DZZ,PDZX)
 !$acc kernels
     !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
     ZWORK1(IIJB:IIJE,1:IKT) = ZGXMM_PRM(IIJB:IIJE,1:IKT)**2
@@ -463,15 +463,15 @@ ELSE IF (O2D) THEN                      ! 3D case in a 2D model
     !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 !
     PRED2TH3(IIJB:IIJE,IKB)=PRED2TH3(IIJB:IIJE,IKB+IKL)
-    PRED2R3(IIJB:IIJE,IKB)=PRED2R3(IIJB:IIJE,IKB+IKL) 
+    PRED2R3(IIJB:IIJE,IKB)=PRED2R3(IIJB:IIJE,IKB+IKL)
     PRED2THR3(IIJB:IIJE,IKB)=PRED2THR3(IIJB:IIJE,IKB+IKL)
 !$acc end kernels
 !
   ELSE                 ! dry 3D case in a 2D model
 !$acc kernels
     !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
-    PRED2TH3(IIJB:IIJE,1:IKT) = PREDTH1(IIJB:IIJE,1:IKT)**2 +  PTURB_SPP(IIJB:IIJE,1:IKT,NCTV)**2 & 
-                                       * PBLL_O_E(IIJB:IIJE,1:IKT)**2 * ZWORK2(IIJB:IIJE,1:IKT)      
+    PRED2TH3(IIJB:IIJE,1:IKT) = PREDTH1(IIJB:IIJE,1:IKT)**2 +  PTURB_SPP(IIJB:IIJE,1:IKT,NCTV)**2 &
+                                       * PBLL_O_E(IIJB:IIJE,1:IKT)**2 * ZWORK2(IIJB:IIJE,1:IKT)
     !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
     PRED2TH3(IIJB:IIJE,IKB)=PRED2TH3(IIJB:IIJE,IKB+IKL)
 !
@@ -484,8 +484,8 @@ ELSE IF (O2D) THEN                      ! 3D case in a 2D model
 !
 ELSE                                 ! 3D case in a 3D model
 !
-  ZGXMM_PTH=GX_M_M(OFLAT,PTHLM,PDXX,PDZZ,PDZX)
-  ZGYMM_PTH=GY_M_M(OFLAT,PTHLM,PDYY,PDZZ,PDZY)
+  ZGXMM_PTH=GX_M_M(OFLAT,PTHLM,PINV_DXX,PINV_DZZ,PDZX)
+  ZGYMM_PTH=GY_M_M(OFLAT,PTHLM,PINV_DYY,PINV_DZZ,PDZY)
 !$acc kernels
   !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
   ZWORK1(IIJB:IIJE,1:IKT) = ZGXMM_PTH(IIJB:IIJE,1:IKT)**2 + ZGYMM_PTH(IIJB:IIJE,1:IKT)**2
@@ -494,8 +494,8 @@ ELSE                                 ! 3D case in a 3D model
   ZWORK2=MZM(ZWORK1)
   !
   IF (KRR /= 0) THEN                 ! moist 3D case
-    ZGXMM_PRM=GX_M_M(OFLAT,PRM(:,:,1),PDXX,PDZZ,PDZX)
-    ZGYMM_PRM=GY_M_M(OFLAT,PRM(:,:,1),PDYY,PDZZ,PDZY)
+    ZGXMM_PRM=GX_M_M(OFLAT,PRM(:,:,1),PINV_DXX,PINV_DZZ,PDZX)
+    ZGYMM_PRM=GY_M_M(OFLAT,PRM(:,:,1),PINV_DYY,PINV_DZZ,PDZY)
 !$acc kernels
     !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
     ZWORK1(IIJB:IIJE,1:IKT) = ZGXMM_PRM(IIJB:IIJE,1:IKT)**2 + ZGYMM_PRM(IIJB:IIJE,1:IKT)**2
@@ -514,7 +514,7 @@ ELSE                                 ! 3D case in a 3D model
 !$acc kernels
     !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
     PRED2TH3(IIJB:IIJE,1:IKT)= PREDTH1(IIJB:IIJE,1:IKT)**2 +  ( PTURB_SPP(IIJB:IIJE,1:IKT,NCTV)*PBLL_O_E(IIJB:IIJE,1:IKT) &
-                                      * PETHETA(IIJB:IIJE,1:IKT) )**2 * ZWORK2(IIJB:IIJE,1:IKT)      
+                                      * PETHETA(IIJB:IIJE,1:IKT) )**2 * ZWORK2(IIJB:IIJE,1:IKT)
 !
     PRED2R3(IIJB:IIJE,1:IKT)= PREDR1(IIJB:IIJE,1:IKT)**2 + (PTURB_SPP(IIJB:IIJE,1:IKT,NCTV)*PBLL_O_E(IIJB:IIJE,1:IKT) &
                                      * PEMOIST(IIJB:IIJE,1:IKT))**2 * ZWORK3(IIJB:IIJE,1:IKT)
@@ -536,7 +536,7 @@ ELSE                                 ! 3D case in a 3D model
     PRED2TH3(IIJB:IIJE,1:IKT) = PREDTH1(IIJB:IIJE,1:IKT)**2 + PTURB_SPP(IIJB:IIJE,1:IKT,NCTV)**2 &
                                         * PBLL_O_E(IIJB:IIJE,1:IKT)**2 * ZWORK2(IIJB:IIJE,1:IKT)
     !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
-! 
+!
     PRED2TH3(IIJB:IIJE,IKB)=PRED2TH3(IIJB:IIJE,IKB+IKL)
 !
     PRED2R3(IIJB:IIJE,1:IKT) = 0.
@@ -595,7 +595,7 @@ DO JSV=1,KSV
         ZW1=MZM(ZWORK1)
       END IF
       !
-      ZGXMM_PSV=GX_M_M(OFLAT,PSVM(:,:,JSV),PDXX,PDZZ,PDZX)
+      ZGXMM_PSV=GX_M_M(OFLAT,PSVM(:,:,JSV),PINV_DXX,PINV_DZZ,PDZX)
       !Already computed ZGXMM_PTH=GX_M_M(OFLAT,PTHLM,PDXX,PDZZ,PDZX,ZGXMM_PTH)
       !
 !$acc kernels
@@ -606,7 +606,7 @@ DO JSV=1,KSV
       ZWORK2=MZM(ZWORK1)
       !
 !$acc kernels
-      !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)    
+      !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
       IF (KRR /= 0) THEN
         ZWORK1(IIJB:IIJE,1:IKT) = ZW1(IIJB:IIJE,1:IKT)*PETHETA(IIJB:IIJE,1:IKT)
       ELSE
@@ -669,9 +669,9 @@ DO JSV=1,KSV
         ZW1=MZM(ZWORK1)
       END IF
       !
-      ZGXMM_PSV=GX_M_M(OFLAT,PSVM(:,:,JSV),PDXX,PDZZ,PDZX)
+      ZGXMM_PSV=GX_M_M(OFLAT,PSVM(:,:,JSV),PINV_DXX,PINV_DZZ,PDZX)
       !Already computed ZGXMM_PTH=GX_M_M(OFLAT,PTHLM,PDXX,PDZZ,PDZX,ZGXMM_PTH)
-      ZGYMM_PSV=GY_M_M(OFLAT,PSVM(:,:,JSV),PDYY,PDZZ,PDZY)
+      ZGYMM_PSV=GY_M_M(OFLAT,PSVM(:,:,JSV),PINV_DYY,PINV_DZZ,PDZY)
       !Already computed ZGYMM_PTH=GY_M_M(OFLAT,PTHLM,PDYY,PDZZ,PDZY,ZGYMM_PTH)
       !
 !$acc kernels
@@ -726,7 +726,7 @@ DO JSV=1,KSV
         !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 !$acc end kernels
       END IF
-  END IF 
+  END IF
 !
   END IF ! end of HTURBDIM if-block
 !
@@ -846,12 +846,12 @@ IKT=D%NKT
 !
 IF(TURBN%LSMOOTH_PRANDTL) THEN
 !$acc kernels
-  !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)    
-  ZCOEF(IIJB:IIJE,1:IKT) = MAX(MIN((  10.*(1.-PPHI3(IIJB:IIJE,1:IKT)/CSTURB%XPHI_LIM)) ,1.), 0.) 
+  !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
+  ZCOEF(IIJB:IIJE,1:IKT) = MAX(MIN((  10.*(1.-PPHI3(IIJB:IIJE,1:IKT)/CSTURB%XPHI_LIM)) ,1.), 0.)
   !
   PF(IIJB:IIJE,1:IKT) =     ZCOEF(IIJB:IIJE,1:IKT)   * PF(IIJB:IIJE,1:IKT)    &
             + (1.-ZCOEF(IIJB:IIJE,1:IKT))  * PF_LIM(IIJB:IIJE,1:IKT)
-  !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)    
+  !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 !$acc end kernels
 ENDIF
 !
@@ -890,7 +890,7 @@ GHTURBDIM_3DIM = (HTURBDIM=='3DIM')
 !$acc kernels present(PPHI3)
 IF (GHTURBDIM_3DIM) THEN
         !* 3DIM case
-  !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)    
+  !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
   IF (OUSERV) THEN
     ZW1(IIJB:IIJE,1:IKT) = 1. + 1.5* (PREDTH1(IIJB:IIJE,1:IKT)+PREDR1(IIJB:IIJE,1:IKT)) +      &
                    ( 0.5 * (PREDTH1(IIJB:IIJE,1:IKT)**2+PREDR1(IIJB:IIJE,1:IKT)**2)  &
@@ -914,13 +914,13 @@ IF (GHTURBDIM_3DIM) THEN
             (PRED2TH3(IIJB:IIJE,1:IKT) / PREDTH1(IIJB:IIJE,1:IKT) + ZW2(IIJB:IIJE,1:IKT)) &
             / ZW1(IIJB:IIJE,1:IKT)
   END IF
-  !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)    
+  !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 
-  !$mnh_expand_where(JIJ=IIJB:IIJE,JK=1:IKT)    
+  !$mnh_expand_where(JIJ=IIJB:IIJE,JK=1:IKT)
   WHERE( PPHI3(IIJB:IIJE,1:IKT) <= 0. .OR. PPHI3(IIJB:IIJE,1:IKT) > CSTURB%XPHI_LIM )
     PPHI3(IIJB:IIJE,1:IKT) = CSTURB%XPHI_LIM
   END WHERE
-  !$mnh_end_expand_where(JIJ=IIJB:IIJE,JK=1:IKT)    
+  !$mnh_end_expand_where(JIJ=IIJB:IIJE,JK=1:IKT)
 ELSE
         !* 1DIM case
   !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
@@ -929,7 +929,7 @@ ELSE
   ELSE
     PPHI3(IIJB:IIJE,1:IKT)= 1./(1.+PREDTH1(IIJB:IIJE,1:IKT))
   END IF
-  !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)    
+  !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 END IF
 !
 PPHI3(IIJB:IIJE,IKB-1)=PPHI3(IIJB:IIJE,IKB)
@@ -970,7 +970,7 @@ IKT=D%NKT
 !
 !$acc kernels
 DO JSV=1,KSV
-  !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)    
+  !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
   PPSI_SV(IIJB:IIJE,1:IKT,JSV) = ( 1.                                             &
     - (PTURB_SPP(IIJB:IIJE,1:IKT,NCPR3)+PTURB_SPP(IIJB:IIJE,1:IKT,NCPR5)) * &
     (PRED2THS(IIJB:IIJE,1:IKT,JSV)/PREDS1(IIJB:IIJE,1:IKT,JSV)-PREDTH1(IIJB:IIJE,1:IKT)) &
@@ -979,19 +979,19 @@ DO JSV=1,KSV
     - PTURB_SPP(IIJB:IIJE,1:IKT,NCPR3) * &
     PREDTH1(IIJB:IIJE,1:IKT) * PPHI3(IIJB:IIJE,1:IKT) &
     - PTURB_SPP(IIJB:IIJE,1:IKT,NCPR4) * PREDR1(IIJB:IIJE,1:IKT) * PPSI3(IIJB:IIJE,1:IKT)                 &
-                ) / (  1. + PTURB_SPP(IIJB:IIJE,1:IKT,NCPR5) * ( PREDTH1(IIJB:IIJE,1:IKT) + PREDR1(IIJB:IIJE,1:IKT) ) )           
-  
-  !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)    
+                ) / (  1. + PTURB_SPP(IIJB:IIJE,1:IKT,NCPR5) * ( PREDTH1(IIJB:IIJE,1:IKT) + PREDR1(IIJB:IIJE,1:IKT) ) )
+
+  !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 !        control of the PSI_SV positivity
-  !$mnh_expand_where(JIJ=IIJB:IIJE,JK=1:IKT)    
+  !$mnh_expand_where(JIJ=IIJB:IIJE,JK=1:IKT)
   WHERE ( (PPSI_SV(IIJB:IIJE,1:IKT,JSV) <=0.).AND. (PREDTH1(IIJB:IIJE,1:IKT)+PREDR1(IIJB:IIJE,1:IKT))<=0.)
     PPSI_SV(IIJB:IIJE,1:IKT,JSV)=CSTURB%XPHI_LIM
   END WHERE
-  !$mnh_end_expand_where(JIJ=IIJB:IIJE,JK=1:IKT)    
+  !$mnh_end_expand_where(JIJ=IIJB:IIJE,JK=1:IKT)
 
-  !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)    
+  !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
   PPSI_SV(IIJB:IIJE,1:IKT,JSV) = MAX( 1.E-4, MIN(CSTURB%XPHI_LIM,PPSI_SV(IIJB:IIJE,1:IKT,JSV)) )
-  !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)    
+  !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 !
   PPSI_SV(IIJB:IIJE,IKB-1,JSV)=PPSI_SV(IIJB:IIJE,IKB,JSV)
   PPSI_SV(IIJB:IIJE,IKE+1,JSV)=PPSI_SV(IIJB:IIJE,IKE,JSV)
@@ -1033,7 +1033,7 @@ GHTURBDIM_3DIM = (HTURBDIM=='3DIM')
 IF (GHTURBDIM_3DIM) THEN
         !* 3DIM case
   IF (OUSERV) THEN
-   !$mnh_expand_where(JIJ=IIJB:IIJE,JK=1:IKT)    
+   !$mnh_expand_where(JIJ=IIJB:IIJE,JK=1:IKT)
     WHERE (PPHI3(IIJB:IIJE,1:IKT)<=CSTURB%XPHI_LIM)
       PD_PHI3DTDZ_O_DDTDZ(IIJB:IIJE,1:IKT) = PPHI3(IIJB:IIJE,1:IKT)                       &
           * (1. - PREDTH1(IIJB:IIJE,1:IKT) * (3./2.+PREDTH1(IIJB:IIJE,1:IKT)+PREDR1(IIJB:IIJE,1:IKT))   &
@@ -1049,11 +1049,11 @@ IF (GHTURBDIM_3DIM) THEN
     ELSEWHERE
       PD_PHI3DTDZ_O_DDTDZ(IIJB:IIJE,1:IKT) = PPHI3(IIJB:IIJE,1:IKT)
     ENDWHERE
-   !$mnh_end_expand_where(JIJ=IIJB:IIJE,JK=1:IKT)    
+   !$mnh_end_expand_where(JIJ=IIJB:IIJE,JK=1:IKT)
 
 !
   ELSE
-   !$mnh_expand_where(JIJ=IIJB:IIJE,JK=1:IKT)    
+   !$mnh_expand_where(JIJ=IIJB:IIJE,JK=1:IKT)
     WHERE (PPHI3(IIJB:IIJE,1:IKT)<=CSTURB%XPHI_LIM)
     PD_PHI3DTDZ_O_DDTDZ(IIJB:IIJE,1:IKT) = PPHI3(IIJB:IIJE,1:IKT)             &
           * (1. - PREDTH1(IIJB:IIJE,1:IKT) * (3./2.+PREDTH1(IIJB:IIJE,1:IKT))      &
@@ -1065,7 +1065,7 @@ IF (GHTURBDIM_3DIM) THEN
     ELSEWHERE
       PD_PHI3DTDZ_O_DDTDZ(IIJB:IIJE,1:IKT) = PPHI3(IIJB:IIJE,1:IKT)
     ENDWHERE
-   !$mnh_end_expand_where(JIJ=IIJB:IIJE,JK=1:IKT)    
+   !$mnh_end_expand_where(JIJ=IIJB:IIJE,JK=1:IKT)
 !
   END IF
 ELSE
@@ -1126,11 +1126,11 @@ GHTURBDIM_3DIM = (HTURBDIM=='3DIM')
 IF (GHTURBDIM_3DIM) THEN
         !* 3DIM case
   IF (OUSERV) THEN
-   !$mnh_expand_where(JIJ=IIJB:IIJE,JK=1:IKT)    
+   !$mnh_expand_where(JIJ=IIJB:IIJE,JK=1:IKT)
     WHERE (PPHI3(IIJB:IIJE,1:IKT)<=CSTURB%XPHI_LIM)
       PD_PHI3DRDZ_O_DDRDZ(IIJB:IIJE,1:IKT) = PPHI3(IIJB:IIJE,1:IKT) &
       * (1.-PREDR1(IIJB:IIJE,1:IKT)*(3./2.+PREDTH1(IIJB:IIJE,1:IKT)+PREDR1(IIJB:IIJE,1:IKT)) &
-      / ((1.+PREDTH1(IIJB:IIJE,1:IKT)+PREDR1(IIJB:IIJE,1:IKT)) & 
+      / ((1.+PREDTH1(IIJB:IIJE,1:IKT)+PREDR1(IIJB:IIJE,1:IKT)) &
       *(1.+1./2.*(PREDTH1(IIJB:IIJE,1:IKT)+PREDR1(IIJB:IIJE,1:IKT)))))  &
       - PREDR1(IIJB:IIJE,1:IKT) &
       * (PRED2THR3(IIJB:IIJE,1:IKT)+PRED2TH3(IIJB:IIJE,1:IKT)) / (PREDTH1(IIJB:IIJE,1:IKT)         &
@@ -1142,20 +1142,20 @@ IF (GHTURBDIM_3DIM) THEN
     ELSEWHERE
       PD_PHI3DRDZ_O_DDRDZ(IIJB:IIJE,1:IKT) = PPHI3(IIJB:IIJE,1:IKT)
     END WHERE
-   !$mnh_end_expand_where(JIJ=IIJB:IIJE,JK=1:IKT)    
+   !$mnh_end_expand_where(JIJ=IIJB:IIJE,JK=1:IKT)
   ELSE
     PD_PHI3DRDZ_O_DDRDZ(IIJB:IIJE,1:IKT) = PPHI3(IIJB:IIJE,1:IKT)
   END IF
 ELSE
         !* 1DIM case
-    !$mnh_expand_where(JIJ=IIJB:IIJE,JK=1:IKT)    
+    !$mnh_expand_where(JIJ=IIJB:IIJE,JK=1:IKT)
     WHERE (PPHI3(IIJB:IIJE,1:IKT)<=CSTURB%XPHI_LIM)
     PD_PHI3DRDZ_O_DDRDZ(IIJB:IIJE,1:IKT) = PPHI3(IIJB:IIJE,1:IKT)                           &
           * (1. - PREDR1(IIJB:IIJE,1:IKT)*PPHI3(IIJB:IIJE,1:IKT))
   ELSEWHERE
     PD_PHI3DRDZ_O_DDRDZ(IIJB:IIJE,1:IKT) = PPHI3(IIJB:IIJE,1:IKT)
   END WHERE
-  !$mnh_end_expand_where(JIJ=IIJB:IIJE,JK=1:IKT)    
+  !$mnh_end_expand_where(JIJ=IIJB:IIJE,JK=1:IKT)
 END IF
 !$acc end kernels
 !
@@ -1211,14 +1211,14 @@ IF (HTURBDIM=='3DIM') THEN
 ELSE
         !* 1DIM case
 !$acc kernels
-    !$mnh_expand_where(JIJ=IIJB:IIJE,JK=1:IKT)    
+    !$mnh_expand_where(JIJ=IIJB:IIJE,JK=1:IKT)
     WHERE (PPHI3(IIJB:IIJE,1:IKT)<=CSTURB%XPHI_LIM)
       PD_PHI3DTDZ2_O_DDTDZ(IIJB:IIJE,1:IKT) = PPHI3(IIJB:IIJE,1:IKT)*PDTDZ(IIJB:IIJE,1:IKT)             &
           * (2. - PREDTH1(IIJB:IIJE,1:IKT)*PPHI3(IIJB:IIJE,1:IKT))
     ELSEWHERE
       PD_PHI3DTDZ2_O_DDTDZ(IIJB:IIJE,1:IKT) = PPHI3(IIJB:IIJE,1:IKT) * 2. * PDTDZ(IIJB:IIJE,1:IKT)
     END WHERE
-    !$mnh_end_expand_where(JIJ=IIJB:IIJE,JK=1:IKT)    
+    !$mnh_end_expand_where(JIJ=IIJB:IIJE,JK=1:IKT)
 !$acc end kernels
 END IF
 !
@@ -1480,7 +1480,7 @@ ZWORK1=MZM(PTKE)
 PD_M3_WTH_W2R_O_DDTDZ(IIJB:IIJE,1:IKT) = &
 - PTURB_SPP(IIJB:IIJE,1:IKT,NCSHF)*PKEFF(IIJB:IIJE,1:IKT)*0.75*PTURB_SPP(IIJB:IIJE,1:IKT,NCTV)*PBLL_O_E(IIJB:IIJE,1:IKT) &
                                /ZWORK1(IIJB:IIJE,1:IKT)*PEMOIST(IIJB:IIJE,1:IKT)/PD(IIJB:IIJE,1:IKT) &
-                                     * (1. -  PREDTH1(IIJB:IIJE,1:IKT)*(1.5+PREDTH1(IIJB:IIJE,1:IKT)& 
+                                     * (1. -  PREDTH1(IIJB:IIJE,1:IKT)*(1.5+PREDTH1(IIJB:IIJE,1:IKT)&
                                      +PREDR1(IIJB:IIJE,1:IKT))/PD(IIJB:IIJE,1:IKT))
 !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 !
@@ -1531,7 +1531,7 @@ ZWORK1(IIJB:IIJE,1:IKT) = PBETA(IIJB:IIJE,1:IKT)*PLEPS(IIJB:IIJE,1:IKT) &
 ZWORK2=MZM(ZWORK1)
 !$acc kernels
 !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
-PM3_WTH_WR2(IIJB:IIJE,1:IKT) = - PTURB_SPP(IIJB:IIJE,1:IKT,NCSHF)*PKEFF(IIJB:IIJE,1:IKT)& 
+PM3_WTH_WR2(IIJB:IIJE,1:IKT) = - PTURB_SPP(IIJB:IIJE,1:IKT,NCSHF)*PKEFF(IIJB:IIJE,1:IKT)&
                            *0.25*PBLL_O_E(IIJB:IIJE,1:IKT)*PTURB_SPP(IIJB:IIJE,1:IKT,NCTV)*PEMOIST(IIJB:IIJE,1:IKT)**2 &
                            *ZWORK2(IIJB:IIJE,1:IKT)/CSTURB%XCTD*PDTDZ(IIJB:IIJE,1:IKT)/PD(IIJB:IIJE,1:IKT)
 !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
@@ -1585,7 +1585,7 @@ ZWORK1(IIJB:IIJE,1:IKT) = PBETA(IIJB:IIJE,1:IKT)*PLEPS(IIJB:IIJE,1:IKT)&
 ZWORK2=MZM(ZWORK1)
 !$acc kernels
 !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
-PD_M3_WTH_WR2_O_DDTDZ(IIJB:IIJE,1:IKT) = - PTURB_SPP(IIJB:IIJE,1:IKT,NCSHF)*PKEFF(IIJB:IIJE,1:IKT)& 
+PD_M3_WTH_WR2_O_DDTDZ(IIJB:IIJE,1:IKT) = - PTURB_SPP(IIJB:IIJE,1:IKT,NCSHF)*PKEFF(IIJB:IIJE,1:IKT)&
                            *0.25*PBLL_O_E(IIJB:IIJE,1:IKT)*PTURB_SPP(IIJB:IIJE,1:IKT,NCTV)*PEMOIST(IIJB:IIJE,1:IKT)**2 &
                            *ZWORK2(IIJB:IIJE,1:IKT)/CSTURB%XCTD/PD(IIJB:IIJE,1:IKT)     &
                            * (1. -  PREDTH1(IIJB:IIJE,1:IKT)* &
@@ -1720,7 +1720,7 @@ IKT=D%NKT
 !
 !$acc kernels
 !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
-ZWORK1(IIJB:IIJE,1:IKT) = (1.-0.5*PREDR1(IIJB:IIJE,1:IKT)*(1.+PREDR1(IIJB:IIJE,1:IKT))& 
+ZWORK1(IIJB:IIJE,1:IKT) = (1.-0.5*PREDR1(IIJB:IIJE,1:IKT)*(1.+PREDR1(IIJB:IIJE,1:IKT))&
                                 /PD(IIJB:IIJE,1:IKT))/(1.+PREDTH1(IIJB:IIJE,1:IKT))*PDTDZ(IIJB:IIJE,1:IKT)
 !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 !$acc end kernels
@@ -1795,7 +1795,7 @@ ELSE
   ZWORK2=MZF(ZWORK1)
 !$acc kernels
   !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
-  PD_M3_TH2_W2TH_O_DDTDZ(IIJB:IIJE,1:IKT) = - 1.5*PLM(IIJB:IIJE,1:IKT)*PLEPS(IIJB:IIJE,1:IKT) & 
+  PD_M3_TH2_W2TH_O_DDTDZ(IIJB:IIJE,1:IKT) = - 1.5*PLM(IIJB:IIJE,1:IKT)*PLEPS(IIJB:IIJE,1:IKT) &
                                                    /PTKE(IIJB:IIJE,1:IKT)*PTURB_SPP(IIJB:IIJE,1:IKT,NCTV) * ZWORK2(IIJB:IIJE,1:IKT)
   !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 !$acc end kernels
@@ -1887,15 +1887,15 @@ IKT=D%NKT
 !$acc kernels
 !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 ZWORK1(IIJB:IIJE,1:IKT) = PBLL_O_E(IIJB:IIJE,1:IKT)*PETHETA(IIJB:IIJE,1:IKT) &
-             * (0.5/PD(IIJB:IIJE,1:IKT) - (1.5+PREDTH1(IIJB:IIJE,1:IKT)+PREDR1(IIJB:IIJE,1:IKT))& 
-             *(1.+0.5*PREDTH1(IIJB:IIJE,1:IKT)+1.5*PREDR1(IIJB:IIJE,1:IKT)& 
+             * (0.5/PD(IIJB:IIJE,1:IKT) - (1.5+PREDTH1(IIJB:IIJE,1:IKT)+PREDR1(IIJB:IIJE,1:IKT))&
+             *(1.+0.5*PREDTH1(IIJB:IIJE,1:IKT)+1.5*PREDR1(IIJB:IIJE,1:IKT)&
              +0.5*PREDR1(IIJB:IIJE,1:IKT)**2)/PD(IIJB:IIJE,1:IKT)**2)
  !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 !$acc end kernels
 ZWORK2=MZF(ZWORK1)
 !$acc kernels
 !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
-PD_M3_TH2_WTH2_O_DDTDZ(IIJB:IIJE,1:IKT) = PLEPS(IIJB:IIJE,1:IKT) & 
+PD_M3_TH2_WTH2_O_DDTDZ(IIJB:IIJE,1:IKT) = PLEPS(IIJB:IIJE,1:IKT) &
                                  *0.5/CSTURB%XCTD/PSQRT_TKE(IIJB:IIJE,1:IKT)*PTURB_SPP(IIJB:IIJE,1:IKT,NCTV) &
                                    & * ZWORK2(IIJB:IIJE,1:IKT)
 !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
@@ -1938,7 +1938,7 @@ IKT=D%NKT
 !
 !$acc kernels
 !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
-ZWORK1(IIJB:IIJE,1:IKT) = PBLL_O_E(IIJB:IIJE,1:IKT)*PEMOIST(IIJB:IIJE,1:IKT) & 
+ZWORK1(IIJB:IIJE,1:IKT) = PBLL_O_E(IIJB:IIJE,1:IKT)*PEMOIST(IIJB:IIJE,1:IKT) &
                                  /PD(IIJB:IIJE,1:IKT)*PDTDZ(IIJB:IIJE,1:IKT)**2
 !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 !$acc end kernels
@@ -1990,8 +1990,8 @@ IKT=D%NKT
 !
 !$acc kernels
 !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
-ZWORK1(IIJB:IIJE,1:IKT) =  PBLL_O_E(IIJB:IIJE,1:IKT)*PEMOIST(IIJB:IIJE,1:IKT)& 
- /PD(IIJB:IIJE,1:IKT)*PDTDZ(IIJB:IIJE,1:IKT)*(2.-PREDTH1(IIJB:IIJE,1:IKT)* & 
+ZWORK1(IIJB:IIJE,1:IKT) =  PBLL_O_E(IIJB:IIJE,1:IKT)*PEMOIST(IIJB:IIJE,1:IKT)&
+ /PD(IIJB:IIJE,1:IKT)*PDTDZ(IIJB:IIJE,1:IKT)*(2.-PREDTH1(IIJB:IIJE,1:IKT)* &
  (1.5+PREDTH1(IIJB:IIJE,1:IKT)+PREDR1(IIJB:IIJE,1:IKT))/PD(IIJB:IIJE,1:IKT))
 !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 !$acc end kernels
@@ -2039,7 +2039,7 @@ IKT=D%NKT
 !
 !$acc kernels
 !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
-ZWORK1(IIJB:IIJE,1:IKT) = (PBLL_O_E(IIJB:IIJE,1:IKT)*PEMOIST(IIJB:IIJE,1:IKT)& 
+ZWORK1(IIJB:IIJE,1:IKT) = (PBLL_O_E(IIJB:IIJE,1:IKT)*PEMOIST(IIJB:IIJE,1:IKT)&
                                   *PDTDZ(IIJB:IIJE,1:IKT))**2/PD(IIJB:IIJE,1:IKT)
 !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 !$acc end kernels
@@ -2090,15 +2090,15 @@ IKT=D%NKT
 !
 !$acc kernels
 !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
-ZWORK1(IIJB:IIJE,1:IKT) = (PBLL_O_E(IIJB:IIJE,1:IKT)*PEMOIST(IIJB:IIJE,1:IKT))**2 & 
-*PDTDZ(IIJB:IIJE,1:IKT)/PD(IIJB:IIJE,1:IKT)*(2.-PREDTH1(IIJB:IIJE,1:IKT) & 
+ZWORK1(IIJB:IIJE,1:IKT) = (PBLL_O_E(IIJB:IIJE,1:IKT)*PEMOIST(IIJB:IIJE,1:IKT))**2 &
+*PDTDZ(IIJB:IIJE,1:IKT)/PD(IIJB:IIJE,1:IKT)*(2.-PREDTH1(IIJB:IIJE,1:IKT) &
 *(1.5+PREDTH1(IIJB:IIJE,1:IKT)+PREDR1(IIJB:IIJE,1:IKT))/PD(IIJB:IIJE,1:IKT))
 !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 !$acc end kernels
 ZWORK2=MZF(ZWORK1)
 !$acc kernels
 !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
-PD_M3_TH2_WR2_O_DDTDZ(IIJB:IIJE,1:IKT) = 0.25*PTURB_SPP(IIJB:IIJE,1:IKT,NCTV)**2*PLEPS(IIJB:IIJE,1:IKT) & 
+PD_M3_TH2_WR2_O_DDTDZ(IIJB:IIJE,1:IKT) = 0.25*PTURB_SPP(IIJB:IIJE,1:IKT,NCTV)**2*PLEPS(IIJB:IIJE,1:IKT) &
                                                / PSQRT_TKE(IIJB:IIJE,1:IKT)/CSTURB%XCTD * ZWORK2(IIJB:IIJE,1:IKT)
 !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 !
@@ -2140,14 +2140,14 @@ IKT=D%NKT
 !
 !$acc kernels
 !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
-ZWORK1(IIJB:IIJE,1:IKT) = PBLL_O_E(IIJB:IIJE,1:IKT)*PEMOIST(IIJB:IIJE,1:IKT) & 
+ZWORK1(IIJB:IIJE,1:IKT) = PBLL_O_E(IIJB:IIJE,1:IKT)*PEMOIST(IIJB:IIJE,1:IKT) &
                                 * PDTDZ(IIJB:IIJE,1:IKT)*(1.+PREDR1(IIJB:IIJE,1:IKT))/PD(IIJB:IIJE,1:IKT)
 !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 !$acc end kernels
 ZWORK2=MZF(ZWORK1)
 !$acc kernels
 !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
-PM3_TH2_WTHR(IIJB:IIJE,1:IKT) = - 0.5*PTURB_SPP(IIJB:IIJE,1:IKT,NCTV)*PLEPS(IIJB:IIJE,1:IKT) & 
+PM3_TH2_WTHR(IIJB:IIJE,1:IKT) = - 0.5*PTURB_SPP(IIJB:IIJE,1:IKT,NCTV)*PLEPS(IIJB:IIJE,1:IKT) &
                                        / PSQRT_TKE(IIJB:IIJE,1:IKT)/CSTURB%XCTD * ZWORK2(IIJB:IIJE,1:IKT)
 !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 !
@@ -2191,16 +2191,16 @@ IKT=D%NKT
 !
 !$acc kernels
 !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
-ZWORK1(IIJB:IIJE,1:IKT) = PBLL_O_E(IIJB:IIJE,1:IKT)*PEMOIST(IIJB:IIJE,1:IKT)* & 
-                 (1.+PREDR1(IIJB:IIJE,1:IKT))/PD(IIJB:IIJE,1:IKT) * (1. -PREDTH1(IIJB:IIJE,1:IKT)*& 
+ZWORK1(IIJB:IIJE,1:IKT) = PBLL_O_E(IIJB:IIJE,1:IKT)*PEMOIST(IIJB:IIJE,1:IKT)* &
+                 (1.+PREDR1(IIJB:IIJE,1:IKT))/PD(IIJB:IIJE,1:IKT) * (1. -PREDTH1(IIJB:IIJE,1:IKT)*&
                  (1.5+PREDTH1(IIJB:IIJE,1:IKT)+PREDR1(IIJB:IIJE,1:IKT))/PD(IIJB:IIJE,1:IKT))
 !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 !$acc end kernels
 ZWORK2=MZF(ZWORK1)
 !$acc kernels
 !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
-PD_M3_TH2_WTHR_O_DDTDZ(IIJB:IIJE,1:IKT) = - 0.5*PTURB_SPP(IIJB:IIJE,1:IKT,NCTV)*PLEPS(IIJB:IIJE,1:IKT) & 
-                                                / PSQRT_TKE(IIJB:IIJE,1:IKT)/CSTURB%XCTD * ZWORK2(IIJB:IIJE,1:IKT) 
+PD_M3_TH2_WTHR_O_DDTDZ(IIJB:IIJE,1:IKT) = - 0.5*PTURB_SPP(IIJB:IIJE,1:IKT,NCTV)*PLEPS(IIJB:IIJE,1:IKT) &
+                                                / PSQRT_TKE(IIJB:IIJE,1:IKT)/CSTURB%XCTD * ZWORK2(IIJB:IIJE,1:IKT)
 !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 !
 PD_M3_TH2_WTHR_O_DDTDZ(IIJB:IIJE,IKB-1)=PD_M3_TH2_WTHR_O_DDTDZ(IIJB:IIJE,IKB)
@@ -2238,7 +2238,7 @@ IKT=D%NKT
 !
 !$acc kernels
 !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
-ZWORK1(IIJB:IIJE,1:IKT) =  (1.+PREDTH1(IIJB:IIJE,1:IKT))* & 
+ZWORK1(IIJB:IIJE,1:IKT) =  (1.+PREDTH1(IIJB:IIJE,1:IKT))* &
                                    (1.+PREDR1(IIJB:IIJE,1:IKT))/PD(IIJB:IIJE,1:IKT)
 !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 !$acc end kernels
@@ -2287,15 +2287,15 @@ IKT=D%NKT
 !
 !$acc kernels
 !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
-ZWORK1(IIJB:IIJE,1:IKT) = PETHETA(IIJB:IIJE,1:IKT)*PBLL_O_E(IIJB:IIJE,1:IKT)/PD(IIJB:IIJE,1:IKT) & 
-                             *(1.+PREDR1(IIJB:IIJE,1:IKT))*(1.-(1.+PREDTH1(IIJB:IIJE,1:IKT)) & 
+ZWORK1(IIJB:IIJE,1:IKT) = PETHETA(IIJB:IIJE,1:IKT)*PBLL_O_E(IIJB:IIJE,1:IKT)/PD(IIJB:IIJE,1:IKT) &
+                             *(1.+PREDR1(IIJB:IIJE,1:IKT))*(1.-(1.+PREDTH1(IIJB:IIJE,1:IKT)) &
                              *(1.5+PREDTH1(IIJB:IIJE,1:IKT)+PREDR1(IIJB:IIJE,1:IKT))/PD(IIJB:IIJE,1:IKT))
 !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 !$acc end kernels
 ZWORK2=MZF(ZWORK1)
 !$acc kernels
 !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
-PD_M3_THR_WTHR_O_DDTDZ(IIJB:IIJE,1:IKT) = 0.5*PLEPS(IIJB:IIJE,1:IKT)/PSQRT_TKE(IIJB:IIJE,1:IKT) & 
+PD_M3_THR_WTHR_O_DDTDZ(IIJB:IIJE,1:IKT) = 0.5*PLEPS(IIJB:IIJE,1:IKT)/PSQRT_TKE(IIJB:IIJE,1:IKT) &
                                                 / CSTURB%XCTD * PTURB_SPP(IIJB:IIJE,1:IKT,NCTV) * ZWORK2(IIJB:IIJE,1:IKT)
 !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 !
@@ -2337,14 +2337,14 @@ IKT=D%NKT
 !
 !$acc kernels
 !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
-ZWORK1(IIJB:IIJE,1:IKT) = (1.+PREDR1(IIJB:IIJE,1:IKT))*PBLL_O_E(IIJB:IIJE,1:IKT)* & 
+ZWORK1(IIJB:IIJE,1:IKT) = (1.+PREDR1(IIJB:IIJE,1:IKT))*PBLL_O_E(IIJB:IIJE,1:IKT)* &
                                   PETHETA(IIJB:IIJE,1:IKT)*PDRDZ(IIJB:IIJE,1:IKT)/PD(IIJB:IIJE,1:IKT)
 !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 !$acc end kernels
 ZWORK2=MZF(ZWORK1)
 !$acc kernels
 !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
-PM3_THR_WTH2(IIJB:IIJE,1:IKT) = - 0.25*PLEPS(IIJB:IIJE,1:IKT) & 
+PM3_THR_WTH2(IIJB:IIJE,1:IKT) = - 0.25*PLEPS(IIJB:IIJE,1:IKT) &
                                     / PSQRT_TKE(IIJB:IIJE,1:IKT)/CSTURB%XCTD*PTURB_SPP(IIJB:IIJE,1:IKT,NCTV) &
                                       & * ZWORK2(IIJB:IIJE,1:IKT)
 !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
@@ -2389,7 +2389,7 @@ IKT=D%NKT
 !
 !$acc kernels
 !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
-ZWORK1(IIJB:IIJE,1:IKT) = -(1.+PREDR1(IIJB:IIJE,1:IKT))*(PBLL_O_E(IIJB:IIJE,1:IKT) & 
+ZWORK1(IIJB:IIJE,1:IKT) = -(1.+PREDR1(IIJB:IIJE,1:IKT))*(PBLL_O_E(IIJB:IIJE,1:IKT) &
                                  *PETHETA(IIJB:IIJE,1:IKT)/PD(IIJB:IIJE,1:IKT))**2&
                                  *PDRDZ(IIJB:IIJE,1:IKT)&
                                  *(1.5+PREDTH1(IIJB:IIJE,1:IKT)+PREDR1(IIJB:IIJE,1:IKT))
@@ -2400,7 +2400,7 @@ ZWORK2=MZF(ZWORK1)
 !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 PD_M3_THR_WTH2_O_DDTDZ(IIJB:IIJE,1:IKT) = - 0.25*PLEPS(IIJB:IIJE,1:IKT) &
                                  /PSQRT_TKE(IIJB:IIJE,1:IKT)/CSTURB%XCTD*PTURB_SPP(IIJB:IIJE,1:IKT,NCTV)**2 &
-                                   & * ZWORK2(IIJB:IIJE,1:IKT) 
+                                   & * ZWORK2(IIJB:IIJE,1:IKT)
 !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 !
 PD_M3_THR_WTH2_O_DDTDZ(IIJB:IIJE,IKB-1)=PD_M3_THR_WTH2_O_DDTDZ(IIJB:IIJE,IKB)
@@ -2449,7 +2449,7 @@ ZWORK1(IIJB:IIJE,1:IKT) = PBLL_O_E(IIJB:IIJE,1:IKT)*PETHETA(IIJB:IIJE,1:IKT)/PD(
 ZWORK2=MZF(ZWORK1)
 !$acc kernels
 !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
-PD_M3_THR_WTH2_O_DDRDZ(IIJB:IIJE,1:IKT) = - 0.25*PLEPS(IIJB:IIJE,1:IKT)/PSQRT_TKE(IIJB:IIJE,1:IKT)& 
+PD_M3_THR_WTH2_O_DDRDZ(IIJB:IIJE,1:IKT) = - 0.25*PLEPS(IIJB:IIJE,1:IKT)/PSQRT_TKE(IIJB:IIJE,1:IKT)&
                                                 / CSTURB%XCTD*PTURB_SPP(IIJB:IIJE,1:IKT,NCTV) * ZWORK2(IIJB:IIJE,1:IKT)
 !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 !
@@ -2496,7 +2496,7 @@ ZWORK1(IIJB:IIJE,1:IKT) = (1.+PREDR1(IIJB:IIJE,1:IKT))*PDRDZ(IIJB:IIJE,1:IKT)/PD
 ZWORK2=MZF(ZWORK1)
 !$acc kernels
 !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
-PM3_THR_W2TH(IIJB:IIJE,1:IKT) = - 0.75*PLM(IIJB:IIJE,1:IKT)*PLEPS(IIJB:IIJE,1:IKT)& 
+PM3_THR_W2TH(IIJB:IIJE,1:IKT) = - 0.75*PLM(IIJB:IIJE,1:IKT)*PLEPS(IIJB:IIJE,1:IKT)&
                                       / PTKE(IIJB:IIJE,1:IKT) * PTURB_SPP(IIJB:IIJE,1:IKT,NCTV) * ZWORK2(IIJB:IIJE,1:IKT)
 !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 !
@@ -2541,8 +2541,8 @@ IKT=D%NKT
 !
 !$acc kernels
 !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
-ZWORK1(IIJB:IIJE,1:IKT) =  -PETHETA(IIJB:IIJE,1:IKT)*PBLL_O_E(IIJB:IIJE,1:IKT)*& 
-(1.+PREDR1(IIJB:IIJE,1:IKT))*PDRDZ(IIJB:IIJE,1:IKT)& 
+ZWORK1(IIJB:IIJE,1:IKT) =  -PETHETA(IIJB:IIJE,1:IKT)*PBLL_O_E(IIJB:IIJE,1:IKT)*&
+(1.+PREDR1(IIJB:IIJE,1:IKT))*PDRDZ(IIJB:IIJE,1:IKT)&
 *(1.5+PREDTH1(IIJB:IIJE,1:IKT)+PREDR1(IIJB:IIJE,1:IKT))/PD(IIJB:IIJE,1:IKT)**2
 !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 !$acc end kernels

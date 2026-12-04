@@ -1,4 +1,4 @@
-!MNH_LIC Copyright 1994-2021 CNRS, Meteo-France and Universite Paul Sabatier
+!MNH_LIC Copyright 1994-2026 CNRS, Meteo-France and Universite Paul Sabatier
 !MNH_LIC This is part of the Meso-NH software governed by the CeCILL-C licence
 !MNH_LIC version 1. See LICENSE, CeCILL-C_V1-en.txt and CeCILL-C_V1-fr.txt
 !MNH_LIC for details. version 1.
@@ -10,7 +10,7 @@ MODULE MODE_DEAR
 IMPLICIT NONE
 CONTAINS
   SUBROUTINE DEAR (D, CST, TURBN, KRR, KRRI, O2D, OCOMPUTE_SRC, OOCEAN, &
-                & PLM,PRT, PDZZ, PZZ, PTKET, PTHVREF, &
+                & PLM,PRT, PINV_DZZ, PZZ, PTKET, PTHVREF,       &
                 & PTHLT, PLOCPEXNM, PSRCT, PAMOIST, PDIRCOSZW, &
                 & PDXX, PDYY, PATHETA)
     !     ####################
@@ -55,7 +55,7 @@ CONTAINS
     LOGICAL, INTENT(IN) :: O2D
     LOGICAL, INTENT(IN) :: OOCEAN
     INTEGER, INTENT(IN) :: KRRI, KRR
-    REAL, INTENT(IN) :: PDZZ(D%NIJT, D%NKT)
+    REAL, INTENT(IN) :: PINV_DZZ(D%NIJT, D%NKT)
     REAL, INTENT(IN) :: PZZ(D%NIJT, D%NKT)
     REAL, INTENT(IN) :: PTKET(D%NIJT, D%NKT)
     REAL, INTENT(IN) :: PDIRCOSZW(D%NIJT)
@@ -140,10 +140,10 @@ CONTAINS
 !$acc loop independent collapse( 2 )
       DO JK=IKTB + 1,IKTE - 1
         DO JIJ=IIJB,IIJE
-          ZDTHLDZ(JIJ, JK) = 0.5*((PTHLT(JIJ, JK + IKL) - PTHLT(JIJ, JK)) / PDZZ(JIJ, JK + IKL) + (PTHLT(JIJ, JK) - &
-                             PTHLT(JIJ,JK-IKL)) / PDZZ(JIJ, JK))
-          ZDRTDZ(JIJ, JK) = 0.5*((PRT(JIJ, JK + IKL, 1) - PRT(JIJ, JK, 1)) / PDZZ(JIJ, JK + IKL) + (PRT(JIJ, JK, 1) - &
-                             PRT(JIJ,JK-IKL, 1)) / PDZZ(JIJ, JK))
+          ZDTHLDZ(JIJ, JK) = 0.5*((PTHLT(JIJ, JK + IKL) - PTHLT(JIJ, JK)) * PINV_DZZ(JIJ, JK + IKL) + (PTHLT(JIJ, JK) - &
+                             PTHLT(JIJ,JK-IKL)) * PINV_DZZ(JIJ, JK))
+          ZDRTDZ(JIJ, JK) = 0.5*((PRT(JIJ, JK + IKL, 1) - PRT(JIJ, JK, 1)) * PINV_DZZ(JIJ, JK + IKL) + (PRT(JIJ, JK, 1) - &
+                             PRT(JIJ,JK-IKL, 1)) * PINV_DZZ(JIJ, JK))
         END DO
       END DO
 !$acc end kernels
@@ -171,8 +171,8 @@ CONTAINS
 !$acc loop independent collapse( 2 ) private( ZVAR )
       DO JK=IKTB + 1,IKTE - 1
         DO JIJ=IIJB,IIJE
-          ZDTHLDZ(JIJ, JK) = 0.5*((PTHLT(JIJ, JK + IKL) - PTHLT(JIJ, JK)) / PDZZ(JIJ, JK + IKL) + (PTHLT(JIJ, JK) - &
-                             PTHLT(JIJ,JK-IKL)) / PDZZ(JIJ, JK))
+          ZDTHLDZ(JIJ, JK) = 0.5*((PTHLT(JIJ, JK + IKL) - PTHLT(JIJ, JK)) * PINV_DZZ(JIJ, JK + IKL) + (PTHLT(JIJ, JK) - &
+                             PTHLT(JIJ,JK-IKL)) * PINV_DZZ(JIJ, JK))
           IF (OOCEAN) THEN
             ZVAR = CST%XG*CST%XALPHAOC*ZDTHLDZ(JIJ, JK)
           ELSE
@@ -189,12 +189,12 @@ CONTAINS
 !$acc kernels present( PWORK2D, PLM )
     !  special case near the surface
 !$mnh_expand_array ( JIJ=IIJB:IIJE )
-    ZDTHLDZ(IIJB:IIJE, IKB) = (PTHLT(IIJB:IIJE, IKB + IKL) - PTHLT(IIJB:IIJE, IKB)) / PDZZ(IIJB:IIJE, IKB + IKL)
+    ZDTHLDZ(IIJB:IIJE, IKB) = (PTHLT(IIJB:IIJE, IKB + IKL) - PTHLT(IIJB:IIJE, IKB)) * PINV_DZZ(IIJB:IIJE, IKB + IKL)
 !$mnh_end_expand_array ( JIJ=IIJB:IIJE )
     ! For dry simulations
     IF (KRR > 0) THEN
 !$mnh_expand_array ( JIJ=IIJB:IIJE )
-      ZDRTDZ(IIJB:IIJE, IKB) = (PRT(IIJB:IIJE, IKB + IKL, 1) - PRT(IIJB:IIJE, IKB, 1)) / PDZZ(IIJB:IIJE, IKB + IKL)
+      ZDRTDZ(IIJB:IIJE, IKB) = (PRT(IIJB:IIJE, IKB + IKL, 1) - PRT(IIJB:IIJE, IKB, 1)) * PINV_DZZ(IIJB:IIJE, IKB + IKL)
 !$mnh_end_expand_array ( JIJ=IIJB:IIJE )
     ELSE
       ZDRTDZ(:, IKB) = 0

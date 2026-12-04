@@ -2,7 +2,7 @@ MODULE MODE_COMPUTE_BL89_ML
 IMPLICIT NONE
 CONTAINS
 !     ######spl
-      SUBROUTINE COMPUTE_BL89_ML(D, CST, CSTURB,PDZZ2D, &
+      SUBROUTINE COMPUTE_BL89_ML(D, CST, CSTURB,PDZZ2D,PINV_DZZ, &
              PTKEM_DEP,PG_O_THVREF,PVPT,KK,OUPORDN,OFLUX,PSHEAR,PLWORK)
 
       USE YOMHOOK , ONLY : LHOOK, DR_HOOK, JPHOOK
@@ -23,7 +23,7 @@ CONTAINS
 !!     Original   19/01/06
 !!     S. Riette Jan 2012: support for both order of vertical levels and cleaning
 !!     R.Honnert Oct 2016 : Update with AROME
-!!     Q.Rodier  01/2019 : support RM17 mixing length as in bl89.f90 
+!!     Q.Rodier  01/2019 : support RM17 mixing length as in bl89.f90
 !  P. Wautelet 10/04/2019: replace ABORT and STOP calls by Print_msg
 !  P. Wautelet 17/12/2021: bugfix: KK instead of JKK
 !!
@@ -60,6 +60,7 @@ TYPE(DIMPHYEX_t),       INTENT(IN)   :: D
 TYPE(CST_t),            INTENT(IN)   :: CST
 TYPE(CSTURB_t),         INTENT(IN)   :: CSTURB
 REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)  :: PDZZ2D        ! height difference between two mass levels
+REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)  :: PINV_DZZ      ! inverse of PDZZ2D
 REAL, DIMENSION(D%NIJT),     INTENT(IN)  :: PTKEM_DEP     ! TKE to consume
 REAL, DIMENSION(D%NIJT),     INTENT(IN)  :: PG_O_THVREF   ! g/ThetaVRef at the departure point
 REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)  :: PVPT          ! ThetaV on mass levels
@@ -77,7 +78,7 @@ REAL, DIMENSION(D%NIJT) :: ZINTE,ZPOTE     ! TKE and potential energy
                                                  !   between 2 levels
 REAL, DIMENSION(D%NIJT) :: ZVPT_DEP        ! Thetav on departure point
 !
-REAL, DIMENSION(D%NIJT,D%NKT) :: ZDELTVPT,ZHLVPT                                
+REAL, DIMENSION(D%NIJT,D%NKT) :: ZDELTVPT,ZHLVPT
                       !Virtual Potential Temp at Half level and DeltaThv between
                       !2 mass levels
 
@@ -114,7 +115,7 @@ CALL MZM_MF(D, PVPT, ZHLVPT)
 !We consider that gradient between mass levels KKB and KKB+KKL is the same as
 !the gradient between flux level KKB and mass level KKB
 !$mnh_expand_array(JIJ=IIJB:IIJE)
-ZDELTVPT(IIJB:IIJE,IKB)=PDZZ2D(IIJB:IIJE,IKB)*ZDELTVPT(IIJB:IIJE,IKB+IKL)/PDZZ2D(IIJB:IIJE,IKB+IKL)
+ZDELTVPT(IIJB:IIJE,IKB)=PDZZ2D(IIJB:IIJE,IKB)*ZDELTVPT(IIJB:IIJE,IKB+IKL)*PINV_DZZ(IIJB:IIJE,IKB+IKL)
 ZHLVPT(IIJB:IIJE,IKB)=PVPT(IIJB:IIJE,IKB)-ZDELTVPT(IIJB:IIJE,IKB)*0.5
 !$mnh_end_expand_array(JIJ=IIJB:IIJE)
 !
@@ -124,7 +125,7 @@ ZHLVPT(IIJB:IIJE,IKB)=PVPT(IIJB:IIJE,IKB)-ZDELTVPT(IIJB:IIJE,IKB)*0.5
 !              ---------------------------------------
 !
 
-IF (OUPORDN.EQV..TRUE.) THEN 
+IF (OUPORDN.EQV..TRUE.) THEN
  !$mnh_expand_array(JIJ=IIJB:IIJE)
  ZINTE(IIJB:IIJE)=PTKEM_DEP(IIJB:IIJE)
  !$mnh_end_expand_array(JIJ=IIJB:IIJE)
@@ -154,8 +155,8 @@ IF (OUPORDN.EQV..TRUE.) THEN
             (CSTURB%XRM17*PSHEAR(JIJ,KK)*SQRT(ABS(PTKEM_DEP(JIJ))) +  &
              PG_O_THVREF(JIJ) * (ZHLVPT(JIJ,KK) - ZVPT_DEP(JIJ)) )**2  &
             + 2. * ZINTE(JIJ) * PG_O_THVREF(JIJ)                        &
-                 * ZDELTVPT(JIJ,KK) / PDZZ2D(JIJ,KK) ))    ) /             &
-        ( PG_O_THVREF(JIJ) * ZDELTVPT(JIJ,KK) / PDZZ2D(JIJ,KK) ) 
+                 * ZDELTVPT(JIJ,KK) * PINV_DZZ(JIJ,KK) ))    ) /             &
+        ( PG_O_THVREF(JIJ) * ZDELTVPT(JIJ,KK) * PINV_DZZ(JIJ,KK) )
       ! Effective length travelled by parcel
       PLWORK(JIJ)=PLWORK(JIJ)+ZTEST0*(ZTEST*ZLWORK1(JIJ)+  &
                                     (1-ZTEST)*ZLWORK2(JIJ))
@@ -175,7 +176,7 @@ IF (OUPORDN.EQV..TRUE.) THEN
         ZTEST0=0.5+SIGN(0.5,ZINTE(JIJ))
         ZPOTE(JIJ) = ZTEST0*(PG_O_THVREF(JIJ)      *      &
             (ZHLVPT(JIJ,JKK) - ZVPT_DEP(JIJ))   &
-           + CSTURB%XRM17*PSHEAR(JIJ,JKK)*SQRT(ABS(PTKEM_DEP(JIJ))))* PDZZ2D(JIJ,JKK) 
+           + CSTURB%XRM17*PSHEAR(JIJ,JKK)*SQRT(ABS(PTKEM_DEP(JIJ))))* PDZZ2D(JIJ,JKK)
         ZTEST =0.5+SIGN(0.5,ZINTE(JIJ)-ZPOTE(JIJ))
         ZTESTM=ZTESTM+ZTEST0
         ZLWORK1(JIJ)=PDZZ2D(JIJ,JKK)
@@ -187,22 +188,22 @@ IF (OUPORDN.EQV..TRUE.) THEN
             (CSTURB%XRM17*PSHEAR(JIJ,JKK)*sqrt(abs(PTKEM_DEP(JIJ))) +  &
              PG_O_THVREF(JIJ) * (PVPT(JIJ,JKK-IKL) - ZVPT_DEP(JIJ)) )**2  &
             + 2. * ZINTE(JIJ) * PG_O_THVREF(JIJ)                        &
-                 * ZDELTVPT(JIJ,JKK) / PDZZ2D(JIJ,JKK) ))    ) /             &
-        ( PG_O_THVREF(JIJ) * ZDELTVPT(JIJ,JKK) / PDZZ2D(JIJ,JKK) ) 
+                 * ZDELTVPT(JIJ,JKK) * PINV_DZZ(JIJ,JKK) ))    ) /             &
+        ( PG_O_THVREF(JIJ) * ZDELTVPT(JIJ,JKK) * PINV_DZZ(JIJ,JKK) )
       !
         PLWORK(JIJ)=PLWORK(JIJ)+ZTEST0*(ZTEST*ZLWORK1(JIJ)+  &
                                     (1-ZTEST)*ZLWORK2(JIJ))
         ZINTE(JIJ) = ZINTE(JIJ) - ZPOTE(JIJ)
-      END DO 
+      END DO
     ENDIF
-  END DO 
+  END DO
 ENDIF
 !!
 !*       2.    CALCULATION OF THE DOWNWARD MIXING LENGTH
 !              ---------------------------------------
 !
 
-IF (OUPORDN.EQV..FALSE.) THEN 
+IF (OUPORDN.EQV..FALSE.) THEN
  !$mnh_expand_array(JIJ=IIJB:IIJE)
  ZINTE(IIJB:IIJE)=PTKEM_DEP(IIJB:IIJE)
  !$mnh_end_expand_array(JIJ=IIJB:IIJE)
@@ -223,7 +224,7 @@ IF (OUPORDN.EQV..FALSE.) THEN
         ZTEST0=0.5+SIGN(0.5,ZINTE(JIJ))
          ZPOTE(JIJ) = ZTEST0*(-PG_O_THVREF(JIJ)      *      &
             (ZHLVPT(JIJ,JKK) - ZVPT_DEP(JIJ)) &
-         + CSTURB%XRM17*PSHEAR(JIJ,JKK)*SQRT(ABS(PTKEM_DEP(JIJ))))* PDZZ2D(JIJ,JKK) 
+         + CSTURB%XRM17*PSHEAR(JIJ,JKK)*SQRT(ABS(PTKEM_DEP(JIJ))))* PDZZ2D(JIJ,JKK)
         ZTEST =0.5+SIGN(0.5,ZINTE(JIJ)-ZPOTE(JIJ))
         ZTESTM=ZTESTM+ZTEST0
         ZLWORK1(JIJ)=PDZZ2D(JIJ,JKK)
@@ -234,17 +235,17 @@ IF (OUPORDN.EQV..FALSE.) THEN
             (CSTURB%XRM17*PSHEAR(JIJ,JKK)*sqrt(abs(PTKEM_DEP(JIJ))) - &
              PG_O_THVREF(JIJ) * (PVPT(JIJ,JKK) - ZVPT_DEP(JIJ)) )**2  &
             + 2. * ZINTE(JIJ) * PG_O_THVREF(JIJ)                        &
-                 * ZDELTVPT(JIJ,JKK) / PDZZ2D(JIJ,JKK) ))    ) /             &
-        ( PG_O_THVREF(JIJ) * ZDELTVPT(JIJ,JKK) / PDZZ2D(JIJ,JKK) ) 
+                 * ZDELTVPT(JIJ,JKK) * PINV_DZZ(JIJ,JKK) ))    ) /             &
+        ( PG_O_THVREF(JIJ) * ZDELTVPT(JIJ,JKK) * PINV_DZZ(JIJ,JKK) )
       !
         PLWORK(JIJ)=PLWORK(JIJ)+ZTEST0*(ZTEST*ZLWORK1(JIJ)+  &
-                                    (1-ZTEST)*ZLWORK2(JIJ)) 
+                                    (1-ZTEST)*ZLWORK2(JIJ))
         ZINTE(JIJ) = ZINTE(JIJ) - ZPOTE(JIJ)
-      END DO 
+      END DO
     ENDIF
-  END DO 
+  END DO
 ENDIF
-  
+
 IF (LHOOK) CALL DR_HOOK('COMPUTE_BL89_ML',1,ZHOOK_HANDLE)
 END SUBROUTINE COMPUTE_BL89_ML
 END MODULE MODE_COMPUTE_BL89_ML

@@ -1,4 +1,4 @@
-!MNH_LIC Copyright 1994-2025 CNRS, Meteo-France and Universite Paul Sabatier
+!MNH_LIC Copyright 1994-2026 CNRS, Meteo-France and Universite Paul Sabatier
 !MNH_LIC This is part of the Meso-NH software governed by the CeCILL-C licence
 !MNH_LIC version 1. See LICENSE, CeCILL-C_V1-en.txt and CeCILL-C_V1-fr.txt
 !MNH_LIC for details. version 1.
@@ -9,8 +9,8 @@ CONTAINS
 !     ################################################################
       SUBROUTINE TURB_HOR_THERMO_FLUX(D,TURBN, TLES,KSPLT, KRR, KRRL, KRRI, &
                       TPFILE,OFLAT,O2D,                              &
-                      PK,PINV_PDXX,PINV_PDYY,PINV_PDZZ,PMZM_PRHODJ,  &
-                      PDXX,PDYY,PDZZ,PDZX,PDZY,                      &
+                      PK,PINV_DXX,PINV_DYY,PINV_DZZ,PMZM_PRHODJ,     &
+                      PDZZ,PDZX,PDZY,                                &
                       PDIRCOSXW,PDIRCOSYW,                           &
                       PRHODJ,                                        &
                       PSFTHM,PSFRM,                                  &
@@ -57,7 +57,7 @@ CONTAINS
 !!                                              change of YCOMMENT
 !!  Philippe Wautelet: 05/2016-04/2018: new data structures and calls for I/O
 !! --------------------------------------------------------------------------
-!       
+!
 !*      0. DECLARATIONS
 !          ------------
 !
@@ -95,11 +95,11 @@ TYPE(TFILEDATA),          INTENT(INOUT) ::  TPFILE       ! Output file
 !
 REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PK          ! Turbulent diffusion doef.
                                                         ! PK = PLM * SQRT(PTKEM)
-REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PINV_PDXX   ! 1./PDXX
-REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PINV_PDYY   ! 1./PDYY
-REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PINV_PDZZ   ! 1./PDZZ
+REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PINV_DXX    ! 1./PDXX
+REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PINV_DYY    ! 1./PDYY
+REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PINV_DZZ    ! 1./PDZZ
 REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PMZM_PRHODJ ! MZM(PRHODJ)
-REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PDXX, PDYY, PDZZ, PDZX, PDZY 
+REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::   PDZZ, PDZX, PDZY
                                                          ! Metric coefficients
 REAL, DIMENSION(D%NIJT),     INTENT(IN)    ::  PDIRCOSXW, PDIRCOSYW
 ! Director Cosinus along x, y and z directions at surface w-point
@@ -108,13 +108,13 @@ REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PRHODJ       ! density * grid
 REAL, DIMENSION(D%NIJT),     INTENT(IN)    ::  PSFTHM,PSFRM
 !
 ! Variables at t-1
-REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PWM 
-REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PTHLM 
+REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PWM
+REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PTHLM
 REAL, DIMENSION(D%NIJT,D%NKT,NTURB_S),   INTENT(IN)  ::  PTURB_SPP    ! SPP for turbulence
 REAL, DIMENSION(D%NIJT,D%NKT,KRR), INTENT(IN)    ::  PRM          ! mixing ratios at t-1,
                               !  where PRM(:,:,1) = conservative mixing ratio
 !
-REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PATHETA      ! coefficients between 
+REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PATHETA      ! coefficients between
 REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PAMOIST      ! s and Thetal and Rnp
 
 REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PSRCM
@@ -134,9 +134,9 @@ REAL, DIMENSION(D%NIJT,D%NKT) :: ZFLX,ZFLXC,ZWKLES ! work arrays
 !
 INTEGER             :: IKB,IKE,IKU, IKT, IIJT
                                     ! Index values for the Beginning and End
-                                    ! mass points of the domain  
-REAL, DIMENSION(D%NIJT,1+JPVEXT:3+JPVEXT) :: ZCOEFF 
-                                    ! coefficients for the uncentred gradient 
+                                    ! mass points of the domain
+REAL, DIMENSION(D%NIJT,1+JPVEXT:3+JPVEXT) :: ZCOEFF
+                                    ! coefficients for the uncentred gradient
                                     ! computation near the ground
 !
 REAL :: ZTIME1, ZTIME2
@@ -146,14 +146,14 @@ TYPE(TFIELDMETADATA) :: TZFIELD
 !*       1.   PRELIMINARY COMPUTATIONS
 !             ------------------------
 !
-IKB = 1+JPVEXT               
-IKE = SIZE(PTHLM,2)-JPVEXT    
+IKB = 1+JPVEXT
+IKE = SIZE(PTHLM,2)-JPVEXT
 IKU = SIZE(PTHLM,2)
 IIJT=D%NIJT
 IKT=D%NKT
 !
 !
-!  compute the coefficients for the uncentred gradient computation near the 
+!  compute the coefficients for the uncentred gradient computation near the
 !  ground
 !$acc kernels present_cr(zcoeff)
 ZCOEFF(:,IKB+2)= - PDZZ(:,IKB+1) /      &
@@ -171,21 +171,21 @@ ZCOEFF(:,IKB)= - (PDZZ(:,IKB+2)+2.*PDZZ(:,IKB+1)) /      &
 #define UTHETA UTHETA_ON
 !!!!!!! UTHETA !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 #ifdef UTHETA
-ZFLX(:,:)     = -PTURB_SPP(:,:,NCSHF) * MXM( PK ) * GX_M_U(OFLAT,PTHLM,PDXX,PDZZ,PDZX)
+ZFLX(:,:)     = -PTURB_SPP(:,:,NCSHF) * MXM( PK ) * GX_M_U(OFLAT,PTHLM,PINV_DXX,PINV_DZZ,PDZX)
 !$acc kernels present_cr(ZFLX)
-ZFLX(:,IKE+1) = ZFLX(:,IKE) 
+ZFLX(:,IKE+1) = ZFLX(:,IKE)
 !$acc end kernels
 !
-! Compute the flux at the first inner U-point with an uncentred vertical  
+! Compute the flux at the first inner U-point with an uncentred vertical
 ! gradient
 ZFLX(:,IKB) = -PTURB_SPP(:,IKB,NCSHF) * MXM2D( PK(:,IKB) ) *          &
-  ( DXM2D(PTHLM(:,IKB)) * PINV_PDXX(:,IKB)           &
+  ( DXM2D(PTHLM(:,IKB)) * PINV_DXX(:,IKB)            &
    -MXM2D( ZCOEFF(:,IKB+2)*PTHLM(:,IKB+2)        &
          +ZCOEFF(:,IKB+1)*PTHLM(:,IKB+1)       &
          +ZCOEFF(:,IKB)*PTHLM(:,IKB))      &
         *0.5* ( PDZX(:,IKB+1)+PDZX(:,IKB))       &
-        * PINV_PDXX(:,IKB) )
-! extrapolates the flux under the ground so that the vertical average with 
+        * PINV_DXX(:,IKB) )
+! extrapolates the flux under the ground so that the vertical average with
 ! the IKB flux gives the ground value  ( warning the tangential surface
 ! flux has been set to 0 for the moment !!  to be improved )
 ZFLX(:,IKB-1) = 2. * MXM2D(PSFTHM(:)* PDIRCOSXW(:))  &
@@ -195,10 +195,10 @@ ZFLX(:,IKB-1) = 2. * MXM2D(PSFTHM(:)* PDIRCOSXW(:))  &
 !
 IF (.NOT. OFLAT) THEN
   PRTHLS(:,:) =  PRTHLS                                                   &
-                - DXF( MXM(PRHODJ) * ZFLX * PINV_PDXX )                          &
-                + DZF( PMZM_PRHODJ *MXF(PDZX*(MZM(ZFLX * PINV_PDXX))) * PINV_PDZZ )
+                - DXF( MXM(PRHODJ) * ZFLX * PINV_DXX )                           &
+                + DZF( PMZM_PRHODJ *MXF(PDZX*(MZM(ZFLX * PINV_DXX))) * PINV_DZZ )
 ELSE
-  PRTHLS(:,:) =  PRTHLS - DXF( MXM(PRHODJ) * ZFLX * PINV_PDXX )
+  PRTHLS(:,:) =  PRTHLS - DXF( MXM(PRHODJ) * ZFLX * PINV_DXX )
 END IF
 !
 ! Compute the equivalent tendancy for Rc and Ri
@@ -207,42 +207,42 @@ IF ( KRRL >= 1 ) THEN
   IF (.NOT. OFLAT) THEN
     ZFLXC = 2.*( MXF( MXM( PRHODJ*PATHETA*PSRCM )*ZFLX )                       &
                 +MZF( MZM( PRHODJ*PATHETA*PSRCM )*MXF(                         &
-                                               PDZX*(MZM( ZFLX*PINV_PDXX )) ) )&
+                                               PDZX*(MZM( ZFLX*PINV_DXX )) ) ) &
                )
     IF ( KRRI >= 1 ) THEN
       PRRS(:,:,2) = PRRS(:,:,2) +  2. *                                    &
-        (- DXF( MXM( PRHODJ*PATHETA*PSRCM )*ZFLX*PINV_PDXX )                   &
-         + DZF( MZM( PRHODJ*PATHETA*PSRCM )*MXF( PDZX*(MZM( ZFLX*PINV_PDXX )) )&
-                                           *PINV_PDZZ )                        &
+        (- DXF( MXM( PRHODJ*PATHETA*PSRCM )*ZFLX*PINV_DXX )                    &
+         + DZF( MZM( PRHODJ*PATHETA*PSRCM )*MXF( PDZX*(MZM( ZFLX*PINV_DXX )) ) &
+                                           *PINV_DZZ )                         &
         )*(1.0-PFRAC_ICE(:,:))
       PRRS(:,:,4) = PRRS(:,:,4) +  2. *                                    &
-        (- DXF( MXM( PRHODJ*PATHETA*PSRCM )*ZFLX*PINV_PDXX )                   &
-         + DZF( MZM( PRHODJ*PATHETA*PSRCM )*MXF( PDZX*(MZM( ZFLX*PINV_PDXX )) )&
-                                           *PINV_PDZZ )                        &
+        (- DXF( MXM( PRHODJ*PATHETA*PSRCM )*ZFLX*PINV_DXX )                    &
+         + DZF( MZM( PRHODJ*PATHETA*PSRCM )*MXF( PDZX*(MZM( ZFLX*PINV_DXX )) ) &
+                                           *PINV_DZZ )                         &
         )*PFRAC_ICE(:,:)
     ELSE
       PRRS(:,:,2) = PRRS(:,:,2) +  2. *                                    &
-        (- DXF( MXM( PRHODJ*PATHETA*PSRCM )*ZFLX*PINV_PDXX )                   &
-         + DZF( MZM( PRHODJ*PATHETA*PSRCM )*MXF( PDZX*(MZM( ZFLX*PINV_PDXX )) )&
-                                           *PINV_PDZZ )                        &
+        (- DXF( MXM( PRHODJ*PATHETA*PSRCM )*ZFLX*PINV_DXX )                    &
+         + DZF( MZM( PRHODJ*PATHETA*PSRCM )*MXF( PDZX*(MZM( ZFLX*PINV_DXX )) ) &
+                                           *PINV_DZZ )                         &
         )
     END IF
   ELSE
     ZFLXC = 2.*MXF( MXM( PRHODJ*PATHETA*PSRCM )*ZFLX )
     IF ( KRRI >= 1 ) THEN
       PRRS(:,:,2) = PRRS(:,:,2) -  2. *                                    &
-        DXF( MXM( PRHODJ*PATHETA*PSRCM )*ZFLX*PINV_PDXX )*(1.0-PFRAC_ICE(:,:))
+        DXF( MXM( PRHODJ*PATHETA*PSRCM )*ZFLX*PINV_DXX )*(1.0-PFRAC_ICE(:,:))
       PRRS(:,:,4) = PRRS(:,:,4) -  2. *                                    &
-        DXF( MXM( PRHODJ*PATHETA*PSRCM )*ZFLX*PINV_PDXX )*PFRAC_ICE(:,:)
+        DXF( MXM( PRHODJ*PATHETA*PSRCM )*ZFLX*PINV_DXX )*PFRAC_ICE(:,:)
     ELSE
       PRRS(:,:,2) = PRRS(:,:,2) -  2. *                                    &
-        DXF( MXM( PRHODJ*PATHETA*PSRCM )*ZFLX*PINV_PDXX )
+        DXF( MXM( PRHODJ*PATHETA*PSRCM )*ZFLX*PINV_DXX )
     END IF
   END IF
 END IF
 !
 !! stores this flux in ZWORK to compute later <U' VPT'>
-!!ZWORK(:,:) = ZFLX(:,:) 
+!!ZWORK(:,:) = ZFLX(:,:)
 !
 ! stores the horizontal  <U THl>
 IF ( TPFILE%LOPENED .AND. TURBN%LTURB_FLX ) THEN
@@ -263,13 +263,13 @@ END IF
 !
 IF (KSPLT==1 .AND. TLES%LLES_CALL) THEN
   CALL SECOND_MNH(ZTIME1)
-  CALL LES_MEAN_SUBGRID_PHY(D, TLES,MXF(ZFLX), TLES%X_LES_SUBGRID_UThl ) 
-  ZWKLES = MZF(MXF(GX_W_UW(OFLAT, PWM,PDXX,PDZZ,PDZX)*MZM(ZFLX)))
+  CALL LES_MEAN_SUBGRID_PHY(D, TLES,MXF(ZFLX), TLES%X_LES_SUBGRID_UThl )
+  ZWKLES = MZF(MXF(GX_W_UW(OFLAT, PWM,PINV_DXX,PINV_DZZ,PDZX)*MZM(ZFLX)))
   CALL LES_MEAN_SUBGRID_PHY(D, TLES,ZWKLES, TLES%X_LES_RES_ddxa_W_SBG_UaThl , .TRUE. )
-  ZWKLES = GX_M_M(OFLAT,PTHLM,PDXX,PDZZ,PDZX)*MXF(ZFLX)
+  ZWKLES = GX_M_M(OFLAT,PTHLM,PINV_DXX,PINV_DZZ,PDZX)*MXF(ZFLX)
   CALL LES_MEAN_SUBGRID_PHY(D, TLES,ZWKLES, TLES%X_LES_RES_ddxa_Thl_SBG_UaThl , .TRUE. )
   IF (KRR>=1) THEN
-    ZWKLES = GX_M_M(OFLAT,PRM(:,:,1),PDXX,PDZZ,PDZX)*MXF(ZFLX)
+    ZWKLES = GX_M_M(OFLAT,PRM(:,:,1),PINV_DXX,PINV_DZZ,PDZX)*MXF(ZFLX)
     CALL LES_MEAN_SUBGRID_PHY(D, TLES,ZWKLES, TLES%X_LES_RES_ddxa_Rt_SBG_UaThl , .TRUE. )
   END IF
   CALL SECOND_MNH(ZTIME2)
@@ -284,21 +284,21 @@ END IF
 #ifdef URNP
 IF (KRR/=0) THEN
   !
-  ZFLX(:,:)     = -PTURB_SPP(:,:,NCHF) * MXM( PK ) * GX_M_U(OFLAT,PRM(:,:,1),PDXX,PDZZ,PDZX)
+  ZFLX(:,:)     = -PTURB_SPP(:,:,NCHF) * MXM( PK ) * GX_M_U(OFLAT,PRM(:,:,1),PINV_DXX,PINV_DZZ,PDZX)
 !$acc kernels present_cr(ZFLX)
   ZFLX(:,IKE+1) = ZFLX(:,IKE)
 !$acc end kernels
 !
-! Compute the flux at the first inner U-point with an uncentred vertical  
+! Compute the flux at the first inner U-point with an uncentred vertical
 ! gradient
   ZFLX(:,IKB) = -PTURB_SPP(:,IKB,NCHF) * MXM2D( PK(:,IKB) ) *           &
-    ( DXM2D(PRM(:,IKB,1)) * PINV_PDXX(:,IKB)           &
+    ( DXM2D(PRM(:,IKB,1)) * PINV_DXX(:,IKB)            &
      -MXM2D( ZCOEFF(:,IKB+2)*PRM(:,IKB+2,1)        &
            +ZCOEFF(:,IKB+1)*PRM(:,IKB+1,1)       &
            +ZCOEFF(:,IKB)*PRM(:,IKB,1))      &
           *0.5* ( PDZX(:,IKB+1)+PDZX(:,IKB))       &
-          * PINV_PDXX(:,IKB) )
-! extrapolates the flux under the ground so that the vertical average with 
+          * PINV_DXX(:,IKB) )
+! extrapolates the flux under the ground so that the vertical average with
 ! the IKB flux gives the ground value  ( warning the tangential surface
 ! flux has been set to 0 for the moment !!  to be improved )
   ZFLX(:,IKB-1) = 2. * MXM2D(PSFRM(:)* PDIRCOSXW(:)) &
@@ -308,10 +308,10 @@ IF (KRR/=0) THEN
   !
   IF (.NOT. OFLAT) THEN
     PRRS(:,:,1) = PRRS(:,:,1)                                             &
-                  - DXF( MXM(PRHODJ) * ZFLX * PINV_PDXX )                          &
-                  + DZF( PMZM_PRHODJ *MXF(PDZX*(MZM(ZFLX * PINV_PDXX))) * PINV_PDZZ )
+                  - DXF( MXM(PRHODJ) * ZFLX * PINV_DXX )                           &
+                  + DZF( PMZM_PRHODJ *MXF(PDZX*(MZM(ZFLX * PINV_DXX))) * PINV_DZZ )
   ELSE
-    PRRS(:,:,1) = PRRS(:,:,1) - DXF( MXM(PRHODJ) * ZFLX * PINV_PDXX )
+    PRRS(:,:,1) = PRRS(:,:,1) - DXF( MXM(PRHODJ) * ZFLX * PINV_DXX )
   END IF
   !
   ! Compute the equivalent tendancy for Rc and Ri
@@ -321,36 +321,36 @@ IF (KRR/=0) THEN
       ZFLXC = ZFLXC            &
             + 2.*( MXF( MXM( PRHODJ*PAMOIST*PSRCM )*ZFLX )                     &
                   +MZF( MZM( PRHODJ*PAMOIST*PSRCM )*MXF(                       &
-                                               PDZX*(MZM( ZFLX*PINV_PDXX )) ) )&
+                                               PDZX*(MZM( ZFLX*PINV_DXX )) ) ) &
                  )
       IF ( KRRI >= 1 ) THEN
         PRRS(:,:,2) = PRRS(:,:,2) +  2. *                                  &
-        (- DXF( MXM( PRHODJ*PAMOIST*PSRCM )*ZFLX*PINV_PDXX )                   &
-         + DZF( MZM( PRHODJ*PAMOIST*PSRCM )*MXF( PDZX*(MZM( ZFLX*PINV_PDXX )) )&
-                                           *PINV_PDZZ )                        &
+        (- DXF( MXM( PRHODJ*PAMOIST*PSRCM )*ZFLX*PINV_DXX )                    &
+         + DZF( MZM( PRHODJ*PAMOIST*PSRCM )*MXF( PDZX*(MZM( ZFLX*PINV_DXX )) ) &
+                                           *PINV_DZZ )                         &
         )*(1.0-PFRAC_ICE(:,:))
         PRRS(:,:,2) = PRRS(:,:,2) +  2. *                                  &
-        (- DXF( MXM( PRHODJ*PAMOIST*PSRCM )*ZFLX*PINV_PDXX )                   &
-         + DZF( MZM( PRHODJ*PAMOIST*PSRCM )*MXF( PDZX*(MZM( ZFLX*PINV_PDXX )) )&
-                                           *PINV_PDZZ )                        &
+        (- DXF( MXM( PRHODJ*PAMOIST*PSRCM )*ZFLX*PINV_DXX )                    &
+         + DZF( MZM( PRHODJ*PAMOIST*PSRCM )*MXF( PDZX*(MZM( ZFLX*PINV_DXX )) ) &
+                                           *PINV_DZZ )                         &
         )*PFRAC_ICE(:,:)
       ELSE
         PRRS(:,:,2) = PRRS(:,:,2) +  2. *                                  &
-        (- DXF( MXM( PRHODJ*PAMOIST*PSRCM )*ZFLX*PINV_PDXX )                   &
-         + DZF( MZM( PRHODJ*PAMOIST*PSRCM )*MXF( PDZX*(MZM( ZFLX*PINV_PDXX )) )&
-                                           *PINV_PDZZ )                        &
+        (- DXF( MXM( PRHODJ*PAMOIST*PSRCM )*ZFLX*PINV_DXX )                    &
+         + DZF( MZM( PRHODJ*PAMOIST*PSRCM )*MXF( PDZX*(MZM( ZFLX*PINV_DXX )) ) &
+                                           *PINV_DZZ )                         &
         )
       END IF
     ELSE
       ZFLXC = ZFLXC + 2.*MXF( MXM( PRHODJ*PAMOIST*PSRCM )*ZFLX )
       IF ( KRRI >= 1 ) THEN
         PRRS(:,:,2) = PRRS(:,:,2) -  2. *                                  &
-        DXF( MXM( PRHODJ*PAMOIST*PSRCM )*ZFLX*PINV_PDXX )*(1.0-PFRAC_ICE(:,:))
+        DXF( MXM( PRHODJ*PAMOIST*PSRCM )*ZFLX*PINV_DXX )*(1.0-PFRAC_ICE(:,:))
         PRRS(:,:,4) = PRRS(:,:,4) -  2. *                                  &
-        DXF( MXM( PRHODJ*PAMOIST*PSRCM )*ZFLX*PINV_PDXX )*PFRAC_ICE(:,:)
+        DXF( MXM( PRHODJ*PAMOIST*PSRCM )*ZFLX*PINV_DXX )*PFRAC_ICE(:,:)
       ELSE
         PRRS(:,:,2) = PRRS(:,:,2) -  2. *                                  &
-        DXF( MXM( PRHODJ*PAMOIST*PSRCM )*ZFLX*PINV_PDXX )
+        DXF( MXM( PRHODJ*PAMOIST*PSRCM )*ZFLX*PINV_DXX )
       END IF
     END IF
   END IF
@@ -374,12 +374,12 @@ IF (KRR/=0) THEN
   !
   IF (KSPLT==1 .AND. TLES%LLES_CALL) THEN
     CALL SECOND_MNH(ZTIME1)
-    CALL LES_MEAN_SUBGRID_PHY(D, TLES,MXF(ZFLX), TLES%X_LES_SUBGRID_URt ) 
-    ZWKLES = MZF(MXF(GX_W_UW(OFLAT, PWM,PDXX,PDZZ,PDZX)*MZM(ZFLX)))
+    CALL LES_MEAN_SUBGRID_PHY(D, TLES,MXF(ZFLX), TLES%X_LES_SUBGRID_URt )
+    ZWKLES = MZF(MXF(GX_W_UW(OFLAT, PWM,PINV_DXX,PINV_DZZ,PDZX)*MZM(ZFLX)))
     CALL LES_MEAN_SUBGRID_PHY(D, TLES,ZWKLES, TLES%X_LES_RES_ddxa_W_SBG_UaRt , .TRUE. )
-    ZWKLES = GX_M_M(OFLAT,PTHLM,PDXX,PDZZ,PDZX)*MXF(ZFLX)
+    ZWKLES = GX_M_M(OFLAT,PTHLM,PINV_DXX,PINV_DZZ,PDZX)*MXF(ZFLX)
     CALL LES_MEAN_SUBGRID_PHY(D, TLES,ZWKLES, TLES%X_LES_RES_ddxa_Thl_SBG_UaRt , .TRUE. )
-    ZWKLES = GX_M_M(OFLAT,PRM(:,:,1),PDXX,PDZZ,PDZX)*MXF(ZFLX)
+    ZWKLES = GX_M_M(OFLAT,PRM(:,:,1),PINV_DXX,PINV_DZZ,PDZX)*MXF(ZFLX)
     CALL LES_MEAN_SUBGRID_PHY(D, TLES,ZWKLES, TLES%X_LES_RES_ddxa_Rt_SBG_UaRt , .TRUE. )
     CALL SECOND_MNH(ZTIME2)
     TLES%XTIME_LES = TLES%XTIME_LES + ZTIME2 - ZTIME1
@@ -436,7 +436,7 @@ END IF
 !!!!!! VTHETA !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 #ifdef VTHETA
 IF (.NOT. O2D) THEN
-  ZFLX(:,:)     = -PTURB_SPP(:,:,NCSHF) * MYM( PK ) * GY_M_V(OFLAT,PTHLM,PDYY,PDZZ,PDZY)
+  ZFLX(:,:)     = -PTURB_SPP(:,:,NCSHF) * MYM( PK ) * GY_M_V(OFLAT,PTHLM,PINV_DYY,PINV_DZZ,PDZY)
 !$acc kernels present_cr(ZFLX)
   ZFLX(:,IKE+1) = ZFLX(:,IKE)
 !$acc end kernels
@@ -447,16 +447,16 @@ ELSE
 END IF
 !
 !
-! Compute the flux at the first inner U-point with an uncentred vertical  
+! Compute the flux at the first inner U-point with an uncentred vertical
 ! gradient
 ZFLX(:,IKB) = -PTURB_SPP(:,IKB,NCSHF) * MYM2D( PK(:,IKB) ) *          &
-  ( DYM2D(PTHLM(:,IKB)) * PINV_PDYY(:,IKB)           &
+  ( DYM2D(PTHLM(:,IKB)) * PINV_DYY(:,IKB)            &
    -MYM2D( ZCOEFF(:,IKB+2)*PTHLM(:,IKB+2)        &
          +ZCOEFF(:,IKB+1)*PTHLM(:,IKB+1)       &
          +ZCOEFF(:,IKB)*PTHLM(:,IKB) )     &
         *0.5* ( PDZY(:,IKB+1)+PDZY(:,IKB))       &
-        * PINV_PDYY(:,IKB) )
-! extrapolates the flux under the ground so that the vertical average with 
+        * PINV_DYY(:,IKB) )
+! extrapolates the flux under the ground so that the vertical average with
 ! the IKB flux gives the ground value  ( warning the tangential surface
 ! flux has been set to 0 for the moment !!  to be improved )
 ZFLX(:,IKB-1) = 2. * MYM2D( PSFTHM(:)* PDIRCOSYW(:) ) &
@@ -464,13 +464,13 @@ ZFLX(:,IKB-1) = 2. * MYM2D( PSFTHM(:)* PDIRCOSYW(:) ) &
 !
 ! Add this source to the Theta_l sources
 !
-IF (.NOT. O2D) THEN 
+IF (.NOT. O2D) THEN
   IF (.NOT. OFLAT) THEN
     PRTHLS(:,:) =  PRTHLS                                                         &
-                  - DYF( MYM(PRHODJ) * ZFLX * PINV_PDYY )                           &
-                  + DZF( PMZM_PRHODJ *MYF(PDZY*(MZM(ZFLX * PINV_PDYY))) * PINV_PDZZ )
+                  - DYF( MYM(PRHODJ) * ZFLX * PINV_DYY )                            &
+                  + DZF( PMZM_PRHODJ *MYF(PDZY*(MZM(ZFLX * PINV_DYY))) * PINV_DZZ )
   ELSE
-    PRTHLS(:,:) =  PRTHLS - DYF( MYM(PRHODJ) * ZFLX * PINV_PDYY )
+    PRTHLS(:,:) =  PRTHLS - DYF( MYM(PRHODJ) * ZFLX * PINV_DYY )
   END IF
 END IF
 !
@@ -481,42 +481,42 @@ IF ( KRRL >= 1 .AND. .NOT. O2D) THEN
   IF (.NOT. OFLAT) THEN
     ZFLXC = 2.*( MYF( MYM( PRHODJ*PATHETA*PSRCM )*ZFLX )                       &
                 +MZF( MZM( PRHODJ*PATHETA*PSRCM )*MYF(                         &
-                                               PDZY*(MZM( ZFLX*PINV_PDYY )) ) )&
+                                               PDZY*(MZM( ZFLX*PINV_DYY )) ) ) &
                )
     IF ( KRRI >= 1 ) THEN
       PRRS(:,:,2) = PRRS(:,:,2) + 2. *                                     &
-        (- DYF( MYM( PRHODJ*PATHETA*PSRCM )*ZFLX*PINV_PDYY )                   &
-         + DZF( MZM( PRHODJ*PATHETA*PSRCM )*MYF( PDZY*(MZM( ZFLX*PINV_PDYY )) )&
-                                           *PINV_PDZZ )                        &
+        (- DYF( MYM( PRHODJ*PATHETA*PSRCM )*ZFLX*PINV_DYY )                    &
+         + DZF( MZM( PRHODJ*PATHETA*PSRCM )*MYF( PDZY*(MZM( ZFLX*PINV_DYY )) ) &
+                                           *PINV_DZZ )                         &
         )*(1.0-PFRAC_ICE(:,:))
       PRRS(:,:,4) = PRRS(:,:,4) + 2. *                                     &
-        (- DYF( MYM( PRHODJ*PATHETA*PSRCM )*ZFLX*PINV_PDYY )                   &
-         + DZF( MZM( PRHODJ*PATHETA*PSRCM )*MYF( PDZY*(MZM( ZFLX*PINV_PDYY )) )&
-                                           *PINV_PDZZ )                        &
+        (- DYF( MYM( PRHODJ*PATHETA*PSRCM )*ZFLX*PINV_DYY )                    &
+         + DZF( MZM( PRHODJ*PATHETA*PSRCM )*MYF( PDZY*(MZM( ZFLX*PINV_DYY )) ) &
+                                           *PINV_DZZ )                         &
         )*PFRAC_ICE(:,:)
     ELSE
       PRRS(:,:,2) = PRRS(:,:,2) + 2. *                                     &
-        (- DYF( MYM( PRHODJ*PATHETA*PSRCM )*ZFLX*PINV_PDYY )                   &
-         + DZF( MZM( PRHODJ*PATHETA*PSRCM )*MYF( PDZY*(MZM( ZFLX*PINV_PDYY )) )&
-                                           *PINV_PDZZ )                        &
+        (- DYF( MYM( PRHODJ*PATHETA*PSRCM )*ZFLX*PINV_DYY )                    &
+         + DZF( MZM( PRHODJ*PATHETA*PSRCM )*MYF( PDZY*(MZM( ZFLX*PINV_DYY )) ) &
+                                           *PINV_DZZ )                         &
         )
     END IF
   ELSE
     ZFLXC = 2.*MYF( MYM( PRHODJ*PATHETA*PSRCM )*ZFLX )
     IF ( KRRI >= 1 ) THEN
       PRRS(:,:,2) = PRRS(:,:,2) - 2. *                                     &
-        DYF( MYM( PRHODJ*PATHETA*PSRCM )*ZFLX*PINV_PDYY )*(1.0-PFRAC_ICE(:,:))
+        DYF( MYM( PRHODJ*PATHETA*PSRCM )*ZFLX*PINV_DYY )*(1.0-PFRAC_ICE(:,:))
       PRRS(:,:,4) = PRRS(:,:,4) - 2. *                                     &
-        DYF( MYM( PRHODJ*PATHETA*PSRCM )*ZFLX*PINV_PDYY )*PFRAC_ICE(:,:)
+        DYF( MYM( PRHODJ*PATHETA*PSRCM )*ZFLX*PINV_DYY )*PFRAC_ICE(:,:)
     ELSE
       PRRS(:,:,2) = PRRS(:,:,2) - 2. *                                     &
-        DYF( MYM( PRHODJ*PATHETA*PSRCM )*ZFLX*PINV_PDYY )
+        DYF( MYM( PRHODJ*PATHETA*PSRCM )*ZFLX*PINV_DYY )
     END IF
   END IF
 END IF
 !
 !! stores this flux in ZWORK to compute later <V' VPT'>
-!!ZWORK(:,:) = ZFLX(:,:) 
+!!ZWORK(:,:) = ZFLX(:,:)
 !
 ! stores the horizontal  <V THl>
 IF ( TPFILE%LOPENED .AND. TURBN%LTURB_FLX ) THEN
@@ -537,13 +537,13 @@ END IF
 !
 IF (KSPLT==1 .AND. TLES%LLES_CALL) THEN
   CALL SECOND_MNH(ZTIME1)
-  CALL LES_MEAN_SUBGRID_PHY(D, TLES,MYF(ZFLX), TLES%X_LES_SUBGRID_VThl ) 
-  ZWKLES = MZF(MYF(GY_W_VW(OFLAT, PWM,PDYY,PDZZ,PDZY)*MZM(ZFLX)))
+  CALL LES_MEAN_SUBGRID_PHY(D, TLES,MYF(ZFLX), TLES%X_LES_SUBGRID_VThl )
+  ZWKLES = MZF(MYF(GY_W_VW(OFLAT, PWM,PINV_DYY,PINV_DZZ,PDZY)*MZM(ZFLX)))
   CALL LES_MEAN_SUBGRID_PHY(D, TLES,ZWKLES, TLES%X_LES_RES_ddxa_W_SBG_UaThl , .TRUE. )
-  ZWKLES = GY_M_M(OFLAT,PTHLM,PDYY,PDZZ,PDZY)*MYF(ZFLX)
+  ZWKLES = GY_M_M(OFLAT,PTHLM,PINV_DYY,PINV_DZZ,PDZY)*MYF(ZFLX)
   CALL LES_MEAN_SUBGRID_PHY(D, TLES,ZWKLES, TLES%X_LES_RES_ddxa_Thl_SBG_UaThl , .TRUE. )
   IF (KRR>=1) THEN
-    ZWKLES = GY_M_M(OFLAT,PRM(:,:,1),PDYY,PDZZ,PDZY)*MYF(ZFLX)
+    ZWKLES = GY_M_M(OFLAT,PRM(:,:,1),PINV_DYY,PINV_DZZ,PDZY)*MYF(ZFLX)
     CALL LES_MEAN_SUBGRID_PHY(D, TLES,ZWKLES, TLES%X_LES_RES_ddxa_Rt_SBG_UaThl , .TRUE. )
   END IF
   CALL SECOND_MNH(ZTIME2)
@@ -560,7 +560,7 @@ END IF
 IF (KRR/=0) THEN
   !
   IF (.NOT. O2D) THEN
-    ZFLX(:,:)     = -PTURB_SPP(:,:,NCHF) * MYM( PK ) * GY_M_V(OFLAT,PRM(:,:,1),PDYY,PDZZ,PDZY)
+    ZFLX(:,:)     = -PTURB_SPP(:,:,NCHF) * MYM( PK ) * GY_M_V(OFLAT,PRM(:,:,1),PINV_DYY,PINV_DZZ,PDZY)
 !$acc kernels present_cr(ZFLX)
     ZFLX(:,IKE+1) = ZFLX(:,IKE)
 !$acc end kernels
@@ -570,16 +570,16 @@ IF (KRR/=0) THEN
 !$acc end kernels
   END IF
 !
-! Compute the flux at the first inner U-point with an uncentred vertical  
+! Compute the flux at the first inner U-point with an uncentred vertical
 ! gradient
   ZFLX(:,IKB) = -PTURB_SPP(:,IKB,NCHF) * MYM2D( PK(:,IKB) ) *           &
-    ( DYM2D(PRM(:,IKB,1)) * PINV_PDYY(:,IKB)           &
+    ( DYM2D(PRM(:,IKB,1)) * PINV_DYY(:,IKB)            &
      -MYM2D( ZCOEFF(:,IKB+2)*PRM(:,IKB+2,1)        &
            +ZCOEFF(:,IKB+1)*PRM(:,IKB+1,1)       &
            +ZCOEFF(:,IKB)*PRM(:,IKB,1) )     &
            *0.5* ( PDZY(:,IKB+1)+PDZY(:,IKB))      &
-          * PINV_PDYY(:,IKB) )
-! extrapolates the flux under the ground so that the vertical average with 
+          * PINV_DYY(:,IKB) )
+! extrapolates the flux under the ground so that the vertical average with
 ! the IKB flux gives the ground value  ( warning the tangential surface
 ! flux has been set to 0 for the moment !!  to be improved )
   ZFLX(:,IKB-1) = 2. * MYM2D(PSFRM(:)* PDIRCOSYW(:)) &
@@ -587,14 +587,14 @@ IF (KRR/=0) THEN
   !
   ! Add this source to the conservative mixing ratio sources
   !
-  IF (.NOT. O2D) THEN 
+  IF (.NOT. O2D) THEN
     IF (.NOT. OFLAT) THEN
       PRRS(:,:,1) = PRRS(:,:,1)                                              &
-                    - DYF( MYM(PRHODJ) * ZFLX * PINV_PDYY )                           &
+                    - DYF( MYM(PRHODJ) * ZFLX * PINV_DYY )                            &
 
-                    + DZF( PMZM_PRHODJ *MYF(PDZY*(MZM(ZFLX * PINV_PDYY))) * PINV_PDZZ )
+                    + DZF( PMZM_PRHODJ *MYF(PDZY*(MZM(ZFLX * PINV_DYY))) * PINV_DZZ )
     ELSE
-      PRRS(:,:,1) = PRRS(:,:,1) - DYF( MYM(PRHODJ) * ZFLX * PINV_PDYY )
+      PRRS(:,:,1) = PRRS(:,:,1) - DYF( MYM(PRHODJ) * ZFLX * PINV_DYY )
     END IF
   END IF
   !
@@ -605,36 +605,36 @@ IF (KRR/=0) THEN
       ZFLXC = ZFLXC            &
             + 2.*( MXF( MYM( PRHODJ*PAMOIST*PSRCM )*ZFLX )                     &
                 +  MZF( MZM( PRHODJ*PAMOIST*PSRCM )*MYF(                       &
-                                               PDZY*(MZM( ZFLX*PINV_PDYY )) ) )&
+                                               PDZY*(MZM( ZFLX*PINV_DYY )) ) ) &
                  )
       IF ( KRRI >= 1 ) THEN
         PRRS(:,:,2) = PRRS(:,:,2) +  2. *                                  &
-        (- DYF( MYM( PRHODJ*PAMOIST*PSRCM )*ZFLX/PDYY )                        &
-         + DZF( MZM( PRHODJ*PAMOIST*PSRCM )*MYF( PDZY*(MZM( ZFLX*PINV_PDYY )) )&
-                                           * PINV_PDZZ )                       &
+        (- DYF( MYM( PRHODJ*PAMOIST*PSRCM )*ZFLX*PINV_DYY )                    &
+         + DZF( MZM( PRHODJ*PAMOIST*PSRCM )*MYF( PDZY*(MZM( ZFLX*PINV_DYY )) ) &
+                                           * PINV_DZZ )                        &
         )*(1.0-PFRAC_ICE(:,:))
         PRRS(:,:,4) = PRRS(:,:,4) +  2. *                                  &
-        (- DYF( MYM( PRHODJ*PAMOIST*PSRCM )*ZFLX/PDYY )                        &
-         + DZF( MZM( PRHODJ*PAMOIST*PSRCM )*MYF( PDZY*(MZM( ZFLX*PINV_PDYY )) )&
-                                           * PINV_PDZZ )                       &
+        (- DYF( MYM( PRHODJ*PAMOIST*PSRCM )*ZFLX*PINV_DYY )                    &
+         + DZF( MZM( PRHODJ*PAMOIST*PSRCM )*MYF( PDZY*(MZM( ZFLX*PINV_DYY )) ) &
+                                           * PINV_DZZ )                        &
         )*PFRAC_ICE(:,:)
       ELSE
         PRRS(:,:,2) = PRRS(:,:,2) +  2. *                                  &
-        (- DYF( MYM( PRHODJ*PAMOIST*PSRCM )*ZFLX/PDYY )                        &
-         + DZF( MZM( PRHODJ*PAMOIST*PSRCM )*MYF( PDZY*(MZM( ZFLX*PINV_PDYY )) )&
-                                           * PINV_PDZZ )                       &
+        (- DYF( MYM( PRHODJ*PAMOIST*PSRCM )*ZFLX*PINV_DYY )                    &
+         + DZF( MZM( PRHODJ*PAMOIST*PSRCM )*MYF( PDZY*(MZM( ZFLX*PINV_DYY )) ) &
+                                           * PINV_DZZ )                        &
         )
       END IF
     ELSE
       ZFLXC = ZFLXC + 2.*MXF( MYM( PRHODJ*PAMOIST*PSRCM )*ZFLX )
       IF ( KRRI >= 1 ) THEN
         PRRS(:,:,2) = PRRS(:,:,2) - 2. *                                   &
-        DYF( MYM( PRHODJ*PAMOIST*PSRCM )*ZFLX/PDYY )*(1.0-PFRAC_ICE(:,:))
+        DYF( MYM( PRHODJ*PAMOIST*PSRCM )*ZFLX*PINV_DYY )*(1.0-PFRAC_ICE(:,:))
         PRRS(:,:,4) = PRRS(:,:,4) - 2. *                                   &
-        DYF( MYM( PRHODJ*PAMOIST*PSRCM )*ZFLX/PDYY )*PFRAC_ICE(:,:)
+        DYF( MYM( PRHODJ*PAMOIST*PSRCM )*ZFLX*PINV_DYY )*PFRAC_ICE(:,:)
       ELSE
         PRRS(:,:,2) = PRRS(:,:,2) - 2. *                                   &
-        DYF( MYM( PRHODJ*PAMOIST*PSRCM )*ZFLX/PDYY )
+        DYF( MYM( PRHODJ*PAMOIST*PSRCM )*ZFLX*PINV_DYY )
       END IF
     END IF
   END IF
@@ -658,12 +658,12 @@ IF (KRR/=0) THEN
   !
   IF (KSPLT==1 .AND. TLES%LLES_CALL) THEN
     CALL SECOND_MNH(ZTIME1)
-    CALL LES_MEAN_SUBGRID_PHY(D, TLES,MYF(ZFLX), TLES%X_LES_SUBGRID_VRt ) 
-    ZWKLES = MZF(MYF(GY_W_VW(OFLAT, PWM,PDYY,PDZZ,PDZY)*MZM(ZFLX)))
+    CALL LES_MEAN_SUBGRID_PHY(D, TLES,MYF(ZFLX), TLES%X_LES_SUBGRID_VRt )
+    ZWKLES = MZF(MYF(GY_W_VW(OFLAT, PWM,PINV_DYY,PINV_DZZ,PDZY)*MZM(ZFLX)))
     CALL LES_MEAN_SUBGRID_PHY(D, TLES,ZWKLES, TLES%X_LES_RES_ddxa_W_SBG_UaRt , .TRUE. )
-    ZWKLES = GY_M_M(OFLAT,PTHLM,PDYY,PDZZ,PDZY)*MYF(ZFLX)
+    ZWKLES = GY_M_M(OFLAT,PTHLM,PINV_DYY,PINV_DZZ,PDZY)*MYF(ZFLX)
     CALL LES_MEAN_SUBGRID_PHY(D, TLES,ZWKLES, TLES%X_LES_RES_ddxa_Thl_SBG_UaRt , .TRUE. )
-    ZWKLES = GY_M_M(OFLAT,PRM(:,:,1),PDYY,PDZZ,PDZY)*MYF(ZFLX)
+    ZWKLES = GY_M_M(OFLAT,PRM(:,:,1),PINV_DYY,PINV_DZZ,PDZY)*MYF(ZFLX)
     CALL LES_MEAN_SUBGRID_PHY(D, TLES,ZWKLES, TLES%X_LES_RES_ddxa_Rt_SBG_UaRt , .TRUE. )
     CALL SECOND_MNH(ZTIME2)
     TLES%XTIME_LES = TLES%XTIME_LES + ZTIME2 - ZTIME1

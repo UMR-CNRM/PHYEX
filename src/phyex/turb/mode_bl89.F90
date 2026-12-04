@@ -1,4 +1,4 @@
-!MNH_LIC Copyright 1994-2025 CNRS, Meteo-France and Universite Paul Sabatier
+!MNH_LIC Copyright 1994-2026 CNRS, Meteo-France and Universite Paul Sabatier
 !MNH_LIC This is part of the Meso-NH software governed by the CeCILL-C licence
 !MNH_LIC version 1. See LICENSE, CeCILL-C_V1-en.txt and CeCILL-C_V1-fr.txt
 !MNH_LIC for details. version 1.
@@ -9,7 +9,7 @@ MODULE MODE_BL89
 IMPLICIT NONE
 CONTAINS
 !     ######spl
-      SUBROUTINE BL89(D,CST,CSTURB,TURBN,PZZ,PDZZ,PTHVREF,PTHLM,KRR,PRM,PTKEM,PSHEAR,PLM,OOCEAN,PTURB_SPP)
+      SUBROUTINE BL89(D,CST,CSTURB,TURBN,PZZ,PDZZ,PINV_DZZ,PTHVREF,PTHLM,KRR,PRM,PTKEM,PSHEAR,PLM,OOCEAN,PTURB_SPP)
       USE YOMHOOK , ONLY : LHOOK, DR_HOOK, JPHOOK
 !     #########################################################
 !
@@ -51,7 +51,7 @@ CONTAINS
 !!                            reversed vertical levels
 !!  Philippe 13/02/2018: use ifdef MNH_REAL to prevent problems with intrinsics on Blue Gene/Q
 !!                  01/2019 (Q. Rodier) support for RM17 mixing length
-!!                  03/2021 (JL Redelsperger) Ocean model case 
+!!                  03/2021 (JL Redelsperger) Ocean model case
 !!                  06/2021 (P. Marquet) correction of exponent on final length according to Lemarié et al. 2021
 !-------------------------------------------------------------------------------
 !
@@ -76,6 +76,7 @@ TYPE(CSTURB_t),           INTENT(IN)  :: CSTURB
 TYPE(TURB_t),             INTENT(IN)  :: TURBN
 REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)  :: PZZ
 REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)  :: PDZZ
+REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)  :: PINV_DZZ
 REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)  :: PTHVREF
 REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)  :: PTHLM       ! conservative pot. temp.
 INTEGER,                  INTENT(IN)  :: KRR
@@ -267,14 +268,14 @@ DO JK=IKTB,IKTE
         ZTESTM=ZTESTM+ZTEST0
         ZLWORK1=PDZZ(JIJ,JKK)
 
-        !--------- SHEAR + STABILITY ----------- 
-        ZLWORK2 = (ZG_O_THVREF(JIJ,JK) *(ZVPT(JIJ,JKK) - ZVPT(JIJ,JK))  & 
+        !--------- SHEAR + STABILITY -----------
+        ZLWORK2 = (ZG_O_THVREF(JIJ,JK) *(ZVPT(JIJ,JKK) - ZVPT(JIJ,JK))  &
           -CSTURB%XRM17*PSHEAR(JIJ,JKK)*ZSQRT_TKE(JIJ,JK) &
           + sqrt(abs( (CSTURB%XRM17*PSHEAR(JIJ,JKK)*ZSQRT_TKE(JIJ,JK) &
           + ( -ZG_O_THVREF(JIJ,JK) * (ZVPT(JIJ,JKK) - ZVPT(JIJ,JK)) ))**2.0 + &
           2. * ZINTE(JIJ) * &
-          (ZG_O_THVREF(JIJ,JK) * ZDELTVPT(JIJ,JKK)/ PDZZ(JIJ,JKK))))) / &
-          (ZG_O_THVREF(JIJ,JK) * ZDELTVPT(JIJ,JKK) / PDZZ(JIJ,JKK))
+          (ZG_O_THVREF(JIJ,JK) * ZDELTVPT(JIJ,JKK)* PINV_DZZ(JIJ,JKK))))) / &
+          (ZG_O_THVREF(JIJ,JK) * ZDELTVPT(JIJ,JKK) * PINV_DZZ(JIJ,JKK))
         ZLWORK(JIJ,JK)=ZLWORK(JIJ,JK)+ZTEST0*(ZTEST*ZLWORK1+(1-ZTEST)*ZLWORK2)
         ZINTE(JIJ) = ZINTE(JIJ) - ZPOTE
       END DO
@@ -315,15 +316,15 @@ DO JK=IKTB,IKTE
         ZTEST =0.5+SIGN(0.5,ZINTE(JIJ)-ZPOTE)
         ZTESTM=ZTESTM+ZTEST0
         ZLWORK1=PDZZ(JIJ,JKK)
-        !--------- SHEAR + STABILITY ----------- 
+        !--------- SHEAR + STABILITY -----------
         ZLWORK2= ( - ZG_O_THVREF(JIJ,JK) *(ZVPT(JIJ,JKK-IKL) - ZVPT(JIJ,JK) )  &
                    - CSTURB%XRM17*PSHEAR(JIJ,JKK)*ZSQRT_TKE(JIJ,JK)  &
           + SQRT (ABS(                                                       &
           (CSTURB%XRM17*PSHEAR(JIJ,JKK)*ZSQRT_TKE(JIJ,JK)   &
             + ( ZG_O_THVREF(JIJ,JK) * (ZVPT(JIJ,JKK-IKL) - ZVPT(JIJ,JK))) )**2    &
             + 2. * ZINTE(JIJ) * &
-            (ZG_O_THVREF(JIJ,JK)* ZDELTVPT(JIJ,JKK)/PDZZ(JIJ,JKK))))) / &
-            (ZG_O_THVREF(JIJ,JK) * ZDELTVPT(JIJ,JKK) / PDZZ(JIJ,JKK))
+            (ZG_O_THVREF(JIJ,JK)* ZDELTVPT(JIJ,JKK)*PINV_DZZ(JIJ,JKK))))) / &
+            (ZG_O_THVREF(JIJ,JK) * ZDELTVPT(JIJ,JKK) * PINV_DZZ(JIJ,JKK))
         ZLWORKUP(JIJ,JK)=ZLWORKUP(JIJ,JK)+ZTEST0*(ZTEST*ZLWORK1+(1-ZTEST)*ZLWORK2)
         ZINTE(JIJ) = ZINTE(JIJ) - ZPOTE
       END DO

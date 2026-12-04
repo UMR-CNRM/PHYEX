@@ -1,4 +1,4 @@
-!MNH_LIC Copyright 1994-2025 CNRS, Meteo-France and Universite Paul Sabatier
+!MNH_LIC Copyright 1994-2026 CNRS, Meteo-France and Universite Paul Sabatier
 !MNH_LIC This is part of the Meso-NH software governed by the CeCILL-C licence
 !MNH_LIC version 1. See LICENSE, CeCILL-C_V1-en.txt and CeCILL-C_V1-fr.txt
 !MNH_LIC for details. version 1.
@@ -10,7 +10,7 @@ CONTAINS
       SUBROUTINE TURB_HOR_UW(D,TURBN,TLES,KSPLT,                       &
                       KRR,KSV,OFLAT,                                 &
                       TPFILE,                                        &
-                      PK,PINV_PDXX,PINV_PDZZ,PMZM_PRHODJ,            &
+                      PK,PINV_DXX,PINV_DZZ,PMZM_PRHODJ,              &
                       PDXX,PDZZ,PDZX,                                &
                       PRHODJ,PTHVREF,                                &
                       PUM,PWM,PTHLM,PRM,PSVM,                        &
@@ -96,13 +96,13 @@ TYPE(TFILEDATA),          INTENT(INOUT) ::  TPFILE       ! Output file
 
 REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PK          ! Turbulent diffusion doef.
                                                         ! PK = PLM * SQRT(PTKEM)
-REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PINV_PDXX   ! 1./PDXX
-REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PINV_PDZZ   ! 1./PDZZ
+REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PINV_DXX    ! 1./PDXX
+REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PINV_DZZ    ! 1./PDZZ
 REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PMZM_PRHODJ ! MZM(PRHODJ)
 REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PDXX, PDZZ, PDZX
                                                          ! Metric coefficients
 REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PRHODJ       ! density * grid volume
-REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PTHVREF      ! ref. state VPT       
+REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PTHVREF      ! ref. state VPT
 !
 ! Variables at t-1
 REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PUM,PWM,PTHLM
@@ -123,10 +123,10 @@ REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(INOUT) ::  PDP          ! TKE production
 !
 REAL, DIMENSION(D%NIJT,D%NKT)  :: ZFLX,ZWORK
     ! work arrays
-!   
+!
 INTEGER             :: IKB,IKE,IKU, IIJT, IKT
                                     ! Index values for the Beginning and End
-                                    ! mass points of the domain  
+                                    ! mass points of the domain
 INTEGER             :: JSV,JIJ,JK          ! scalar loop counter
 !
 REAL, DIMENSION(D%NIJT,D%NKT)  :: GX_W_UW_PWM
@@ -141,19 +141,19 @@ TYPE(TFIELDMETADATA) :: TZFIELD
 !             ------------------------
 !
 !
-IKB = 1+JPVEXT               
-IKE = SIZE(PWM,2)-JPVEXT    
+IKB = 1+JPVEXT
+IKE = SIZE(PWM,2)-JPVEXT
 IKU = SIZE(PWM,2)
 IIJT=D%NIJT
-IKT=D%NKT 
+IKT=D%NKT
 !
 !
-GX_W_UW_PWM = GX_W_UW(OFLAT,PWM,PDXX,PDZZ,PDZX)
+GX_W_UW_PWM = GX_W_UW(OFLAT,PWM,PINV_DXX,PINV_DZZ,PDZX)
 !
 !
 !*      13.   < U'W'>
 !             -------
-! 
+!
 ! residual part of < U'W'> depending on dw/dx
 !
 ZFLX(:,:) =                                                      &
@@ -166,7 +166,7 @@ ZFLX(:,:) =                                                      &
 ZFLX(:,IKE+1) = 0.  ! rigid wall condition => no turbulent flux
 !
 ! Nullify the flux at the ground level because it has been fully taken into
-! account in turb_ver and extrapolate the flux under the ground 
+! account in turb_ver and extrapolate the flux under the ground
 ZFLX(:,IKB) = 0.
 ZFLX(:,IKB-1)=2.*ZFLX(:,IKB)- ZFLX(:,IKB+1)
 !$mnh_end_expand_array(JIJ=1:IIJT)
@@ -192,29 +192,29 @@ END IF
 !
 ! compute the source for rho*U due to this residual flux ( the other part is
 ! taken into account in TURB_VER)
-PRUS(:,:) = PRUS(:,:) - DZF( ZFLX* MXM( PMZM_PRHODJ ) / MXM( PDZZ ) )
+PRUS(:,:) = PRUS(:,:) - DZF( ZFLX* MXM( PMZM_PRHODJ ) * MXM( PINV_DZZ ) )
 !
 !computation of the source for rho*W due to this flux
 IF (.NOT. OFLAT) THEN
   PRWS(:,:) = PRWS(:,:)                              &
-        -DXF( MZM( MXM(PRHODJ) * PINV_PDXX) * ZFLX)           &
-        +DZM( PRHODJ * MXF( MZF( ZFLX*PDZX ) * PINV_PDXX ) / MZF(PDZZ) )
+        -DXF( MZM( MXM(PRHODJ) * PINV_DXX) * ZFLX)            &
+        +DZM( PRHODJ * MXF( MZF( ZFLX*PDZX ) * PINV_DXX ) * MZF(PINV_DZZ) )
 ELSE
-  PRWS(:,:) = PRWS(:,:) -DXF( MZM( MXM(PRHODJ) * PINV_PDXX) * ZFLX)
+  PRWS(:,:) = PRWS(:,:) -DXF( MZM( MXM(PRHODJ) * PINV_DXX) * ZFLX)
 END IF
-! 
+!
 IF (KSPLT==1) THEN
   !
   !Contribution to the dynamic production of TKE:
   !
   ZWORK(:,:) =-MZF( MXF(                               &
-     ZFLX *( GZ_U_UW(PUM,PDZZ) + GX_W_UW_PWM ) ) )
+     ZFLX *( GZ_U_UW(PUM,PINV_DZZ) + GX_W_UW_PWM ) ) )
   !
   !
   ! evaluate the dynamic production at w(IKB+1) in PDP(IKB)
   ZWORK(:,IKB) = - MXF2D (                                             &
      ZFLX(:,IKB+1) *                                               &
-   (   (PUM(:,IKB+1)-PUM(:,IKB)) / MXM2D(PDZZ(:,IKB+1))&
+   (   (PUM(:,IKB+1)-PUM(:,IKB)) * MXM2D(PINV_DZZ(:,IKB+1))&
      + ( DXM2D( PWM(:,IKB+1) )                                       &
         -MXM2D(  (PWM(:,IKB+2)-PWM(:,IKB+1))                 &
                 /(PDZZ(:,IKB+2)+PDZZ(:,IKB+1))             &
@@ -223,12 +223,12 @@ IF (KSPLT==1) THEN
             )                                                              &
           * PDZX(:,IKB+1)                                          &
        ) / (0.5*(PDXX(:,IKB+1)+PDXX(:,IKB)))                 &
-   )                        )  
+   )                        )
   !
   ! dynamic production computation
   !$acc kernels
   !$mnh_expand_array(JIJ=1:IIJT,JK=1:IKT)
-  PDP(1:IIJT,1:IKT) = PDP(1:IIJT,1:IKT) +  ZWORK(1:IIJT,1:IKT)  
+  PDP(1:IIJT,1:IKT) = PDP(1:IIJT,1:IKT) +  ZWORK(1:IIJT,1:IKT)
   !$mnh_end_expand_array(JIJ=1:IIJT,JK=1:IKT)
   !$acc end kernels
   !
@@ -239,16 +239,16 @@ END IF
 IF (TLES%LLES_CALL .AND. KSPLT==1) THEN
   CALL SECOND_MNH(ZTIME1)
   CALL LES_MEAN_SUBGRID_PHY(D, TLES, MZF(MXF(ZFLX)), TLES%X_LES_SUBGRID_WU , .TRUE. )
-  CALL LES_MEAN_SUBGRID_PHY(D, TLES, MZF(MXF(GZ_U_UW(PUM,PDZZ)*ZFLX)), TLES%X_LES_RES_ddxa_U_SBG_UaU , .TRUE.)
+  CALL LES_MEAN_SUBGRID_PHY(D, TLES, MZF(MXF(GZ_U_UW(PUM,PINV_DZZ)*ZFLX)), TLES%X_LES_RES_ddxa_U_SBG_UaU , .TRUE.)
   CALL LES_MEAN_SUBGRID_PHY(D, TLES, MZF(MXF(GX_W_UW_PWM*ZFLX)), TLES%X_LES_RES_ddxa_W_SBG_UaW , .TRUE.)
-  CALL LES_MEAN_SUBGRID_PHY(D, TLES, MXF(GX_M_U(OFLAT,PTHLM,PDXX,PDZZ,PDZX)*MZF(ZFLX)),&
+  CALL LES_MEAN_SUBGRID_PHY(D, TLES, MXF(GX_M_U(OFLAT,PTHLM,PINV_DXX,PINV_DZZ,PDZX)*MZF(ZFLX)),&
                          TLES%X_LES_RES_ddxa_Thl_SBG_UaW , .TRUE.)
   IF (KRR>=1) THEN
-    CALL LES_MEAN_SUBGRID_PHY(D, TLES, MXF(GX_M_U(OFLAT,PRM(:,:,1),PDXX,PDZZ,PDZX)*MZF(ZFLX)), &
+    CALL LES_MEAN_SUBGRID_PHY(D, TLES, MXF(GX_M_U(OFLAT,PRM(:,:,1),PINV_DXX,PINV_DZZ,PDZX)*MZF(ZFLX)), &
                            TLES%X_LES_RES_ddxa_Rt_SBG_UaW , .TRUE.)
   END IF
   DO JSV=1,KSV
-    CALL LES_MEAN_SUBGRID_PHY(D, TLES, MXF(GX_M_U(OFLAT,PSVM(:,:,JSV),PDXX,PDZZ,PDZX)*MZF(ZFLX)), &
+    CALL LES_MEAN_SUBGRID_PHY(D, TLES, MXF(GX_M_U(OFLAT,PSVM(:,:,JSV),PINV_DXX,PINV_DZZ,PDZX)*MZF(ZFLX)), &
                            TLES%X_LES_RES_ddxa_Sv_SBG_UaW(:,:,:,JSV) , .TRUE.)
   END DO
   CALL SECOND_MNH(ZTIME2)

@@ -1,4 +1,4 @@
-!MNH_LIC Copyright 1994-2025 CNRS, Meteo-France and Universite Paul Sabatier
+!MNH_LIC Copyright 1994-2026 CNRS, Meteo-France and Universite Paul Sabatier
 !MNH_LIC This is part of the Meso-NH software governed by the CeCILL-C licence
 !MNH_LIC version 1. See LICENSE, CeCILL-C_V1-en.txt and CeCILL-C_V1-fr.txt
 !MNH_LIC for details. version 1.
@@ -8,8 +8,8 @@ IMPLICIT NONE
 CONTAINS
       SUBROUTINE TURB_HOR_SV_FLUX(D,TURBN,TLES,KSPLT,OBLOWSNOW,OFLAT,&
                       TPFILE,KSV,KSV_LGBEG,KSV_LGEND,O2D,ONOMIXLG,   &
-                      PK,PINV_PDXX,PINV_PDYY,PINV_PDZZ,PMZM_PRHODJ,  &
-                      PDXX,PDYY,PDZZ,PDZX,PDZY,PRSNOW,               &
+                      PK,PINV_DXX,PINV_DYY,PINV_DZZ,PMZM_PRHODJ,     &
+                      PDZZ,PDZX,PDZY,PRSNOW,                         &
                       PDIRCOSXW,PDIRCOSYW,                           &
                       PRHODJ,PWM,                                    &
                       PSFSVM,                                        &
@@ -95,11 +95,11 @@ LOGICAL,                  INTENT(IN)    ::  OBLOWSNOW    ! switch to activate pr
 REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PK          ! Turbulent diffusion doef.
                                                         ! PK = PLM * SQRT(PTKEM)
 REAL,                     INTENT(IN)    ::  PRSNOW       ! Ratio for diffusion coeff. scalar (blowing snow)
-REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PINV_PDXX   ! 1./PDXX
-REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PINV_PDYY   ! 1./PDYY
-REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PINV_PDZZ   ! 1./PDZZ
+REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PINV_DXX    ! 1./PDXX
+REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PINV_DYY    ! 1./PDYY
+REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PINV_DZZ    ! 1./PDZZ
 REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PMZM_PRHODJ ! MZM(PRHODJ)
-REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PDXX, PDYY, PDZZ, PDZX, PDZY 
+REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::   PDZZ, PDZX, PDZY
                                                          ! Metric coefficients
 REAL, DIMENSION(D%NIJT),     INTENT(IN)    ::  PDIRCOSXW, PDIRCOSYW
 ! Director Cosinus along x and y  directions at surface w-point
@@ -127,11 +127,11 @@ REAL :: ZCSV          !constant for the scalar flux
 
 INTEGER             :: IKB,IKE
                                     ! Index values for the Beginning and End
-                                    ! mass points of the domain  
+                                    ! mass points of the domain
 INTEGER             :: JSV          ! loop counter
 INTEGER             :: ISV          ! number of scalar var.
-REAL, DIMENSION(D%NIJT,1+JPVEXT:3+JPVEXT) :: ZCOEFF 
-                                    ! coefficients for the uncentred gradient 
+REAL, DIMENSION(D%NIJT,1+JPVEXT:3+JPVEXT) :: ZCOEFF
+                                    ! coefficients for the uncentred gradient
                                     ! computation near the ground
 !
 CHARACTER(LEN=NMNHNAMELGTMAX) :: YMNHNAME
@@ -143,8 +143,8 @@ REAL :: ZTIME1, ZTIME2
 !*       1.   PRELIMINARY COMPUTATIONS
 !             ------------------------
 !
-IKB = 1+JPVEXT               
-IKE = SIZE(PSVM,2)-JPVEXT   
+IKB = 1+JPVEXT
+IKE = SIZE(PSVM,2)-JPVEXT
 IKU = SIZE(PSVM,2)
 IIJT=D%NIJT
 IKT=D%NKT
@@ -152,13 +152,13 @@ IKT=D%NKT
 ISV = SIZE(PSVM,3)
 !
 IF(OBLOWSNOW) THEN
-! See Vionnet (PhD, 2012) for a complete discussion around the value of the Schmidt number for blowing snow variables              
+! See Vionnet (PhD, 2012) for a complete discussion around the value of the Schmidt number for blowing snow variables
    ZCSV= TURBN%XCHF/PRSNOW
 ELSE
    ZCSV= TURBN%XCHF
 ENDIF
 !
-!  compute the coefficients for the uncentred gradient computation near the 
+!  compute the coefficients for the uncentred gradient computation near the
 !  ground
 !$acc kernels
 !$mnh_expand_array(JIJ=1:IIJT)
@@ -184,7 +184,7 @@ DO JSV=1,ISV
 !              ----------
 !
   ! Computes the flux in the X direction
-  ZFLXX(:,:) = -ZCSV * MXM(PK) * GX_M_U(OFLAT,PSVM(:,:,JSV),PDXX,PDZZ,PDZX)
+  ZFLXX(:,:) = -ZCSV * MXM(PK) * GX_M_U(OFLAT,PSVM(:,:,JSV),PINV_DXX,PINV_DZZ,PDZX)
 
 !$acc kernels
 !$mnh_expand_array(JIJ=1:IIJT)
@@ -192,17 +192,17 @@ DO JSV=1,ISV
 !$mnh_end_expand_array(JIJ=1:IIJT)
 !$acc end kernels
 !
-! Compute the flux at the first inner U-point with an uncentred vertical  
+! Compute the flux at the first inner U-point with an uncentred vertical
 ! gradient
   ZFLXX(:,IKB) = -ZCSV * MXM2D( PK(:,IKB) ) *             &
-    ( DXM2D(PSVM(:,IKB,JSV)) * PINV_PDXX(:,IKB)           &
+    ( DXM2D(PSVM(:,IKB,JSV)) * PINV_DXX(:,IKB)            &
      -MXM2D ( ZCOEFF(:,2)*PSVM(:,2,JSV)       &
            +ZCOEFF(:,IKB+1)*PSVM(:,IKB+1,JSV)       &
            +ZCOEFF(:,IKB  )*PSVM(:,IKB  ,JSV)       &
           ) * 0.5 * ( PDZX(:,IKB+1)+PDZX(:,IKB) )     &
-            * PINV_PDXX(:,IKB)                                &
-    ) 
-! extrapolates the flux under the ground so that the vertical average with 
+            * PINV_DXX(:,IKB)                                 &
+    )
+! extrapolates the flux under the ground so that the vertical average with
 ! the IKB flux gives the ground value
 !$acc kernels
 !$mnh_expand_array(JIJ=1:IIJT)
@@ -231,10 +231,10 @@ DO JSV=1,ISV
 !
   IF (TLES%LLES_CALL .AND. KSPLT==1) THEN
     CALL SECOND_MNH(ZTIME1)
-    CALL LES_MEAN_SUBGRID_PHY(D, TLES, MXF(ZFLXX), TLES%X_LES_SUBGRID_USv(:,:,:,JSV) ) 
-    ZWKLES = MZF(MXF(GX_W_UW(OFLAT,PWM,PDXX,PDZZ,PDZX)*MZM(ZFLXX)))
+    CALL LES_MEAN_SUBGRID_PHY(D, TLES, MXF(ZFLXX), TLES%X_LES_SUBGRID_USv(:,:,:,JSV) )
+    ZWKLES = MZF(MXF(GX_W_UW(OFLAT,PWM,PINV_DXX,PINV_DZZ,PDZX)*MZM(ZFLXX)))
     CALL LES_MEAN_SUBGRID_PHY(D, TLES, ZWKLES, TLES%X_LES_RES_ddxa_W_SBG_UaSv(:,:,:,JSV) , .TRUE. )
-    ZWKLES = GX_M_M(OFLAT,PSVM(:,:,JSV),PDXX,PDZZ,PDZX)*MXF(ZFLXX)
+    ZWKLES = GX_M_M(OFLAT,PSVM(:,:,JSV),PINV_DXX,PINV_DZZ,PDZX)*MXF(ZFLXX)
     CALL LES_MEAN_SUBGRID_PHY(D, TLES, ZWKLES, TLES%X_LES_RES_ddxa_Sv_SBG_UaSv(:,:,:,JSV), .TRUE. )
     CALL SECOND_MNH(ZTIME2)
     TLES%XTIME_LES = TLES%XTIME_LES + ZTIME2 - ZTIME1
@@ -246,25 +246,25 @@ DO JSV=1,ISV
   IF (.NOT. O2D) THEN
 !
 ! Computes the flux in the Y direction
-    ZFLXY(:,:)=-ZCSV * MYM(PK) * GY_M_V(OFLAT,PSVM(:,:,JSV),PDYY,PDZZ,PDZY)
+    ZFLXY(:,:)=-ZCSV * MYM(PK) * GY_M_V(OFLAT,PSVM(:,:,JSV),PINV_DYY,PINV_DZZ,PDZY)
 !$acc kernels
 !$mnh_expand_array(JIJ=1:IIJT)
     ZFLXY(1:IIJT,IKE+1) = ZFLXY(1:IIJT,IKE)
 !$mnh_end_expand_array(JIJ=1:IIJT)
 !$acc end kernels
 !
-! Compute the flux at the first inner V-point with an uncentred vertical  
+! Compute the flux at the first inner V-point with an uncentred vertical
 ! gradient
 !
     ZFLXY(:,IKB) = -ZCSV * MYM2D( PK(:,IKB) ) *             &
-      ( DYM2D(PSVM(:,IKB,JSV)) * PINV_PDYY(:,IKB)           &
+      ( DYM2D(PSVM(:,IKB,JSV)) * PINV_DYY(:,IKB)            &
        -MYM2D ( ZCOEFF(:,2)*PSVM(:,2,JSV)       &
              +ZCOEFF(:,IKB+1)*PSVM(:,IKB+1,JSV)       &
              +ZCOEFF(:,IKB  )*PSVM(:,IKB  ,JSV)       &
             ) * 0.5 * ( PDZY(:,IKB+1)+PDZY(:,IKB) )     &
-              * PINV_PDYY(:,IKB)                                &
-      ) 
-! extrapolates the flux under the ground so that the vertical average with 
+              * PINV_DYY(:,IKB)                                 &
+      )
+! extrapolates the flux under the ground so that the vertical average with
 ! the IKB flux gives the ground value
 !$acc kernels
 !$mnh_expand_array(JIJ=1:IIJT)
@@ -301,10 +301,10 @@ DO JSV=1,ISV
 !
   IF (TLES%LLES_CALL .AND. KSPLT==1) THEN
     CALL SECOND_MNH(ZTIME1)
-    CALL LES_MEAN_SUBGRID_PHY(D, TLES, MYF(ZFLXY), TLES%X_LES_SUBGRID_VSv(:,:,:,JSV) ) 
-    ZWKLES = MZF(MYF(GY_W_VW(OFLAT,PWM,PDYY,PDZZ,PDZY)*MZM(ZFLXY)))
+    CALL LES_MEAN_SUBGRID_PHY(D, TLES, MYF(ZFLXY), TLES%X_LES_SUBGRID_VSv(:,:,:,JSV) )
+    ZWKLES = MZF(MYF(GY_W_VW(OFLAT,PWM,PINV_DYY,PINV_DZZ,PDZY)*MZM(ZFLXY)))
     CALL LES_MEAN_SUBGRID_PHY(D, TLES, ZWKLES, TLES%X_LES_RES_ddxa_W_SBG_UaSv(:,:,:,JSV) , .TRUE. )
-    ZWKLES = GY_M_M(OFLAT,PSVM(:,:,JSV),PDYY,PDZZ,PDZY)*MYF(ZFLXY)
+    ZWKLES = GY_M_M(OFLAT,PSVM(:,:,JSV),PINV_DYY,PINV_DZZ,PDZY)*MYF(ZFLXY)
     CALL LES_MEAN_SUBGRID_PHY(D, TLES, ZWKLES, TLES%X_LES_RES_ddxa_Sv_SBG_UaSv(:,:,:,JSV) , .TRUE. )
     CALL SECOND_MNH(ZTIME2)
     TLES%XTIME_LES = TLES%XTIME_LES + ZTIME2 - ZTIME1
@@ -317,26 +317,26 @@ DO JSV=1,ISV
   IF (.NOT. O2D) THEN
     IF (.NOT. OFLAT) THEN
       PRSVS(:,:,JSV)=   PRSVS(:,:,JSV)                                          &
-        -DXF( MXM(PRHODJ) * ZFLXX * PINV_PDXX  )                                    &
-        -DYF( MYM(PRHODJ) * ZFLXY * PINV_PDYY  )                                    &
-        +DZF( PMZM_PRHODJ * PINV_PDZZ *                                             &
-              ( MXF( MZM(ZFLXX * PINV_PDXX) * PDZX ) + MYF( MZM(ZFLXY * PINV_PDYY) * PDZY ) ) &
+        -DXF( MXM(PRHODJ) * ZFLXX * PINV_DXX  )                                     &
+        -DYF( MYM(PRHODJ) * ZFLXY * PINV_DYY  )                                     &
+        +DZF( PMZM_PRHODJ * PINV_DZZ *                                              &
+              ( MXF( MZM(ZFLXX * PINV_DXX) * PDZX ) + MYF( MZM(ZFLXY * PINV_DYY) * PDZY ) )   &
             )
     ELSE
       PRSVS(:,:,JSV)=   PRSVS(:,:,JSV)                                          &
-        -DXF( MXM(PRHODJ) * ZFLXX * PINV_PDXX  )                                    &
-        -DYF( MYM(PRHODJ) * ZFLXY * PINV_PDYY  )
+        -DXF( MXM(PRHODJ) * ZFLXX * PINV_DXX  )                                     &
+        -DYF( MYM(PRHODJ) * ZFLXY * PINV_DYY  )
     END IF
   ELSE
     IF (.NOT. OFLAT) THEN
       PRSVS(:,:,JSV)=   PRSVS(:,:,JSV)                                          &
-        -DXF( MXM(PRHODJ) * ZFLXX * PINV_PDXX  )                                    &
-        +DZF( PMZM_PRHODJ * PINV_PDZZ *                                             &
-              ( MXF( MZM(ZFLXX * PINV_PDXX) * PDZX ) )                              &
+        -DXF( MXM(PRHODJ) * ZFLXX * PINV_DXX  )                                     &
+        +DZF( PMZM_PRHODJ * PINV_DZZ *                                              &
+              ( MXF( MZM(ZFLXX * PINV_DXX) * PDZX ) )                               &
             )
     ELSE
       PRSVS(:,:,JSV)=   PRSVS(:,:,JSV)                                          &
-        -DXF( MXM(PRHODJ) *ZFLXX * PINV_PDXX  )
+        -DXF( MXM(PRHODJ) *ZFLXX * PINV_DXX  )
     END IF
   END IF
 !
