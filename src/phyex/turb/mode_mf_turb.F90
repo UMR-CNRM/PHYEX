@@ -59,6 +59,7 @@ CONTAINS
 !!     A. Marcel Jan 2025: TKE mixing
 !!      A. Marcel Jan 2025: relaxation of the small fraction assumption
 !!      S. Riette Dec 2026: CMF_SUBSIDENCE, centred or upwind environmental value at the flux levels
+!!      S. Riette Dec 2026: CMF_SUBSIDENCE='FCTM', flux-corrected transport
 !!
 !! --------------------------------------------------------------------------
 !       
@@ -68,7 +69,8 @@ CONTAINS
 USE MODD_DIMPHYEX,        ONLY: DIMPHYEX_t
 USE MODD_PARAM_MFSHALL_n, ONLY: PARAM_MFSHALL_t
 !
-USE MODE_SHUMAN_MF, ONLY: MZMW_MF
+USE MODE_SHUMAN_MF, ONLY: MZMW_MF, MZM_MF
+USE MODE_MF_FCT, ONLY: MF_FCT_STEP
 USE MODE_TRIDIAG_MASSFLUX, ONLY: TRIDIAG_MASSFLUX
 !
 USE YOMHOOK , ONLY : LHOOK, DR_HOOK, JPHOOK
@@ -139,6 +141,9 @@ INTEGER :: IIJB,IIJE ! physical horizontal domain indices
 INTEGER :: IKT
 REAL, DIMENSION(D%NIJT,D%NKT) :: ZRELAX_ALPHA_COEFF ! 1/(1-fraction)
 REAL :: ZWUP ! weight of the mass level above the flux level for the environmental value at the flux level
+LOGICAL :: GFCT ! .TRUE. for the flux-corrected transport
+REAL, DIMENSION(D%NIJT,D%NKT) :: ZEMF   ! mass flux (with the relaxation coefficient)
+REAL, DIMENSION(D%NIJT,D%NKT) :: ZCONV  ! MZM(PRHODJ)/PDZZ
 REAL(KIND=JPHOOK) :: ZHOOK_HANDLE
 !
 !----------------------------------------------------------------------------
@@ -157,13 +162,16 @@ PSVDT(:,:,:)     = 0.
 !
 ! Environmental value at the flux levels for the compensating subsidence:
 ! centred (mean of the two adjacent mass levels) or upwind (mass level above,
-! the environment subsiding), the latter being positive definite
-IF(PARAMMF%CMF_SUBSIDENCE=='UPWD') THEN
+! the environment subsiding), the latter being positive definite.
+! With the flux-corrected transport (FCT), the upwind solution is corrected by the
+! limited difference between the centred and upwind fluxes; the limitation ensures
+! monotonicity (no new local extremum)
+GFCT=PARAMMF%CMF_SUBSIDENCE=='FCTM'
+IF(PARAMMF%CMF_SUBSIDENCE=='UPWD' .OR. GFCT) THEN
   ZWUP=1.
 ELSE
   ZWUP=0.5
 ENDIF
-!
 IF(PARAMMF%LRELAX_ALPHA_MF) THEN
   !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
   ZRELAX_ALPHA_COEFF(IIJB:IIJE, 1:IKT)=1./(1.-PFRAC_UP(IIJB:IIJE, 1:IKT))
@@ -172,6 +180,13 @@ IF(PARAMMF%LRELAX_ALPHA_MF) THEN
 ELSE
   ZRELAX_ALPHA_COEFF(IIJB:IIJE, 1:IKT)=1.
   ZMEMF(:,:) = -PEMF(:,:)
+ENDIF
+IF(GFCT) THEN
+  CALL MZM_MF(D, PRHODJ, ZCONV)
+  !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
+  ZCONV(IIJB:IIJE,1:IKT)=ZCONV(IIJB:IIJE,1:IKT)/PDZZ(IIJB:IIJE,1:IKT)
+  ZEMF(IIJB:IIJE,1:IKT)=-ZMEMF(IIJB:IIJE,1:IKT)
+  !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 ENDIF
 !
 !----------------------------------------------------------------------------
@@ -240,6 +255,9 @@ CALL MZMW_MF(D, ZWUP, ZVARS, PFLXZTHMF)
 !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 PFLXZTHMF(IIJB:IIJE,1:IKT) = PEMF(IIJB:IIJE,1:IKT)*ZRELAX_ALPHA_COEFF(IIJB:IIJE,1:IKT)*&
                            & (PTHL_UP(IIJB:IIJE,1:IKT)-PFLXZTHMF(IIJB:IIJE,1:IKT))
+!$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
+IF(GFCT) CALL MF_FCT_STEP(D, PTSTEP, PARAMMF%XIMPL_MF, ZEMF, ZCONV, PRHODJ, PTHLM, ZVARS, PFLXZTHMF)
+!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 PTHLDT(IIJB:IIJE,1:IKT)= (ZVARS(IIJB:IIJE,1:IKT)-PTHLM(IIJB:IIJE,1:IKT))/PTSTEP
 !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 
@@ -253,6 +271,9 @@ CALL MZMW_MF(D, ZWUP, ZVARS, PFLXZRMF)
 !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 PFLXZRMF(IIJB:IIJE,1:IKT) = PEMF(IIJB:IIJE,1:IKT)*ZRELAX_ALPHA_COEFF(IIJB:IIJE,1:IKT)*&
                           & (PRT_UP(IIJB:IIJE,1:IKT)-PFLXZRMF(IIJB:IIJE,1:IKT))
+!$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
+IF(GFCT) CALL MF_FCT_STEP(D, PTSTEP, PARAMMF%XIMPL_MF, ZEMF, ZCONV, PRHODJ, PRTM, ZVARS, PFLXZRMF)
+!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 PRTDT(IIJB:IIJE,1:IKT) = (ZVARS(IIJB:IIJE,1:IKT)-PRTM(IIJB:IIJE,1:IKT))/PTSTEP
 !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 !
@@ -270,6 +291,9 @@ IF (PARAMMF%LMIXUV) THEN
   !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
   PFLXZUMF(IIJB:IIJE,1:IKT) = PEMF(IIJB:IIJE,1:IKT)*ZRELAX_ALPHA_COEFF(IIJB:IIJE,1:IKT)*&
                             & (PU_UP(IIJB:IIJE,1:IKT)-PFLXZUMF(IIJB:IIJE,1:IKT))
+  !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
+  IF(GFCT) CALL MF_FCT_STEP(D, PTSTEP, PARAMMF%XIMPL_MF, ZEMF, ZCONV, PRHODJ, PUM, ZVARS, PFLXZUMF)
+  !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
   PUDT(IIJB:IIJE,1:IKT)= (ZVARS(IIJB:IIJE,1:IKT)-PUM(IIJB:IIJE,1:IKT))/PTSTEP
   !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
   !
@@ -285,6 +309,9 @@ IF (PARAMMF%LMIXUV) THEN
   !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
   PFLXZVMF(IIJB:IIJE,1:IKT) = PEMF(IIJB:IIJE,1:IKT)*ZRELAX_ALPHA_COEFF(IIJB:IIJE,1:IKT)*&
                             & (PV_UP(IIJB:IIJE,1:IKT)-PFLXZVMF(IIJB:IIJE,1:IKT))
+  !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
+  IF(GFCT) CALL MF_FCT_STEP(D, PTSTEP, PARAMMF%XIMPL_MF, ZEMF, ZCONV, PRHODJ, PVM, ZVARS, PFLXZVMF)
+  !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
   PVDT(IIJB:IIJE,1:IKT)= (ZVARS(IIJB:IIJE,1:IKT)-PVM(IIJB:IIJE,1:IKT))/PTSTEP
   !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 ELSE
@@ -315,6 +342,10 @@ DO JSV=1,KSV
   !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
   PFLXZSVMF(IIJB:IIJE,1:IKT,JSV) = PEMF(IIJB:IIJE,1:IKT)*ZRELAX_ALPHA_COEFF(IIJB:IIJE,1:IKT)*&
                                  & (PSV_UP(IIJB:IIJE,1:IKT,JSV)-PFLXZSVMF(IIJB:IIJE,1:IKT,JSV))
+  !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
+  IF(GFCT) CALL MF_FCT_STEP(D, PTSTEP, PARAMMF%XIMPL_MF, ZEMF, ZCONV, PRHODJ, PSVM(:,:,JSV), ZVARS, &
+                          & PFLXZSVMF(:,:,JSV))
+  !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
   PSVDT(IIJB:IIJE,1:IKT,JSV)= (ZVARS(IIJB:IIJE,1:IKT)-PSVM(IIJB:IIJE,1:IKT,JSV))/PTSTEP
   !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 
@@ -331,6 +362,7 @@ IF (PARAMMF%LMIXTKE) THEN
   CALL MZMW_MF(D, ZWUP, ZVARS, PFLXZTKEMF)
   PFLXZTKEMF(IIJB:IIJE,1:IKT) = PEMF(IIJB:IIJE,1:IKT)*ZRELAX_ALPHA_COEFF(IIJB:IIJE,1:IKT)*&
                               & (PTKE_UP(IIJB:IIJE,1:IKT)-PFLXZTKEMF(IIJB:IIJE,1:IKT))
+  IF(GFCT) CALL MF_FCT_STEP(D, PTSTEP, PARAMMF%XIMPL_MF, ZEMF, ZCONV, PRHODJ, PTKEM, ZVARS, PFLXZTKEMF)
   PTKEDT(IIJB:IIJE,1:IKT)= (ZVARS(IIJB:IIJE,1:IKT)-PTKEM(IIJB:IIJE,1:IKT))/PTSTEP
 ELSE
   PTKEDT(:,:)=0.

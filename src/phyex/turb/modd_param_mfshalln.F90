@@ -46,6 +46,7 @@
 !!      S. Riette Dec 2026: CUPDRAFT_INTEG to choose the vertical integration of the updraft variables,
 !!                          LUPDRAFT_CLIP to prevent new extrema in the updraft values,
 !!                          CMF_SUBSIDENCE to choose the environmental value used for the compensating subsidence
+!!      S. Riette Dec 2026: CMF_SUBSIDENCE='FCTM' (flux-corrected transport)
 !-------------------------------------------------------------------------------
 !
 !*       0.   DECLARATIONS
@@ -119,6 +120,9 @@ CHARACTER(LEN=4) :: CMF_SUBSIDENCE !< Environmental value at the flux levels use
                                    !! in the mass-flux mixing (MF_TURB, MF_TURB_EXPL):
                                    !! 'CENT' centred (mean of the two adjacent mass levels),
                                    !! 'UPWD' upwind (mass level above the flux level), positive definite
+                                   !! 'FCTM' flux-corrected transport (upwind solution corrected by the
+                                   !!        limited centred-upwind flux difference), monotone (no new
+                                   !!        local extremum)
 
 END TYPE PARAM_MFSHALL_t
 
@@ -385,7 +389,7 @@ IF(LLCHECK) THEN
   CALL CHECK_NAM_VAL_CHAR(KLUOUT, 'CKIC_COMPUTE', CKIC_COMPUTE, 'KFB', 'RS08')
   CALL CHECK_NAM_VAL_CHAR(KLUOUT, 'CDETR_DRY_LUP', CDETR_DRY_LUP, 'SURF', 'UPDR')
   CALL CHECK_NAM_VAL_CHAR(KLUOUT, 'CUPDRAFT_INTEG', CUPDRAFT_INTEG, 'CRNI', 'EXPC', 'EXPL')
-  CALL CHECK_NAM_VAL_CHAR(KLUOUT, 'CMF_SUBSIDENCE', CMF_SUBSIDENCE, 'CENT', 'UPWD')
+  CALL CHECK_NAM_VAL_CHAR(KLUOUT, 'CMF_SUBSIDENCE', CMF_SUBSIDENCE, 'CENT', 'UPWD', 'FCTM')
   IF(HPROGRAM=='AROME') THEN
     CALL CHECK_NAM_VAL_CHAR(KLUOUT, 'CMF_UPDRAFT', CMF_UPDRAFT, 'NONE', 'EDKF', 'RHCJ', 'RAHA', 'DUAL')
   ELSE
