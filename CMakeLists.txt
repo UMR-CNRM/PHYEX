@@ -121,12 +121,12 @@ else()
   set(PHYEX_FIAT_FROM_SOURCE ON CACHE INTERNAL "fiat is built as a subproject")
   ecbuild_info("fiat ${PHYEX_FIAT_VERSION} not found or already fetched, using sources from ${PHYEX_FIAT_REPO}")
   # Cloned in the build directory to keep the source tree clean
-  set(PHYEX_FIAT_SOURCE_DIR ${CMAKE_BINARY_DIR}/_deps/fiat-src)
+  set(PHYEX_FIAT_SOURCE_DIR ${CMAKE_CURRENT_BINARY_DIR}/_deps/fiat-src)
   ecbuild_git(PROJECT fiat
               DIR ${PHYEX_FIAT_SOURCE_DIR}
               URL ${PHYEX_FIAT_REPO}
               TAG ${PHYEX_FIAT_VERSION})
-  add_subdirectory(${PHYEX_FIAT_SOURCE_DIR} ${CMAKE_BINARY_DIR}/fiat)
+  add_subdirectory(${PHYEX_FIAT_SOURCE_DIR} ${CMAKE_CURRENT_BINARY_DIR}/fiat)
 endif()
 
 #-----------------------------------------------------------------------
@@ -141,7 +141,7 @@ ecbuild_add_option(FEATURE CHECK_NORMS
 # Step 3: PHYEX (including the optional transformation of the source code)
 #-----------------------------------------------------------------------
 
-add_subdirectory(src/phyex ${CMAKE_BINARY_DIR}/phyex)
+add_subdirectory(src/phyex ${CMAKE_CURRENT_BINARY_DIR}/phyex)
 
 #-----------------------------------------------------------------------
 # Step 4: python wheel (optional)
@@ -162,4 +162,13 @@ elseif(HAVE_CHECK_NORMS)
   ecbuild_debug("No source code transformation: CHECK_NORMS has no effect")
 endif()
 
-ecbuild_bundle_finalize()
+#-----------------------------------------------------------------------
+# Finalization
+#-----------------------------------------------------------------------
+
+# When PHYEX is included in another project (e.g. a bundle), installation
+# (ecbuild_install_project(NAME ${CMAKE_PROJECT_NAME})) and summary are done by
+# the enclosing project; the phyex package itself is installed by src/phyex
+if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+  ecbuild_bundle_finalize()
+endif()
