@@ -492,7 +492,6 @@ REAL                :: ZRVORD       ! RV/RD
 INTEGER             :: IIJB,IIJE,IKB,IKE      ! index value for the
 ! Beginning and the End of the physical domain for the mass points
 INTEGER             :: IKT,IKA,IKU  ! array size in k direction
-INTEGER             :: IIJT         ! array size in horizontal direction
 INTEGER             :: IKL
 INTEGER             :: IKTB,IKTE    ! start, end of k loops in physical domain
 INTEGER             :: JRR,JK,JSV   ! loop counters
