@@ -23,7 +23,6 @@ INTEGER      :: KSV
 
 !IN and INOUTS
 REAL, ALLOCATABLE   :: PDZZF          (:,:,:)
-REAL, ALLOCATABLE   :: ZINV_DZZF      (:,:,:)
 REAL, ALLOCATABLE   :: PZZ            (:,:,:)
 REAL, ALLOCATABLE   :: PRHODJ         (:,:,:)
 REAL, ALLOCATABLE   :: PRHODREF       (:,:,:)
@@ -193,11 +192,6 @@ CALL GETDATA_SHALLOW (NPROMA, NGPBLKS, NFLEVG, KRR, KRRL, KRRI, KSV, KLEV, &
                   &PTHV_UP_OUT, PW_UP_OUT, &
                   &PFRAC_UP_OUT, PEMF_OUT, ZDETR_OUT, ZENTR_OUT, IKLCL_OUT, IKETL_OUT, IKCTL_OUT, LLVERBOSE)
 
-! Inverse of the vertical metric coefficient (precomputed by the host model)
-ALLOCATE(ZINV_DZZF(SIZE(PDZZF,1),SIZE(PDZZF,2),SIZE(PDZZF,3)))
-ZINV_DZZF(:,:,:)=0.
-WHERE(PDZZF(:,:,:)/=0.) ZINV_DZZF(:,:,:)=1./PDZZF(:,:,:)
-
 KLEV=SIZE(PRHODREF, 2)
 
 IF (LLVERBOSE) PRINT *, " KLEV = ", KLEV, " KRR = ", KRR
@@ -257,7 +251,7 @@ DO ITIME = 1, NTIME
 
 !$acc data &
 !$acc      & copyin  (D0, &
-!$acc      &          PDZZF, ZINV_DZZF, PZZ, PRHODJ, PRHODREF, PPABSM, PEXNM, PSFTH, PSFRV, PTHM, PRM, PUM, PVM, &
+!$acc      &          PDZZF, PZZ, PRHODJ, PRHODREF, PPABSM, PEXNM, PSFTH, PSFRV, PTHM, PRM, PUM, PVM, &
 !$acc      &          PTKEM, PSVM, PTAUFUNC) & 
 !$acc      & copy    (PTHL_UP, PRT_UP, PRV_UP, PRC_UP, PRI_UP, PU_UP, PV_UP, PTHV_UP, PW_UP, PFRAC_UP, PEMF) &
 !$acc      & copyout (PDUDT_MF, PDVDT_MF, PDTHLDT_MF, PDRTDT_MF, PDSVDT_MF, PSIGMF, PRC_MF, PRI_MF, PCF_MF, &
@@ -315,7 +309,7 @@ DO ITIME = 1, NTIME
        &KRR=MISC%KRR, KRRL=MISC%KRRL, KRRI=MISC%KRRI, KSV=MISC%KSV,                                             &
        &ONOMIXLG=MISC%ONOMIXLG,KSV_LGBEG=MISC%KSV_LGBEG,KSV_LGEND=MISC%KSV_LGEND,      &
        &PTSTEP=MISC%PTSTEP, &
-       &PDZZ=PDZZF(:,:,IBL),PINV_DZZ=ZINV_DZZF(:,:,IBL),PZZ=PZZ(:,:,IBL),                                     &
+       &PDZZ=PDZZF(:,:,IBL),PZZ=PZZ(:,:,IBL),                                                                 &
        &PRHODJ=PRHODJ(:,:,IBL),PRHODREF=PRHODREF(:,:,IBL),                                                    &
        &PPABSM=PPABSM(:,:,IBL),PEXNM=PEXNM(:,:,IBL),                                                          &
        &PSFTH=PSFTH(:,IBL),PSFRV=PSFRV(:,IBL),                                                            &
