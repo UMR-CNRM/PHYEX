@@ -1,4 +1,4 @@
-!MNH_LIC Copyright 1994-2021 CNRS, Meteo-France and Universite Paul Sabatier
+!MNH_LIC Copyright 1994-2026 CNRS, Meteo-France and Universite Paul Sabatier
 !MNH_LIC This is part of the Meso-NH software governed by the CeCILL-C licence
 !MNH_LIC version 1. See LICENSE, CeCILL-C_V1-en.txt and CeCILL-C_V1-fr.txt
 !MNH_LIC for details. version 1.
@@ -11,7 +11,7 @@ IMPLICIT NONE
 CONTAINS
   SUBROUTINE CLOUD_MODIF_LM (D, CST, CSTURB, TURBN, TPFILE, TZFIELD, KRR, KRRI, &
                              & OCLOUDMODIFLM, OOCEAN, OCOMPUTE_SRC, O2D, HTURBLEN_CL, &
-                             & PDZZ, PDXX, PDYY, PZZ, &
+                             & PDZZ, PINV_DZZ, PDXX, PDYY, PZZ, &
                              & PRT, PTKET, PTHLT, PTHLM, PRM, PTHVREF, &
                              & PLOCPEXNM, PSRCT, PCOEF_AMPL_SAT, PAMOIST, PATHETA, PDIRCOSZW, &
                              & PCEI, PCEI_MIN, PCEI_MAX, PLM, PTURB_SPP)
@@ -85,13 +85,14 @@ CONTAINS
     TYPE(TFIELDMETADATA), INTENT(INOUT) :: TZFIELD
     TYPE(TFILEDATA), INTENT(INOUT) :: TPFILE
     INTEGER, INTENT(IN) :: KRRI, KRR
-    LOGICAL, INTENT(IN) :: OCLOUDMODIFLM  
+    LOGICAL, INTENT(IN) :: OCLOUDMODIFLM
     LOGICAL, INTENT(IN) :: OOCEAN
     LOGICAL, INTENT(IN) :: O2D
     LOGICAL, INTENT(IN) :: OCOMPUTE_SRC
     CHARACTER(LEN=4), INTENT(IN) :: HTURBLEN_CL
     REAL, INTENT(IN) :: PTKET(D%NIJT, D%NKT)
     REAL, INTENT(IN) :: PDZZ(D%NIJT, D%NKT)
+    REAL, INTENT(IN) :: PINV_DZZ(D%NIJT, D%NKT)
     REAL, INTENT(IN) :: PZZ(D%NIJT, D%NKT)
     REAL, INTENT(IN) :: PTHVREF(D%NIJT, D%NKT)
     REAL, INTENT(IN) :: PSRCT(MERGE(D%NIJT, 0, OCOMPUTE_SRC), MERGE(D%NKT, 0, OCOMPUTE_SRC))
@@ -200,7 +201,7 @@ DO JK=1, IKT
   END DO
         END DO
 
-        CALL BL89(D, CST, CSTURB, TURBN, PZZ, PDZZ, PTHVREF, PTHLM, KRR, PRM, PTKET, ZSHEAR, PLM_CLOUD, OOCEAN,PTURB_SPP)
+        CALL BL89(D, CST, CSTURB, TURBN, PZZ, PDZZ, PINV_DZZ, PTHVREF, PTHLM, KRR, PRM, PTKET, ZSHEAR, PLM_CLOUD, OOCEAN,PTURB_SPP)
         !
         !*         3.2 Delta mixing length
         !           -------------------
@@ -211,7 +212,7 @@ DO JK=1, IKT
         !           -----------------------
       CASE ('DEAR')
         CALL DEAR(D, CST, TURBN, KRR, KRRI, O2D, OCOMPUTE_SRC, OOCEAN, &
-                  & PLM_CLOUD, PRT, PDZZ, PZZ, PTKET, PTHVREF, &
+                  & PLM_CLOUD, PRT, PINV_DZZ, PZZ, PTKET, PTHVREF,       &
                   & PTHLT, PLOCPEXNM, PSRCT, PAMOIST, PDIRCOSZW, &
                   & PDXX, PDYY, PATHETA)
         !

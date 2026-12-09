@@ -1,4 +1,4 @@
-!MNH_LIC Copyright 1994-2025 CNRS, Meteo-France and Universite Paul Sabatier
+!MNH_LIC Copyright 1994-2026 CNRS, Meteo-France and Universite Paul Sabatier
 !MNH_LIC This is part of the Meso-NH software governed by the CeCILL-C licence
 !MNH_LIC version 1. See LICENSE, CeCILL-C_V1-en.txt and CeCILL-C_V1-fr.txt
 !MNH_LIC for details. version 1.
@@ -8,12 +8,12 @@ MODULE MODE_TURB_VER_THERMO_CORR
 !$ACDC singlecolumn
 
 IMPLICIT NONE
-CONTAINS      
+CONTAINS
 SUBROUTINE TURB_VER_THERMO_CORR(D,CST,CSTURB,TURBN,NEBN,TLES,       &
                       KRR,KRRL,KRRI,KSV,                            &
                       OCOMPUTE_SRC,OCOUPLES,                        &
                       PEXPL,TPFILE,                                 &
-                      PDXX,PDYY,PDZZ,PDZX,PDZY,PDIRCOSZW,           &
+                      PDZZ,PDZX,PDZY,PINV_DZZ,PDIRCOSZW,                              &
                       PRHODJ,PTHVREF,                               &
                       PSFTHM,PSFRM,PSFTHP,PSFRP,                    &
                       PWM,PTHLM,PRM,PSVM,                           &
@@ -265,7 +265,7 @@ LOGICAL,                INTENT(IN)   ::  OCOMPUTE_SRC ! flag to define dimension
 REAL,                   INTENT(IN)   ::  PEXPL        ! Coef. for temporal disc.
 TYPE(TFILEDATA),        INTENT(INOUT)   ::  TPFILE       ! Output file
 !
-REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)   ::  PDZZ, PDXX, PDYY, PDZX, PDZY
+REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)   ::  PDZZ, PDZX, PDZY, PINV_DZZ
                                                       ! Metric coefficients
 REAL, DIMENSION(D%NIJT),   INTENT(IN)   ::  PDIRCOSZW    ! Director Cosinus of the
                                                       ! normal to the ground surface
@@ -493,7 +493,7 @@ END IF
 
       DO JK=1, IKT
         DO JIJ=IIJB, IIJE
-          ZF(JIJ, JK) = PTURB_SPP(JIJ, JK, NCTV) * & 
+          ZF(JIJ, JK) = PTURB_SPP(JIJ, JK, NCTV) * &
                                   PLMF(JIJ, JK)*PLEPSF(JIJ, JK)*ZWORK2(JIJ, JK)
         END DO
       END DO
@@ -519,7 +519,7 @@ END IF
 
     DO JK=1, IKT
       DO JIJ=IIJB, IIJE
-        ZF(JIJ, JK) = PTURB_SPP(JIJ, JK, NCTV)*PLM(JIJ, JK)*PLEPS(JIJ, JK)& 
+        ZF(JIJ, JK) = PTURB_SPP(JIJ, JK, NCTV)*PLM(JIJ, JK)*PLEPS(JIJ, JK)&
                                      * ZWORK2(JIJ, JK)
       END DO
     END DO
@@ -641,7 +641,7 @@ END IF
     
     DO JK=1, D%NKT
       DO JIJ=IIJB, IIJE
-        ZWORKSHUGRAD_3D_3(JIJ, JK)=ZWORKSHUGRAD_3D_2(JIJ, JK) / PDZZ(JIJ, JK)
+        ZWORKSHUGRAD_3D_3(JIJ, JK)=ZWORKSHUGRAD_3D_2(JIJ, JK) * PINV_DZZ(JIJ, JK)
       END DO
     END DO
     
@@ -663,13 +663,13 @@ END IF
        * PLEPSF(JIJ, IKB)                                         &
        *( PEXPL *                                                  &
        ( ZCOEFF(JIJ, IKB+2*IKL)*PTHLM(JIJ, IKB+2*IKL)             &
-        +ZCOEFF(JIJ, IKB+IKL)*PTHLM(JIJ, IKB+IKL)             & 
+        +ZCOEFF(JIJ, IKB+IKL)*PTHLM(JIJ, IKB+IKL)             &
         +ZCOEFF(JIJ, IKB)*PTHLM(JIJ, IKB)   )**2          &
        +TURBN%XIMPL *                                                  &
        ( ZCOEFF(JIJ, IKB+2*IKL)*PTHLP(JIJ, IKB+2*IKL)             &
         +ZCOEFF(JIJ, IKB+IKL)*PTHLP(JIJ, IKB+IKL)             &
         +ZCOEFF(JIJ, IKB)*PTHLP(JIJ, IKB)   )**2          &
-      ) 
+      )
     END DO
 
     IF (NEBN%LSTATNW) THEN
@@ -686,7 +686,7 @@ END IF
        * PLEPS(JIJ, IKB)                                         &
        *( PEXPL *                                                  &
        ( ZCOEFF(JIJ, IKB+2*IKL)*PTHLM(JIJ, IKB+2*IKL)             &
-        +ZCOEFF(JIJ, IKB+IKL)*PTHLM(JIJ, IKB+IKL)             & 
+        +ZCOEFF(JIJ, IKB+IKL)*PTHLM(JIJ, IKB+IKL)             &
         +ZCOEFF(JIJ, IKB)*PTHLM(JIJ, IKB)   )**2          &
        +TURBN%XIMPL *                                                  &
        ( ZCOEFF(JIJ, IKB+2*IKL)*PTHLP(JIJ, IKB+2*IKL)             &
@@ -983,7 +983,7 @@ END IF
       
       DO JK=1, D%NKT
         DO JIJ=IIJB, IIJE
-          ZWORKSHUGRAD_3D_9(JIJ, JK)=ZWORKSHUGRAD_3D_6(JIJ, JK) / PDZZ(JIJ, JK)
+          ZWORKSHUGRAD_3D_9(JIJ, JK)=ZWORKSHUGRAD_3D_6(JIJ, JK) * PINV_DZZ(JIJ, JK)
         END DO
       END DO
       
@@ -991,7 +991,7 @@ END IF
       
       DO JK=1, D%NKT
         DO JIJ=IIJB, IIJE
-          ZWORKSHUGRAD_3D_11(JIJ, JK)=ZWORKSHUGRAD_3D_8(JIJ, JK) / PDZZ(JIJ, JK)
+          ZWORKSHUGRAD_3D_11(JIJ, JK)=ZWORKSHUGRAD_3D_8(JIJ, JK) * PINV_DZZ(JIJ, JK)
         END DO
       END DO
       
@@ -1001,14 +1001,14 @@ END IF
         DO JIJ=IIJB, IIJE
           ZFLXZ(JIJ, JK)   = ZF(JIJ, JK)                  &
             + TURBN%XIMPL * PLMF(JIJ, JK)*PLEPSF(JIJ, JK)*0.5   &
-            * (2. *PDR_DZ(JIJ, JK)  *ZWORKSHUGRAD_3D_2(JIJ, JK) / PDZZ(JIJ, JK)                 &
-                   + 2. *PDTH_DZ(JIJ, JK) *ZWORKSHUGRAD_3D_4(JIJ, JK) / PDZZ(JIJ, JK))            &
+            * (2. *PDR_DZ(JIJ, JK)  *ZWORKSHUGRAD_3D_2(JIJ, JK) * PINV_DZZ(JIJ, JK)             &
+                   + 2. *PDTH_DZ(JIJ, JK) *ZWORKSHUGRAD_3D_4(JIJ, JK) * PINV_DZZ(JIJ, JK))        &
             + TURBN%XIMPL * ZDFDDTDZ(JIJ, JK) * ZWORKSHUGRAD_3D_10(JIJ, JK) &
             + TURBN%XIMPL * ZDFDDRDZ(JIJ, JK) * ZWORKSHUGRAD_3D_12(JIJ, JK)
         END DO
       END DO
       
-      IF (NEBN%LSTATNW) THEN    
+      IF (NEBN%LSTATNW) THEN
 
         DO JK=1, IKT
           DO JIJ=IIJB, IIJE
@@ -1018,14 +1018,14 @@ END IF
 
       END IF
     ELSE
-      CALL D_PHI3DTDZ_O_DDTDZ(D,CSTURB,TURBN,PPHI3,PREDTH1,PREDR1,PRED2TH3,PRED2THR3,TURBN%CTURBDIM,GUSERV,ZWKPHIPSI1) 
+      CALL D_PHI3DTDZ_O_DDTDZ(D,CSTURB,TURBN,PPHI3,PREDTH1,PREDR1,PRED2TH3,PRED2THR3,TURBN%CTURBDIM,GUSERV,ZWKPHIPSI1)
       ! d(phi3*dthdz)/ddthdz term
-      CALL D_PSI3DTDZ_O_DDTDZ(D,CSTURB,TURBN,PPSI3,PREDR1,PREDTH1,PRED2R3,PRED2THR3,TURBN%CTURBDIM,GUSERV,ZWKPHIPSI2) 
+      CALL D_PSI3DTDZ_O_DDTDZ(D,CSTURB,TURBN,PPSI3,PREDR1,PREDTH1,PRED2R3,PRED2THR3,TURBN%CTURBDIM,GUSERV,ZWKPHIPSI2)
       ! d(psi3*dthdz)/ddthdz term
       CALL D_PHI3DRDZ_O_DDRDZ(D,CSTURB,TURBN,PPHI3,PREDTH1,PREDR1,PRED2TH3,PRED2THR3,TURBN%CTURBDIM,GUSERV,ZWKPHIPSI3)
       ! d(phi3*drdz )/ddrdz term
       CALL D_PSI3DRDZ_O_DDRDZ(D,CSTURB,TURBN,PPSI3,PREDR1,PREDTH1,PRED2R3,PRED2THR3,TURBN%CTURBDIM,GUSERV,ZWKPHIPSI4)
-      ! d(psi3*drdz )/ddrdz term  
+      ! d(psi3*drdz )/ddrdz term
       !
       
       DO JK=1, D%NKT
@@ -1062,10 +1062,10 @@ END IF
       
       DO JK=1, D%NKT
         DO JIJ=IIJB, IIJE
-          ZWORKSHUGRAD_3D_9(JIJ, JK)=(ZWKPHIPSI1(JIJ, JK)+ZWKPHIPSI2(JIJ, JK))& 
-            * PDR_DZ(JIJ, JK)*ZWORKSHUGRAD_3D_2(JIJ, JK) /PDZZ(JIJ, JK) &
-                        + (ZWKPHIPSI3(JIJ, JK) + ZWKPHIPSI4(JIJ, JK)) & 
-                        *PDTH_DZ(JIJ, JK)*ZWORKSHUGRAD_3D_4(JIJ, JK)/PDZZ(JIJ, JK)
+          ZWORKSHUGRAD_3D_9(JIJ, JK)=(ZWKPHIPSI1(JIJ, JK)+ZWKPHIPSI2(JIJ, JK))&
+            * PDR_DZ(JIJ, JK)*ZWORKSHUGRAD_3D_2(JIJ, JK) *PINV_DZZ(JIJ, JK) &
+                        + (ZWKPHIPSI3(JIJ, JK) + ZWKPHIPSI4(JIJ, JK)) &
+                        *PDTH_DZ(JIJ, JK)*ZWORKSHUGRAD_3D_4(JIJ, JK)*PINV_DZZ(JIJ, JK)
         END DO
       END DO
       
@@ -1073,7 +1073,7 @@ END IF
       
       DO JK=1, D%NKT
         DO JIJ=IIJB, IIJE
-          ZWORKSHUGRAD_3D_11(JIJ, JK)=ZWORKSHUGRAD_3D_6(JIJ, JK) / PDZZ(JIJ, JK)
+          ZWORKSHUGRAD_3D_11(JIJ, JK)=ZWORKSHUGRAD_3D_6(JIJ, JK) * PINV_DZZ(JIJ, JK)
         END DO
       END DO
       
@@ -1081,7 +1081,7 @@ END IF
       
       DO JK=1, D%NKT
         DO JIJ=IIJB, IIJE
-          ZWORKSHUGRAD_3D_13(JIJ, JK)=ZWORKSHUGRAD_3D_8(JIJ, JK) / PDZZ(JIJ, JK)
+          ZWORKSHUGRAD_3D_13(JIJ, JK)=ZWORKSHUGRAD_3D_8(JIJ, JK) * PINV_DZZ(JIJ, JK)
         END DO
       END DO
       
@@ -1092,7 +1092,7 @@ END IF
           ZFLXZ(JIJ, JK)   = ZF(JIJ, JK)                          &
             + TURBN%XIMPL * PTURB_SPP(JIJ, JK, NCTV)*PLM(JIJ, JK)*PLEPS(JIJ, JK)*0.5 &
             * ZWORKSHUGRAD_3D_10(JIJ, JK)    &
-            + TURBN%XIMPL * ZDFDDTDZ(JIJ, JK) * ZWORKSHUGRAD_3D_12(JIJ, JK)         &
+            + TURBN%XIMPL * ZDFDDTDZ(JIJ, JK) * ZWORKSHUGRAD_3D_12(JIJ, JK)     &
             + TURBN%XIMPL * ZDFDDRDZ(JIJ, JK) * ZWORKSHUGRAD_3D_14(JIJ, JK)
         END DO
       END DO
@@ -1103,21 +1103,21 @@ END IF
     IF (TURBN%LHARAT) THEN
 
       DO JIJ=IIJB, IIJE
-        ZFLXZ(JIJ, IKB) =                                                            & 
+        ZFLXZ(JIJ, IKB) =                                                            &
         (1. )                                                                                   &
         *( PEXPL *                                                                              &
            ( ZCOEFF(JIJ, IKB+2*IKL)*PTHLM(JIJ, IKB+2*IKL)             &
-            +ZCOEFF(JIJ, IKB+IKL)*PTHLM(JIJ, IKB+IKL)             & 
+            +ZCOEFF(JIJ, IKB+IKL)*PTHLM(JIJ, IKB+IKL)             &
             +ZCOEFF(JIJ, IKB)*PTHLM(JIJ, IKB))                &
           *( ZCOEFF(JIJ, IKB+2*IKL)*PRM(JIJ, IKB+2*IKL, 1)             &
-            +ZCOEFF(JIJ, IKB+IKL)*PRM(JIJ, IKB+IKL, 1)             & 
+            +ZCOEFF(JIJ, IKB+IKL)*PRM(JIJ, IKB+IKL, 1)             &
             +ZCOEFF(JIJ, IKB)*PRM(JIJ, IKB, 1))                &
           +TURBN%XIMPL *                                                                              &
            ( ZCOEFF(JIJ, IKB+2*IKL)*PTHLP(JIJ, IKB+2*IKL)             &
             +ZCOEFF(JIJ, IKB+IKL)*PTHLP(JIJ, IKB+IKL)             &
             +ZCOEFF(JIJ, IKB)*PTHLP(JIJ, IKB))                &
           *( ZCOEFF(JIJ, IKB+2*IKL)*PRP(JIJ, IKB+2*IKL)             &
-            +ZCOEFF(JIJ, IKB+IKL)*PRP(JIJ, IKB+IKL)             & 
+            +ZCOEFF(JIJ, IKB+IKL)*PRP(JIJ, IKB+IKL)             &
             +ZCOEFF(JIJ, IKB)*PRP(JIJ, IKB))                &
          )
       END DO
@@ -1132,28 +1132,28 @@ END IF
     ELSE
 
       DO JIJ=IIJB, IIJE
-        ZFLXZ(JIJ, IKB) =                                                            & 
+        ZFLXZ(JIJ, IKB) =                                                            &
         (PTURB_SPP(JIJ, IKB, NCHT1) * PPHI3(JIJ, IKB+IKL) + PTURB_SPP(JIJ, IKB, NCHT2) * PPSI3(JIJ, IKB+IKL))   &
         *( PEXPL *                                                                              &
            ( ZCOEFF(JIJ, IKB+2*IKL)*PTHLM(JIJ, IKB+2*IKL)             &
-            +ZCOEFF(JIJ, IKB+IKL)*PTHLM(JIJ, IKB+IKL)             & 
+            +ZCOEFF(JIJ, IKB+IKL)*PTHLM(JIJ, IKB+IKL)             &
             +ZCOEFF(JIJ, IKB)*PTHLM(JIJ, IKB))                &
           *( ZCOEFF(JIJ, IKB+2*IKL)*PRM(JIJ, IKB+2*IKL, 1)             &
-            +ZCOEFF(JIJ, IKB+IKL)*PRM(JIJ, IKB+IKL, 1)             & 
+            +ZCOEFF(JIJ, IKB+IKL)*PRM(JIJ, IKB+IKL, 1)             &
             +ZCOEFF(JIJ, IKB)*PRM(JIJ, IKB, 1))                &
           +TURBN%XIMPL *                                                                              &
            ( ZCOEFF(JIJ, IKB+2*IKL)*PTHLP(JIJ, IKB+2*IKL)             &
             +ZCOEFF(JIJ, IKB+IKL)*PTHLP(JIJ, IKB+IKL)             &
             +ZCOEFF(JIJ, IKB)*PTHLP(JIJ, IKB))                &
           *( ZCOEFF(JIJ, IKB+2*IKL)*PRP(JIJ, IKB+2*IKL)             &
-            +ZCOEFF(JIJ, IKB+IKL)*PRP(JIJ, IKB+IKL)             & 
+            +ZCOEFF(JIJ, IKB+IKL)*PRP(JIJ, IKB+IKL)             &
             +ZCOEFF(JIJ, IKB)*PRP(JIJ, IKB))                &
          )
        END DO
 
     ENDIF
 
-    !    
+    !
     DO JIJ=IIJB, IIJE
       ZFLXZ(JIJ, IKA) = ZFLXZ(JIJ, IKB)
     END DO
@@ -1278,7 +1278,7 @@ ELSE
   
   DO JK=1, D%NKT
     DO JIJ=IIJB, IIJE
-      ZF(JIJ, JK) = PTURB_SPP(JIJ, JK, NCTV)*PLM(JIJ, JK)*PLEPS(JIJ, JK)& 
+      ZF(JIJ, JK) = PTURB_SPP(JIJ, JK, NCTV)*PLM(JIJ, JK)*PLEPS(JIJ, JK)&
                                     *ZWORKSHUGRAD_3D_2(JIJ, JK)
     END DO
   END DO
@@ -1338,7 +1338,7 @@ ENDIF
 
         DO JK=1, IKT
           DO JIJ=IIJB, IIJE
-            ZF(JIJ, JK) = ZF(JIJ, JK) + ZWORK1(JIJ, JK)*PFTH2(JIJ, JK) 
+            ZF(JIJ, JK) = ZF(JIJ, JK) + ZWORK1(JIJ, JK)*PFTH2(JIJ, JK)
             ZDFDDRDZ(JIJ, JK) = ZDFDDRDZ(JIJ, JK) + ZWORK2(JIJ, JK) &
                                               * PFTH2(JIJ, JK)
           END DO
@@ -1376,7 +1376,7 @@ ENDIF
         DO JK=1, IKT
           DO JIJ=IIJB, IIJE
             ZF(JIJ, JK) = ZF(JIJ, JK) + ZWORK1(JIJ, JK) &
-                                        * PFTHR(JIJ, JK) 
+                                        * PFTHR(JIJ, JK)
             ZDFDDRDZ(JIJ, JK) = ZDFDDRDZ(JIJ, JK) + ZWORK2(JIJ, JK) &
                                               * PFTHR(JIJ, JK)
           END DO
@@ -1413,7 +1413,7 @@ ENDIF
     
     DO JK=1, D%NKT
       DO JIJ=IIJB, IIJE
-        ZWORKSHUGRAD_3D_5(JIJ, JK)=2.*PDR_DZ(JIJ, JK)* ZWORKSHUGRAD_3D_2(JIJ, JK) / PDZZ(JIJ, JK)
+        ZWORKSHUGRAD_3D_5(JIJ, JK)=2.*PDR_DZ(JIJ, JK)* ZWORKSHUGRAD_3D_2(JIJ, JK) * PINV_DZZ(JIJ, JK)
       END DO
     END DO
     
@@ -1421,7 +1421,7 @@ ENDIF
     
     DO JK=1, D%NKT
       DO JIJ=IIJB, IIJE
-        ZWORKSHUGRAD_3D_7(JIJ, JK)=ZWORKSHUGRAD_3D_4(JIJ, JK) / PDZZ(JIJ, JK)
+        ZWORKSHUGRAD_3D_7(JIJ, JK)=ZWORKSHUGRAD_3D_4(JIJ, JK) * PINV_DZZ(JIJ, JK)
       END DO
     END DO
     
@@ -1467,7 +1467,7 @@ ENDIF
     
     DO JK=1, D%NKT
       DO JIJ=IIJB, IIJE
-        ZWORKSHUGRAD_3D_5(JIJ, JK)=ZWKPHIPSI1(JIJ, JK)*ZWORKSHUGRAD_3D_2(JIJ, JK) / PDZZ(JIJ, JK)
+        ZWORKSHUGRAD_3D_5(JIJ, JK)=ZWKPHIPSI1(JIJ, JK)*ZWORKSHUGRAD_3D_2(JIJ, JK) * PINV_DZZ(JIJ, JK)
       END DO
     END DO
     
@@ -1475,7 +1475,7 @@ ENDIF
     
     DO JK=1, D%NKT
       DO JIJ=IIJB, IIJE
-        ZWORKSHUGRAD_3D_7(JIJ, JK)=ZWORKSHUGRAD_3D_4(JIJ, JK) / PDZZ(JIJ, JK)
+        ZWORKSHUGRAD_3D_7(JIJ, JK)=ZWORKSHUGRAD_3D_4(JIJ, JK) * PINV_DZZ(JIJ, JK)
       END DO
     END DO
     
@@ -1500,7 +1500,7 @@ ENDIF
           * PLEPSF(JIJ, IKB)                                        &
       *( PEXPL *                                                  &
          ( ZCOEFF(JIJ, IKB+2*IKL)*PRM(JIJ, IKB+2*IKL, 1)             &
-          +ZCOEFF(JIJ, IKB+IKL)*PRM(JIJ, IKB+IKL, 1)             & 
+          +ZCOEFF(JIJ, IKB+IKL)*PRM(JIJ, IKB+IKL, 1)             &
           +ZCOEFF(JIJ, IKB)*PRM(JIJ, IKB, 1))**2         &
         +TURBN%XIMPL *                                                  &
          ( ZCOEFF(JIJ, IKB+2*IKL)*PRP(JIJ, IKB+2*IKL)               &
@@ -1515,7 +1515,7 @@ ENDIF
         ZFLXZ(JIJ, IKB) = TURBN%XCHV * ZFLXZ(JIJ, IKB)
       END DO
 
-    END IF 
+    END IF
   ELSE
 
     DO JIJ=IIJB, IIJE
@@ -1523,13 +1523,13 @@ ENDIF
           * PLEPS(JIJ, IKB)                                        &
       *( PEXPL *                                                  &
          ( ZCOEFF(JIJ, IKB+2*IKL)*PRM(JIJ, IKB+2*IKL, 1)             &
-          +ZCOEFF(JIJ, IKB+IKL)*PRM(JIJ, IKB+IKL, 1)             & 
+          +ZCOEFF(JIJ, IKB+IKL)*PRM(JIJ, IKB+IKL, 1)             &
           +ZCOEFF(JIJ, IKB)*PRM(JIJ, IKB, 1))**2         &
         +TURBN%XIMPL *                                                  &
          ( ZCOEFF(JIJ, IKB+2*IKL)*PRP(JIJ, IKB+2*IKL)               &
           +ZCOEFF(JIJ, IKB+IKL)*PRP(JIJ, IKB+IKL)               &
           +ZCOEFF(JIJ, IKB)*PRP(JIJ, IKB))**2           &
-       ) 
+       )
     END DO
 
   ENDIF

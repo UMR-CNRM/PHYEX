@@ -1,4 +1,4 @@
-!MNH_LIC Copyright 1994-2014 CNRS, Meteo-France and Universite Paul Sabatier
+!MNH_LIC Copyright 1994-2026 CNRS, Meteo-France and Universite Paul Sabatier
 !MNH_LIC This is part of the Meso-NH software governed by the CeCILL-C licence
 !MNH_LIC version 1. See LICENSE, CeCILL-C_V1-en.txt and CeCILL-C_V1-fr.txt  
 !MNH_LIC for details. version 1.
@@ -13,7 +13,7 @@ CONTAINS
                             &KRR, KRRL, KRRI, OSTATNW,     &
                             &OTAUCONV, PFRAC_ICE,&
                             &PTHLM, PRTM, PPABSM, PRM,&
-                            &PDZZ, PTHM, PEXNM, &
+                            &PINV_DZZ, PTHM, PEXNM, &
                             &PEMF, PTHL_UP, PRT_UP,&
                             &PSIGMF, PTAUFUNC,PXCTV)
 !$ACDC singlecolumn --dummy
@@ -85,7 +85,7 @@ REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)   :: PFRAC_ICE               ! liqui
 REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)   :: PTHLM, PRTM             ! cons. var. at t-dt
 REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)   :: PPABSM                  ! Pressure at time t-1
 REAL, DIMENSION(D%NIJT,D%NKT,KRR), INTENT(IN)   :: PRM                     ! water var. at t-dt
-REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)   :: PDZZ
+REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)   :: PINV_DZZ
 REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)   :: PTHM                    ! environement
 REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)   :: PEXNM
 REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)   :: PEMF                    ! updraft characteritics
@@ -142,7 +142,7 @@ IF (KRRL > 0)  THEN
 
 !
     CALL MZM_MF(D, PTHLM, ZFLXZ)
-    CALL GZ_M_W_MF(D, PTHLM, PDZZ, ZWK)
+    CALL GZ_M_W_MF(D, PTHLM, PINV_DZZ, ZWK)
     IF (OSTATNW) THEN
       IF (OTAUCONV) THEN
         DO JK=1, IKT
@@ -191,7 +191,7 @@ IF (KRRL > 0)  THEN
 !
 !
     CALL MZM_MF(D, PRTM, ZFLXZ2)
-    CALL GZ_M_W_MF(D, PRTM, PDZZ, ZWK2)
+    CALL GZ_M_W_MF(D, PRTM, PINV_DZZ, ZWK2)
     IF (OSTATNW) THEN
       IF (OTAUCONV) THEN
         DO JK=1, IKT

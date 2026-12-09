@@ -1,4 +1,4 @@
-!MNH_LIC Copyright 1994-2025 CNRS, Meteo-France and Universite Paul Sabatier
+!MNH_LIC Copyright 1994-2026 CNRS, Meteo-France and Universite Paul Sabatier
 !MNH_LIC This is part of the Meso-NH software governed by the CeCILL-C licence
 !MNH_LIC version 1. See LICENSE, CeCILL-C_V1-en.txt and CeCILL-C_V1-fr.txt
 !MNH_LIC for details. version 1.
@@ -26,7 +26,7 @@
               & PRUS,PRVS,PRWS,PRTHLS,PRRS,PRSVS,PRTKES,              &
               & PSIGS,                                                &
               & PFLXZTHVMF, PFLXZUMF, PFLXZVMF,                       &
-              & PWTH,PWRC,PWSV,PDP,PTP,PTDIFF,PTDISS,      &
+              & PWTH,PWRC,PWSV,PDP,PTP,PTDIFF,PTDISS,                 &
               & TBUDGETS, KBUDGETS,                                   &
               & PEDR,PLEM,PRTKEMS,PDPMF,PTPMF,                        &
               & PDRUS_TURB,PDRVS_TURB,                                &
@@ -275,7 +275,7 @@ USE MODE_TKE_EPS_SOURCES,     ONLY: TKE_EPS_SOURCES
 USE MODE_TURB_HOR_SPLT,       ONLY: TURB_HOR_SPLT
 USE MODE_TURB_VER,            ONLY: TURB_VER
 USE MODE_UPDATE_LM,           ONLY: UPDATE_LM
-USE MODE_MSG,                 ONLY: PRINT_MSG 
+USE MODE_MSG,                 ONLY: PRINT_MSG
 !
 USE MODI_LES_MEAN_SUBGRID_PHY, ONLY: LES_MEAN_SUBGRID_PHY
 USE MODI_SECOND_MNH,          ONLY: SECOND_MNH
@@ -321,7 +321,7 @@ LOGICAL,                INTENT(IN)   ::  OOCEAN       ! switch for Ocean model v
 LOGICAL,                INTENT(IN)   ::  ODEEPOC      ! activates sfc forcing for ideal ocean deep conv
 LOGICAL,                INTENT(IN)   ::  OFLYER       ! MesoNH flyer diagnostic
 LOGICAL,                INTENT(IN)   ::  OFLAT        ! Logical for zero ororography
-LOGICAL,                INTENT(IN)   ::  OCOUPLES     ! switch to activate atmos-ocean LES version 
+LOGICAL,                INTENT(IN)   ::  OCOUPLES     ! switch to activate atmos-ocean LES version
 LOGICAL,                INTENT(IN)   ::  OBLOWSNOW    ! switch to activate pronostic blowing snow
 LOGICAL,                INTENT(IN)   ::  ODIAG_IN_RUN ! switch to activate online diagnostics (mesonh)
 LOGICAL,                INTENT(IN)   ::  OIBM         ! switch to modity mixing length near building with IBM
@@ -332,8 +332,7 @@ REAL,                   INTENT(IN)   ::  PRSNOW       ! Ratio for diffusion coef
 REAL,                   INTENT(IN)   ::  PTSTEP       ! timestep
 TYPE(TFILEDATA),        INTENT(INOUT)   ::  TPFILE       ! Output file
 !
-REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)   :: PDXX,PDYY,PDZZ,PDZX,PDZY
-                                        ! metric coefficients
+REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)   :: PDXX, PDYY, PDZZ, PDZX, PDZY  ! metric coefficients
 REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)   :: PZZ       !  physical distance
 ! between 2 succesive grid points along the K direction
 REAL, DIMENSION(D%NIJT),   INTENT(IN)      ::  PDIRCOSXW, PDIRCOSYW, PDIRCOSZW
@@ -437,10 +436,10 @@ REAL, DIMENSION(D%NIJT,D%NKT),  INTENT(OUT), OPTIONAL  ::  PDISS        ! Dissip
 REAL, DIMENSION(MERGE(D%NIJT,0,ODIAG_IN_RUN),MERGE(D%NKT,0,ODIAG_IN_RUN)), INTENT(INOUT), OPTIONAL  ::  PCURRENT_TKE_DISS
 REAL, DIMENSION(MERGE(D%NIJT,0,OCOUPLES)), INTENT(IN),OPTIONAL   ::  PSSTFL        ! Time evol Flux of T at sea surface (LOCEAN)
 REAL, DIMENSION(MERGE(D%NIJT,0,OCOUPLES)), INTENT(IN),OPTIONAL   ::  PSSTFL_C  ! O-A interface flux for theta(LOCEAN and LCOUPLES)
-REAL, DIMENSION(MERGE(D%NIJT,0,OCOUPLES)), INTENT(IN),OPTIONAL   ::  PSSRFL_C  ! O-A interface flux for vapor (LOCEAN and LCOUPLES) 
+REAL, DIMENSION(MERGE(D%NIJT,0,OCOUPLES)), INTENT(IN),OPTIONAL   ::  PSSRFL_C  ! O-A interface flux for vapor (LOCEAN and LCOUPLES)
 REAL, DIMENSION(MERGE(D%NIJT,0,OCOUPLES)), INTENT(IN),OPTIONAL   ::  PSSUFL_C        ! Time evol Flux of U at sea surface (LOCEAN)
 REAL, DIMENSION(MERGE(D%NIJT,0,OCOUPLES)), INTENT(IN),OPTIONAL   ::  PSSVFL_C  !
-REAL, DIMENSION(MERGE(D%NIJT,0,OCOUPLES)), INTENT(IN),OPTIONAL   ::  PSSUFL   
+REAL, DIMENSION(MERGE(D%NIJT,0,OCOUPLES)), INTENT(IN),OPTIONAL   ::  PSSUFL
 REAL, DIMENSION(MERGE(D%NIJT,0,OCOUPLES)), INTENT(IN),OPTIONAL   ::  PSSVFL  !
 !
 REAL, DIMENSION(MERGE(D%NIJT,0,OIBM),MERGE(D%NKT,0,OIBM)), INTENT(OUT), OPTIONAL :: PIBM_XMUT ! IBM turbulent viscosity
@@ -471,8 +470,8 @@ REAL, DIMENSION(D%NIJT,D%NKT) ::     &
           ZWORK1,ZWORK2,              &  ! working array syntax
           ZTEMP_BUD
 !
-!
 REAL, DIMENSION(D%NIJT,D%NKT,KRR) :: ZRM ! initial mixing ratio
+REAL, DIMENSION(D%NIJT,D%NKT) :: ZINV_DXX, ZINV_DYY, ZINV_DZZ ! inverses of the metric coefficients
 REAL, DIMENSION(D%NIJT) ::  ZTAU11M,ZTAU12M,  &
                                                  ZTAU22M,ZTAU33M,  &
             ! tangential surface fluxes in the axes following the orography
@@ -548,8 +547,18 @@ IIJB=D%NIJB
 ZEXPL = 1.- TURBN%XIMPL
 ZRVORD= CST%XRV / CST%XRD
 !
+
+DO JK=1, IKT
+  DO JIJ=IIJB, IIJE
+    ZINV_DXX(JIJ, JK) = 1. / PDXX(JIJ, JK)
+    ZINV_DYY(JIJ, JK) = 1. / PDYY(JIJ, JK)
+    ZINV_DZZ(JIJ, JK) = 1. / PDZZ(JIJ, JK)
+  END DO
+END DO
+
+!
 GOCEAN = OOCEAN
-GTURBLEN_BL89_TURBLEN_RM17_TURBLEN_HM21_ORMC01 = & 
+GTURBLEN_BL89_TURBLEN_RM17_TURBLEN_HM21_ORMC01 = &
 TURBN%CTURBLEN=='BL89' .OR. TURBN%CTURBLEN=='RM17' .OR. TURBN%CTURBLEN=='HM21' .OR. TURBN%LRMC01
 !Copy data into ZTHLM and ZRM only if needed
 IF (GTURBLEN_BL89_TURBLEN_RM17_TURBLEN_HM21_ORMC01) THEN
@@ -587,7 +596,7 @@ DO JK=1, IKT
     IF (KRR > 0) ZCP(JIJ, JK) = ZCP(JIJ, JK) + CST%XCPV * PRT(JIJ, JK, 1)
   END DO
 END DO
-! PGI20.5 BUG or reproductibility problem , with pointer this loop on JRR parallelize whitout reduction 
+! PGI20.5 BUG or reproductibility problem , with pointer this loop on JRR parallelize whitout reduction
 
 DO JRR = 2,1+KRRL                          ! loop on the liquid components
   DO JK=1, IKT
@@ -598,7 +607,7 @@ DO JRR = 2,1+KRRL                          ! loop on the liquid components
 END DO
 !
 
-DO JRR = 2+KRRL,1+KRRL+KRRI                ! loop on the solid components   
+DO JRR = 2+KRRL,1+KRRL+KRRI                ! loop on the solid components
   DO JK=1, IKT
     DO JIJ=IIJB, IIJE
       ZCP(JIJ, JK)  = ZCP(JIJ, JK)  + CST%XCI * PRT(JIJ, JK, JRR)
@@ -739,9 +748,9 @@ IF ( KRRL >= 1 ) THEN
     DO JK=1, IKT
       DO JIJ=IIJB, IIJE
         ! Rnp at t
-        PRT(JIJ, JK, 1)  = PRT(JIJ, JK, 1)  + PRT(JIJ, JK, 2)  & 
+        PRT(JIJ, JK, 1)  = PRT(JIJ, JK, 1)  + PRT(JIJ, JK, 2)  &
                                         + PRT(JIJ, JK, 4)
-        PRRS(JIJ, JK, 1) = PRRS(JIJ, JK, 1) + PRRS(JIJ, JK, 2) & 
+        PRRS(JIJ, JK, 1) = PRRS(JIJ, JK, 1) + PRRS(JIJ, JK, 2) &
                                         + PRRS(JIJ, JK, 4)
         ! Theta_l at t
         PTHLT(JIJ, JK)  = PTHLT(JIJ, JK)  - ZLVOCPEXNM(JIJ, JK) &
@@ -814,16 +823,16 @@ SELECT CASE (TURBN%CTURBLEN)
 
     ZSHEAR(:,:)=0.
 
-    CALL BL89(D,CST,CSTURB,TURBN,PZZ,PDZZ,PTHVREF,ZTHLM,KRR,ZRM,PTKET,ZSHEAR,ZLM,GOCEAN,ZTURB_SPP)
+    CALL BL89(D,CST,CSTURB,TURBN,PZZ,PDZZ,ZINV_DZZ,PTHVREF,ZTHLM,KRR,ZRM,PTKET,ZSHEAR,ZLM,GOCEAN,ZTURB_SPP)
   !
   !*      3.2 RM17 mixing length
   !           ------------------
   CASE ('RM17')
-    CALL GZ_U_UW_PHY(D, PUT, PDZZ, ZWORK1)
+    CALL GZ_U_UW_PHY(D, PUT, ZINV_DZZ, ZWORK1)
     CALL MZF_PHY(D, ZWORK1, ZWORK2)
     CALL MXF_PHY(D, ZWORK2, ZDUDZ)
     !
-    CALL GZ_V_VW_PHY(D, PVT, PDZZ, ZWORK1)
+    CALL GZ_V_VW_PHY(D, PVT, ZINV_DZZ, ZWORK1)
     CALL MZF_PHY(D, ZWORK1, ZWORK2)
     CALL MYF_PHY(D, ZWORK2, ZDVDZ)
     !
@@ -835,17 +844,17 @@ SELECT CASE (TURBN%CTURBLEN)
       END DO
     END DO
     
-    CALL BL89(D,CST,CSTURB,TURBN,PZZ,PDZZ,PTHVREF,ZTHLM,KRR,ZRM,PTKET,ZSHEAR,ZLM,GOCEAN,ZTURB_SPP)
+    CALL BL89(D,CST,CSTURB,TURBN,PZZ,PDZZ,ZINV_DZZ,PTHVREF,ZTHLM,KRR,ZRM,PTKET,ZSHEAR,ZLM,GOCEAN,ZTURB_SPP)
   !
   !*      3.3 Grey-zone combined RM17 & Deardorff mixing lengths
   !           --------------------------------------------------
 
   CASE ('HM21')
-    CALL GZ_U_UW_PHY(D, PUT, PDZZ, ZWORK1)
+    CALL GZ_U_UW_PHY(D, PUT, ZINV_DZZ, ZWORK1)
     CALL MZF_PHY(D, ZWORK1, ZWORK2)
     CALL MXF_PHY(D, ZWORK2, ZDUDZ)
     !
-    CALL GZ_V_VW_PHY(D, PVT, PDZZ, ZWORK1)
+    CALL GZ_V_VW_PHY(D, PVT, ZINV_DZZ, ZWORK1)
     CALL MZF_PHY(D, ZWORK1, ZWORK2)
     CALL MYF_PHY(D, ZWORK2, ZDVDZ)
     !
@@ -857,7 +866,7 @@ SELECT CASE (TURBN%CTURBLEN)
       END DO
     END DO
     
-    CALL BL89(D,CST,CSTURB,TURBN,PZZ,PDZZ,PTHVREF,ZTHLM,KRR,ZRM,PTKET,ZSHEAR,ZLM,GOCEAN,ZTURB_SPP)
+    CALL BL89(D,CST,CSTURB,TURBN,PZZ,PDZZ,ZINV_DZZ,PTHVREF,ZTHLM,KRR,ZRM,PTKET,ZSHEAR,ZLM,GOCEAN,ZTURB_SPP)
 
     CALL DELT(D, TURBN, O2D, .FALSE., GOCEAN, PZZ, PDYY, PDXX, PDIRCOSZW, ZLMW)
     ! The minimum mixing length is chosen between Horizontal grid mesh (not taking into account the vertical grid mesh) and RM17.
@@ -885,7 +894,7 @@ SELECT CASE (TURBN%CTURBLEN)
   !
   CASE ('DEAR')
     CALL DEAR(D, CST, TURBN, KRR, KRRI, O2D, OCOMPUTE_SRC, GOCEAN, &
-    & ZLM, PRT, PDZZ, PZZ, PTKET, PTHVREF, &
+    & ZLM, PRT, ZINV_DZZ, PZZ, PTKET, PTHVREF,       &
     & PTHLT, ZLOCPEXNM, PSRCT, ZAMOIST, PDIRCOSZW, &
     & PDXX, PDYY, ZATHETA)
   !
@@ -927,7 +936,7 @@ END SELECT
 !           -----------------------
 IF (OCLOUDMODIFLM) CALL CLOUD_MODIF_LM(D, CST, CSTURB, TURBN, TPFILE, TZFIELD, KRR, KRRI, &
   & OCLOUDMODIFLM, GOCEAN, OCOMPUTE_SRC, O2D, HTURBLEN_CL, &
-  & PDZZ, PDXX, PDYY, PZZ, &
+  & PDZZ, ZINV_DZZ, PDXX, PDYY, PZZ, &
   & PRT, PTKET, PTHLT, ZTHLM, ZRM, PTHVREF, &
   & ZLOCPEXNM, PSRCT, PCOEF_AMPL_SAT, ZAMOIST, ZATHETA, PDIRCOSZW,  &
   & PCEI, PCEI_MIN, PCEI_MAX, ZLM, ZTURB_SPP)
@@ -1016,11 +1025,11 @@ ENDIF
 !
 !
 IF (TURBN%LROTATE_WIND) THEN
-  CALL ROTATE_WIND(D,PUT,PVT,PWT,                       &
-                     PDIRCOSXW, PDIRCOSYW, PDIRCOSZW,   &
-                     PCOSSLOPE,PSINSLOPE,               &
-                     PDXX,PDYY,PDZZ,                    &
-                     ZUSLOPE,ZVSLOPE                    )
+  CALL ROTATE_WIND( D, PUT, PVT, PWT,                     &
+                    PDIRCOSXW, PDIRCOSYW, PDIRCOSZW,      &
+                    PCOSSLOPE, PSINSLOPE,                 &
+                    PDXX, PDYY, PDZZ, ZINV_DXX, ZINV_DYY, &
+                    ZUSLOPE, ZVSLOPE                      )
   !
   CALL UPDATE_ROTATE_WIND(D,ZUSLOPE,ZVSLOPE,HLBCX,HLBCY)
 ELSE
@@ -1084,8 +1093,8 @@ ZMTHR(:,:) = 0.     ! w'th'r'
 IF (TURBN%CTOM=='TM06') THEN
   CALL TM06(D,TURBN,CST,PTHVREF,PBL_DEPTH,PZZ,PSFTH,ZMWTH,ZMTH2)
   !
-  CALL GZ_M_W_PHY(D, ZMWTH, PDZZ, ZWORK1)    ! -d(w'2th' )/dz
-  CALL GZ_W_M_PHY(D, ZMTH2, PDZZ, ZWORK2)    ! -d(w'th'2 )/dz
+  CALL GZ_M_W_PHY(D, ZMWTH, ZINV_DZZ, ZWORK1)    ! -d(w'2th' )/dz
+  CALL GZ_W_M_PHY(D, ZMTH2, ZINV_DZZ, ZWORK2)    ! -d(w'th'2 )/dz
   DO JK=1, IKT
     DO JIJ=IIJB, IIJE
       ZFWTH(JIJ, JK) = -ZWORK1(JIJ, JK)
@@ -1125,7 +1134,7 @@ IF( BUCONF%LBUDGET_TH ) THEN
     DO JK=1, IKT
       DO JIJ=IIJB, IIJE
         ZTEMP_BUD(JIJ, JK) =  PRTHLS(JIJ, JK) + ZLVOCPEXNM(JIJ, JK) * &
-                                   & PRRS(JIJ, JK, 2) + ZLSOCPEXNM(JIJ, JK) * PRRS(JIJ, JK, 4) 
+                                   & PRRS(JIJ, JK, 2) + ZLSOCPEXNM(JIJ, JK) * PRRS(JIJ, JK, 4)
       END DO
     END DO
     
@@ -1149,7 +1158,7 @@ IF( BUCONF%LBUDGET_RV ) THEN
     
     DO JK=1, IKT
       DO JIJ=IIJB, IIJE
-        ZTEMP_BUD(JIJ, JK) =  PRRS(JIJ, JK, 1) - PRRS(JIJ, JK, 2) - PRRS(JIJ, JK, 4) 
+        ZTEMP_BUD(JIJ, JK) =  PRRS(JIJ, JK, 1) - PRRS(JIJ, JK, 2) - PRRS(JIJ, JK, 4)
       END DO
     END DO
     
@@ -1185,7 +1194,7 @@ CALL TURB_VER(D,CST,CSTURB,TURBN,NEBN,TLES,              &
           ZEXPL, O2D, ONOMIXLG, OFLAT,                   &
           OCOUPLES,OBLOWSNOW,OFLYER, PRSNOW,             &
           PTSTEP,TPFILE,                                 &
-          PDXX,PDYY,PDZZ,PDZX,PDZY,PDIRCOSZW,PZZ,        &
+          PDXX,PDYY,PDZZ,PDZX,PDZY,ZINV_DXX,ZINV_DYY,ZINV_DZZ,PDIRCOSZW,PZZ,&
           PCOSSLOPE,PSINSLOPE,                           &
           PRHODJ,PTHVREF,PSFU,PSFV,                      &
           PSFTH,PSFRV,ZWORKSFSV,PSFTH,PSFRV,ZWORKSFSV,   &
@@ -1227,7 +1236,7 @@ IF( BUCONF%LBUDGET_TH ) THEN
     DO JK=1, IKT
       DO JIJ=IIJB, IIJE
         ZTEMP_BUD(JIJ, JK) =  PRTHLS(JIJ, JK) + ZLVOCPEXNM(JIJ, JK) * &
-                                   &  PRRS(JIJ, JK, 2) + ZLSOCPEXNM(JIJ, JK) * PRRS(JIJ, JK, 4) 
+                                   &  PRRS(JIJ, JK, 2) + ZLSOCPEXNM(JIJ, JK) * PRRS(JIJ, JK, 4)
       END DO
     END DO
     
@@ -1251,7 +1260,7 @@ IF( BUCONF%LBUDGET_RV ) THEN
     
     DO JK=1, IKT
       DO JIJ=IIJB, IIJE
-        ZTEMP_BUD(JIJ, JK) =  PRRS(JIJ, JK, 1) - PRRS(JIJ, JK, 2) - PRRS(JIJ, JK, 4) 
+        ZTEMP_BUD(JIJ, JK) =  PRRS(JIJ, JK, 1) - PRRS(JIJ, JK, 2) - PRRS(JIJ, JK, 4)
        END DO
     END DO
     
@@ -1260,7 +1269,7 @@ IF( BUCONF%LBUDGET_RV ) THEN
     
     DO JK=1, IKT
       DO JIJ=IIJB, IIJE
-        ZTEMP_BUD(JIJ, JK) =  PRRS(JIJ, JK, 1) - PRRS(JIJ, JK, 2) 
+        ZTEMP_BUD(JIJ, JK) =  PRRS(JIJ, JK, 1) - PRRS(JIJ, JK, 2)
       END DO
     END DO
     
@@ -1342,11 +1351,12 @@ IF( TURBN%CTURBDIM == '3DIM' ) THEN
     END DO
   END IF
     CALL TURB_HOR_SPLT(D,CST,CSTURB, TURBN, NEBN, TLES,        &
-          KSPLIT, KRR, KRRL, KRRI, ISV,KSV_LGBEG,KSV_LGEND,    & 
-          PTSTEP,HLBCX,HLBCY, OFLAT,O2D, ONOMIXLG,             & 
+          KSPLIT, KRR, KRRL, KRRI, ISV,KSV_LGBEG,KSV_LGEND,    &
+          PTSTEP,HLBCX,HLBCY, OFLAT,O2D, ONOMIXLG,             &
           GOCEAN,OCOMPUTE_SRC,OBLOWSNOW,PRSNOW,                &
           TPFILE, KHALO,                                       &
-          PDXX,PDYY,PDZZ,PDZX,PDZY,PZZ,                        &
+          PDXX, PDYY, PDZZ, PDZX, PDZY, PZZ,                   &
+          ZINV_DXX, ZINV_DYY, ZINV_DZZ,                        &
           PDIRCOSXW,PDIRCOSYW,PDIRCOSZW,                       &
           PCOSSLOPE,PSINSLOPE,                                 &
           PRHODJ,PTHVREF,                                      &
@@ -1470,7 +1480,7 @@ ELSEIF(PRESENT(PTPMF))  THEN
 ENDIF
 
 IF(TURBN%LDYNMF) THEN
-  CALL GZ_U_UW_PHY(D, PUT, PDZZ, ZWORK1)
+  CALL GZ_U_UW_PHY(D, PUT, ZINV_DZZ, ZWORK1)
   CALL MXF_PHY(D, ZWORK1, ZWORK2)
 
   DO JK=1, IKT
@@ -1497,7 +1507,7 @@ IF(TURBN%LDYNMF) THEN
 
   ENDIF
 !
-  CALL GZ_V_VW_PHY(D, PVT, PDZZ, ZWORK1)
+  CALL GZ_V_VW_PHY(D, PVT, ZINV_DZZ, ZWORK1)
   CALL MXF_PHY(D, ZWORK1, ZWORK2)
 
   DO JK=1, IKT
@@ -1595,7 +1605,7 @@ END IF
 
 CALL TKE_EPS_SOURCES(D,CST,CSTURB,BUCONF,TURBN,TLES,                    &
                    & PTKET,ZLM,ZLEPS,PDP,ZTRH,                          &
-                   & PRHODJ,PDZZ,PDXX,PDYY,PDZX,PDZY,PZZ,               &
+                   & PRHODJ, PDZZ, ZINV_DZZ, PZZ,                       &
                    & PTSTEP,ZEXPL,                                      &
                    & TPFILE,ODIAG_IN_RUN,GOCEAN,                        &
                    & PSFU,PSFV,                                         &
@@ -1816,7 +1826,7 @@ IF (TLES%LLES_CALL) THEN
     TLES%X_LES_SUBGRID_V2(:,:,:) = TLES%X_LES_SUBGRID_U2(:,:,:)
     TLES%X_LES_SUBGRID_W2(:,:,:) = TLES%X_LES_SUBGRID_U2(:,:,:)
     !
-    CALL GZ_M_W_PHY(D, PTHLT, PDZZ, ZWORK1)
+    CALL GZ_M_W_PHY(D, PTHLT, ZINV_DZZ, ZWORK1)
     CALL MZF_PHY(D, ZWORK1, ZWORK2)
     DO JK=1, IKT
       DO JIJ=IIJB, IIJE
@@ -1828,7 +1838,7 @@ IF (TLES%LLES_CALL) THEN
     !
     IF (KRR>=1) THEN
 
-      CALL GZ_M_W_PHY(D, PRT(:,:,1), PDZZ, ZWORK1)
+      CALL GZ_M_W_PHY(D, PRT(:,:,1), ZINV_DZZ, ZWORK1)
       CALL MZF_PHY(D, ZWORK1, ZWORK2)
       DO JK=1, IKT
         DO JIJ=IIJB, IIJE
@@ -1840,7 +1850,7 @@ IF (TLES%LLES_CALL) THEN
     END IF
 
     DO JSV=1,KSV
-      CALL GZ_M_W_PHY(D, PSVT(:,:,JSV), PDZZ, ZWORK1)
+      CALL GZ_M_W_PHY(D, PSVT(:,:,JSV), ZINV_DZZ, ZWORK1)
       CALL MZF_PHY(D, ZWORK1, ZWORK2)
       DO JK=1, IKT
         DO JIJ=IIJB, IIJE

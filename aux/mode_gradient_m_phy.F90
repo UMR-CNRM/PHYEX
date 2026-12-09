@@ -1,45 +1,45 @@
 MODULE MODE_GRADIENT_M_PHY
 
-!$ACDC singlecolumn 
+!$ACDC singlecolumn
 
 IMPLICIT NONE
 CONTAINS
 !     #########################################
-      SUBROUTINE GZ_M_W_PHY(D,PY,PDZZ,PGZ_M_W)
+      SUBROUTINE GZ_M_W_PHY(D,PY,PINV_DZZ,PGZ_M_W)
 !     #########################################
 !
-!!****  *GZ_M_W * - Compute the gradient along z direction for a 
+!!****  *GZ_M_W * - Compute the gradient along z direction for a
 !!       variable localized at a mass point
 !!
 !!    PURPOSE
 !!    -------
-!       The purpose of this routine is to compute a gradient along x,y,z 
+!       The purpose of this routine is to compute a gradient along x,y,z
 !     directions for a field PY localized at a mass point. The result PGZ_M_W
 !     is localized at a z-flux point (w point)
 !
-!              
-!                    dzm(PY)  
-!       PGZ_M_W =    ------- 
-!                     d*zz        
+!
+!                    dzm(PY)
+!       PGZ_M_W =    -------
+!                     d*zz
 !
 !!**  METHOD
 !!    ------
-!!      We employ the Shuman operators to compute the derivatives and the 
-!!    averages. The metric coefficients PDZZ are dummy arguments.
+!!      We employ the Shuman operators to compute the derivatives and the
+!!    averages. The metric coefficient PDZZ is given by its inverse PINV_DZZ.
 !!
 !!
 !!    EXTERNAL
 !!    --------
-!!      FUNCTION DZM : compute a finite difference along the z 
+!!      FUNCTION DZM : compute a finite difference along the z
 !!    direction for a variable at a mass localization
 !!
 !!    IMPLICIT ARGUMENTS
-!!    ------------------  
+!!    ------------------
 !!
 !!    REFERENCE
 !!    ---------
 !!      Book2 of documentation (function GZ_M_W)
-!!      
+!!
 !!
 !!    AUTHOR
 !!    ------
@@ -47,7 +47,7 @@ CONTAINS
 !!
 !!    MODIFICATIONS
 !!    -------------
-!!      Original    05/07/94 
+!!      Original    05/07/94
 !!      Modification       16/03/95  change the order of the arguments
 !!                         19/07/00  inlining(J. Stein)
 !-------------------------------------------------------------------------------
@@ -64,7 +64,7 @@ IMPLICIT NONE
 !
 TYPE(DIMPHYEX_t),       INTENT(IN)   :: D
 !
-REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)  :: PDZZ                   !d*zz
+REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)  :: PINV_DZZ               !1./PDZZ
 !
 REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)                :: PY       ! variable at mass
                                                               ! localization
@@ -79,7 +79,7 @@ INTEGER :: JIJ,JK
 !              -----------------------------
 !
 IKT=D%NKT
-IKTB=D%NKTB              
+IKTB=D%NKTB
 IKTE=D%NKTE
 IIJE=D%NIJE
 IIJB=D%NIJB
@@ -92,12 +92,12 @@ IKL=D%NKL
 DO JK=IKTB, IKTE
   DO JIJ=IIJB, IIJE
     PGZ_M_W(JIJ, JK) =  (PY(JIJ, JK)-PY(JIJ, JK - IKL)) &
-                               / PDZZ(JIJ, JK)
+                               * PINV_DZZ(JIJ, JK)
   END DO
 END DO
 DO JIJ=IIJB, IIJE
   PGZ_M_W(JIJ, IKU)=  (PY(JIJ, IKU)-PY(JIJ, IKU-IKL))  &
-                             / PDZZ(JIJ, IKU)
+                             * PINV_DZZ(JIJ, IKU)
   PGZ_M_W(JIJ, IKA)= PGZ_M_W(JIJ, IKU) ! -999.
 END DO
 
@@ -106,37 +106,37 @@ END DO
 !
 END SUBROUTINE GZ_M_W_PHY
 !
-SUBROUTINE GX_M_M_PHY(D,OFLAT,PA,PDXX,PDZZ,PDZX,PGX_M_M)
+SUBROUTINE GX_M_M_PHY(D,OFLAT,PA,PINV_DXX,PINV_DZZ,PDZX,PGX_M_M)
       USE YOMHOOK , ONLY : LHOOK, DR_HOOK, JPHOOK
 !     #######################################################
 !
-!!****  *GX_M_M* - Cartesian Gradient operator: 
+!!****  *GX_M_M* - Cartesian Gradient operator:
 !!                          computes the gradient in the cartesian X
-!!                          direction for a variable placed at the 
+!!                          direction for a variable placed at the
 !!                          mass point and the result is placed at
 !!                          the mass point.
 !!    PURPOSE
 !!    -------
-!       The purpose of this function is to compute the discrete gradient 
-!     along the X cartesian direction for a field PA placed at the 
+!       The purpose of this function is to compute the discrete gradient
+!     along the X cartesian direction for a field PA placed at the
 !     mass point. The result is placed at the mass point.
 !
 !
 !                       (          ______________z )
 !                       (          (___x         ) )
-!                    1  (    _x    (d*zx dzm(PA) ) ) 
+!                    1  (    _x    (d*zx dzm(PA) ) )
 !      PGX_M_M =   ---- (dxf(PA) - (------------)) )
 !                  ___x (          (             ) )
-!                  d*xx (          (      d*zz   ) )     
+!                  d*xx (          (      d*zz   ) )
 !
-!       
+!
 !
 !!**  METHOD
 !!    ------
 !!      The Chain rule of differencing is applied to variables expressed
 !!    in the Gal-Chen & Somerville coordinates to obtain the gradient in
 !!    the cartesian system
-!!        
+!!
 !!    EXTERNAL
 !!    --------
 !!      MXM,MXF,MZF     : Shuman functions (mean operators)
@@ -158,7 +158,7 @@ SUBROUTINE GX_M_M_PHY(D,OFLAT,PA,PDXX,PDZZ,PDZX,PGX_M_M)
 !!    -------------
 !!      Original    18/07/94
 !!                  19/07/00  add the LFLAT switch (J. Stein)
-!!      J.Escobar : 15/09/2015 : WENO5 & JPHEXT <> 1 
+!!      J.Escobar : 15/09/2015 : WENO5 & JPHEXT <> 1
 !-------------------------------------------------------------------------
 !
 !*       0.    DECLARATIONS
@@ -174,13 +174,13 @@ IMPLICIT NONE
 !
 TYPE(DIMPHYEX_t),       INTENT(IN)   :: D
 REAL, DIMENSION(D%NIJT,D%NKT),  INTENT(IN)  :: PA      ! variable at the mass point
-REAL, DIMENSION(D%NIJT,D%NKT),  INTENT(IN)  :: PDXX    ! metric coefficient dxx
-REAL, DIMENSION(D%NIJT,D%NKT),  INTENT(IN)  :: PDZZ    ! metric coefficient dzz
+REAL, DIMENSION(D%NIJT,D%NKT),  INTENT(IN)  :: PINV_DXX  ! 1./PDXX
+REAL, DIMENSION(D%NIJT,D%NKT),  INTENT(IN)  :: PINV_DZZ  ! 1./PDZZ
 REAL, DIMENSION(D%NIJT,D%NKT),  INTENT(IN)  :: PDZX    ! metric coefficient dzx
 LOGICAL, INTENT(IN) :: OFLAT
 !
 REAL, DIMENSION(D%NIJT,D%NKT), INTENT(OUT) :: PGX_M_M ! result mass point
-REAL, DIMENSION(D%NIJT,D%NKT) :: ZWORK1, ZWORK2, ZWORK3, ZWORK4, ZWORK5, ZWORK6, ZMXF_PDXX
+REAL, DIMENSION(D%NIJT,D%NKT) :: ZWORK1, ZWORK2, ZWORK3, ZWORK4, ZWORK5, ZWORK6, ZMXF_INVDXX
 !
 INTEGER :: IIJB,IIJE,IKT
 INTEGER :: JIJ,JK
@@ -201,7 +201,7 @@ IIJB=D%NIJB
 IIJE=D%NIJE
 IKT=D%NKT
 !
-CALL MXF_PHY(D,PDXX,ZMXF_PDXX)
+CALL MXF_PHY(D,PINV_DXX,ZMXF_INVDXX)
 CALL MXM_PHY(D,PA,ZWORK1)
 CALL DXF_PHY(D,ZWORK1,ZWORK2)
 !
@@ -212,7 +212,7 @@ IF (.NOT. OFLAT) THEN
   DO JK=1, IKT
     DO JIJ=IIJB, IIJE
       ZWORK5(JIJ, JK) = ZWORK3(JIJ, JK) * ZWORK4(JIJ, JK) &
-                                        / PDZZ(JIJ, JK)
+                                        * PINV_DZZ(JIJ, JK)
     END DO
   END DO
   
@@ -221,7 +221,7 @@ IF (.NOT. OFLAT) THEN
   DO JK=1, IKT
     DO JIJ=IIJB, IIJE
       PGX_M_M(JIJ, JK)= (ZWORK2(JIJ, JK) - ZWORK6(JIJ, JK)) &
-                                        / ZMXF_PDXX(JIJ, JK)
+                                        * ZMXF_INVDXX(JIJ, JK)
     END DO
   END DO
   
@@ -229,7 +229,7 @@ ELSE
   
   DO JK=1, IKT
     DO JIJ=IIJB, IIJE
-      PGX_M_M(JIJ, JK)= ZWORK2(JIJ, JK) / ZMXF_PDXX(JIJ, JK) 
+      PGX_M_M(JIJ, JK)= ZWORK2(JIJ, JK) * ZMXF_INVDXX(JIJ, JK)
     END DO
   END DO
   
@@ -240,36 +240,36 @@ END IF
 IF (LHOOK) CALL DR_HOOK('GX_M_M',1,ZHOOK_HANDLE)
 END SUBROUTINE GX_M_M_PHY
 !
-      SUBROUTINE GY_M_M_PHY(D,OFLAT,PA,PDYY,PDZZ,PDZY,PGY_M_M)
+      SUBROUTINE GY_M_M_PHY(D,OFLAT,PA,PINV_DYY,PINV_DZZ,PDZY,PGY_M_M)
       USE YOMHOOK , ONLY : LHOOK, DR_HOOK, JPHOOK
 !     #######################################################
 !
-!!****  *GY_M_M* - Cartesian Gradient operator: 
+!!****  *GY_M_M* - Cartesian Gradient operator:
 !!                          computes the gradient in the cartesian Y
-!!                          direction for a variable placed at the 
+!!                          direction for a variable placed at the
 !!                          mass point and the result is placed at
 !!                          the mass point.
 !!    PURPOSE
 !!    -------
-!       The purpose of this function is to compute the discrete gradient 
-!     along the Y cartesian direction for a field PA placed at the 
+!       The purpose of this function is to compute the discrete gradient
+!     along the Y cartesian direction for a field PA placed at the
 !     mass point. The result is placed at the mass point.
 !
 !
 !                       (          ______________z )
 !                       (          (___y         ) )
-!                    1  (    _y    (d*zy dzm(PA) ) ) 
+!                    1  (    _y    (d*zy dzm(PA) ) )
 !      PGY_M_M =   ---- (dyf(PA) - (------------)) )
 !                  ___y (          (             ) )
-!                  d*yy (          (      d*zz   ) )     
+!                  d*yy (          (      d*zz   ) )
 !
-!       
+!
 !!**  METHOD
 !!    ------
 !!      The Chain rule of differencing is applied to variables expressed
 !!    in the Gal-Chen & Somerville coordinates to obtain the gradient in
 !!    the cartesian system
-!!        
+!!
 !!    EXTERNAL
 !!    --------
 !!      MYM,MYF,MZF     : Shuman functions (mean operators)
@@ -306,13 +306,13 @@ IMPLICIT NONE
 !
 TYPE(DIMPHYEX_t),        INTENT(IN)  :: D
 REAL, DIMENSION(D%NIJT,D%NKT),  INTENT(IN)  :: PA      ! variable at the mass point
-REAL, DIMENSION(D%NIJT,D%NKT),  INTENT(IN)  :: PDYY    ! metric coefficient dyy
-REAL, DIMENSION(D%NIJT,D%NKT),  INTENT(IN)  :: PDZZ    ! metric coefficient dzz
+REAL, DIMENSION(D%NIJT,D%NKT),  INTENT(IN)  :: PINV_DYY  ! 1./PDYY
+REAL, DIMENSION(D%NIJT,D%NKT),  INTENT(IN)  :: PINV_DZZ  ! 1./PDZZ
 REAL, DIMENSION(D%NIJT,D%NKT),  INTENT(IN)  :: PDZY    ! metric coefficient dzy
 LOGICAL, INTENT(IN) :: OFLAT
 !
 REAL, DIMENSION(D%NIJT,D%NKT),INTENT(OUT) :: PGY_M_M ! result mass point
-REAL, DIMENSION(D%NIJT,D%NKT) :: ZWORK1, ZWORK2, ZWORK3, ZWORK4, ZWORK5, ZMYF_PDYY
+REAL, DIMENSION(D%NIJT,D%NKT) :: ZWORK1, ZWORK2, ZWORK3, ZWORK4, ZWORK5, ZMYF_INVDYY
 !
 INTEGER :: IIJB,IIJE,IKT
 INTEGER :: JIJ,JK
@@ -333,7 +333,7 @@ IKT=D%NKT
 !
 CALL MYM_PHY(D,PA,ZWORK1)
 CALL DYF_PHY(D,ZWORK1,ZWORK2)
-CALL MYF_PHY(D,PDYY,ZMYF_PDYY)
+CALL MYF_PHY(D,PINV_DYY,ZMYF_INVDYY)
 !
 IF (.NOT. OFLAT) THEN
   !
@@ -343,7 +343,7 @@ IF (.NOT. OFLAT) THEN
   DO JK=1, IKT
     DO JIJ=IIJB, IIJE
       ZWORK5(JIJ, JK) = ZWORK4(JIJ, JK) * ZWORK3(JIJ, JK) &
-                                       / PDZZ(JIJ, JK)
+                                       * PINV_DZZ(JIJ, JK)
     END DO
   END DO
   
@@ -352,7 +352,7 @@ IF (.NOT. OFLAT) THEN
   DO JK=1, IKT
     DO JIJ=IIJB, IIJE
       PGY_M_M(JIJ, JK)= (ZWORK2(JIJ, JK)-ZWORK4(JIJ, JK)) &
-                                        /ZMYF_PDYY(JIJ, JK)
+                                        *ZMYF_INVDYY(JIJ, JK)
     END DO
   END DO
   
@@ -360,11 +360,11 @@ ELSE
   
   DO JK=1, IKT
     DO JIJ=IIJB, IIJE
-      PGY_M_M(JIJ, JK) = ZWORK2(JIJ, JK)/ZMYF_PDYY(JIJ, JK)
+      PGY_M_M(JIJ, JK) = ZWORK2(JIJ, JK)*ZMYF_INVDYY(JIJ, JK)
     END DO
   END DO
   
-ENDIF  
+ENDIF
 !
 !----------------------------------------------------------------------------
 !
@@ -372,7 +372,7 @@ IF (LHOOK) CALL DR_HOOK('GY_M_M',1,ZHOOK_HANDLE)
 END SUBROUTINE GY_M_M_PHY
 !
 !     #######################################################
-      SUBROUTINE GZ_M_M_PHY(D, PA,PDZZ, PGZ_M_M)
+      SUBROUTINE GZ_M_M_PHY(D, PA,PINV_DZZ, PGZ_M_M)
       USE YOMHOOK , ONLY : LHOOK, DR_HOOK, JPHOOK
 !     #######################################################
 !
@@ -435,7 +435,7 @@ IMPLICIT NONE
 !
 TYPE(DIMPHYEX_t),        INTENT(IN)  :: D
 REAL, DIMENSION(D%NIJT,D%NKT),  INTENT(IN)  :: PA      ! variable at the mass point
-REAL, DIMENSION(D%NIJT,D%NKT),  INTENT(IN)  :: PDZZ    ! metric coefficient dzz
+REAL, DIMENSION(D%NIJT,D%NKT),  INTENT(IN)  :: PINV_DZZ    ! 1./PDZZ
 !
 REAL, DIMENSION(D%NIJT,D%NKT),  INTENT(OUT) :: PGZ_M_M ! result mass point
 !
@@ -462,7 +462,7 @@ CALL DZM_PHY(D,PA,PA_WORK)
 DO JK=1, IKT
   DO JIJ=IIJB, IIJE
     ZWORK(JIJ, JK)= PA_WORK(JIJ, JK) &
-                                                   / PDZZ(JIJ, JK)
+                                                   * PINV_DZZ(JIJ, JK)
   END DO
 END DO
 
@@ -475,7 +475,7 @@ IF (LHOOK) CALL DR_HOOK('GZ_M_M_PHY',1,ZHOOK_HANDLE)
 END SUBROUTINE GZ_M_M_PHY
 !
 !     #######################################################
-      SUBROUTINE GX_M_U_PHY(D,OFLAT,PY,PDXX,PDZZ,PDZX,PGX_M_U)
+      SUBROUTINE GX_M_U_PHY(D,OFLAT,PY,PINV_DXX,PINV_DZZ,PDZX,PGX_M_U)
       USE YOMHOOK , ONLY : LHOOK, DR_HOOK, JPHOOK
 !     ##################################################
 !
@@ -499,7 +499,7 @@ END SUBROUTINE GZ_M_M_PHY
 !!**  METHOD
 !!    ------
 !!      We employ the Shuman operators to compute the derivatives and the
-!!    averages. The metric coefficients PDXX,PDZX,PDZZ are dummy arguments.
+!!    averages. The metric coefficients PDZX and the inverses PINV_DXX, PINV_DZZ are dummy arguments.
 !!
 !!
 !!    EXTERNAL
@@ -547,8 +547,8 @@ IMPLICIT NONE
 TYPE(DIMPHYEX_t),        INTENT(IN)  :: D
 LOGICAL, INTENT(IN) :: OFLAT
 REAL, DIMENSION(D%NIJT,D%NKT),  INTENT(IN)  :: PY      ! variable at the mass point
-REAL, DIMENSION(D%NIJT,D%NKT),  INTENT(IN)  :: PDXX    ! metric coefficient dxx
-REAL, DIMENSION(D%NIJT,D%NKT),  INTENT(IN)  :: PDZZ    ! metric coefficient dzz
+REAL, DIMENSION(D%NIJT,D%NKT),  INTENT(IN)  :: PINV_DXX  ! 1./PDXX
+REAL, DIMENSION(D%NIJT,D%NKT),  INTENT(IN)  :: PINV_DZZ  ! 1./PDZZ
 REAL, DIMENSION(D%NIJT,D%NKT),  INTENT(IN)  :: PDZX    ! metric coefficient dzx
 !
 REAL, DIMENSION(D%NIJT,D%NKT), INTENT(OUT) :: PGX_M_U  ! result at flux
@@ -575,7 +575,7 @@ IF (.NOT. OFLAT) THEN
   CALL DZM_PHY(D,PY,ZWORK2)
   DO JK=1, IKT
     DO JIJ=IIJB, IIJE
-      ZWORK2(JIJ, JK) = ZWORK2(JIJ, JK) / PDZZ(JIJ, JK)
+      ZWORK2(JIJ, JK) = ZWORK2(JIJ, JK) * PINV_DZZ(JIJ, JK)
     END DO
   END DO
   CALL MXM_PHY(D,ZWORK2,ZWORK3)
@@ -588,18 +588,18 @@ IF (.NOT. OFLAT) THEN
   DO JK=1, IKT
     DO JIJ=IIJB, IIJE
       PGX_M_U(JIJ, JK) = ( ZWORK1(JIJ, JK) - ZWORK2(JIJ, JK) ) &
-                               / PDXX(JIJ, JK)
+                               * PINV_DXX(JIJ, JK)
     END DO
   END DO
   ! Upper level without the slope correction, lower level equal to the upper one
   DO JIJ=IIJB, IIJE
-    PGX_M_U(JIJ, IKU) = ZWORK1(JIJ, IKU) / PDXX(JIJ, IKU)
+    PGX_M_U(JIJ, IKU) = ZWORK1(JIJ, IKU) * PINV_DXX(JIJ, IKU)
     PGX_M_U(JIJ, IKA) = PGX_M_U(JIJ, IKU) ! -999.
   END DO
 ELSE
   DO JK=1, IKT
     DO JIJ=IIJB, IIJE
-      PGX_M_U(JIJ, JK) = ZWORK1(JIJ, JK) / PDXX(JIJ, JK)
+      PGX_M_U(JIJ, JK) = ZWORK1(JIJ, JK) * PINV_DXX(JIJ, JK)
     END DO
   END DO
 ENDIF
@@ -609,7 +609,7 @@ ENDIF
 IF (LHOOK) CALL DR_HOOK('GX_M_U',1,ZHOOK_HANDLE)
 END SUBROUTINE GX_M_U_PHY
 !
-      SUBROUTINE GY_M_V_PHY(D,OFLAT,PY,PDYY,PDZZ,PDZY,PGY_M_V)
+      SUBROUTINE GY_M_V_PHY(D,OFLAT,PY,PINV_DYY,PINV_DZZ,PDZY,PGY_M_V)
       USE YOMHOOK , ONLY : LHOOK, DR_HOOK, JPHOOK
 !     ##################################################
 !
@@ -634,7 +634,7 @@ END SUBROUTINE GX_M_U_PHY
 !!**  METHOD
 !!    ------
 !!      We employ the Shuman operators to compute the derivatives and the
-!!    averages. The metric coefficients PDYY,PDZY,PDZZ are dummy arguments.
+!!    averages. The metric coefficients PDZY and the inverses PINV_DYY, PINV_DZZ are dummy arguments.
 !!
 !!
 !!    EXTERNAL
@@ -680,9 +680,9 @@ IMPLICIT NONE
 !
 TYPE(DIMPHYEX_t),        INTENT(IN)  :: D
 LOGICAL, INTENT(IN) :: OFLAT
-REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)  :: PDYY                   !d*yy
+REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)  :: PINV_DYY                 !1./PDYY
 REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)  :: PDZY                   !d*zy
-REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)  :: PDZZ                   !d*zz
+REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)  :: PINV_DZZ                 !1./PDZZ
 !
 REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)                :: PY       ! variable at mass
                                                               ! localization
@@ -710,7 +710,7 @@ IF (.NOT. OFLAT) THEN
   CALL DZM_PHY(D,PY,ZWORK2)
   DO JK=1, IKT
     DO JIJ=IIJB, IIJE
-      ZWORK2(JIJ, JK) = ZWORK2(JIJ, JK) / PDZZ(JIJ, JK)
+      ZWORK2(JIJ, JK) = ZWORK2(JIJ, JK) * PINV_DZZ(JIJ, JK)
     END DO
   END DO
   CALL MYM_PHY(D,ZWORK2,ZWORK3)
@@ -723,18 +723,18 @@ IF (.NOT. OFLAT) THEN
   DO JK=1, IKT
     DO JIJ=IIJB, IIJE
       PGY_M_V(JIJ, JK) = ( ZWORK1(JIJ, JK) - ZWORK2(JIJ, JK) ) &
-                               / PDYY(JIJ, JK)
+                               * PINV_DYY(JIJ, JK)
     END DO
   END DO
   ! Upper level without the slope correction, lower level undefined
   DO JIJ=IIJB, IIJE
-    PGY_M_V(JIJ, IKU) = ZWORK1(JIJ, IKU) / PDYY(JIJ, IKU)
+    PGY_M_V(JIJ, IKU) = ZWORK1(JIJ, IKU) * PINV_DYY(JIJ, IKU)
     PGY_M_V(JIJ, IKA) = -999.
   END DO
 ELSE
   DO JK=1, IKT
     DO JIJ=IIJB, IIJE
-      PGY_M_V(JIJ, JK) = ZWORK1(JIJ, JK) / PDYY(JIJ, JK)
+      PGY_M_V(JIJ, JK) = ZWORK1(JIJ, JK) * PINV_DYY(JIJ, JK)
     END DO
   END DO
 ENDIF

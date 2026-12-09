@@ -1,4 +1,4 @@
-!MNH_LIC Copyright 2002-2025 CNRS, Meteo-France and Universite Paul Sabatier
+!MNH_LIC Copyright 2002-2026 CNRS, Meteo-France and Universite Paul Sabatier
 !MNH_LIC This is part of the Meso-NH software governed by the CeCILL-C licence
 !MNH_LIC version 1. See LICENSE, CeCILL-C_V1-en.txt and CeCILL-C_V1-fr.txt
 !MNH_LIC for details. version 1.
@@ -8,7 +8,7 @@ CONTAINS
       SUBROUTINE TURB_HOR_SV_CORR(D,CST,CSTURB,TURBN,TLES,KSV,KSV_LGBEG,KSV_LGEND,&
                       KRR,KRRL,KRRI,OOCEAN,OCOMPUTE_SRC,OBLOWSNOW,   &
                       ONOMIXLG,O2D,OFLAT,                            &
-                      PDXX,PDYY,PDZZ,PDZX,PDZY,PRSNOW,               &
+                      PDZX,PDZY,PINV_DXX,PINV_DYY,PINV_DZZ,PRSNOW,               &
                       PLM,PLEPS,PTKEM,PTHVREF,                       &
                       PTHLM,PRM,                                     &
                       PLOCPEXNM,PATHETA,PAMOIST,PSRCM,               &
@@ -86,7 +86,7 @@ LOGICAL,                  INTENT(IN)    ::  OBLOWSNOW    ! switch to activate pr
 LOGICAL,                  INTENT(IN)    ::  ONOMIXLG     ! to use turbulence for lagrangian variables (modd_conf)
 LOGICAL,                  INTENT(IN)    ::  O2D          ! Logical for 2D model version (modd_conf)
 REAL,                     INTENT(IN)    ::  PRSNOW       ! Ratio for diffusion coeff. scalar (blowing snow)
-REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PDXX, PDYY, PDZZ, PDZX, PDZY 
+REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::   PDZX, PDZY, PINV_DXX, PINV_DYY, PINV_DZZ
                                                          ! Metric coefficients
 REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PLM          ! mixing length
 REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PLEPS        ! dissipative length
@@ -95,9 +95,9 @@ REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PTHVREF      ! reference Thv
 REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PTHLM        ! potential temperature at t-Delta t
 REAL, DIMENSION(D%NIJT,D%NKT,KRR), INTENT(IN)  ::  PRM          ! Mixing ratios at t-Delta t
 REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PLOCPEXNM    ! Lv(T)/Cp/Exnref at time t-1
-REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PATHETA      ! coefficients between 
+REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PATHETA      ! coefficients between
 REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PAMOIST      ! s and Thetal and Rnp
-REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PSRCM        ! normalized 
+REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PSRCM        ! normalized
                   ! 2nd-order flux s'r'c/2Sigma_s2 at t-1 multiplied by Lambda_3
 REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PWM          ! w at t-1
 REAL, DIMENSION(D%NIJT,D%NKT,KSV), INTENT(IN)    ::  PSVM         ! scalar var. at t-1
@@ -134,7 +134,7 @@ IKT=D%NKT
 CALL SECOND_MNH(ZTIME1)
 !
 IF(OBLOWSNOW) THEN
-! See Vionnet (PhD, 2012) for a complete discussion around the value of the Schmidt number for blowing snow variables        
+! See Vionnet (PhD, 2012) for a complete discussion around the value of the Schmidt number for blowing snow variables
   ZCSV(:,:)=PTURB_SPP(:,:,NCHF)/PRSNOW
 ELSE
   ZCSV(:,:)=PTURB_SPP(:,:,NCHF)
@@ -148,8 +148,8 @@ DO JSV=1,KSV
   !
   IF (TLES%LLES_CALL) THEN
     IF (.NOT. O2D) THEN
-      CALL GX_M_M_PHY(D, OFLAT, PSVM(:,:,JSV), PDXX, PDZZ, PDZX, ZWORKSHUGRAD_3D_1)
-      CALL GY_M_M_PHY(D, OFLAT, PSVM(:,:,JSV), PDYY, PDZZ, PDZY, ZWORKSHUGRAD_3D_2)
+      CALL GX_M_M_PHY(D, OFLAT, PSVM(:,:,JSV), PINV_DXX, PINV_DZZ, PDZX, ZWORKSHUGRAD_3D_1)
+      CALL GY_M_M_PHY(D, OFLAT, PSVM(:,:,JSV), PINV_DYY, PINV_DZZ, PDZY, ZWORKSHUGRAD_3D_2)
       
       DO JK=1, D%NKT
         DO JIJ=1, D%NIJT
@@ -160,7 +160,7 @@ DO JSV=1,KSV
       END DO
       
     ELSE
-      CALL GX_M_M_PHY(D, OFLAT, PSVM(:,:,JSV), PDXX, PDZZ, PDZX, ZWORKSHUGRAD_3D_1)
+      CALL GX_M_M_PHY(D, OFLAT, PSVM(:,:,JSV), PINV_DXX, PINV_DZZ, PDZX, ZWORKSHUGRAD_3D_1)
       
       DO JK=1, D%NKT
         DO JIJ=1, D%NIJT
@@ -189,10 +189,10 @@ CALL LES_MEAN_SUBGRID_PHY(D, TLES, ZWKLES, &
   IF (TLES%LLES_CALL) THEN
     CALL ETHETA(D,CST,KRR,KRRI,PTHLM,PRM,PLOCPEXNM,PATHETA,PSRCM,OOCEAN,OCOMPUTE_SRC,ZA)
     IF (.NOT. O2D) THEN
-      CALL GX_M_M_PHY(D, OFLAT, PTHLM, PDXX, PDZZ, PDZX, ZWORKSHUGRAD_3D_1)
-      CALL GX_M_M_PHY(D, OFLAT, PSVM(:,:,JSV), PDXX, PDZZ, PDZX, ZWORKSHUGRAD_3D_2)
-      CALL GY_M_M_PHY(D, OFLAT, PTHLM, PDYY, PDZZ, PDZY, ZWORKSHUGRAD_3D_3)
-      CALL GY_M_M_PHY(D, OFLAT, PSVM(:,:,JSV), PDYY, PDZZ, PDZY, ZWORKSHUGRAD_3D_4)
+      CALL GX_M_M_PHY(D, OFLAT, PTHLM, PINV_DXX, PINV_DZZ, PDZX, ZWORKSHUGRAD_3D_1)
+      CALL GX_M_M_PHY(D, OFLAT, PSVM(:,:,JSV), PINV_DXX, PINV_DZZ, PDZX, ZWORKSHUGRAD_3D_2)
+      CALL GY_M_M_PHY(D, OFLAT, PTHLM, PINV_DYY, PINV_DZZ, PDZY, ZWORKSHUGRAD_3D_3)
+      CALL GY_M_M_PHY(D, OFLAT, PSVM(:,:,JSV), PINV_DYY, PINV_DZZ, PDZY, ZWORKSHUGRAD_3D_4)
       
       DO JK=1, D%NKT
         DO JIJ=1, D%NIJT
@@ -204,8 +204,8 @@ CALL LES_MEAN_SUBGRID_PHY(D, TLES, ZWKLES, &
       END DO
       
     ELSE
-      CALL GX_M_M_PHY(D, OFLAT, PSVM(:,:,JSV), PDXX, PDZZ, PDZX, ZWORKSHUGRAD_3D_1)
-      CALL GX_M_M_PHY(D, OFLAT, PTHLM, PDXX, PDZZ, PDZX, ZWORKSHUGRAD_3D_2)
+      CALL GX_M_M_PHY(D, OFLAT, PSVM(:,:,JSV), PINV_DXX, PINV_DZZ, PDZX, ZWORKSHUGRAD_3D_1)
+      CALL GX_M_M_PHY(D, OFLAT, PTHLM, PINV_DXX, PINV_DZZ, PDZX, ZWORKSHUGRAD_3D_2)
       
       DO JK=1, D%NKT
         DO JIJ=1, D%NIJT
@@ -224,10 +224,10 @@ CALL LES_MEAN_SUBGRID_PHY(D, TLES, ZWKLES, &
     IF (KRR>=1) THEN
       CALL  EMOIST(D,CST,KRR,KRRI,PTHLM,PRM,PLOCPEXNM,PAMOIST,PSRCM,OOCEAN,ZA)
       IF (.NOT. O2D) THEN
-        CALL GX_M_M_PHY(D, OFLAT, PRM(:,:,1), PDXX, PDZZ, PDZX, ZWORKSHUGRAD_3D_1)
-        CALL GX_M_M_PHY(D, OFLAT, PSVM(:,:,JSV), PDXX, PDZZ, PDZX, ZWORKSHUGRAD_3D_2)
-        CALL GY_M_M_PHY(D, OFLAT, PRM(:,:,1), PDYY, PDZZ, PDZY, ZWORKSHUGRAD_3D_3)
-        CALL GY_M_M_PHY(D, OFLAT, PSVM(:,:,JSV), PDYY, PDZZ, PDZY, ZWORKSHUGRAD_3D_4)
+        CALL GX_M_M_PHY(D, OFLAT, PRM(:,:,1), PINV_DXX, PINV_DZZ, PDZX, ZWORKSHUGRAD_3D_1)
+        CALL GX_M_M_PHY(D, OFLAT, PSVM(:,:,JSV), PINV_DXX, PINV_DZZ, PDZX, ZWORKSHUGRAD_3D_2)
+        CALL GY_M_M_PHY(D, OFLAT, PRM(:,:,1), PINV_DYY, PINV_DZZ, PDZY, ZWORKSHUGRAD_3D_3)
+        CALL GY_M_M_PHY(D, OFLAT, PSVM(:,:,JSV), PINV_DYY, PINV_DZZ, PDZY, ZWORKSHUGRAD_3D_4)
         
         DO JK=1, D%NKT
           DO JIJ=1, D%NIJT
@@ -239,8 +239,8 @@ CALL LES_MEAN_SUBGRID_PHY(D, TLES, ZWKLES, &
         END DO
         
       ELSE
-        CALL GX_M_M_PHY(D, OFLAT, PSVM(:,:,JSV), PDXX, PDZZ, PDZX, ZWORKSHUGRAD_3D_1)
-        CALL GX_M_M_PHY(D, OFLAT, PRM(:,:,1), PDXX, PDZZ, PDZX, ZWORKSHUGRAD_3D_2)
+        CALL GX_M_M_PHY(D, OFLAT, PSVM(:,:,JSV), PINV_DXX, PINV_DZZ, PDZX, ZWORKSHUGRAD_3D_1)
+        CALL GX_M_M_PHY(D, OFLAT, PRM(:,:,1), PINV_DXX, PINV_DZZ, PDZX, ZWORKSHUGRAD_3D_2)
         
         DO JK=1, D%NKT
           DO JIJ=1, D%NIJT

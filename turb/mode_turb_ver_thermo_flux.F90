@@ -15,7 +15,7 @@ SUBROUTINE TURB_VER_THERMO_FLUX(D,CST,CSTURB,TURBN,TLES,            &
                       OCOUPLES, OCOMPUTE_SRC,                       &
                       PEXPL,PTSTEP,                                 &
                       TPFILE,                                       &
-                      PDXX,PDYY,PDZZ,PDZX,PDZY,PDIRCOSZW,PZZ,       &
+                      PDXX,PDYY,PDZZ,PDZX,PDZY,PINV_DZZ,PDIRCOSZW,PZZ,                         &
                       PRHODJ,PTHVREF,PHGRAD,PZS,                    &
                       PSFTHM,PSFRM,PSFTHP,PSFRP,                    &
                       PWM,PTHLM,PRM,PSVM,                           &
@@ -278,13 +278,13 @@ INTEGER,                INTENT(IN)   :: KGRADIENTS    ! Number of stored horizon
 LOGICAL,                INTENT(IN)   ::  OOCEAN       ! switch for Ocean model version
 LOGICAL,                INTENT(IN)   ::  ODEEPOC      ! activates sfc forcing for ideal ocean deep conv
 LOGICAL,                INTENT(IN)   ::  OFLYER       ! MesoNH flyer diagnostic
-LOGICAL,                INTENT(IN)   ::  OCOUPLES     ! switch to activate atmos-ocean LES version 
+LOGICAL,                INTENT(IN)   ::  OCOUPLES     ! switch to activate atmos-ocean LES version
 LOGICAL,                INTENT(IN)   ::  OCOMPUTE_SRC ! flag to define dimensions of SIGS and
 REAL,                   INTENT(IN)   ::  PEXPL        ! Coef. for temporal disc.
 REAL,                   INTENT(IN)   ::  PTSTEP       ! Double Time Step
 TYPE(TFILEDATA),        INTENT(INOUT)   ::  TPFILE       ! Output file
 !
-REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)   ::  PDZZ, PDXX, PDYY, PDZX, PDZY ! Metric coefficients
+REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)   ::  PDZZ, PDXX, PDYY, PDZX, PDZY, PINV_DZZ ! Metric coefficients
 REAL, DIMENSION(D%NIJT),   INTENT(IN)   ::  PDIRCOSZW    ! Director Cosinus of the normal to the ground surface
 REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)   ::  PZZ          ! altitudes
 !
@@ -350,7 +350,7 @@ REAL, DIMENSION(MERGE(D%NIJT,0,OFLYER),MERGE(D%NKT,0,OFLYER)), INTENT(OUT)  :: P
 REAL, DIMENSION(MERGE(D%NIJT,0,OFLYER),MERGE(D%NKT,0,OFLYER)),   INTENT(OUT)   :: PWRC       ! cloud water flux
 REAL, DIMENSION(MERGE(D%NIJT,0,OCOUPLES)), INTENT(IN),OPTIONAL :: PSSTFL  ! Time evol Flux of T at sea surface (LOCEAN and LCOUPLES)
 REAL, DIMENSION(MERGE(D%NIJT,0,OCOUPLES)), INTENT(IN),OPTIONAL :: PSSTFL_C ! O-A interface flux for theta(LOCEAN and LCOUPLES)
-REAL, DIMENSION(MERGE(D%NIJT,0,OCOUPLES)), INTENT(IN),OPTIONAL :: PSSRFL_C ! O-A interface flux for vapor (LOCEAN and LCOUPLES) 
+REAL, DIMENSION(MERGE(D%NIJT,0,OCOUPLES)), INTENT(IN),OPTIONAL :: PSSRFL_C ! O-A interface flux for vapor (LOCEAN and LCOUPLES)
 REAL, DIMENSION(D%NIJT,D%NKT,NTURB_S), INTENT(IN)  ::  PTURB_SPP ! SPP variables
 !
 !
@@ -496,7 +496,7 @@ IF (TURBN%LHARAT) THEN
 
   DO JK=1, IKT
     DO JIJ=IIJB, IIJE
-      ZF(JIJ, JK) = -ZKEFF(JIJ, JK)*ZWORK1(JIJ, JK)/PDZZ(JIJ, JK)
+      ZF(JIJ, JK) = -ZKEFF(JIJ, JK)*ZWORK1(JIJ, JK)* PINV_DZZ(JIJ, JK)
       ZDFDDTDZ(JIJ, JK) = -ZKEFF(JIJ, JK)
     END DO
   END DO
@@ -505,8 +505,8 @@ ELSE
 
   DO JK=1, IKT
     DO JIJ=IIJB, IIJE
-      ZF(JIJ, JK) = -PTURB_SPP(JIJ, JK, NCSHF)*PPHI3(JIJ, JK)*ZKEFF(JIJ, JK)& 
-                                    *ZWORK1(JIJ, JK)/PDZZ(JIJ, JK)
+      ZF(JIJ, JK) = -PTURB_SPP(JIJ, JK, NCSHF)*PPHI3(JIJ, JK)*ZKEFF(JIJ, JK)&
+                                    *ZWORK1(JIJ, JK)* PINV_DZZ(JIJ, JK)
       ZDFDDTDZ(JIJ, JK) = -PTURB_SPP(JIJ, JK, NCSHF)*ZKEFF(JIJ, JK)*ZWORK2(JIJ, JK)
     END DO
   END DO
@@ -657,7 +657,7 @@ ELSE ! atmosp bottom
 END IF
 !
 ! Compute the split conservative potential temperature at t+deltat
-CALL TRIDIAG_THERMO(D,PTHLM,ZF,ZDFDDTDZ,PTSTEP,TURBN%XIMPL,PDZZ,&
+CALL TRIDIAG_THERMO(D,PTHLM,ZF,ZDFDDTDZ,PTSTEP,TURBN%XIMPL,PINV_DZZ,&
                     PRHODJ,PTHLP)
 !
 ! Compute the equivalent tendency for the conservative potential temperature
@@ -665,7 +665,7 @@ CALL TRIDIAG_THERMO(D,PTHLM,ZF,ZDFDDTDZ,PTSTEP,TURBN%XIMPL,PDZZ,&
 
 DO JK=1, IKT
   DO JIJ=IIJB, IIJE
-    ZRWTHL(JIJ, JK)= PRHODJ(JIJ, JK)*(PTHLP(JIJ, JK)-PTHLM(JIJ, JK))& 
+    ZRWTHL(JIJ, JK)= PRHODJ(JIJ, JK)*(PTHLP(JIJ, JK)-PTHLM(JIJ, JK))&
                                      /PTSTEP
   END DO
 END DO
@@ -675,7 +675,7 @@ IF (TURBN%LLEONARD) THEN
  DO JK=1,IKT
 
    DO JIJ=IIJB, IIJE
-     ZALT(JIJ, JK) = PZZ(JIJ, JK)-PZS(JIJ) 
+     ZALT(JIJ, JK) = PZZ(JIJ, JK)-PZS(JIJ)
    END DO
 
  END DO
@@ -687,7 +687,7 @@ IF (TURBN%LLEONARD) THEN
    END DO
  END DO
 
- CALL GZ_W_M_PHY(D, ZWORK2, PDZZ, ZWORK3)
+ CALL GZ_W_M_PHY(D, ZWORK2, PINV_DZZ, ZWORK3)
  DO JK=1, IKT
    DO JIJ=IIJB, IIJE
      IF ( (ZCLD_THOLD(JIJ, JK) >= TURBN%XCLDTHOLD) .AND. ( ZALT(JIJ, JK) >= TURBN%XALTHGRAD) ) THEN
@@ -717,8 +717,8 @@ DO JK=1, IKT
     !  Conservative potential temperature flux :
     !
     !
-    ZFLXZ(JIJ, JK)   = ZF(JIJ, JK) + TURBN%XIMPL * ZDFDDTDZ(JIJ, JK) * & 
-                                       ZWORK2(JIJ, JK)/ PDZZ(JIJ, JK)
+    ZFLXZ(JIJ, JK)   = ZF(JIJ, JK) + TURBN%XIMPL * ZDFDDTDZ(JIJ, JK) * &
+                                       ZWORK2(JIJ, JK)* PINV_DZZ(JIJ, JK)
   END DO
 END DO
 
@@ -758,7 +758,7 @@ IF ( OFLYER ) THEN
   END DO
   !
   DO JIJ=IIJB, IIJE
-    PWTH(JIJ, IKB)=0.5*(ZFLXZ(JIJ, IKB)+ZFLXZ(JIJ, IKB+IKL)) 
+    PWTH(JIJ, IKB)=0.5*(ZFLXZ(JIJ, IKB)+ZFLXZ(JIJ, IKB+IKL))
   END DO
   !
   IF (OOCEAN) THEN
@@ -860,7 +860,7 @@ IF(TURBN%LPROJQITURB) THEN
 
    DO JK=1, IKT
      DO JIJ=IIJB, IIJE
-       ZWORK1(JIJ, JK) = ZFLXZ(JIJ, JK)/PDZZ(JIJ, JK)
+       ZWORK1(JIJ, JK) = ZFLXZ(JIJ, JK)* PINV_DZZ(JIJ, JK)
      END DO
    END DO
 
@@ -870,7 +870,7 @@ IF(TURBN%LPROJQITURB) THEN
      DO JK=1, IKT
        DO JIJ=IIJB, IIJE
          PRRS(JIJ, JK, 2) = PRRS(JIJ, JK, 2) -                                        &
-                         PRHODJ(JIJ, JK)*PATHETA(JIJ, JK)*2.*PSRCM(JIJ, JK)& 
+                         PRHODJ(JIJ, JK)*PATHETA(JIJ, JK)*2.*PSRCM(JIJ, JK)&
                          *ZWORK2(JIJ, JK) *(1.0-PFRAC_ICE(JIJ, JK))
          PRRS(JIJ, JK, 4) = PRRS(JIJ, JK, 4) -                                        &
                          PRHODJ(JIJ, JK)*PATHETA(JIJ, JK)*2.*PSRCM(JIJ, JK)&
@@ -908,7 +908,7 @@ IF (TLES%LLES_CALL) THEN
   
   CALL MZF_PHY(D, ZWORKSHUGRAD_3D_1, ZWKLES)
   CALL LES_MEAN_SUBGRID_PHY(D, TLES, ZWKLES, TLES%X_LES_RES_W_SBG_WThl )
-  CALL GZ_W_M_PHY(D, PWM, PDZZ, ZWORKSHUGRAD_3D_1)
+  CALL GZ_W_M_PHY(D, PWM, PINV_DZZ, ZWORKSHUGRAD_3D_1)
   CALL MZF_PHY(D, ZFLXZ, ZWORKSHUGRAD_3D_2)
   
   DO JK=1, D%NKT
@@ -962,7 +962,7 @@ IF (TLES%LLES_CALL) THEN
   CALL DZM_PHY(D, PTHLP, ZA)
   DO JK=1, IKT
     DO JIJ=IIJB, IIJE
-      IF (ZA(JIJ, JK)==0.) THEN 
+      IF (ZA(JIJ, JK)==0.) THEN
         ZA(JIJ, JK)=1.E-6
       END IF
     END DO
@@ -985,7 +985,7 @@ IF (TLES%LLES_CALL) THEN
     END DO
   END DO
 
-  CALL LES_MEAN_SUBGRID_PHY(D, TLES, ZA, TLES%X_LES_SUBGRID_Kh   ) 
+  CALL LES_MEAN_SUBGRID_PHY(D, TLES, ZA, TLES%X_LES_SUBGRID_Kh   )
   CALL SECOND_MNH(ZTIME2)
   TLES%XTIME_LES = TLES%XTIME_LES + ZTIME2 - ZTIME1
 END IF
@@ -1012,7 +1012,7 @@ IF (KRR /= 0) THEN
 
   DO JK=1, IKT
     DO JIJ=IIJB, IIJE
-      ZF(JIJ, JK) = -ZKEFF(JIJ, JK)*ZWORK1(JIJ, JK)/PDZZ(JIJ, JK)
+      ZF(JIJ, JK) = -ZKEFF(JIJ, JK)*ZWORK1(JIJ, JK)* PINV_DZZ(JIJ, JK)
       ZDFDDRDZ(JIJ, JK) = -ZKEFF(JIJ, JK)
     END DO
   END DO
@@ -1022,8 +1022,8 @@ IF (KRR /= 0) THEN
 
   DO JK=1, IKT
     DO JIJ=IIJB, IIJE
-      ZF(JIJ, JK) = -PTURB_SPP(JIJ, JK, NCSHF)*PPSI3(JIJ, JK)*ZKEFF(JIJ, JK)& 
-                                    *ZWORK1(JIJ, JK)/PDZZ(JIJ, JK)
+      ZF(JIJ, JK) = -PTURB_SPP(JIJ, JK, NCSHF)*PPSI3(JIJ, JK)*ZKEFF(JIJ, JK)&
+                                    *ZWORK1(JIJ, JK)* PINV_DZZ(JIJ, JK)
       ZDFDDRDZ(JIJ, JK) = -PTURB_SPP(JIJ, JK, NCSHF)*ZKEFF(JIJ, JK)*ZWORK2(JIJ, JK)
     END DO
   END DO
@@ -1149,7 +1149,7 @@ IF (KRR /= 0) THEN
 
       ZF(IIJB:IIJE,IKE) = 0.
 
-    ELSE ! atmosp case 
+    ELSE ! atmosp case
     ! atmosp bottom
     !* in 3DIM case, a part of the flux goes vertically, and another goes horizontally
     ! (in presence of slopes)
@@ -1180,14 +1180,14 @@ IF (KRR /= 0) THEN
     END IF
   ! Compute the split conservative potential temperature at t+deltat
   CALL TRIDIAG_THERMO(D,PRM(:,:,1),ZF,ZDFDDRDZ,PTSTEP,TURBN%XIMPL,&
-                      PDZZ,PRHODJ,PRP)
+                      PINV_DZZ,PRHODJ,PRP)
   !
   ! Compute the equivalent tendency for the conservative mixing ratio
   !
 
   DO JK=1, IKT
     DO JIJ=IIJB, IIJE
-      ZRWRNP(JIJ, JK) = PRHODJ(JIJ, JK)*(PRP(JIJ, JK)-PRM(JIJ, JK, 1))& 
+      ZRWRNP(JIJ, JK) = PRHODJ(JIJ, JK)*(PRP(JIJ, JK)-PRM(JIJ, JK, 1))&
                                        /PTSTEP
     END DO
   END DO
@@ -1203,7 +1203,7 @@ IF (KRR /= 0) THEN
      END DO
    END DO
 
-   CALL GZ_W_M_PHY(D, ZWORK2, PDZZ, ZWORK3)
+   CALL GZ_W_M_PHY(D, ZWORK2, PINV_DZZ, ZWORK3)
    DO JK=1, IKT
      DO JIJ=IIJB, IIJE
        IF ( (ZCLD_THOLD(JIJ, JK) >= TURBN%XCLDTHOLD ) .AND. ( ZALT(JIJ, JK) >= TURBN%XALTHGRAD ) ) THEN
@@ -1232,7 +1232,7 @@ IF (KRR /= 0) THEN
       ! cons. mixing ratio flux :
       !
       ZFLXZ(JIJ, JK)   = ZF(JIJ, JK)                                                &
-                     + TURBN%XIMPL * ZDFDDRDZ(JIJ, JK) * ZWORK2(JIJ, JK) / PDZZ(JIJ, JK)
+                     + TURBN%XIMPL * ZDFDDRDZ(JIJ, JK) * ZWORK2(JIJ, JK) * PINV_DZZ(JIJ, JK)
     END DO
   END DO
 
@@ -1366,8 +1366,8 @@ IF(TURBN%LPROJQITURB) THEN
 
        DO JK=1, IKT
          DO JIJ=IIJB, IIJE
-           ZWORK2(JIJ, JK) = ZFLXZ(JIJ, JK) / &
-           PDZZ(JIJ, JK)
+           ZWORK2(JIJ, JK) = ZFLXZ(JIJ, JK) * &
+           PINV_DZZ(JIJ, JK)
          END DO
        END DO
 
@@ -1378,7 +1378,7 @@ IF(TURBN%LPROJQITURB) THEN
        DO JK=1, IKT
          DO JIJ=IIJB, IIJE
            PRRS(JIJ, JK, 2) = PRRS(JIJ, JK, 2) -                                        &
-                           PRHODJ(JIJ, JK)*PAMOIST(JIJ, JK)*2.*PSRCM(JIJ, JK)& 
+                           PRHODJ(JIJ, JK)*PAMOIST(JIJ, JK)*2.*PSRCM(JIJ, JK)&
                            *ZWORK1(JIJ, JK) *(1.0-PFRAC_ICE(JIJ, JK))
            PRRS(JIJ, JK, 4) = PRRS(JIJ, JK, 4) -                                        &
                            PRHODJ(JIJ, JK)*PAMOIST(JIJ, JK)*2.*PSRCM(JIJ, JK)&
@@ -1415,7 +1415,7 @@ END IF
     
     CALL MZF_PHY(D, ZWORKSHUGRAD_3D_1, ZWKLES)
     CALL LES_MEAN_SUBGRID_PHY(D, TLES, ZWKLES, TLES%X_LES_RES_W_SBG_WRt )
-    CALL GZ_W_M_PHY(D, PWM, PDZZ, ZWORKSHUGRAD_3D_1)
+    CALL GZ_W_M_PHY(D, PWM, PINV_DZZ, ZWORKSHUGRAD_3D_1)
     CALL MZF_PHY(D, ZFLXZ, ZWORKSHUGRAD_3D_2)
     
     DO JK=1, D%NKT
@@ -1494,7 +1494,7 @@ IF ( ((TURBN%LTURB_FLX .AND. TPFILE%LOPENED) .OR. TLES%LLES_CALL) .AND. (KRRL > 
 
   DO JK=1, IKT
     DO JIJ=IIJB, IIJE
-      ZA(JIJ, JK)   = ZWORK2(JIJ, JK)/ PDZZ(JIJ, JK) * &
+      ZA(JIJ, JK)   = ZWORK2(JIJ, JK)* PINV_DZZ(JIJ, JK) * &
                                      (-PLM(JIJ, JK)*PSQRT_TKE(JIJ, JK))
     END DO
   END DO
@@ -1511,8 +1511,8 @@ IF ( ((TURBN%LTURB_FLX .AND. TPFILE%LOPENED) .OR. TLES%LLES_CALL) .AND. (KRRL > 
 
   DO JK=1, IKT
     DO JIJ=IIJB, IIJE
-      ZA(JIJ, JK)   = ZWORK2(JIJ, JK)/ PDZZ(JIJ, JK) * &
-                                      (-PPHI3(JIJ, JK)*ZWORK3(JIJ, JK)) * PTURB_SPP(JIJ, JK, NCSHF) 
+      ZA(JIJ, JK)   = ZWORK2(JIJ, JK)* PINV_DZZ(JIJ, JK) * &
+                                      (-PPHI3(JIJ, JK)*ZWORK3(JIJ, JK)) * PTURB_SPP(JIJ, JK, NCSHF)
     END DO
   END DO
 
@@ -1522,7 +1522,7 @@ IF ( ((TURBN%LTURB_FLX .AND. TPFILE%LOPENED) .OR. TLES%LLES_CALL) .AND. (KRRL > 
     ZA(JIJ, IKB) = (TURBN%XIMPL*PSFTHP(JIJ) + PEXPL*PSFTHM(JIJ)) * PDIRCOSZW(JIJ)
   END DO
 
-  !  
+  !
   ! compute <w Rc>
   
   DO JK=1, IKT

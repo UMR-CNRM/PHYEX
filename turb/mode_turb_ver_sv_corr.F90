@@ -1,4 +1,4 @@
-!MNH_LIC Copyright 2002-2025 CNRS, Meteo-France and Universite Paul Sabatier
+!MNH_LIC Copyright 2002-2026 CNRS, Meteo-France and Universite Paul Sabatier
 !MNH_LIC This is part of the Meso-NH software governed by the CeCILL-C licence
 !MNH_LIC version 1. See LICENSE, CeCILL-C_V1-en.txt and CeCILL-C_V1-fr.txt
 !MNH_LIC for details. version 1.
@@ -6,7 +6,7 @@ MODULE MODE_TURB_VER_SV_CORR
 IMPLICIT NONE
 CONTAINS
 SUBROUTINE TURB_VER_SV_CORR(D,CST,CSTURB,TURBN,TLES,KRR,KRRL,KRRI,OOCEAN, &
-                      PDZZ,KSV,KSV_LGBEG,KSV_LGEND,ONOMIXLG,        &
+                      PINV_DZZ,KSV,KSV_LGBEG,KSV_LGEND,ONOMIXLG,     &
                       OBLOWSNOW,OCOMPUTE_SRC,PRSNOW,                &
                       PTHLM,PRM,PTHVREF,                            &
                       PLOCPEXNM,PATHETA,PAMOIST,PSRCM,PPHI3,PPSI3,  &
@@ -20,18 +20,18 @@ SUBROUTINE TURB_VER_SV_CORR(D,CST,CSTURB,TURBN,TLES,KRR,KRRL,KRRI,OOCEAN, &
 !!    PURPOSE
 !!    -------
 !!
-!!            
+!!
 !!    EXTERNAL
 !!    --------
 !!
-!!      FUNCTIONs ETHETA and EMOIST  :  
+!!      FUNCTIONs ETHETA and EMOIST  :
 !!            allows to compute:
 !!            - the coefficients for the turbulent correlation between
-!!            any variable and the virtual potential temperature, of its 
-!!            correlations with the conservative potential temperature and 
+!!            any variable and the virtual potential temperature, of its
+!!            correlations with the conservative potential temperature and
 !!            the humidity conservative variable:
 !!            -------              -------              -------
-!!            A' Thv'  =  ETHETA   A' Thl'  +  EMOIST   A' Rnp'  
+!!            A' Thv'  =  ETHETA   A' Thl'  +  EMOIST   A' Rnp'
 !!
 !!
 !!    IMPLICIT ARGUMENTS
@@ -49,7 +49,7 @@ SUBROUTINE TURB_VER_SV_CORR(D,CST,CSTURB,TURBN,TLES,KRR,KRRL,KRRI,OOCEAN, &
 !!      Original       October  29, 2002
 !!      JP Pinty       Feb      20, 2003 Add PFRAC_ICE
 !!--------------------------------------------------------------------------
-!       
+!
 !*      0. DECLARATIONS
 !          ------------
 !
@@ -89,24 +89,24 @@ REAL,                   INTENT(IN)   ::  PRSNOW       ! Ratio for diffusion coef
 INTEGER,                INTENT(IN)   ::  KRR          ! number of moist var.
 INTEGER,                INTENT(IN)   ::  KRRL         ! number of liquid var.
 INTEGER,                INTENT(IN)   ::  KRRI         ! number of ice var.
-REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)   ::  PDZZ
+REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)   ::   PINV_DZZ
                                                       ! Metric coefficients
 REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)   ::  PTHLM        ! potential temperature at t-Delta t
 REAL, DIMENSION(D%NIJT,D%NKT,KRR), INTENT(IN) ::  PRM          ! Mixing ratios at t-Delta t
 REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)   ::  PTHVREF      ! reference Thv
 REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)   ::  PLOCPEXNM    ! Lv(T)/Cp/Exnref at time t-1
-REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)   ::  PATHETA      ! coefficients between 
+REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)   ::  PATHETA      ! coefficients between
 REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)   ::  PAMOIST      ! s and Thetal and Rnp
 REAL, DIMENSION(MERGE(D%NIJT,0,OCOMPUTE_SRC),&
-                MERGE(D%NKT,0,OCOMPUTE_SRC)), INTENT(IN)   ::  PSRCM        ! normalized 
+                MERGE(D%NKT,0,OCOMPUTE_SRC)), INTENT(IN)   ::  PSRCM        ! normalized
                   ! 2nd-order flux s'r'c/2Sigma_s2 at t-1 multiplied by Lambda_3
 REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)   ::  PPHI3        ! Inv.Turb.Sch.for temperature
 REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)   ::  PPSI3        ! Inv.Turb.Sch.for humidity
 REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)   ::  PWM          ! w at time t
 REAL, DIMENSION(D%NIJT,D%NKT,KSV), INTENT(IN) ::  PSVM         ! scalar var. at t-Delta t
 REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)   ::  PTKEM        ! TKE at time t
-REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)   ::  PLM          ! Turb. mixing length   
-REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)   ::  PLEPS        ! dissipative length   
+REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)   ::  PLM          ! Turb. mixing length
+REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)   ::  PLEPS        ! dissipative length
 REAL, DIMENSION(D%NIJT,D%NKT,KSV), INTENT(IN) ::  PPSI_SV      ! Inv.Turb.Sch.for scalars
 REAL, DIMENSION(D%NIJT,D%NKT,NTURB_S), INTENT(IN)  ::  PTURB_SPP      ! SPP for turbulence
 ! cumulated sources for the prognostic variables
@@ -159,7 +159,7 @@ DO JSV=1,KSV
   !
   IF (TLES%LLES_CALL) THEN
     ! approximation: diagnosed explicitely (without implicit term)
-    CALL GZ_M_W_PHY(D, PSVM(:,:,JSV), PDZZ, ZWORKSHUGRAD_3D_1)
+    CALL GZ_M_W_PHY(D, PSVM(:,:,JSV), PINV_DZZ, ZWORKSHUGRAD_3D_1)
     
     DO JK=1, D%NKT
       DO JIJ=1, D%NIJT
@@ -193,8 +193,8 @@ DO JSV=1,KSV
   IF (TLES%LLES_CALL) THEN
     ! approximation: diagnosed explicitely (without implicit term)
     CALL ETHETA(D,CST,KRR,KRRI,PTHLM,PRM,PLOCPEXNM,PATHETA,PSRCM,OOCEAN,OCOMPUTE_SRC,ZA)
-    CALL GZ_M_W_PHY(D, PTHLM, PDZZ, ZWORKSHUGRAD_3D_1)
-    CALL GZ_M_W_PHY(D, PSVM(:,:,JSV), PDZZ, ZWORKSHUGRAD_3D_2)
+    CALL GZ_M_W_PHY(D, PTHLM, PINV_DZZ, ZWORKSHUGRAD_3D_1)
+    CALL GZ_M_W_PHY(D, PSVM(:,:,JSV), PINV_DZZ, ZWORKSHUGRAD_3D_2)
     
     DO JK=1, D%NKT
       DO JIJ=1, D%NIJT
@@ -213,14 +213,14 @@ DO JSV=1,KSV
     END DO
     
     ZWKLES(:,:) = ZA*ZFLXZ
-    CALL LES_MEAN_SUBGRID_PHY(D, TLES, ZWKLES, TLES%X_LES_SUBGRID_SvThv(:,:,:,JSV) ) 
+    CALL LES_MEAN_SUBGRID_PHY(D, TLES, ZWKLES, TLES%X_LES_SUBGRID_SvThv(:,:,:,JSV) )
     ZWKLES(:,:) = -CST%XG/PTHVREF/3.*ZA*ZFLXZ
     CALL LES_MEAN_SUBGRID_PHY(D, TLES, ZWKLES, TLES%X_LES_SUBGRID_SvPz(:,:,:,JSV), .TRUE.)
     !
     IF (KRR>=1) THEN
       CALL EMOIST(D,CST,KRR,KRRI,PTHLM,PRM,PLOCPEXNM,PAMOIST,PSRCM,OOCEAN,ZA)
-      CALL GZ_M_W_PHY(D, PRM(:,:,1), PDZZ, ZWORKSHUGRAD_3D_1)
-      CALL GZ_M_W_PHY(D, PSVM(:,:,JSV), PDZZ, ZWORKSHUGRAD_3D_2)
+      CALL GZ_M_W_PHY(D, PRM(:,:,1), PINV_DZZ, ZWORKSHUGRAD_3D_1)
+      CALL GZ_M_W_PHY(D, PSVM(:,:,JSV), PINV_DZZ, ZWORKSHUGRAD_3D_2)
       
       DO JK=1, D%NKT
         DO JIJ=1, D%NIJT
@@ -245,7 +245,7 @@ DO JSV=1,KSV
     END IF
   END IF
   !
-END DO   ! end of scalar loop 
+END DO   ! end of scalar loop
 !
 CALL SECOND_MNH(ZTIME2)
 IF(TLES%LLES_CALL) TLES%XTIME_LES = TLES%XTIME_LES + ZTIME2 - ZTIME1

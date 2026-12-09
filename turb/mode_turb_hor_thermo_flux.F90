@@ -1,4 +1,4 @@
-!MNH_LIC Copyright 1994-2025 CNRS, Meteo-France and Universite Paul Sabatier
+!MNH_LIC Copyright 1994-2026 CNRS, Meteo-France and Universite Paul Sabatier
 !MNH_LIC This is part of the Meso-NH software governed by the CeCILL-C licence
 !MNH_LIC version 1. See LICENSE, CeCILL-C_V1-en.txt and CeCILL-C_V1-fr.txt
 !MNH_LIC for details. version 1.
@@ -9,8 +9,8 @@ CONTAINS
 !     ################################################################
       SUBROUTINE TURB_HOR_THERMO_FLUX(D,TURBN, TLES,KSPLT, KRR, KRRL, KRRI, &
                       TPFILE,OFLAT,O2D,                              &
-                      PK,PINV_PDXX,PINV_PDYY,PINV_PDZZ,PMZM_PRHODJ,  &
-                      PDXX,PDYY,PDZZ,PDZX,PDZY,                      &
+                      PK,PINV_DXX,PINV_DYY,PINV_DZZ,PMZM_PRHODJ,     &
+                      PDZZ,PDZX,PDZY,                                &
                       PDIRCOSXW,PDIRCOSYW,                           &
                       PRHODJ,                                        &
                       PSFTHM,PSFRM,                                  &
@@ -57,7 +57,7 @@ CONTAINS
 !!                                              change of YCOMMENT
 !!  Philippe Wautelet: 05/2016-04/2018: new data structures and calls for I/O
 !! --------------------------------------------------------------------------
-!       
+!
 !*      0. DECLARATIONS
 !          ------------
 !
@@ -99,11 +99,11 @@ TYPE(TFILEDATA),          INTENT(INOUT) ::  TPFILE       ! Output file
 !
 REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PK          ! Turbulent diffusion doef.
                                                         ! PK = PLM * SQRT(PTKEM)
-REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PINV_PDXX   ! 1./PDXX
-REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PINV_PDYY   ! 1./PDYY
-REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PINV_PDZZ   ! 1./PDZZ
+REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PINV_DXX    ! 1./PDXX
+REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PINV_DYY    ! 1./PDYY
+REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PINV_DZZ    ! 1./PDZZ
 REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PMZM_PRHODJ ! MZM(PRHODJ)
-REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PDXX, PDYY, PDZZ, PDZX, PDZY 
+REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::   PDZZ, PDZX, PDZY
                                                          ! Metric coefficients
 REAL, DIMENSION(D%NIJT),     INTENT(IN)    ::  PDIRCOSXW, PDIRCOSYW
 ! Director Cosinus along x, y and z directions at surface w-point
@@ -112,13 +112,13 @@ REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PRHODJ       ! density * grid
 REAL, DIMENSION(D%NIJT),     INTENT(IN)    ::  PSFTHM,PSFRM
 !
 ! Variables at t-1
-REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PWM 
-REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PTHLM 
+REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PWM
+REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PTHLM
 REAL, DIMENSION(D%NIJT,D%NKT,NTURB_S),   INTENT(IN)  ::  PTURB_SPP    ! SPP for turbulence
 REAL, DIMENSION(D%NIJT,D%NKT,KRR), INTENT(IN)    ::  PRM          ! mixing ratios at t-1,
                               !  where PRM(:,:,1) = conservative mixing ratio
 !
-REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PATHETA      ! coefficients between 
+REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PATHETA      ! coefficients between
 REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PAMOIST      ! s and Thetal and Rnp
 
 REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PSRCM
@@ -138,9 +138,9 @@ REAL, DIMENSION(D%NIJT,D%NKT) :: ZFLX,ZFLXC,ZWKLES ! work arrays
 !
 INTEGER             :: IKB,IKE,IKU, IKT, IIJT
                                     ! Index values for the Beginning and End
-                                    ! mass points of the domain  
-REAL, DIMENSION(D%NIJT,1+JPVEXT:3+JPVEXT) :: ZCOEFF 
-                                    ! coefficients for the uncentred gradient 
+                                    ! mass points of the domain
+REAL, DIMENSION(D%NIJT,1+JPVEXT:3+JPVEXT) :: ZCOEFF
+                                    ! coefficients for the uncentred gradient
                                     ! computation near the ground
 !
 REAL :: ZTIME1, ZTIME2
@@ -168,14 +168,14 @@ TYPE(TFIELDMETADATA) :: TZFIELD
 !*       1.   PRELIMINARY COMPUTATIONS
 !             ------------------------
 !
-IKB = 1+JPVEXT               
-IKE = SIZE(PTHLM,2)-JPVEXT    
+IKB = 1+JPVEXT
+IKE = SIZE(PTHLM,2)-JPVEXT
 IKU = SIZE(PTHLM,2)
 IIJT=D%NIJT
 IKT=D%NKT
 !
 !
-!  compute the coefficients for the uncentred gradient computation near the 
+!  compute the coefficients for the uncentred gradient computation near the
 !  ground
 
 ZCOEFF(:,IKB+2)= - PDZZ(:,IKB+1) /      &
@@ -194,7 +194,7 @@ ZCOEFF(:,IKB)= - (PDZZ(:,IKB+2)+2.*PDZZ(:,IKB+1)) /      &
 !!!!!!! UTHETA !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 #ifdef UTHETA
 CALL MXM_PHY(D, PK, ZWORKSHUGRAD_3D_1)
-CALL GX_M_U_PHY(D, OFLAT, PTHLM, PDXX, PDZZ, PDZX, ZWORKSHUGRAD_3D_2)
+CALL GX_M_U_PHY(D, OFLAT, PTHLM, PINV_DXX, PINV_DZZ, PDZX, ZWORKSHUGRAD_3D_2)
 
 DO JK=1, D%NKT
   DO JIJ=1, D%NIJT
@@ -203,10 +203,10 @@ DO JK=1, D%NKT
 END DO
 
 
-ZFLX(:,IKE+1) = ZFLX(:,IKE) 
+ZFLX(:,IKE+1) = ZFLX(:,IKE)
 
 !
-! Compute the flux at the first inner U-point with an uncentred vertical  
+! Compute the flux at the first inner U-point with an uncentred vertical
 ! gradient
 CALL DXM2D_PHY(D, PTHLM(:,IKB), ZWORKSHUGRAD_2D_1)
 
@@ -221,13 +221,13 @@ CALL MXM2D_PHY(D, PK(:,IKB), ZWORKSHUGRAD_2D_4)
 
 DO JIJ=1, D%NIJT
   ZFLX(JIJ, IKB) = -PTURB_SPP(JIJ, IKB, NCSHF) * ZWORKSHUGRAD_2D_4(JIJ) *          &
-    ( ZWORKSHUGRAD_2D_1(JIJ) * PINV_PDXX(JIJ, IKB)           &
+    ( ZWORKSHUGRAD_2D_1(JIJ) * PINV_DXX(JIJ, IKB)            &
      -ZWORKSHUGRAD_2D_3(JIJ)      &
           *0.5* ( PDZX(JIJ, IKB+1)+PDZX(JIJ, IKB))       &
-          * PINV_PDXX(JIJ, IKB) )
+          * PINV_DXX(JIJ, IKB) )
 END DO
 
-! extrapolates the flux under the ground so that the vertical average with 
+! extrapolates the flux under the ground so that the vertical average with
 ! the IKB flux gives the ground value  ( warning the tangential surface
 ! flux has been set to 0 for the moment !!  to be improved )
 
@@ -249,7 +249,7 @@ IF (.NOT. OFLAT) THEN
   
   DO JK=1, D%NKT
     DO JIJ=1, D%NIJT
-      ZWORKSHUGRAD_3D_1(JIJ, JK)=ZFLX(JIJ, JK) * PINV_PDXX(JIJ, JK)
+      ZWORKSHUGRAD_3D_1(JIJ, JK)=ZFLX(JIJ, JK) * PINV_DXX(JIJ, JK)
     END DO
   END DO
   
@@ -266,7 +266,7 @@ IF (.NOT. OFLAT) THEN
   
   DO JK=1, D%NKT
     DO JIJ=1, D%NIJT
-      ZWORKSHUGRAD_3D_6(JIJ, JK)=ZWORKSHUGRAD_3D_3(JIJ, JK) * ZFLX(JIJ, JK) * PINV_PDXX(JIJ, JK)
+      ZWORKSHUGRAD_3D_6(JIJ, JK)=ZWORKSHUGRAD_3D_3(JIJ, JK) * ZFLX(JIJ, JK) * PINV_DXX(JIJ, JK)
     END DO
   END DO
   
@@ -274,7 +274,7 @@ IF (.NOT. OFLAT) THEN
   
   DO JK=1, D%NKT
     DO JIJ=1, D%NIJT
-      ZWORKSHUGRAD_3D_8(JIJ, JK)=PMZM_PRHODJ(JIJ, JK) *ZWORKSHUGRAD_3D_5(JIJ, JK) * PINV_PDZZ(JIJ, JK)
+      ZWORKSHUGRAD_3D_8(JIJ, JK)=PMZM_PRHODJ(JIJ, JK) *ZWORKSHUGRAD_3D_5(JIJ, JK) * PINV_DZZ(JIJ, JK)
     END DO
   END DO
   
@@ -283,7 +283,7 @@ IF (.NOT. OFLAT) THEN
   DO JK=1, D%NKT
     DO JIJ=1, D%NIJT
       PRTHLS(JIJ, JK) =  PRTHLS(JIJ, JK)                                                   &
-                    - ZWORKSHUGRAD_3D_7(JIJ, JK)                          &
+                    - ZWORKSHUGRAD_3D_7(JIJ, JK)                           &
                     + ZWORKSHUGRAD_3D_9(JIJ, JK)
     END DO
   END DO
@@ -293,7 +293,7 @@ ELSE
   
   DO JK=1, D%NKT
     DO JIJ=1, D%NIJT
-      ZWORKSHUGRAD_3D_2(JIJ, JK)=ZWORKSHUGRAD_3D_1(JIJ, JK) * ZFLX(JIJ, JK) * PINV_PDXX(JIJ, JK)
+      ZWORKSHUGRAD_3D_2(JIJ, JK)=ZWORKSHUGRAD_3D_1(JIJ, JK) * ZFLX(JIJ, JK) * PINV_DXX(JIJ, JK)
     END DO
   END DO
   
@@ -314,7 +314,7 @@ IF ( KRRL >= 1 ) THEN
     
     DO JK=1, D%NKT
       DO JIJ=1, D%NIJT
-        ZWORKSHUGRAD_3D_1(JIJ, JK)=ZFLX(JIJ, JK)*PINV_PDXX(JIJ, JK)
+        ZWORKSHUGRAD_3D_1(JIJ, JK)=ZFLX(JIJ, JK)*PINV_DXX(JIJ, JK)
       END DO
     END DO
     
@@ -363,7 +363,7 @@ IF ( KRRL >= 1 ) THEN
     DO JK=1, D%NKT
       DO JIJ=1, D%NIJT
         ZFLXC(JIJ, JK) = 2.*( ZWORKSHUGRAD_3D_10(JIJ, JK)                       &
-                    +ZWORKSHUGRAD_3D_12(JIJ, JK)&
+                    +ZWORKSHUGRAD_3D_12(JIJ, JK) &
                    )
       END DO
     END DO
@@ -372,7 +372,7 @@ IF ( KRRL >= 1 ) THEN
       
       DO JK=1, D%NKT
         DO JIJ=1, D%NIJT
-          ZWORKSHUGRAD_3D_1(JIJ, JK)=ZFLX(JIJ, JK)*PINV_PDXX(JIJ, JK)
+          ZWORKSHUGRAD_3D_1(JIJ, JK)=ZFLX(JIJ, JK)*PINV_DXX(JIJ, JK)
         END DO
       END DO
       
@@ -404,7 +404,7 @@ IF ( KRRL >= 1 ) THEN
       
       DO JK=1, D%NKT
         DO JIJ=1, D%NIJT
-          ZWORKSHUGRAD_3D_9(JIJ, JK)=ZWORKSHUGRAD_3D_4(JIJ, JK)*ZFLX(JIJ, JK)*PINV_PDXX(JIJ, JK)
+          ZWORKSHUGRAD_3D_9(JIJ, JK)=ZWORKSHUGRAD_3D_4(JIJ, JK)*ZFLX(JIJ, JK)*PINV_DXX(JIJ, JK)
         END DO
       END DO
       
@@ -412,8 +412,8 @@ IF ( KRRL >= 1 ) THEN
       
       DO JK=1, D%NKT
         DO JIJ=1, D%NIJT
-          ZWORKSHUGRAD_3D_11(JIJ, JK)=ZWORKSHUGRAD_3D_8(JIJ, JK)*ZWORKSHUGRAD_3D_6(JIJ, JK)&
-                                               *PINV_PDZZ(JIJ, JK)
+          ZWORKSHUGRAD_3D_11(JIJ, JK)=ZWORKSHUGRAD_3D_8(JIJ, JK)*ZWORKSHUGRAD_3D_6(JIJ, JK) &
+                                               *PINV_DZZ(JIJ, JK)
         END DO
       END DO
       
@@ -422,8 +422,8 @@ IF ( KRRL >= 1 ) THEN
       DO JK=1, D%NKT
         DO JIJ=1, D%NIJT
           PRRS(JIJ, JK, 2) = PRRS(JIJ, JK, 2) +  2. *                                    &
-            (- ZWORKSHUGRAD_3D_10(JIJ, JK)                   &
-             + ZWORKSHUGRAD_3D_12(JIJ, JK)                        &
+            (- ZWORKSHUGRAD_3D_10(JIJ, JK)                    &
+             + ZWORKSHUGRAD_3D_12(JIJ, JK)                         &
             )*(1.0-PFRAC_ICE(JIJ, JK))
         END DO
       END DO
@@ -431,7 +431,7 @@ IF ( KRRL >= 1 ) THEN
       
       DO JK=1, D%NKT
         DO JIJ=1, D%NIJT
-          ZWORKSHUGRAD_3D_1(JIJ, JK)=ZFLX(JIJ, JK)*PINV_PDXX(JIJ, JK)
+          ZWORKSHUGRAD_3D_1(JIJ, JK)=ZFLX(JIJ, JK)*PINV_DXX(JIJ, JK)
         END DO
       END DO
       
@@ -463,7 +463,7 @@ IF ( KRRL >= 1 ) THEN
       
       DO JK=1, D%NKT
         DO JIJ=1, D%NIJT
-          ZWORKSHUGRAD_3D_9(JIJ, JK)=ZWORKSHUGRAD_3D_4(JIJ, JK)*ZFLX(JIJ, JK)*PINV_PDXX(JIJ, JK)
+          ZWORKSHUGRAD_3D_9(JIJ, JK)=ZWORKSHUGRAD_3D_4(JIJ, JK)*ZFLX(JIJ, JK)*PINV_DXX(JIJ, JK)
         END DO
       END DO
       
@@ -471,8 +471,8 @@ IF ( KRRL >= 1 ) THEN
       
       DO JK=1, D%NKT
         DO JIJ=1, D%NIJT
-          ZWORKSHUGRAD_3D_11(JIJ, JK)=ZWORKSHUGRAD_3D_8(JIJ, JK)*ZWORKSHUGRAD_3D_6(JIJ, JK)&
-                                               *PINV_PDZZ(JIJ, JK)
+          ZWORKSHUGRAD_3D_11(JIJ, JK)=ZWORKSHUGRAD_3D_8(JIJ, JK)*ZWORKSHUGRAD_3D_6(JIJ, JK) &
+                                               *PINV_DZZ(JIJ, JK)
         END DO
       END DO
       
@@ -481,8 +481,8 @@ IF ( KRRL >= 1 ) THEN
       DO JK=1, D%NKT
         DO JIJ=1, D%NIJT
           PRRS(JIJ, JK, 4) = PRRS(JIJ, JK, 4) +  2. *                                    &
-            (- ZWORKSHUGRAD_3D_10(JIJ, JK)                   &
-             + ZWORKSHUGRAD_3D_12(JIJ, JK)                        &
+            (- ZWORKSHUGRAD_3D_10(JIJ, JK)                    &
+             + ZWORKSHUGRAD_3D_12(JIJ, JK)                         &
             )*PFRAC_ICE(JIJ, JK)
         END DO
       END DO
@@ -491,7 +491,7 @@ IF ( KRRL >= 1 ) THEN
       
       DO JK=1, D%NKT
         DO JIJ=1, D%NIJT
-          ZWORKSHUGRAD_3D_1(JIJ, JK)=ZFLX(JIJ, JK)*PINV_PDXX(JIJ, JK)
+          ZWORKSHUGRAD_3D_1(JIJ, JK)=ZFLX(JIJ, JK)*PINV_DXX(JIJ, JK)
         END DO
       END DO
       
@@ -523,7 +523,7 @@ IF ( KRRL >= 1 ) THEN
       
       DO JK=1, D%NKT
         DO JIJ=1, D%NIJT
-          ZWORKSHUGRAD_3D_9(JIJ, JK)=ZWORKSHUGRAD_3D_4(JIJ, JK)*ZFLX(JIJ, JK)*PINV_PDXX(JIJ, JK)
+          ZWORKSHUGRAD_3D_9(JIJ, JK)=ZWORKSHUGRAD_3D_4(JIJ, JK)*ZFLX(JIJ, JK)*PINV_DXX(JIJ, JK)
         END DO
       END DO
       
@@ -531,8 +531,8 @@ IF ( KRRL >= 1 ) THEN
       
       DO JK=1, D%NKT
         DO JIJ=1, D%NIJT
-          ZWORKSHUGRAD_3D_11(JIJ, JK)=ZWORKSHUGRAD_3D_8(JIJ, JK)*ZWORKSHUGRAD_3D_6(JIJ, JK)&
-                                               *PINV_PDZZ(JIJ, JK)
+          ZWORKSHUGRAD_3D_11(JIJ, JK)=ZWORKSHUGRAD_3D_8(JIJ, JK)*ZWORKSHUGRAD_3D_6(JIJ, JK) &
+                                               *PINV_DZZ(JIJ, JK)
         END DO
       END DO
       
@@ -541,8 +541,8 @@ IF ( KRRL >= 1 ) THEN
       DO JK=1, D%NKT
         DO JIJ=1, D%NIJT
           PRRS(JIJ, JK, 2) = PRRS(JIJ, JK, 2) +  2. *                                    &
-            (- ZWORKSHUGRAD_3D_10(JIJ, JK)                   &
-             + ZWORKSHUGRAD_3D_12(JIJ, JK)                        &
+            (- ZWORKSHUGRAD_3D_10(JIJ, JK)                    &
+             + ZWORKSHUGRAD_3D_12(JIJ, JK)                         &
             )
         END DO
       END DO
@@ -584,7 +584,7 @@ IF ( KRRL >= 1 ) THEN
       
       DO JK=1, D%NKT
         DO JIJ=1, D%NIJT
-          ZWORKSHUGRAD_3D_3(JIJ, JK)=ZWORKSHUGRAD_3D_2(JIJ, JK)*ZFLX(JIJ, JK)*PINV_PDXX(JIJ, JK)
+          ZWORKSHUGRAD_3D_3(JIJ, JK)=ZWORKSHUGRAD_3D_2(JIJ, JK)*ZFLX(JIJ, JK)*PINV_DXX(JIJ, JK)
         END DO
       END DO
       
@@ -608,7 +608,7 @@ IF ( KRRL >= 1 ) THEN
       
       DO JK=1, D%NKT
         DO JIJ=1, D%NIJT
-          ZWORKSHUGRAD_3D_3(JIJ, JK)=ZWORKSHUGRAD_3D_2(JIJ, JK)*ZFLX(JIJ, JK)*PINV_PDXX(JIJ, JK)
+          ZWORKSHUGRAD_3D_3(JIJ, JK)=ZWORKSHUGRAD_3D_2(JIJ, JK)*ZFLX(JIJ, JK)*PINV_DXX(JIJ, JK)
         END DO
       END DO
       
@@ -633,7 +633,7 @@ IF ( KRRL >= 1 ) THEN
       
       DO JK=1, D%NKT
         DO JIJ=1, D%NIJT
-          ZWORKSHUGRAD_3D_3(JIJ, JK)=ZWORKSHUGRAD_3D_2(JIJ, JK)*ZFLX(JIJ, JK)*PINV_PDXX(JIJ, JK)
+          ZWORKSHUGRAD_3D_3(JIJ, JK)=ZWORKSHUGRAD_3D_2(JIJ, JK)*ZFLX(JIJ, JK)*PINV_DXX(JIJ, JK)
         END DO
       END DO
       
@@ -651,7 +651,7 @@ IF ( KRRL >= 1 ) THEN
 END IF
 !
 !! stores this flux in ZWORK to compute later <U' VPT'>
-!!ZWORK(:,:) = ZFLX(:,:) 
+!!ZWORK(:,:) = ZFLX(:,:)
 !
 ! stores the horizontal  <U THl>
 IF ( TPFILE%LOPENED .AND. TURBN%LTURB_FLX ) THEN
@@ -673,8 +673,8 @@ END IF
 IF (KSPLT==1 .AND. TLES%LLES_CALL) THEN
   CALL SECOND_MNH(ZTIME1)
   CALL MXF_PHY(D, ZFLX, ZWORKSHUGRAD_3D_1)
-  CALL LES_MEAN_SUBGRID_PHY(D, TLES,ZWORKSHUGRAD_3D_1(1:D%NIJT, 1:D%NKT), TLES%X_LES_SUBGRID_UThl ) 
-  CALL GX_W_UW_PHY(D, OFLAT, PWM, PDXX, PDZZ, PDZX, ZWORKSHUGRAD_3D_1)
+  CALL LES_MEAN_SUBGRID_PHY(D, TLES,ZWORKSHUGRAD_3D_1(1:D%NIJT, 1:D%NKT), TLES%X_LES_SUBGRID_UThl )
+  CALL GX_W_UW_PHY(D, OFLAT, PWM, PINV_DXX, PINV_DZZ, PDZX, ZWORKSHUGRAD_3D_1)
   CALL MZM_PHY(D, ZFLX, ZWORKSHUGRAD_3D_2)
   
   DO JK=1, D%NKT
@@ -686,7 +686,7 @@ IF (KSPLT==1 .AND. TLES%LLES_CALL) THEN
   CALL MXF_PHY(D, ZWORKSHUGRAD_3D_3, ZWORKSHUGRAD_3D_4)
   CALL MZF_PHY(D, ZWORKSHUGRAD_3D_4, ZWKLES)
   CALL LES_MEAN_SUBGRID_PHY(D, TLES,ZWKLES, TLES%X_LES_RES_ddxa_W_SBG_UaThl , .TRUE. )
-  CALL GX_M_M_PHY(D, OFLAT, PTHLM, PDXX, PDZZ, PDZX, ZWORKSHUGRAD_3D_1)
+  CALL GX_M_M_PHY(D, OFLAT, PTHLM, PINV_DXX, PINV_DZZ, PDZX, ZWORKSHUGRAD_3D_1)
   CALL MXF_PHY(D, ZFLX, ZWORKSHUGRAD_3D_2)
   
   DO JK=1, D%NKT
@@ -697,7 +697,7 @@ IF (KSPLT==1 .AND. TLES%LLES_CALL) THEN
   
   CALL LES_MEAN_SUBGRID_PHY(D, TLES,ZWKLES, TLES%X_LES_RES_ddxa_Thl_SBG_UaThl , .TRUE. )
   IF (KRR>=1) THEN
-    CALL GX_M_M_PHY(D, OFLAT, PRM(:,:,1), PDXX, PDZZ, PDZX, ZWORKSHUGRAD_3D_1)
+    CALL GX_M_M_PHY(D, OFLAT, PRM(:,:,1), PINV_DXX, PINV_DZZ, PDZX, ZWORKSHUGRAD_3D_1)
     CALL MXF_PHY(D, ZFLX, ZWORKSHUGRAD_3D_2)
     
     DO JK=1, D%NKT
@@ -721,7 +721,7 @@ END IF
 IF (KRR/=0) THEN
   !
   CALL MXM_PHY(D, PK, ZWORKSHUGRAD_3D_1)
-  CALL GX_M_U_PHY(D, OFLAT, PRM(:,:,1), PDXX, PDZZ, PDZX, ZWORKSHUGRAD_3D_2)
+  CALL GX_M_U_PHY(D, OFLAT, PRM(:,:,1), PINV_DXX, PINV_DZZ, PDZX, ZWORKSHUGRAD_3D_2)
   
   DO JK=1, D%NKT
     DO JIJ=1, D%NIJT
@@ -733,7 +733,7 @@ IF (KRR/=0) THEN
   ZFLX(:,IKE+1) = ZFLX(:,IKE)
 
 !
-! Compute the flux at the first inner U-point with an uncentred vertical  
+! Compute the flux at the first inner U-point with an uncentred vertical
 ! gradient
   CALL DXM2D_PHY(D, PRM(:,IKB,1), ZWORKSHUGRAD_2D_1)
   
@@ -748,13 +748,13 @@ IF (KRR/=0) THEN
   
   DO JIJ=1, D%NIJT
     ZFLX(JIJ, IKB) = -PTURB_SPP(JIJ, IKB, NCHF) * ZWORKSHUGRAD_2D_4(JIJ) *           &
-      ( ZWORKSHUGRAD_2D_1(JIJ) * PINV_PDXX(JIJ, IKB)           &
+      ( ZWORKSHUGRAD_2D_1(JIJ) * PINV_DXX(JIJ, IKB)            &
        -ZWORKSHUGRAD_2D_3(JIJ)      &
             *0.5* ( PDZX(JIJ, IKB+1)+PDZX(JIJ, IKB))       &
-            * PINV_PDXX(JIJ, IKB) )
+            * PINV_DXX(JIJ, IKB) )
   END DO
   
-! extrapolates the flux under the ground so that the vertical average with 
+! extrapolates the flux under the ground so that the vertical average with
 ! the IKB flux gives the ground value  ( warning the tangential surface
 ! flux has been set to 0 for the moment !!  to be improved )
   
@@ -776,7 +776,7 @@ IF (KRR/=0) THEN
     
     DO JK=1, D%NKT
       DO JIJ=1, D%NIJT
-        ZWORKSHUGRAD_3D_1(JIJ, JK)=ZFLX(JIJ, JK) * PINV_PDXX(JIJ, JK)
+        ZWORKSHUGRAD_3D_1(JIJ, JK)=ZFLX(JIJ, JK) * PINV_DXX(JIJ, JK)
       END DO
     END DO
     
@@ -793,7 +793,7 @@ IF (KRR/=0) THEN
     
     DO JK=1, D%NKT
       DO JIJ=1, D%NIJT
-        ZWORKSHUGRAD_3D_6(JIJ, JK)=ZWORKSHUGRAD_3D_3(JIJ, JK) * ZFLX(JIJ, JK) * PINV_PDXX(JIJ, JK)
+        ZWORKSHUGRAD_3D_6(JIJ, JK)=ZWORKSHUGRAD_3D_3(JIJ, JK) * ZFLX(JIJ, JK) * PINV_DXX(JIJ, JK)
       END DO
     END DO
     
@@ -801,7 +801,7 @@ IF (KRR/=0) THEN
     
     DO JK=1, D%NKT
       DO JIJ=1, D%NIJT
-        ZWORKSHUGRAD_3D_8(JIJ, JK)=PMZM_PRHODJ(JIJ, JK) *ZWORKSHUGRAD_3D_5(JIJ, JK) * PINV_PDZZ(JIJ, JK)
+        ZWORKSHUGRAD_3D_8(JIJ, JK)=PMZM_PRHODJ(JIJ, JK) *ZWORKSHUGRAD_3D_5(JIJ, JK) * PINV_DZZ(JIJ, JK)
       END DO
     END DO
     
@@ -810,7 +810,7 @@ IF (KRR/=0) THEN
     DO JK=1, D%NKT
       DO JIJ=1, D%NIJT
         PRRS(JIJ, JK, 1) = PRRS(JIJ, JK, 1)                                             &
-                      - ZWORKSHUGRAD_3D_7(JIJ, JK)                          &
+                      - ZWORKSHUGRAD_3D_7(JIJ, JK)                           &
                       + ZWORKSHUGRAD_3D_9(JIJ, JK)
       END DO
     END DO
@@ -820,7 +820,7 @@ IF (KRR/=0) THEN
     
     DO JK=1, D%NKT
       DO JIJ=1, D%NIJT
-        ZWORKSHUGRAD_3D_2(JIJ, JK)=ZWORKSHUGRAD_3D_1(JIJ, JK) * ZFLX(JIJ, JK) * PINV_PDXX(JIJ, JK)
+        ZWORKSHUGRAD_3D_2(JIJ, JK)=ZWORKSHUGRAD_3D_1(JIJ, JK) * ZFLX(JIJ, JK) * PINV_DXX(JIJ, JK)
       END DO
     END DO
     
@@ -841,7 +841,7 @@ IF (KRR/=0) THEN
       
       DO JK=1, D%NKT
         DO JIJ=1, D%NIJT
-          ZWORKSHUGRAD_3D_1(JIJ, JK)=ZFLX(JIJ, JK)*PINV_PDXX(JIJ, JK)
+          ZWORKSHUGRAD_3D_1(JIJ, JK)=ZFLX(JIJ, JK)*PINV_DXX(JIJ, JK)
         END DO
       END DO
       
@@ -891,7 +891,7 @@ IF (KRR/=0) THEN
         DO JIJ=1, D%NIJT
           ZFLXC(JIJ, JK) = ZFLXC(JIJ, JK)            &
                 + 2.*( ZWORKSHUGRAD_3D_10(JIJ, JK)                     &
-                      +ZWORKSHUGRAD_3D_12(JIJ, JK)&
+                      +ZWORKSHUGRAD_3D_12(JIJ, JK) &
                      )
         END DO
       END DO
@@ -900,7 +900,7 @@ IF (KRR/=0) THEN
         
         DO JK=1, D%NKT
           DO JIJ=1, D%NIJT
-            ZWORKSHUGRAD_3D_1(JIJ, JK)=ZFLX(JIJ, JK)*PINV_PDXX(JIJ, JK)
+            ZWORKSHUGRAD_3D_1(JIJ, JK)=ZFLX(JIJ, JK)*PINV_DXX(JIJ, JK)
           END DO
         END DO
         
@@ -932,7 +932,7 @@ IF (KRR/=0) THEN
         
         DO JK=1, D%NKT
           DO JIJ=1, D%NIJT
-            ZWORKSHUGRAD_3D_9(JIJ, JK)=ZWORKSHUGRAD_3D_4(JIJ, JK)*ZFLX(JIJ, JK)*PINV_PDXX(JIJ, JK)
+            ZWORKSHUGRAD_3D_9(JIJ, JK)=ZWORKSHUGRAD_3D_4(JIJ, JK)*ZFLX(JIJ, JK)*PINV_DXX(JIJ, JK)
           END DO
         END DO
         
@@ -940,8 +940,8 @@ IF (KRR/=0) THEN
         
         DO JK=1, D%NKT
           DO JIJ=1, D%NIJT
-            ZWORKSHUGRAD_3D_11(JIJ, JK)=ZWORKSHUGRAD_3D_8(JIJ, JK)*ZWORKSHUGRAD_3D_6(JIJ, JK)&
-                                               *PINV_PDZZ(JIJ, JK)
+            ZWORKSHUGRAD_3D_11(JIJ, JK)=ZWORKSHUGRAD_3D_8(JIJ, JK)*ZWORKSHUGRAD_3D_6(JIJ, JK) &
+                                               *PINV_DZZ(JIJ, JK)
           END DO
         END DO
         
@@ -950,8 +950,8 @@ IF (KRR/=0) THEN
         DO JK=1, D%NKT
           DO JIJ=1, D%NIJT
             PRRS(JIJ, JK, 2) = PRRS(JIJ, JK, 2) +  2. *                                  &
-            (- ZWORKSHUGRAD_3D_10(JIJ, JK)                   &
-             + ZWORKSHUGRAD_3D_12(JIJ, JK)                        &
+            (- ZWORKSHUGRAD_3D_10(JIJ, JK)                    &
+             + ZWORKSHUGRAD_3D_12(JIJ, JK)                         &
             )*(1.0-PFRAC_ICE(JIJ, JK))
           END DO
         END DO
@@ -959,7 +959,7 @@ IF (KRR/=0) THEN
         
         DO JK=1, D%NKT
           DO JIJ=1, D%NIJT
-            ZWORKSHUGRAD_3D_1(JIJ, JK)=ZFLX(JIJ, JK)*PINV_PDXX(JIJ, JK)
+            ZWORKSHUGRAD_3D_1(JIJ, JK)=ZFLX(JIJ, JK)*PINV_DXX(JIJ, JK)
           END DO
         END DO
         
@@ -991,7 +991,7 @@ IF (KRR/=0) THEN
         
         DO JK=1, D%NKT
           DO JIJ=1, D%NIJT
-            ZWORKSHUGRAD_3D_9(JIJ, JK)=ZWORKSHUGRAD_3D_4(JIJ, JK)*ZFLX(JIJ, JK)*PINV_PDXX(JIJ, JK)
+            ZWORKSHUGRAD_3D_9(JIJ, JK)=ZWORKSHUGRAD_3D_4(JIJ, JK)*ZFLX(JIJ, JK)*PINV_DXX(JIJ, JK)
           END DO
         END DO
         
@@ -999,8 +999,8 @@ IF (KRR/=0) THEN
         
         DO JK=1, D%NKT
           DO JIJ=1, D%NIJT
-            ZWORKSHUGRAD_3D_11(JIJ, JK)=ZWORKSHUGRAD_3D_8(JIJ, JK)*ZWORKSHUGRAD_3D_6(JIJ, JK)&
-                                               *PINV_PDZZ(JIJ, JK)
+            ZWORKSHUGRAD_3D_11(JIJ, JK)=ZWORKSHUGRAD_3D_8(JIJ, JK)*ZWORKSHUGRAD_3D_6(JIJ, JK) &
+                                               *PINV_DZZ(JIJ, JK)
           END DO
         END DO
         
@@ -1009,8 +1009,8 @@ IF (KRR/=0) THEN
         DO JK=1, D%NKT
           DO JIJ=1, D%NIJT
             PRRS(JIJ, JK, 2) = PRRS(JIJ, JK, 2) +  2. *                                  &
-            (- ZWORKSHUGRAD_3D_10(JIJ, JK)                   &
-             + ZWORKSHUGRAD_3D_12(JIJ, JK)                        &
+            (- ZWORKSHUGRAD_3D_10(JIJ, JK)                    &
+             + ZWORKSHUGRAD_3D_12(JIJ, JK)                         &
             )*PFRAC_ICE(JIJ, JK)
           END DO
         END DO
@@ -1019,7 +1019,7 @@ IF (KRR/=0) THEN
         
         DO JK=1, D%NKT
           DO JIJ=1, D%NIJT
-            ZWORKSHUGRAD_3D_1(JIJ, JK)=ZFLX(JIJ, JK)*PINV_PDXX(JIJ, JK)
+            ZWORKSHUGRAD_3D_1(JIJ, JK)=ZFLX(JIJ, JK)*PINV_DXX(JIJ, JK)
           END DO
         END DO
         
@@ -1051,7 +1051,7 @@ IF (KRR/=0) THEN
         
         DO JK=1, D%NKT
           DO JIJ=1, D%NIJT
-            ZWORKSHUGRAD_3D_9(JIJ, JK)=ZWORKSHUGRAD_3D_4(JIJ, JK)*ZFLX(JIJ, JK)*PINV_PDXX(JIJ, JK)
+            ZWORKSHUGRAD_3D_9(JIJ, JK)=ZWORKSHUGRAD_3D_4(JIJ, JK)*ZFLX(JIJ, JK)*PINV_DXX(JIJ, JK)
           END DO
         END DO
         
@@ -1059,8 +1059,8 @@ IF (KRR/=0) THEN
         
         DO JK=1, D%NKT
           DO JIJ=1, D%NIJT
-            ZWORKSHUGRAD_3D_11(JIJ, JK)=ZWORKSHUGRAD_3D_8(JIJ, JK)*ZWORKSHUGRAD_3D_6(JIJ, JK)&
-                                               *PINV_PDZZ(JIJ, JK)
+            ZWORKSHUGRAD_3D_11(JIJ, JK)=ZWORKSHUGRAD_3D_8(JIJ, JK)*ZWORKSHUGRAD_3D_6(JIJ, JK) &
+                                               *PINV_DZZ(JIJ, JK)
           END DO
         END DO
         
@@ -1069,8 +1069,8 @@ IF (KRR/=0) THEN
         DO JK=1, D%NKT
           DO JIJ=1, D%NIJT
             PRRS(JIJ, JK, 2) = PRRS(JIJ, JK, 2) +  2. *                                  &
-            (- ZWORKSHUGRAD_3D_10(JIJ, JK)                   &
-             + ZWORKSHUGRAD_3D_12(JIJ, JK)                        &
+            (- ZWORKSHUGRAD_3D_10(JIJ, JK)                    &
+             + ZWORKSHUGRAD_3D_12(JIJ, JK)                         &
             )
           END DO
         END DO
@@ -1112,7 +1112,7 @@ IF (KRR/=0) THEN
         
         DO JK=1, D%NKT
           DO JIJ=1, D%NIJT
-            ZWORKSHUGRAD_3D_3(JIJ, JK)=ZWORKSHUGRAD_3D_2(JIJ, JK)*ZFLX(JIJ, JK)*PINV_PDXX(JIJ, JK)
+            ZWORKSHUGRAD_3D_3(JIJ, JK)=ZWORKSHUGRAD_3D_2(JIJ, JK)*ZFLX(JIJ, JK)*PINV_DXX(JIJ, JK)
           END DO
         END DO
         
@@ -1136,7 +1136,7 @@ IF (KRR/=0) THEN
         
         DO JK=1, D%NKT
           DO JIJ=1, D%NIJT
-            ZWORKSHUGRAD_3D_3(JIJ, JK)=ZWORKSHUGRAD_3D_2(JIJ, JK)*ZFLX(JIJ, JK)*PINV_PDXX(JIJ, JK)
+            ZWORKSHUGRAD_3D_3(JIJ, JK)=ZWORKSHUGRAD_3D_2(JIJ, JK)*ZFLX(JIJ, JK)*PINV_DXX(JIJ, JK)
           END DO
         END DO
         
@@ -1161,7 +1161,7 @@ IF (KRR/=0) THEN
         
         DO JK=1, D%NKT
           DO JIJ=1, D%NIJT
-            ZWORKSHUGRAD_3D_3(JIJ, JK)=ZWORKSHUGRAD_3D_2(JIJ, JK)*ZFLX(JIJ, JK)*PINV_PDXX(JIJ, JK)
+            ZWORKSHUGRAD_3D_3(JIJ, JK)=ZWORKSHUGRAD_3D_2(JIJ, JK)*ZFLX(JIJ, JK)*PINV_DXX(JIJ, JK)
           END DO
         END DO
         
@@ -1198,8 +1198,8 @@ IF (KRR/=0) THEN
   IF (KSPLT==1 .AND. TLES%LLES_CALL) THEN
     CALL SECOND_MNH(ZTIME1)
     CALL MXF_PHY(D, ZFLX, ZWORKSHUGRAD_3D_1)
-    CALL LES_MEAN_SUBGRID_PHY(D, TLES,ZWORKSHUGRAD_3D_1(1:D%NIJT, 1:D%NKT), TLES%X_LES_SUBGRID_URt ) 
-    CALL GX_W_UW_PHY(D, OFLAT, PWM, PDXX, PDZZ, PDZX, ZWORKSHUGRAD_3D_1)
+    CALL LES_MEAN_SUBGRID_PHY(D, TLES,ZWORKSHUGRAD_3D_1(1:D%NIJT, 1:D%NKT), TLES%X_LES_SUBGRID_URt )
+    CALL GX_W_UW_PHY(D, OFLAT, PWM, PINV_DXX, PINV_DZZ, PDZX, ZWORKSHUGRAD_3D_1)
     CALL MZM_PHY(D, ZFLX, ZWORKSHUGRAD_3D_2)
     
     DO JK=1, D%NKT
@@ -1211,7 +1211,7 @@ IF (KRR/=0) THEN
     CALL MXF_PHY(D, ZWORKSHUGRAD_3D_3, ZWORKSHUGRAD_3D_4)
     CALL MZF_PHY(D, ZWORKSHUGRAD_3D_4, ZWKLES)
     CALL LES_MEAN_SUBGRID_PHY(D, TLES,ZWKLES, TLES%X_LES_RES_ddxa_W_SBG_UaRt , .TRUE. )
-    CALL GX_M_M_PHY(D, OFLAT, PTHLM, PDXX, PDZZ, PDZX, ZWORKSHUGRAD_3D_1)
+    CALL GX_M_M_PHY(D, OFLAT, PTHLM, PINV_DXX, PINV_DZZ, PDZX, ZWORKSHUGRAD_3D_1)
     CALL MXF_PHY(D, ZFLX, ZWORKSHUGRAD_3D_2)
     
     DO JK=1, D%NKT
@@ -1221,7 +1221,7 @@ IF (KRR/=0) THEN
     END DO
     
     CALL LES_MEAN_SUBGRID_PHY(D, TLES,ZWKLES, TLES%X_LES_RES_ddxa_Thl_SBG_UaRt , .TRUE. )
-    CALL GX_M_M_PHY(D, OFLAT, PRM(:,:,1), PDXX, PDZZ, PDZX, ZWORKSHUGRAD_3D_1)
+    CALL GX_M_M_PHY(D, OFLAT, PRM(:,:,1), PINV_DXX, PINV_DZZ, PDZX, ZWORKSHUGRAD_3D_1)
     CALL MXF_PHY(D, ZFLX, ZWORKSHUGRAD_3D_2)
     
     DO JK=1, D%NKT
@@ -1288,7 +1288,7 @@ END IF
 #ifdef VTHETA
 IF (.NOT. O2D) THEN
   CALL MYM_PHY(D, PK, ZWORKSHUGRAD_3D_1)
-  CALL GY_M_V_PHY(D, OFLAT, PTHLM, PDYY, PDZZ, PDZY, ZWORKSHUGRAD_3D_2)
+  CALL GY_M_V_PHY(D, OFLAT, PTHLM, PINV_DYY, PINV_DZZ, PDZY, ZWORKSHUGRAD_3D_2)
   
   DO JK=1, D%NKT
     DO JIJ=1, D%NIJT
@@ -1306,7 +1306,7 @@ ELSE
 END IF
 !
 !
-! Compute the flux at the first inner U-point with an uncentred vertical  
+! Compute the flux at the first inner U-point with an uncentred vertical
 ! gradient
 CALL DYM2D_PHY(D, PTHLM(:,IKB), ZWORKSHUGRAD_2D_1)
 
@@ -1321,13 +1321,13 @@ CALL MYM2D_PHY(D, PK(:,IKB), ZWORKSHUGRAD_2D_4)
 
 DO JIJ=1, D%NIJT
   ZFLX(JIJ, IKB) = -PTURB_SPP(JIJ, IKB, NCSHF) * ZWORKSHUGRAD_2D_4(JIJ) *          &
-    ( ZWORKSHUGRAD_2D_1(JIJ) * PINV_PDYY(JIJ, IKB)           &
+    ( ZWORKSHUGRAD_2D_1(JIJ) * PINV_DYY(JIJ, IKB)            &
      -ZWORKSHUGRAD_2D_3(JIJ)     &
           *0.5* ( PDZY(JIJ, IKB+1)+PDZY(JIJ, IKB))       &
-          * PINV_PDYY(JIJ, IKB) )
+          * PINV_DYY(JIJ, IKB) )
 END DO
 
-! extrapolates the flux under the ground so that the vertical average with 
+! extrapolates the flux under the ground so that the vertical average with
 ! the IKB flux gives the ground value  ( warning the tangential surface
 ! flux has been set to 0 for the moment !!  to be improved )
 
@@ -1345,12 +1345,12 @@ END DO
 !
 ! Add this source to the Theta_l sources
 !
-IF (.NOT. O2D) THEN 
+IF (.NOT. O2D) THEN
   IF (.NOT. OFLAT) THEN
     
     DO JK=1, D%NKT
       DO JIJ=1, D%NIJT
-        ZWORKSHUGRAD_3D_1(JIJ, JK)=ZFLX(JIJ, JK) * PINV_PDYY(JIJ, JK)
+        ZWORKSHUGRAD_3D_1(JIJ, JK)=ZFLX(JIJ, JK) * PINV_DYY(JIJ, JK)
       END DO
     END DO
     
@@ -1367,7 +1367,7 @@ IF (.NOT. O2D) THEN
     
     DO JK=1, D%NKT
       DO JIJ=1, D%NIJT
-        ZWORKSHUGRAD_3D_6(JIJ, JK)=ZWORKSHUGRAD_3D_3(JIJ, JK) * ZFLX(JIJ, JK) * PINV_PDYY(JIJ, JK)
+        ZWORKSHUGRAD_3D_6(JIJ, JK)=ZWORKSHUGRAD_3D_3(JIJ, JK) * ZFLX(JIJ, JK) * PINV_DYY(JIJ, JK)
       END DO
     END DO
     
@@ -1375,7 +1375,7 @@ IF (.NOT. O2D) THEN
     
     DO JK=1, D%NKT
       DO JIJ=1, D%NIJT
-        ZWORKSHUGRAD_3D_8(JIJ, JK)=PMZM_PRHODJ(JIJ, JK) *ZWORKSHUGRAD_3D_5(JIJ, JK) * PINV_PDZZ(JIJ, JK)
+        ZWORKSHUGRAD_3D_8(JIJ, JK)=PMZM_PRHODJ(JIJ, JK) *ZWORKSHUGRAD_3D_5(JIJ, JK) * PINV_DZZ(JIJ, JK)
       END DO
     END DO
     
@@ -1384,7 +1384,7 @@ IF (.NOT. O2D) THEN
     DO JK=1, D%NKT
       DO JIJ=1, D%NIJT
         PRTHLS(JIJ, JK) =  PRTHLS(JIJ, JK)                                                         &
-                      - ZWORKSHUGRAD_3D_7(JIJ, JK)                           &
+                      - ZWORKSHUGRAD_3D_7(JIJ, JK)                            &
                       + ZWORKSHUGRAD_3D_9(JIJ, JK)
       END DO
     END DO
@@ -1394,7 +1394,7 @@ IF (.NOT. O2D) THEN
     
     DO JK=1, D%NKT
       DO JIJ=1, D%NIJT
-        ZWORKSHUGRAD_3D_2(JIJ, JK)=ZWORKSHUGRAD_3D_1(JIJ, JK) * ZFLX(JIJ, JK) * PINV_PDYY(JIJ, JK)
+        ZWORKSHUGRAD_3D_2(JIJ, JK)=ZWORKSHUGRAD_3D_1(JIJ, JK) * ZFLX(JIJ, JK) * PINV_DYY(JIJ, JK)
       END DO
     END DO
     
@@ -1417,7 +1417,7 @@ IF ( KRRL >= 1 .AND. .NOT. O2D) THEN
     
     DO JK=1, D%NKT
       DO JIJ=1, D%NIJT
-        ZWORKSHUGRAD_3D_1(JIJ, JK)=ZFLX(JIJ, JK)*PINV_PDYY(JIJ, JK)
+        ZWORKSHUGRAD_3D_1(JIJ, JK)=ZFLX(JIJ, JK)*PINV_DYY(JIJ, JK)
       END DO
     END DO
     
@@ -1466,7 +1466,7 @@ IF ( KRRL >= 1 .AND. .NOT. O2D) THEN
     DO JK=1, D%NKT
       DO JIJ=1, D%NIJT
         ZFLXC(JIJ, JK) = 2.*( ZWORKSHUGRAD_3D_10(JIJ, JK)                       &
-                    +ZWORKSHUGRAD_3D_12(JIJ, JK)&
+                    +ZWORKSHUGRAD_3D_12(JIJ, JK) &
                    )
       END DO
     END DO
@@ -1475,7 +1475,7 @@ IF ( KRRL >= 1 .AND. .NOT. O2D) THEN
       
       DO JK=1, D%NKT
         DO JIJ=1, D%NIJT
-          ZWORKSHUGRAD_3D_1(JIJ, JK)=ZFLX(JIJ, JK)*PINV_PDYY(JIJ, JK)
+          ZWORKSHUGRAD_3D_1(JIJ, JK)=ZFLX(JIJ, JK)*PINV_DYY(JIJ, JK)
         END DO
       END DO
       
@@ -1507,7 +1507,7 @@ IF ( KRRL >= 1 .AND. .NOT. O2D) THEN
       
       DO JK=1, D%NKT
         DO JIJ=1, D%NIJT
-          ZWORKSHUGRAD_3D_9(JIJ, JK)=ZWORKSHUGRAD_3D_4(JIJ, JK)*ZFLX(JIJ, JK)*PINV_PDYY(JIJ, JK)
+          ZWORKSHUGRAD_3D_9(JIJ, JK)=ZWORKSHUGRAD_3D_4(JIJ, JK)*ZFLX(JIJ, JK)*PINV_DYY(JIJ, JK)
         END DO
       END DO
       
@@ -1515,8 +1515,8 @@ IF ( KRRL >= 1 .AND. .NOT. O2D) THEN
       
       DO JK=1, D%NKT
         DO JIJ=1, D%NIJT
-          ZWORKSHUGRAD_3D_11(JIJ, JK)=ZWORKSHUGRAD_3D_8(JIJ, JK)*ZWORKSHUGRAD_3D_6(JIJ, JK)&
-                                               *PINV_PDZZ(JIJ, JK)
+          ZWORKSHUGRAD_3D_11(JIJ, JK)=ZWORKSHUGRAD_3D_8(JIJ, JK)*ZWORKSHUGRAD_3D_6(JIJ, JK) &
+                                               *PINV_DZZ(JIJ, JK)
         END DO
       END DO
       
@@ -1525,8 +1525,8 @@ IF ( KRRL >= 1 .AND. .NOT. O2D) THEN
       DO JK=1, D%NKT
         DO JIJ=1, D%NIJT
           PRRS(JIJ, JK, 2) = PRRS(JIJ, JK, 2) + 2. *                                     &
-            (- ZWORKSHUGRAD_3D_10(JIJ, JK)                   &
-             + ZWORKSHUGRAD_3D_12(JIJ, JK)                        &
+            (- ZWORKSHUGRAD_3D_10(JIJ, JK)                    &
+             + ZWORKSHUGRAD_3D_12(JIJ, JK)                         &
             )*(1.0-PFRAC_ICE(JIJ, JK))
         END DO
       END DO
@@ -1534,7 +1534,7 @@ IF ( KRRL >= 1 .AND. .NOT. O2D) THEN
       
       DO JK=1, D%NKT
         DO JIJ=1, D%NIJT
-          ZWORKSHUGRAD_3D_1(JIJ, JK)=ZFLX(JIJ, JK)*PINV_PDYY(JIJ, JK)
+          ZWORKSHUGRAD_3D_1(JIJ, JK)=ZFLX(JIJ, JK)*PINV_DYY(JIJ, JK)
         END DO
       END DO
       
@@ -1566,7 +1566,7 @@ IF ( KRRL >= 1 .AND. .NOT. O2D) THEN
       
       DO JK=1, D%NKT
         DO JIJ=1, D%NIJT
-          ZWORKSHUGRAD_3D_9(JIJ, JK)=ZWORKSHUGRAD_3D_4(JIJ, JK)*ZFLX(JIJ, JK)*PINV_PDYY(JIJ, JK)
+          ZWORKSHUGRAD_3D_9(JIJ, JK)=ZWORKSHUGRAD_3D_4(JIJ, JK)*ZFLX(JIJ, JK)*PINV_DYY(JIJ, JK)
         END DO
       END DO
       
@@ -1574,8 +1574,8 @@ IF ( KRRL >= 1 .AND. .NOT. O2D) THEN
       
       DO JK=1, D%NKT
         DO JIJ=1, D%NIJT
-          ZWORKSHUGRAD_3D_11(JIJ, JK)=ZWORKSHUGRAD_3D_8(JIJ, JK)*ZWORKSHUGRAD_3D_6(JIJ, JK)&
-                                               *PINV_PDZZ(JIJ, JK)
+          ZWORKSHUGRAD_3D_11(JIJ, JK)=ZWORKSHUGRAD_3D_8(JIJ, JK)*ZWORKSHUGRAD_3D_6(JIJ, JK) &
+                                               *PINV_DZZ(JIJ, JK)
         END DO
       END DO
       
@@ -1584,8 +1584,8 @@ IF ( KRRL >= 1 .AND. .NOT. O2D) THEN
       DO JK=1, D%NKT
         DO JIJ=1, D%NIJT
           PRRS(JIJ, JK, 4) = PRRS(JIJ, JK, 4) + 2. *                                     &
-            (- ZWORKSHUGRAD_3D_10(JIJ, JK)                   &
-             + ZWORKSHUGRAD_3D_12(JIJ, JK)                        &
+            (- ZWORKSHUGRAD_3D_10(JIJ, JK)                    &
+             + ZWORKSHUGRAD_3D_12(JIJ, JK)                         &
             )*PFRAC_ICE(JIJ, JK)
         END DO
       END DO
@@ -1594,7 +1594,7 @@ IF ( KRRL >= 1 .AND. .NOT. O2D) THEN
       
       DO JK=1, D%NKT
         DO JIJ=1, D%NIJT
-          ZWORKSHUGRAD_3D_1(JIJ, JK)=ZFLX(JIJ, JK)*PINV_PDYY(JIJ, JK)
+          ZWORKSHUGRAD_3D_1(JIJ, JK)=ZFLX(JIJ, JK)*PINV_DYY(JIJ, JK)
         END DO
       END DO
       
@@ -1626,7 +1626,7 @@ IF ( KRRL >= 1 .AND. .NOT. O2D) THEN
       
       DO JK=1, D%NKT
         DO JIJ=1, D%NIJT
-          ZWORKSHUGRAD_3D_9(JIJ, JK)=ZWORKSHUGRAD_3D_4(JIJ, JK)*ZFLX(JIJ, JK)*PINV_PDYY(JIJ, JK)
+          ZWORKSHUGRAD_3D_9(JIJ, JK)=ZWORKSHUGRAD_3D_4(JIJ, JK)*ZFLX(JIJ, JK)*PINV_DYY(JIJ, JK)
         END DO
       END DO
       
@@ -1634,8 +1634,8 @@ IF ( KRRL >= 1 .AND. .NOT. O2D) THEN
       
       DO JK=1, D%NKT
         DO JIJ=1, D%NIJT
-          ZWORKSHUGRAD_3D_11(JIJ, JK)=ZWORKSHUGRAD_3D_8(JIJ, JK)*ZWORKSHUGRAD_3D_6(JIJ, JK)&
-                                               *PINV_PDZZ(JIJ, JK)
+          ZWORKSHUGRAD_3D_11(JIJ, JK)=ZWORKSHUGRAD_3D_8(JIJ, JK)*ZWORKSHUGRAD_3D_6(JIJ, JK) &
+                                               *PINV_DZZ(JIJ, JK)
         END DO
       END DO
       
@@ -1644,8 +1644,8 @@ IF ( KRRL >= 1 .AND. .NOT. O2D) THEN
       DO JK=1, D%NKT
         DO JIJ=1, D%NIJT
           PRRS(JIJ, JK, 2) = PRRS(JIJ, JK, 2) + 2. *                                     &
-            (- ZWORKSHUGRAD_3D_10(JIJ, JK)                   &
-             + ZWORKSHUGRAD_3D_12(JIJ, JK)                        &
+            (- ZWORKSHUGRAD_3D_10(JIJ, JK)                    &
+             + ZWORKSHUGRAD_3D_12(JIJ, JK)                         &
             )
         END DO
       END DO
@@ -1687,7 +1687,7 @@ IF ( KRRL >= 1 .AND. .NOT. O2D) THEN
       
       DO JK=1, D%NKT
         DO JIJ=1, D%NIJT
-          ZWORKSHUGRAD_3D_3(JIJ, JK)=ZWORKSHUGRAD_3D_2(JIJ, JK)*ZFLX(JIJ, JK)*PINV_PDYY(JIJ, JK)
+          ZWORKSHUGRAD_3D_3(JIJ, JK)=ZWORKSHUGRAD_3D_2(JIJ, JK)*ZFLX(JIJ, JK)*PINV_DYY(JIJ, JK)
         END DO
       END DO
       
@@ -1711,7 +1711,7 @@ IF ( KRRL >= 1 .AND. .NOT. O2D) THEN
       
       DO JK=1, D%NKT
         DO JIJ=1, D%NIJT
-          ZWORKSHUGRAD_3D_3(JIJ, JK)=ZWORKSHUGRAD_3D_2(JIJ, JK)*ZFLX(JIJ, JK)*PINV_PDYY(JIJ, JK)
+          ZWORKSHUGRAD_3D_3(JIJ, JK)=ZWORKSHUGRAD_3D_2(JIJ, JK)*ZFLX(JIJ, JK)*PINV_DYY(JIJ, JK)
         END DO
       END DO
       
@@ -1736,7 +1736,7 @@ IF ( KRRL >= 1 .AND. .NOT. O2D) THEN
       
       DO JK=1, D%NKT
         DO JIJ=1, D%NIJT
-          ZWORKSHUGRAD_3D_3(JIJ, JK)=ZWORKSHUGRAD_3D_2(JIJ, JK)*ZFLX(JIJ, JK)*PINV_PDYY(JIJ, JK)
+          ZWORKSHUGRAD_3D_3(JIJ, JK)=ZWORKSHUGRAD_3D_2(JIJ, JK)*ZFLX(JIJ, JK)*PINV_DYY(JIJ, JK)
         END DO
       END DO
       
@@ -1754,7 +1754,7 @@ IF ( KRRL >= 1 .AND. .NOT. O2D) THEN
 END IF
 !
 !! stores this flux in ZWORK to compute later <V' VPT'>
-!!ZWORK(:,:) = ZFLX(:,:) 
+!!ZWORK(:,:) = ZFLX(:,:)
 !
 ! stores the horizontal  <V THl>
 IF ( TPFILE%LOPENED .AND. TURBN%LTURB_FLX ) THEN
@@ -1776,8 +1776,8 @@ END IF
 IF (KSPLT==1 .AND. TLES%LLES_CALL) THEN
   CALL SECOND_MNH(ZTIME1)
   CALL MYF_PHY(D, ZFLX, ZWORKSHUGRAD_3D_1)
-  CALL LES_MEAN_SUBGRID_PHY(D, TLES,ZWORKSHUGRAD_3D_1(1:D%NIJT, 1:D%NKT), TLES%X_LES_SUBGRID_VThl ) 
-  CALL GY_W_VW_PHY(D, OFLAT, PWM, PDYY, PDZZ, PDZY, ZWORKSHUGRAD_3D_1)
+  CALL LES_MEAN_SUBGRID_PHY(D, TLES,ZWORKSHUGRAD_3D_1(1:D%NIJT, 1:D%NKT), TLES%X_LES_SUBGRID_VThl )
+  CALL GY_W_VW_PHY(D, OFLAT, PWM, PINV_DYY, PINV_DZZ, PDZY, ZWORKSHUGRAD_3D_1)
   CALL MZM_PHY(D, ZFLX, ZWORKSHUGRAD_3D_2)
   
   DO JK=1, D%NKT
@@ -1789,7 +1789,7 @@ IF (KSPLT==1 .AND. TLES%LLES_CALL) THEN
   CALL MYF_PHY(D, ZWORKSHUGRAD_3D_3, ZWORKSHUGRAD_3D_4)
   CALL MZF_PHY(D, ZWORKSHUGRAD_3D_4, ZWKLES)
   CALL LES_MEAN_SUBGRID_PHY(D, TLES,ZWKLES, TLES%X_LES_RES_ddxa_W_SBG_UaThl , .TRUE. )
-  CALL GY_M_M_PHY(D, OFLAT, PTHLM, PDYY, PDZZ, PDZY, ZWORKSHUGRAD_3D_1)
+  CALL GY_M_M_PHY(D, OFLAT, PTHLM, PINV_DYY, PINV_DZZ, PDZY, ZWORKSHUGRAD_3D_1)
   CALL MYF_PHY(D, ZFLX, ZWORKSHUGRAD_3D_2)
   
   DO JK=1, D%NKT
@@ -1800,7 +1800,7 @@ IF (KSPLT==1 .AND. TLES%LLES_CALL) THEN
   
   CALL LES_MEAN_SUBGRID_PHY(D, TLES,ZWKLES, TLES%X_LES_RES_ddxa_Thl_SBG_UaThl , .TRUE. )
   IF (KRR>=1) THEN
-    CALL GY_M_M_PHY(D, OFLAT, PRM(:,:,1), PDYY, PDZZ, PDZY, ZWORKSHUGRAD_3D_1)
+    CALL GY_M_M_PHY(D, OFLAT, PRM(:,:,1), PINV_DYY, PINV_DZZ, PDZY, ZWORKSHUGRAD_3D_1)
     CALL MYF_PHY(D, ZFLX, ZWORKSHUGRAD_3D_2)
     
     DO JK=1, D%NKT
@@ -1826,7 +1826,7 @@ IF (KRR/=0) THEN
   !
   IF (.NOT. O2D) THEN
     CALL MYM_PHY(D, PK, ZWORKSHUGRAD_3D_1)
-    CALL GY_M_V_PHY(D, OFLAT, PRM(:,:,1), PDYY, PDZZ, PDZY, ZWORKSHUGRAD_3D_2)
+    CALL GY_M_V_PHY(D, OFLAT, PRM(:,:,1), PINV_DYY, PINV_DZZ, PDZY, ZWORKSHUGRAD_3D_2)
     
     DO JK=1, D%NKT
       DO JIJ=1, D%NIJT
@@ -1843,7 +1843,7 @@ IF (KRR/=0) THEN
 
   END IF
 !
-! Compute the flux at the first inner U-point with an uncentred vertical  
+! Compute the flux at the first inner U-point with an uncentred vertical
 ! gradient
   CALL DYM2D_PHY(D, PRM(:,IKB,1), ZWORKSHUGRAD_2D_1)
   
@@ -1858,13 +1858,13 @@ IF (KRR/=0) THEN
   
   DO JIJ=1, D%NIJT
     ZFLX(JIJ, IKB) = -PTURB_SPP(JIJ, IKB, NCHF) * ZWORKSHUGRAD_2D_4(JIJ) *           &
-      ( ZWORKSHUGRAD_2D_1(JIJ) * PINV_PDYY(JIJ, IKB)           &
+      ( ZWORKSHUGRAD_2D_1(JIJ) * PINV_DYY(JIJ, IKB)            &
        -ZWORKSHUGRAD_2D_3(JIJ)     &
              *0.5* ( PDZY(JIJ, IKB+1)+PDZY(JIJ, IKB))      &
-            * PINV_PDYY(JIJ, IKB) )
+            * PINV_DYY(JIJ, IKB) )
   END DO
   
-! extrapolates the flux under the ground so that the vertical average with 
+! extrapolates the flux under the ground so that the vertical average with
 ! the IKB flux gives the ground value  ( warning the tangential surface
 ! flux has been set to 0 for the moment !!  to be improved )
   
@@ -1882,12 +1882,12 @@ IF (KRR/=0) THEN
   !
   ! Add this source to the conservative mixing ratio sources
   !
-  IF (.NOT. O2D) THEN 
+  IF (.NOT. O2D) THEN
     IF (.NOT. OFLAT) THEN
       
       DO JK=1, D%NKT
         DO JIJ=1, D%NIJT
-          ZWORKSHUGRAD_3D_1(JIJ, JK)=ZFLX(JIJ, JK) * PINV_PDYY(JIJ, JK)
+          ZWORKSHUGRAD_3D_1(JIJ, JK)=ZFLX(JIJ, JK) * PINV_DYY(JIJ, JK)
         END DO
       END DO
       
@@ -1904,7 +1904,7 @@ IF (KRR/=0) THEN
       
       DO JK=1, D%NKT
         DO JIJ=1, D%NIJT
-          ZWORKSHUGRAD_3D_6(JIJ, JK)=ZWORKSHUGRAD_3D_3(JIJ, JK) * ZFLX(JIJ, JK) * PINV_PDYY(JIJ, JK)
+          ZWORKSHUGRAD_3D_6(JIJ, JK)=ZWORKSHUGRAD_3D_3(JIJ, JK) * ZFLX(JIJ, JK) * PINV_DYY(JIJ, JK)
         END DO
       END DO
       
@@ -1912,7 +1912,7 @@ IF (KRR/=0) THEN
       
       DO JK=1, D%NKT
         DO JIJ=1, D%NIJT
-          ZWORKSHUGRAD_3D_8(JIJ, JK)=PMZM_PRHODJ(JIJ, JK) *ZWORKSHUGRAD_3D_5(JIJ, JK) * PINV_PDZZ(JIJ, JK)
+          ZWORKSHUGRAD_3D_8(JIJ, JK)=PMZM_PRHODJ(JIJ, JK) *ZWORKSHUGRAD_3D_5(JIJ, JK) * PINV_DZZ(JIJ, JK)
         END DO
       END DO
       
@@ -1921,7 +1921,7 @@ IF (KRR/=0) THEN
       DO JK=1, D%NKT
         DO JIJ=1, D%NIJT
           PRRS(JIJ, JK, 1) = PRRS(JIJ, JK, 1)                                              &
-                        - ZWORKSHUGRAD_3D_7(JIJ, JK)                           &
+                        - ZWORKSHUGRAD_3D_7(JIJ, JK)                            &
 
                         + ZWORKSHUGRAD_3D_9(JIJ, JK)
         END DO
@@ -1932,7 +1932,7 @@ IF (KRR/=0) THEN
       
       DO JK=1, D%NKT
         DO JIJ=1, D%NIJT
-          ZWORKSHUGRAD_3D_2(JIJ, JK)=ZWORKSHUGRAD_3D_1(JIJ, JK) * ZFLX(JIJ, JK) * PINV_PDYY(JIJ, JK)
+          ZWORKSHUGRAD_3D_2(JIJ, JK)=ZWORKSHUGRAD_3D_1(JIJ, JK) * ZFLX(JIJ, JK) * PINV_DYY(JIJ, JK)
         END DO
       END DO
       
@@ -1954,7 +1954,7 @@ IF (KRR/=0) THEN
       
       DO JK=1, D%NKT
         DO JIJ=1, D%NIJT
-          ZWORKSHUGRAD_3D_1(JIJ, JK)=ZFLX(JIJ, JK)*PINV_PDYY(JIJ, JK)
+          ZWORKSHUGRAD_3D_1(JIJ, JK)=ZFLX(JIJ, JK)*PINV_DYY(JIJ, JK)
         END DO
       END DO
       
@@ -2004,7 +2004,7 @@ IF (KRR/=0) THEN
         DO JIJ=1, D%NIJT
           ZFLXC(JIJ, JK) = ZFLXC(JIJ, JK)            &
                 + 2.*( ZWORKSHUGRAD_3D_10(JIJ, JK)                     &
-                    +  ZWORKSHUGRAD_3D_12(JIJ, JK)&
+                    +  ZWORKSHUGRAD_3D_12(JIJ, JK) &
                      )
         END DO
       END DO
@@ -2013,7 +2013,7 @@ IF (KRR/=0) THEN
         
         DO JK=1, D%NKT
           DO JIJ=1, D%NIJT
-            ZWORKSHUGRAD_3D_1(JIJ, JK)=ZFLX(JIJ, JK)*PINV_PDYY(JIJ, JK)
+            ZWORKSHUGRAD_3D_1(JIJ, JK)=ZFLX(JIJ, JK)*PINV_DYY(JIJ, JK)
           END DO
         END DO
         
@@ -2045,7 +2045,7 @@ IF (KRR/=0) THEN
         
         DO JK=1, D%NKT
           DO JIJ=1, D%NIJT
-            ZWORKSHUGRAD_3D_9(JIJ, JK)=ZWORKSHUGRAD_3D_4(JIJ, JK)*ZFLX(JIJ, JK)/PDYY(JIJ, JK)
+            ZWORKSHUGRAD_3D_9(JIJ, JK)=ZWORKSHUGRAD_3D_4(JIJ, JK)*ZFLX(JIJ, JK)*PINV_DYY(JIJ, JK)
           END DO
         END DO
         
@@ -2053,8 +2053,8 @@ IF (KRR/=0) THEN
         
         DO JK=1, D%NKT
           DO JIJ=1, D%NIJT
-            ZWORKSHUGRAD_3D_11(JIJ, JK)=ZWORKSHUGRAD_3D_8(JIJ, JK)*ZWORKSHUGRAD_3D_6(JIJ, JK)&
-                                               * PINV_PDZZ(JIJ, JK)
+            ZWORKSHUGRAD_3D_11(JIJ, JK)=ZWORKSHUGRAD_3D_8(JIJ, JK)*ZWORKSHUGRAD_3D_6(JIJ, JK) &
+                                               * PINV_DZZ(JIJ, JK)
           END DO
         END DO
         
@@ -2063,8 +2063,8 @@ IF (KRR/=0) THEN
         DO JK=1, D%NKT
           DO JIJ=1, D%NIJT
             PRRS(JIJ, JK, 2) = PRRS(JIJ, JK, 2) +  2. *                                  &
-            (- ZWORKSHUGRAD_3D_10(JIJ, JK)                        &
-             + ZWORKSHUGRAD_3D_12(JIJ, JK)                       &
+            (- ZWORKSHUGRAD_3D_10(JIJ, JK)                    &
+             + ZWORKSHUGRAD_3D_12(JIJ, JK)                        &
             )*(1.0-PFRAC_ICE(JIJ, JK))
           END DO
         END DO
@@ -2072,7 +2072,7 @@ IF (KRR/=0) THEN
         
         DO JK=1, D%NKT
           DO JIJ=1, D%NIJT
-            ZWORKSHUGRAD_3D_1(JIJ, JK)=ZFLX(JIJ, JK)*PINV_PDYY(JIJ, JK)
+            ZWORKSHUGRAD_3D_1(JIJ, JK)=ZFLX(JIJ, JK)*PINV_DYY(JIJ, JK)
           END DO
         END DO
         
@@ -2104,7 +2104,7 @@ IF (KRR/=0) THEN
         
         DO JK=1, D%NKT
           DO JIJ=1, D%NIJT
-            ZWORKSHUGRAD_3D_9(JIJ, JK)=ZWORKSHUGRAD_3D_4(JIJ, JK)*ZFLX(JIJ, JK)/PDYY(JIJ, JK)
+            ZWORKSHUGRAD_3D_9(JIJ, JK)=ZWORKSHUGRAD_3D_4(JIJ, JK)*ZFLX(JIJ, JK)*PINV_DYY(JIJ, JK)
           END DO
         END DO
         
@@ -2112,8 +2112,8 @@ IF (KRR/=0) THEN
         
         DO JK=1, D%NKT
           DO JIJ=1, D%NIJT
-            ZWORKSHUGRAD_3D_11(JIJ, JK)=ZWORKSHUGRAD_3D_8(JIJ, JK)*ZWORKSHUGRAD_3D_6(JIJ, JK)&
-                                               * PINV_PDZZ(JIJ, JK)
+            ZWORKSHUGRAD_3D_11(JIJ, JK)=ZWORKSHUGRAD_3D_8(JIJ, JK)*ZWORKSHUGRAD_3D_6(JIJ, JK) &
+                                               * PINV_DZZ(JIJ, JK)
           END DO
         END DO
         
@@ -2122,8 +2122,8 @@ IF (KRR/=0) THEN
         DO JK=1, D%NKT
           DO JIJ=1, D%NIJT
             PRRS(JIJ, JK, 4) = PRRS(JIJ, JK, 4) +  2. *                                  &
-            (- ZWORKSHUGRAD_3D_10(JIJ, JK)                        &
-             + ZWORKSHUGRAD_3D_12(JIJ, JK)                       &
+            (- ZWORKSHUGRAD_3D_10(JIJ, JK)                    &
+             + ZWORKSHUGRAD_3D_12(JIJ, JK)                        &
             )*PFRAC_ICE(JIJ, JK)
           END DO
         END DO
@@ -2132,7 +2132,7 @@ IF (KRR/=0) THEN
         
         DO JK=1, D%NKT
           DO JIJ=1, D%NIJT
-            ZWORKSHUGRAD_3D_1(JIJ, JK)=ZFLX(JIJ, JK)*PINV_PDYY(JIJ, JK)
+            ZWORKSHUGRAD_3D_1(JIJ, JK)=ZFLX(JIJ, JK)*PINV_DYY(JIJ, JK)
           END DO
         END DO
         
@@ -2164,7 +2164,7 @@ IF (KRR/=0) THEN
         
         DO JK=1, D%NKT
           DO JIJ=1, D%NIJT
-            ZWORKSHUGRAD_3D_9(JIJ, JK)=ZWORKSHUGRAD_3D_4(JIJ, JK)*ZFLX(JIJ, JK)/PDYY(JIJ, JK)
+            ZWORKSHUGRAD_3D_9(JIJ, JK)=ZWORKSHUGRAD_3D_4(JIJ, JK)*ZFLX(JIJ, JK)*PINV_DYY(JIJ, JK)
           END DO
         END DO
         
@@ -2172,8 +2172,8 @@ IF (KRR/=0) THEN
         
         DO JK=1, D%NKT
           DO JIJ=1, D%NIJT
-            ZWORKSHUGRAD_3D_11(JIJ, JK)=ZWORKSHUGRAD_3D_8(JIJ, JK)*ZWORKSHUGRAD_3D_6(JIJ, JK)&
-                                               * PINV_PDZZ(JIJ, JK)
+            ZWORKSHUGRAD_3D_11(JIJ, JK)=ZWORKSHUGRAD_3D_8(JIJ, JK)*ZWORKSHUGRAD_3D_6(JIJ, JK) &
+                                               * PINV_DZZ(JIJ, JK)
           END DO
         END DO
         
@@ -2182,8 +2182,8 @@ IF (KRR/=0) THEN
         DO JK=1, D%NKT
           DO JIJ=1, D%NIJT
             PRRS(JIJ, JK, 2) = PRRS(JIJ, JK, 2) +  2. *                                  &
-            (- ZWORKSHUGRAD_3D_10(JIJ, JK)                        &
-             + ZWORKSHUGRAD_3D_12(JIJ, JK)                       &
+            (- ZWORKSHUGRAD_3D_10(JIJ, JK)                    &
+             + ZWORKSHUGRAD_3D_12(JIJ, JK)                        &
             )
           END DO
         END DO
@@ -2225,7 +2225,7 @@ IF (KRR/=0) THEN
         
         DO JK=1, D%NKT
           DO JIJ=1, D%NIJT
-            ZWORKSHUGRAD_3D_3(JIJ, JK)=ZWORKSHUGRAD_3D_2(JIJ, JK)*ZFLX(JIJ, JK)/PDYY(JIJ, JK)
+            ZWORKSHUGRAD_3D_3(JIJ, JK)=ZWORKSHUGRAD_3D_2(JIJ, JK)*ZFLX(JIJ, JK)*PINV_DYY(JIJ, JK)
           END DO
         END DO
         
@@ -2249,7 +2249,7 @@ IF (KRR/=0) THEN
         
         DO JK=1, D%NKT
           DO JIJ=1, D%NIJT
-            ZWORKSHUGRAD_3D_3(JIJ, JK)=ZWORKSHUGRAD_3D_2(JIJ, JK)*ZFLX(JIJ, JK)/PDYY(JIJ, JK)
+            ZWORKSHUGRAD_3D_3(JIJ, JK)=ZWORKSHUGRAD_3D_2(JIJ, JK)*ZFLX(JIJ, JK)*PINV_DYY(JIJ, JK)
           END DO
         END DO
         
@@ -2274,7 +2274,7 @@ IF (KRR/=0) THEN
         
         DO JK=1, D%NKT
           DO JIJ=1, D%NIJT
-            ZWORKSHUGRAD_3D_3(JIJ, JK)=ZWORKSHUGRAD_3D_2(JIJ, JK)*ZFLX(JIJ, JK)/PDYY(JIJ, JK)
+            ZWORKSHUGRAD_3D_3(JIJ, JK)=ZWORKSHUGRAD_3D_2(JIJ, JK)*ZFLX(JIJ, JK)*PINV_DYY(JIJ, JK)
           END DO
         END DO
         
@@ -2311,8 +2311,8 @@ IF (KRR/=0) THEN
   IF (KSPLT==1 .AND. TLES%LLES_CALL) THEN
     CALL SECOND_MNH(ZTIME1)
     CALL MYF_PHY(D, ZFLX, ZWORKSHUGRAD_3D_1)
-    CALL LES_MEAN_SUBGRID_PHY(D, TLES,ZWORKSHUGRAD_3D_1(1:D%NIJT, 1:D%NKT), TLES%X_LES_SUBGRID_VRt ) 
-    CALL GY_W_VW_PHY(D, OFLAT, PWM, PDYY, PDZZ, PDZY, ZWORKSHUGRAD_3D_1)
+    CALL LES_MEAN_SUBGRID_PHY(D, TLES,ZWORKSHUGRAD_3D_1(1:D%NIJT, 1:D%NKT), TLES%X_LES_SUBGRID_VRt )
+    CALL GY_W_VW_PHY(D, OFLAT, PWM, PINV_DYY, PINV_DZZ, PDZY, ZWORKSHUGRAD_3D_1)
     CALL MZM_PHY(D, ZFLX, ZWORKSHUGRAD_3D_2)
     
     DO JK=1, D%NKT
@@ -2324,7 +2324,7 @@ IF (KRR/=0) THEN
     CALL MYF_PHY(D, ZWORKSHUGRAD_3D_3, ZWORKSHUGRAD_3D_4)
     CALL MZF_PHY(D, ZWORKSHUGRAD_3D_4, ZWKLES)
     CALL LES_MEAN_SUBGRID_PHY(D, TLES,ZWKLES, TLES%X_LES_RES_ddxa_W_SBG_UaRt , .TRUE. )
-    CALL GY_M_M_PHY(D, OFLAT, PTHLM, PDYY, PDZZ, PDZY, ZWORKSHUGRAD_3D_1)
+    CALL GY_M_M_PHY(D, OFLAT, PTHLM, PINV_DYY, PINV_DZZ, PDZY, ZWORKSHUGRAD_3D_1)
     CALL MYF_PHY(D, ZFLX, ZWORKSHUGRAD_3D_2)
     
     DO JK=1, D%NKT
@@ -2334,7 +2334,7 @@ IF (KRR/=0) THEN
     END DO
     
     CALL LES_MEAN_SUBGRID_PHY(D, TLES,ZWKLES, TLES%X_LES_RES_ddxa_Thl_SBG_UaRt , .TRUE. )
-    CALL GY_M_M_PHY(D, OFLAT, PRM(:,:,1), PDYY, PDZZ, PDZY, ZWORKSHUGRAD_3D_1)
+    CALL GY_M_M_PHY(D, OFLAT, PRM(:,:,1), PINV_DYY, PINV_DZZ, PDZY, ZWORKSHUGRAD_3D_1)
     CALL MYF_PHY(D, ZFLX, ZWORKSHUGRAD_3D_2)
     
     DO JK=1, D%NKT
