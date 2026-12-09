@@ -148,7 +148,7 @@ IIJT=D%NIJT
 IKT=D%NKT
 !
 !
-GX_W_UW_PWM = GX_W_UW(OFLAT,PWM,PINV_DXX,PINV_DZZ,PDZX)
+GX_W_UW_PWM = GX_W_UW(OFLAT,PWM,PINV_DXX,PDZZ,PDZX)
 !
 !
 !*      13.   < U'W'>
@@ -192,13 +192,13 @@ END IF
 !
 ! compute the source for rho*U due to this residual flux ( the other part is
 ! taken into account in TURB_VER)
-PRUS(:,:) = PRUS(:,:) - DZF( ZFLX* MXM( PMZM_PRHODJ ) * MXM( PINV_DZZ ) )
+PRUS(:,:) = PRUS(:,:) - DZF( ZFLX* MXM( PMZM_PRHODJ ) / MXM( PDZZ ) )
 !
 !computation of the source for rho*W due to this flux
 IF (.NOT. OFLAT) THEN
   PRWS(:,:) = PRWS(:,:)                              &
-        -DXF( MZM( MXM(PRHODJ) * PINV_DXX) * ZFLX)            &
-        +DZM( PRHODJ * MXF( MZF( ZFLX*PDZX ) * PINV_DXX ) * MZF(PINV_DZZ) )
+        -DXF( MZM( MXM(PRHODJ) * PINV_DXX) * ZFLX)           &
+        +DZM( PRHODJ * MXF( MZF( ZFLX*PDZX ) * PINV_DXX ) / MZF(PDZZ) )
 ELSE
   PRWS(:,:) = PRWS(:,:) -DXF( MZM( MXM(PRHODJ) * PINV_DXX) * ZFLX)
 END IF
@@ -208,13 +208,13 @@ IF (KSPLT==1) THEN
   !Contribution to the dynamic production of TKE:
   !
   ZWORK(:,:) =-MZF( MXF(                               &
-     ZFLX *( GZ_U_UW(PUM,PINV_DZZ) + GX_W_UW_PWM ) ) )
+     ZFLX *( GZ_U_UW(PUM,PDZZ) + GX_W_UW_PWM ) ) )
   !
   !
   ! evaluate the dynamic production at w(IKB+1) in PDP(IKB)
   ZWORK(:,IKB) = - MXF2D (                                             &
      ZFLX(:,IKB+1) *                                               &
-   (   (PUM(:,IKB+1)-PUM(:,IKB)) * MXM2D(PINV_DZZ(:,IKB+1))&
+   (   (PUM(:,IKB+1)-PUM(:,IKB)) / MXM2D(PDZZ(:,IKB+1))&
      + ( DXM2D( PWM(:,IKB+1) )                                       &
         -MXM2D(  (PWM(:,IKB+2)-PWM(:,IKB+1))                 &
                 /(PDZZ(:,IKB+2)+PDZZ(:,IKB+1))             &
@@ -239,7 +239,7 @@ END IF
 IF (TLES%LLES_CALL .AND. KSPLT==1) THEN
   CALL SECOND_MNH(ZTIME1)
   CALL LES_MEAN_SUBGRID_PHY(D, TLES, MZF(MXF(ZFLX)), TLES%X_LES_SUBGRID_WU , .TRUE. )
-  CALL LES_MEAN_SUBGRID_PHY(D, TLES, MZF(MXF(GZ_U_UW(PUM,PINV_DZZ)*ZFLX)), TLES%X_LES_RES_ddxa_U_SBG_UaU , .TRUE.)
+  CALL LES_MEAN_SUBGRID_PHY(D, TLES, MZF(MXF(GZ_U_UW(PUM,PDZZ)*ZFLX)), TLES%X_LES_RES_ddxa_U_SBG_UaU , .TRUE.)
   CALL LES_MEAN_SUBGRID_PHY(D, TLES, MZF(MXF(GX_W_UW_PWM*ZFLX)), TLES%X_LES_RES_ddxa_W_SBG_UaW , .TRUE.)
   CALL LES_MEAN_SUBGRID_PHY(D, TLES, MXF(GX_M_U(OFLAT,PTHLM,PINV_DXX,PINV_DZZ,PDZX)*MZF(ZFLX)),&
                          TLES%X_LES_RES_ddxa_Thl_SBG_UaW , .TRUE.)
