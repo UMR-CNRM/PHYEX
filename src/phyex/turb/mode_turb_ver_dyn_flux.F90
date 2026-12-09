@@ -414,7 +414,7 @@ ZFLUXSFCV(IIJB:IIJE)=PSFVM(IIJB:IIJE)
 ! Preparation of the arguments for TRIDIAG_WIND
 !
 ZA(IIJB:IIJE,:)    = -PTSTEP * ZCMFS(IIJB:IIJE,:) * MXM( ZKEFF(IIJB:IIJE,:) ) * &
-               MXM(MZM( PRHODJ(IIJB:IIJE,:) )) * MXM(PINV_DZZ(IIJB:IIJE,:))**2
+               MXM(MZM( PRHODJ(IIJB:IIJE,:) )) / MXM(PDZZ(IIJB:IIJE,:))**2
 !
 !
 ! Compute the source of U wind component
@@ -500,7 +500,7 @@ PRUS(IIJB:IIJE,:)=PRUS(IIJB:IIJE,:)+MXM(PRHODJ(IIJB:IIJE,:))*(ZRES(IIJB:IIJE,:)-
 ! vertical flux of the U wind component
 !
 ZFLXZ(IIJB:IIJE,:)     = -ZCMFS(IIJB:IIJE,:) * MXM(ZKEFF(IIJB:IIJE,:)) * &
-                  DZM(TURBN%XIMPL*ZRES(IIJB:IIJE,:) + PEXPL*PUM(IIJB:IIJE,:)) * MXM(PINV_DZZ(IIJB:IIJE,:))
+                  DZM(TURBN%XIMPL*ZRES(IIJB:IIJE,:) + PEXPL*PUM(IIJB:IIJE,:)) / MXM(PDZZ(IIJB:IIJE,:))
 !
 IF (GOCEAN) THEN
 !$acc kernels
@@ -537,18 +537,18 @@ PWU(IIJB:IIJE,1:IKT) = ZFLXZ(IIJB:IIJE,1:IKT)
 ! Contribution to the TKE dynamic production of TKE
 ! (computed at mass point)
 !
-PDP(IIJB:IIJE,:)=-MZF(MXF(ZFLXZ(IIJB:IIJE,:) * GZ_U_UW(TURBN%XIMPL*ZRES(IIJB:IIJE,:) + PEXPL*PUM(IIJB:IIJE,:), PINV_DZZ(IIJB:IIJE,:))))
+PDP(IIJB:IIJE,:)=-MZF(MXF(ZFLXZ(IIJB:IIJE,:) * GZ_U_UW(TURBN%XIMPL*ZRES(IIJB:IIJE,:) + PEXPL*PUM(IIJB:IIJE,:), PDZZ(IIJB:IIJE,:))))
 !
 ! Special cases near surface
 IF (GOCEAN) THEN
   ! evaluate the dynamic production at w(IKE) and store in PDP(IKE)
   ! before to be extrapolated in tke_eps routine
   PDP(IIJB:IIJE,IKE) = -MXF2D(ZFLXZ(IIJB:IIJE,IKE-IKL) * (TURBN%XIMPL*(ZRES(IIJB:IIJE,IKE)-ZRES(IIJB:IIJE,IKE-IKL)) + &
-                                        PEXPL*(PUM(IIJB:IIJE,IKE)-PUM(IIJB:IIJE,IKE-IKL)))* MXM2D(PINV_DZZ(IIJB:IIJE,IKE-IKL)))
+                                        PEXPL*(PUM(IIJB:IIJE,IKE)-PUM(IIJB:IIJE,IKE-IKL)))/ MXM2D(PDZZ(IIJB:IIJE,IKE-IKL)))
 ELSE ! Atmosphere
   ! evaluate the dynamic production at w(IKB+KKL) in PDP(IKB)
   PDP(IIJB:IIJE,IKB) = -MXF2D(ZFLXZ(IIJB:IIJE,IKB+IKL) * (TURBN%XIMPL*(ZRES(IIJB:IIJE,IKB+IKL)-ZRES(IIJB:IIJE,IKB)) + &
-                                        PEXPL*(PUM(IIJB:IIJE,IKB+IKL)-PUM(IIJB:IIJE,IKB)))* MXM2D(PINV_DZZ(IIJB:IIJE,IKB+IKL)))
+                                        PEXPL*(PUM(IIJB:IIJE,IKB+IKL)-PUM(IIJB:IIJE,IKB)))/ MXM2D(PDZZ(IIJB:IIJE,IKB+IKL)))
 !
 END IF
 !
@@ -558,7 +558,7 @@ IF (TLES%LLES_CALL) THEN
   CALL SECOND_MNH(ZTIME1)
   ZWKLES = MZF(MXF(ZFLXZ))
   CALL LES_MEAN_SUBGRID_PHY(D, TLES, ZWKLES, TLES%X_LES_SUBGRID_WU )
-  ZWKLES = MZF(MXF(GZ_U_UW(PUM,PINV_DZZ) *ZFLXZ))
+  ZWKLES = MZF(MXF(GZ_U_UW(PUM,PDZZ) *ZFLXZ))
   CALL LES_MEAN_SUBGRID_PHY(D, TLES, ZWKLES, TLES%X_LES_RES_ddxa_U_SBG_UaU )
   ZWKLES(:,:) = ZCMFS(:,:) * ZKEFF(:,:)
   CALL LES_MEAN_SUBGRID_PHY(D, TLES, ZWKLES, TLES%X_LES_SUBGRID_Km )
@@ -589,7 +589,7 @@ IF(TURBN%CTURBDIM=='3DIM') THEN
     !
     PRWS(IIJB:IIJE,:)= PRWS(IIJB:IIJE,:)                         &
                 -DXF( MZM( MXM(PRHODJ(IIJB:IIJE,:)) * PINV_DXX(IIJB:IIJE,:) )  * ZFLXZ(IIJB:IIJE,:) )  &
-                +DZM( PRHODJ(IIJB:IIJE,:) * MZF(PINV_DZZ(IIJB:IIJE,:) ) *            &
+                +DZM( PRHODJ(IIJB:IIJE,:) / MZF(PDZZ(IIJB:IIJE,:) ) *                &
                       MXF( MZF( ZFLXZ(IIJB:IIJE,:)*PDZX(IIJB:IIJE,:) ) * PINV_DXX(IIJB:IIJE,:) )  &
                     )
   ELSE
@@ -599,7 +599,7 @@ IF(TURBN%CTURBDIM=='3DIM') THEN
   ! Complete the TKE dynamical production with the W wind contribution
   !
   ZA(IIJB:IIJE,:)=-MZF(MXF(ZFLXZ(IIJB:IIJE,:) * &
-                           GX_W_UW(OFLAT,PWM(IIJB:IIJE,:),PINV_DXX(IIJB:IIJE,:),PINV_DZZ(IIJB:IIJE,:),PDZX(IIJB:IIJE,:))))
+                           GX_W_UW(OFLAT,PWM(IIJB:IIJE,:),PINV_DXX(IIJB:IIJE,:),PDZZ(IIJB:IIJE,:),PDZX(IIJB:IIJE,:))))
   !
   ! Special cases near surface
   IF (GOCEAN) THEN
@@ -633,7 +633,7 @@ IF(TURBN%CTURBDIM=='3DIM') THEN
   !
   IF (TLES%LLES_CALL) THEN
     CALL SECOND_MNH(ZTIME1)
-    ZWKLES = MZF(MXF(GX_W_UW(OFLAT, PWM,PINV_DXX,PINV_DZZ,PDZX)*ZFLXZ))
+    ZWKLES = MZF(MXF(GX_W_UW(OFLAT, PWM,PINV_DXX,PDZZ,PDZX)*ZFLXZ))
     CALL LES_MEAN_SUBGRID_PHY(D, TLES, ZWKLES, TLES%X_LES_RES_ddxa_W_SBG_UaW )
     ZWKLES = MXF(GX_M_U(OFLAT, PTHLM,PINV_DXX,PINV_DZZ,PDZX)* MZF(ZFLXZ))
     CALL LES_MEAN_SUBGRID_PHY(D, TLES, ZWKLES, TLES%X_LES_RES_ddxa_Thl_SBG_UaW )
@@ -660,7 +660,7 @@ END IF
 !
 ! Preparation of the arguments for TRIDIAG_WIND
 !!
-ZA(IIJB:IIJE,:) = -PTSTEP * ZCMFS(IIJB:IIJE,:) * MYM(ZKEFF(IIJB:IIJE,:)) * MYM(MZM(PRHODJ(IIJB:IIJE,:))) * MYM(PINV_DZZ(IIJB:IIJE,:))**2
+ZA(IIJB:IIJE,:) = -PTSTEP * ZCMFS(IIJB:IIJE,:) * MYM(ZKEFF(IIJB:IIJE,:)) * MYM(MZM(PRHODJ(IIJB:IIJE,:))) / MYM(PDZZ(IIJB:IIJE,:))**2
 !
 ! Compute the source of V wind component
 ! compute the coefficient between the vertical flux and the 2 components of the
@@ -749,7 +749,7 @@ PRVS(IIJB:IIJE,:)=PRVS(IIJB:IIJE,:)+MYM(PRHODJ(IIJB:IIJE,:))*(ZRES(IIJB:IIJE,:)-
 !  vertical flux of the V wind component
 !
 ZFLXZ(IIJB:IIJE,:)   = -ZCMFS(IIJB:IIJE,:) * MYM(ZKEFF(IIJB:IIJE,:)) * &
-              DZM( TURBN%XIMPL*ZRES(IIJB:IIJE,:) + PEXPL*PVM(IIJB:IIJE,:) ) * MYM(PINV_DZZ(IIJB:IIJE,:))
+              DZM( TURBN%XIMPL*ZRES(IIJB:IIJE,:) + PEXPL*PVM(IIJB:IIJE,:) ) / MYM(PDZZ(IIJB:IIJE,:))
 !
 IF (GOCEAN) THEN
 !$acc kernels
@@ -787,19 +787,19 @@ PWV(IIJB:IIJE,1:IKT) = ZFLXZ(IIJB:IIJE,1:IKT)
 !  Contribution to the TKE dynamical production
 !    computed at mass point
 !
-ZA(IIJB:IIJE,:)=-MZF(MYF(ZFLXZ(IIJB:IIJE,:) * GZ_V_VW(TURBN%XIMPL*ZRES(IIJB:IIJE,:) + PEXPL*PVM(IIJB:IIJE,:), PINV_DZZ(IIJB:IIJE,:))))
+ZA(IIJB:IIJE,:)=-MZF(MYF(ZFLXZ(IIJB:IIJE,:) * GZ_V_VW(TURBN%XIMPL*ZRES(IIJB:IIJE,:) + PEXPL*PVM(IIJB:IIJE,:), PDZZ(IIJB:IIJE,:))))
 !
 ! Special cases at surface
 IF (GOCEAN) THEN
   ! evaluate the dynamic production at w(IKE) in PDP(IKE)
   ! before extrapolation done in routine tke_eps_source
   ZA(IIJB:IIJE,IKE) = -MYF2D(ZFLXZ(IIJB:IIJE,IKE-IKL) * (TURBN%XIMPL*(ZRES(IIJB:IIJE,IKE)-ZRES(IIJB:IIJE,IKE-IKL)) + &
-                                       PEXPL*(PVM(IIJB:IIJE,IKE)-PVM(IIJB:IIJE,IKE-IKL)))* MYM2D(PINV_DZZ(IIJB:IIJE,IKE-IKL)))
+                                       PEXPL*(PVM(IIJB:IIJE,IKE)-PVM(IIJB:IIJE,IKE-IKL)))/ MYM2D(PDZZ(IIJB:IIJE,IKE-IKL)))
 !
 ELSE ! Atmosphere
   ! evaluate the dynamic production at w(IKB+IKL) in PDP(IKB)
   ZA(IIJB:IIJE,IKB) = -MYF2D(ZFLXZ(IIJB:IIJE,IKB+IKL) * (TURBN%XIMPL*(ZRES(IIJB:IIJE,IKB+IKL)-ZRES(IIJB:IIJE,IKB)) + &
-                                       PEXPL*(PVM(IIJB:IIJE,IKB+IKL)-PVM(IIJB:IIJE,IKB)))* MYM2D(PINV_DZZ(IIJB:IIJE,IKB+IKL)))
+                                       PEXPL*(PVM(IIJB:IIJE,IKB+IKL)-PVM(IIJB:IIJE,IKB)))/ MYM2D(PDZZ(IIJB:IIJE,IKB+IKL)))
 END IF
 !
 !$acc kernels
@@ -814,7 +814,7 @@ IF (TLES%LLES_CALL) THEN
   CALL SECOND_MNH(ZTIME1)
   ZWKLES = MZF(MYF(ZFLXZ))
   CALL LES_MEAN_SUBGRID_PHY(D, TLES, ZWKLES, TLES%X_LES_SUBGRID_WV )
-  ZWKLES = MZF(MYF(GZ_V_VW(PVM,PINV_DZZ)*ZFLXZ))
+  ZWKLES = MZF(MYF(GZ_V_VW(PVM,PDZZ)*ZFLXZ))
   CALL LES_MEAN_SUBGRID_PHY(D, TLES, ZWKLES, TLES%X_LES_RES_ddxa_V_SBG_UaV )
   CALL SECOND_MNH(ZTIME2)
   TLES%XTIME_LES = TLES%XTIME_LES + ZTIME2 - ZTIME1
@@ -843,7 +843,7 @@ IF(TURBN%CTURBDIM=='3DIM') THEN
     IF (.NOT. OFLAT) THEN
       PRWS(IIJB:IIJE,:)= PRWS(IIJB:IIJE,:)                                   &
                   -DYF( MZM( MYM(PRHODJ(IIJB:IIJE,:)) * PINV_DYY(IIJB:IIJE,:) ) * ZFLXZ(IIJB:IIJE,:) )   &
-                  +DZM( PRHODJ(IIJB:IIJE,:) * MZF(PINV_DZZ(IIJB:IIJE,:) ) *            &
+                  +DZM( PRHODJ(IIJB:IIJE,:) / MZF(PDZZ(IIJB:IIJE,:) ) *                &
                         MYF( MZF( ZFLXZ(IIJB:IIJE,:)*PDZY(IIJB:IIJE,:) ) * PINV_DYY(IIJB:IIJE,:) )  &
                       )
     ELSE
@@ -854,7 +854,7 @@ IF(TURBN%CTURBDIM=='3DIM') THEN
   ! Complete the Dynamical production with the W wind component
   IF (.NOT. O2D) THEN
     ZA(IIJB:IIJE,:)=-MZF(MYF(ZFLXZ(IIJB:IIJE,:) * &
-                             GY_W_VW(OFLAT, PWM(IIJB:IIJE,:),PINV_DYY(IIJB:IIJE,:),PINV_DZZ(IIJB:IIJE,:),PDZY(IIJB:IIJE,:))))
+                             GY_W_VW(OFLAT, PWM(IIJB:IIJE,:),PINV_DYY(IIJB:IIJE,:),PDZZ(IIJB:IIJE,:),PDZY(IIJB:IIJE,:))))
     ! Special case near surface
     IF (GOCEAN) THEN
       ! evaluate the dynamic production at w(IKE) and stored in PDP(IKE)
@@ -888,7 +888,7 @@ IF(TURBN%CTURBDIM=='3DIM') THEN
   !
   IF (TLES%LLES_CALL) THEN
     CALL SECOND_MNH(ZTIME1)
-    ZWKLES = MZF(MYF(GY_W_VW(OFLAT, PWM,PINV_DYY,PINV_DZZ,PDZY)*ZFLXZ(:,:)))
+    ZWKLES = MZF(MYF(GY_W_VW(OFLAT, PWM,PINV_DYY,PDZZ,PDZY)*ZFLXZ(:,:)))
     CALL LES_MEAN_SUBGRID_PHY(D, TLES, ZWKLES, TLES%X_LES_RES_ddxa_W_SBG_UaW , .TRUE. )
     ZWKLES = MYF(GY_M_V(OFLAT, PTHLM,PINV_DYY,PINV_DZZ,PDZY)*MZF(ZFLXZ))
     CALL LES_MEAN_SUBGRID_PHY(D, TLES, ZWKLES, TLES%X_LES_RES_ddxa_Thl_SBG_UaW , .TRUE. )
@@ -910,7 +910,7 @@ END IF
 !
 IF ( TURBN%LTURB_FLX .AND. TPFILE%LOPENED .AND. TURBN%CTURBDIM == '1DIM') THEN
   ZFLXZ(IIJB:IIJE,:)= (2./3.) * PTKEM(IIJB:IIJE,:)                     &
-     -ZCMFS(IIJB:IIJE,:)*PLM(IIJB:IIJE,:)*SQRT(PTKEM(IIJB:IIJE,:))*GZ_W_M(PWM(IIJB:IIJE,:),PINV_DZZ(IIJB:IIJE,:))
+     -ZCMFS(IIJB:IIJE,:)*PLM(IIJB:IIJE,:)*SQRT(PTKEM(IIJB:IIJE,:))*GZ_W_M(PWM(IIJB:IIJE,:),PDZZ(IIJB:IIJE,:))
   ! to be tested &
   !   +XCMFB*(4./3.)*PLM(:,:,:)/SQRT(PTKEM(:,:,:))*PTP(:,:,:)
   ! stores the W variance
