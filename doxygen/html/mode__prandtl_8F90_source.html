@@ -79,20 +79,20 @@ $(function() {
   <div class="headertitle"><div class="title">mode_prandtl.F90</div></div>
 </div><!--header-->
 <div class="contents">
-<a href="mode__prandtl_8F90.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="comment">!MNH_LIC Copyright 1994-2025 CNRS, Meteo-France and Universite Paul Sabatier</span></div>
+<a href="mode__prandtl_8F90.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="comment">!MNH_LIC Copyright 1994-2026 CNRS, Meteo-France and Universite Paul Sabatier</span></div>
 <div class="line"><a id="l00002" name="l00002"></a><span class="lineno">    2</span><span class="comment">!MNH_LIC This is part of the Meso-NH software governed by the CeCILL-C licence</span></div>
 <div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span><span class="comment">!MNH_LIC version 1. See LICENSE, CeCILL-C_V1-en.txt and CeCILL-C_V1-fr.txt</span></div>
 <div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="comment">!MNH_LIC for details. version 1.</span></div>
 <div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="comment">!-----------------------------------------------------------------</span></div>
-<div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="comment">!    #################### </span></div>
+<div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="comment">!    ####################</span></div>
 <div class="line"><a id="l00007" name="l00007"></a><span class="lineno"><a class="line" href="namespacemode__prandtl.html">    7</a></span>     <span class="keyword">MODULE</span> <a class="code hl_namespace" href="namespacemode__prandtl.html">mode_prandtl</a></div>
 <div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span> </div>
 <div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span><span class="comment">!$ACDC singlecolumn</span></div>
 <div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span> </div>
 <div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span><span class="keywordtype">USE </span>yomhook , <span class="keywordtype">ONLY</span> : lhook, dr_hook, jphook</div>
-<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span><span class="comment">!    #################### </span></div>
+<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span><span class="comment">!    ####################</span></div>
 <div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span><span class="comment">!</span></div>
-<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span><span class="comment">!* modification 08/2010  V. Masson  smoothing of the discontinuity in functions </span></div>
+<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span><span class="comment">!* modification 08/2010  V. Masson  smoothing of the discontinuity in functions</span></div>
 <div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span><span class="comment">!                                   used for implicitation of exchange coefficients</span></div>
 <div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span><span class="comment">!               05/2020   V. Masson and C. Lac : bug in D_PHI3DTDZ2_O_DDTDZ</span></div>
 <div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span><span class="comment">!               06/2023   S. Riette add the LSMOOTH_PRANDTL key</span></div>
@@ -102,10 +102,10 @@ $(function() {
 <div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span><span class="keyword">CONTAINS</span></div>
 <div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span><span class="comment">!----------------------------------------------------------------------------</span></div>
 <div class="foldopen" id="foldopen00023" data-start="" data-end="">
-<div class="line"><a id="l00023" name="l00023"></a><span class="lineno"><a class="line" href="namespacemode__prandtl.html#af27ef73496197fdbb893d5b113dce3fb">   23</a></span>      <span class="keyword">SUBROUTINE </span><a class="code hl_function" href="namespacemode__prandtl.html#af27ef73496197fdbb893d5b113dce3fb">prandtl</a>(D,CST,CSTURB,TURBN,KRR,KSV,KRRI,OTURB_DIAG,&amp;</div>
+<div class="line"><a id="l00023" name="l00023"></a><span class="lineno"><a class="line" href="namespacemode__prandtl.html#a0c045a8f446f929becf086648dfdb747">   23</a></span>      <span class="keyword">SUBROUTINE </span><a class="code hl_function" href="namespacemode__prandtl.html#a0c045a8f446f929becf086648dfdb747">prandtl</a>(D,CST,CSTURB,TURBN,KRR,KSV,KRRI,OTURB_DIAG,&amp;</div>
 <div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span>                         HTURBDIM,OOCEAN,OHARAT,O2D,OCOMPUTE_SRC,&amp;</div>
 <div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span>                         TPFILE, OFLAT,                        &amp;</div>
-<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span>                         PDXX,PDYY,PDZZ,PDZX,PDZY,             &amp;</div>
+<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span>                         PDZX,PDZY,PINV_DXX,PINV_DYY,PINV_DZZ,               &amp;</div>
 <div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>                         PTHVREF,PLOCPEXNM,PATHETA,PAMOIST,    &amp;</div>
 <div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span>                         PLM,PLEPS,PTKEM,PTHLM,PRM,PSVM,PSRCM, &amp;</div>
 <div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span>                         PTURB_SPP,                            &amp;</div>
@@ -121,7 +121,7 @@ $(function() {
 <div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span><span class="comment">!!</span></div>
 <div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span><span class="comment">!!    PURPOSE</span></div>
 <div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span><span class="comment">!!    -------</span></div>
-<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span><span class="comment">!       The purpose of this routine is to compute the Redelsperger </span></div>
+<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span><span class="comment">!       The purpose of this routine is to compute the Redelsperger</span></div>
 <div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span><span class="comment">!     numbers and then get the turbulent Prandtl and Schmidt numbers:</span></div>
 <div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span><span class="comment">!       * for the heat fluxes     - PHI3 = 1/ Prandtl</span></div>
 <div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span><span class="comment">!       * for the moisture fluxes - PSI3 = 1/ Schmidt</span></div>
@@ -132,27 +132,27 @@ $(function() {
 <div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span><span class="comment">!!</span></div>
 <div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span><span class="comment">!!     1 - default values of 1 are taken for phi3 and psi3 and different masks</span></div>
 <div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span><span class="comment">!!       are defined depending on the presence of turbulence, stratification and</span></div>
-<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span><span class="comment">!!       humidity. The 1D Redelsperger numbers are computed  </span></div>
-<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span><span class="comment">!!         * ZREDTH1 : (g / THVREF ) (LT**2 / TKE ) ETHETA (D Theta / Dz)   </span></div>
-<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span><span class="comment">!!         * ZREDR1  : (g / THVREF ) (LT**2 / TKE ) EMOIST (D TW    / Dz)  </span></div>
-<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span><span class="comment">!!     2 - 3D Redelsperger numbers are computed only for turbulent </span></div>
+<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span><span class="comment">!!       humidity. The 1D Redelsperger numbers are computed</span></div>
+<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span><span class="comment">!!         * ZREDTH1 : (g / THVREF ) (LT**2 / TKE ) ETHETA (D Theta / Dz)</span></div>
+<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span><span class="comment">!!         * ZREDR1  : (g / THVREF ) (LT**2 / TKE ) EMOIST (D TW    / Dz)</span></div>
+<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span><span class="comment">!!     2 - 3D Redelsperger numbers are computed only for turbulent</span></div>
 <div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span><span class="comment">!!       grid points where  ZREDTH1 or ZREDR1 are &gt; 0.</span></div>
 <div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span><span class="comment">!!     3 - PHI3 is  computed only for turbulent grid points where ZREDTH1 &gt; 0</span></div>
 <div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span><span class="comment">!!      (turbulent thermally stratified points)</span></div>
 <div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span><span class="comment">!!     4 - PSI3 is computed only for turbulent grid points where ZREDR1 &gt; 0</span></div>
 <div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span><span class="comment">!!      (turbulent moist points)</span></div>
-<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span><span class="comment">!!    </span></div>
+<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span><span class="comment">!!</span></div>
 <div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span><span class="comment">!!</span></div>
 <div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span><span class="comment">!!    EXTERNAL</span></div>
 <div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span><span class="comment">!!    --------</span></div>
-<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span><span class="comment">!!      FUNCTIONs ETHETA and EMOIST  :  </span></div>
-<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span><span class="comment">!!            allows to compute the coefficients </span></div>
+<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span><span class="comment">!!      FUNCTIONs ETHETA and EMOIST  :</span></div>
+<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span><span class="comment">!!            allows to compute the coefficients</span></div>
 <div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span><span class="comment">!!            for the turbulent correlation between any variable</span></div>
-<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span><span class="comment">!!            and the virtual potential temperature, of its correlations </span></div>
-<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span><span class="comment">!!            with the conservative potential temperature and the humidity </span></div>
+<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span><span class="comment">!!            and the virtual potential temperature, of its correlations</span></div>
+<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span><span class="comment">!!            with the conservative potential temperature and the humidity</span></div>
 <div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span><span class="comment">!!            conservative variable:</span></div>
 <div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span><span class="comment">!!            -------              -------              -------</span></div>
-<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span><span class="comment">!!            A&#39; Thv&#39;  =  ETHETA   A&#39; Thl&#39;  +  EMOIST   A&#39; Rnp&#39;  </span></div>
+<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span><span class="comment">!!            A&#39; Thv&#39;  =  ETHETA   A&#39; Thl&#39;  +  EMOIST   A&#39; Rnp&#39;</span></div>
 <div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span><span class="comment">!!</span></div>
 <div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span><span class="comment">!!      GX_M_M, GY_M_M, GZ_M_M :  Cartesian gradient operators</span></div>
 <div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span><span class="comment">!!      MZM : Shuman function (mean operator in the z direction)</span></div>
@@ -181,9 +181,9 @@ $(function() {
 <div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span><span class="comment">!!    MODIFICATIONS</span></div>
 <div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span><span class="comment">!!    -------------</span></div>
 <div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span><span class="comment">!!      Original         18/10/94</span></div>
-<div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span><span class="comment">!!      Modifications: Feb 14, 1995 (J.Cuxart and J.Stein) </span></div>
+<div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span><span class="comment">!!      Modifications: Feb 14, 1995 (J.Cuxart and J.Stein)</span></div>
 <div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span><span class="comment">!!                                  Doctorization and Optimization</span></div>
-<div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span><span class="comment">!!      Modifications: March 21, 1995 (J.M. Carriere) </span></div>
+<div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span><span class="comment">!!      Modifications: March 21, 1995 (J.M. Carriere)</span></div>
 <div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span><span class="comment">!!                                  Introduction of cloud water</span></div>
 <div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span><span class="comment">!!      Modifications: March 21, 1995 (J. Cuxart and J.Stein)</span></div>
 <div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span><span class="comment">!!                                  Phi3 and Psi3 at w point + cleaning</span></div>
@@ -206,14 +206,14 @@ $(function() {
 <div class="line"><a id="l00124" name="l00124"></a><span class="lineno">  124</span><span class="comment">!!                     July    2005 (Tomas, Masson) implicitation of PHI3 and PSI3</span></div>
 <div class="line"><a id="l00125" name="l00125"></a><span class="lineno">  125</span><span class="comment">!!                     October 2009 (G. Tanguy) add ILENCH=LEN(YCOMMENT) after</span></div>
 <div class="line"><a id="l00126" name="l00126"></a><span class="lineno">  126</span><span class="comment">!!                                              change of YCOMMENT</span></div>
-<div class="line"><a id="l00127" name="l00127"></a><span class="lineno">  127</span><span class="comment">!!                     2012-02 Y. Seity,  add possibility to run with reversed </span></div>
+<div class="line"><a id="l00127" name="l00127"></a><span class="lineno">  127</span><span class="comment">!!                     2012-02 Y. Seity,  add possibility to run with reversed</span></div>
 <div class="line"><a id="l00128" name="l00128"></a><span class="lineno">  128</span><span class="comment">!!                                               vertical levels</span></div>
 <div class="line"><a id="l00129" name="l00129"></a><span class="lineno">  129</span><span class="comment">!!      Modifications: July 2015    (Wim de Rooy) OHARAT (Racmo turbulence) switch</span></div>
-<div class="line"><a id="l00130" name="l00130"></a><span class="lineno">  130</span><span class="comment">!!                     2017-09 J.Escobar, use epsilon XMNH_TINY_12 for R*4 </span></div>
+<div class="line"><a id="l00130" name="l00130"></a><span class="lineno">  130</span><span class="comment">!!                     2017-09 J.Escobar, use epsilon XMNH_TINY_12 for R*4</span></div>
 <div class="line"><a id="l00131" name="l00131"></a><span class="lineno">  131</span><span class="comment">!!  Philippe Wautelet: 05/2016-04/2018: new data structures and calls for I/O</span></div>
-<div class="line"><a id="l00132" name="l00132"></a><span class="lineno">  132</span><span class="comment">!! JL Redelsperger 03/2021 : adding Ocean case for temperature only </span></div>
+<div class="line"><a id="l00132" name="l00132"></a><span class="lineno">  132</span><span class="comment">!! JL Redelsperger 03/2021 : adding Ocean case for temperature only</span></div>
 <div class="line"><a id="l00133" name="l00133"></a><span class="lineno">  133</span><span class="comment">!! --------------------------------------------------------------------------</span></div>
-<div class="line"><a id="l00134" name="l00134"></a><span class="lineno">  134</span><span class="comment">!       </span></div>
+<div class="line"><a id="l00134" name="l00134"></a><span class="lineno">  134</span><span class="comment">!</span></div>
 <div class="line"><a id="l00135" name="l00135"></a><span class="lineno">  135</span><span class="comment">!*      0. DECLARATIONS</span></div>
 <div class="line"><a id="l00136" name="l00136"></a><span class="lineno">  136</span><span class="comment">!          ------------</span></div>
 <div class="line"><a id="l00137" name="l00137"></a><span class="lineno">  137</span><span class="comment">!</span></div>
@@ -258,23 +258,23 @@ $(function() {
 <div class="line"><a id="l00176" name="l00176"></a><span class="lineno">  176</span><span class="keywordtype">LOGICAL</span>,                <span class="keywordtype">INTENT(IN)</span>   ::  OFLAT        <span class="comment">! Logical for zero ororography</span></div>
 <div class="line"><a id="l00177" name="l00177"></a><span class="lineno">  177</span><span class="keywordtype">CHARACTER(LEN=4)</span>,       <span class="keywordtype">INTENT(IN)</span>   ::  HTURBDIM     <span class="comment">! Kind of turbulence param.</span></div>
 <div class="line"><a id="l00178" name="l00178"></a><span class="lineno">  178</span><span class="keywordtype">TYPE</span>(<a class="code hl_struct" href="structmodd__io_1_1tfiledata.html">tfiledata</a>),        <span class="keywordtype">INTENT(INOUT)</span>   ::  TPFILE       <span class="comment">! Output file</span></div>
-<div class="line"><a id="l00179" name="l00179"></a><span class="lineno">  179</span><span class="keywordtype">REAL</span>, <span class="keywordtype">DIMENSION(D%NIJT,D%NKT)</span>, <span class="keywordtype">INTENT(IN)</span>   ::  PDXX,PDYY,PDZZ,PDZX,PDZY</div>
+<div class="line"><a id="l00179" name="l00179"></a><span class="lineno">  179</span><span class="keywordtype">REAL</span>, <span class="keywordtype">DIMENSION(D%NIJT,D%NKT)</span>, <span class="keywordtype">INTENT(IN)</span>   ::  PDZX,PDZY, PINV_DXX, PINV_DYY, PINV_DZZ</div>
 <div class="line"><a id="l00180" name="l00180"></a><span class="lineno">  180</span>                                                  <span class="comment">! metric coefficients</span></div>
 <div class="line"><a id="l00181" name="l00181"></a><span class="lineno">  181</span><span class="comment">!</span></div>
 <div class="line"><a id="l00182" name="l00182"></a><span class="lineno">  182</span><span class="keywordtype">REAL</span>, <span class="keywordtype">DIMENSION(D%NIJT,D%NKT)</span>, <span class="keywordtype">INTENT(IN)</span>   ::  PTHVREF  <span class="comment">! Virtual Potential Temp.</span></div>
 <div class="line"><a id="l00183" name="l00183"></a><span class="lineno">  183</span>                                                  <span class="comment">! of the reference state</span></div>
-<div class="line"><a id="l00184" name="l00184"></a><span class="lineno">  184</span><span class="keywordtype">REAL</span>, <span class="keywordtype">DIMENSION(D%NIJT,D%NKT)</span>, <span class="keywordtype">INTENT(IN)</span>   ::  PLOCPEXNM <span class="comment">! Lv(T)/Cp/Exner at t-1 </span></div>
-<div class="line"><a id="l00185" name="l00185"></a><span class="lineno">  185</span><span class="keywordtype">REAL</span>, <span class="keywordtype">DIMENSION(D%NIJT,D%NKT)</span>, <span class="keywordtype">INTENT(IN)</span>   ::  PATHETA      <span class="comment">! coefficients between </span></div>
+<div class="line"><a id="l00184" name="l00184"></a><span class="lineno">  184</span><span class="keywordtype">REAL</span>, <span class="keywordtype">DIMENSION(D%NIJT,D%NKT)</span>, <span class="keywordtype">INTENT(IN)</span>   ::  PLOCPEXNM <span class="comment">! Lv(T)/Cp/Exner at t-1</span></div>
+<div class="line"><a id="l00185" name="l00185"></a><span class="lineno">  185</span><span class="keywordtype">REAL</span>, <span class="keywordtype">DIMENSION(D%NIJT,D%NKT)</span>, <span class="keywordtype">INTENT(IN)</span>   ::  PATHETA      <span class="comment">! coefficients between</span></div>
 <div class="line"><a id="l00186" name="l00186"></a><span class="lineno">  186</span><span class="keywordtype">REAL</span>, <span class="keywordtype">DIMENSION(D%NIJT,D%NKT)</span>, <span class="keywordtype">INTENT(IN)</span>   ::  PAMOIST      <span class="comment">! s and Thetal and Rnp</span></div>
 <div class="line"><a id="l00187" name="l00187"></a><span class="lineno">  187</span><span class="comment">!</span></div>
 <div class="line"><a id="l00188" name="l00188"></a><span class="lineno">  188</span><span class="keywordtype">REAL</span>, <span class="keywordtype">DIMENSION(D%NIJT,D%NKT)</span>, <span class="keywordtype">INTENT(IN)</span>   ::  PLM      <span class="comment">! Turbulent Mixing length</span></div>
 <div class="line"><a id="l00189" name="l00189"></a><span class="lineno">  189</span><span class="keywordtype">REAL</span>, <span class="keywordtype">DIMENSION(D%NIJT,D%NKT)</span>, <span class="keywordtype">INTENT(IN)</span>   ::  PLEPS    <span class="comment">! Dissipative length</span></div>
-<div class="line"><a id="l00190" name="l00190"></a><span class="lineno">  190</span><span class="keywordtype">REAL</span>, <span class="keywordtype">DIMENSION(D%NIJT,D%NKT)</span>, <span class="keywordtype">INTENT(IN)</span>   ::  PTHLM,PTKEM<span class="comment">! Conservative Potential </span></div>
+<div class="line"><a id="l00190" name="l00190"></a><span class="lineno">  190</span><span class="keywordtype">REAL</span>, <span class="keywordtype">DIMENSION(D%NIJT,D%NKT)</span>, <span class="keywordtype">INTENT(IN)</span>   ::  PTHLM,PTKEM<span class="comment">! Conservative Potential</span></div>
 <div class="line"><a id="l00191" name="l00191"></a><span class="lineno">  191</span>                                                  <span class="comment">! Temperature and TKE at t-1</span></div>
 <div class="line"><a id="l00192" name="l00192"></a><span class="lineno">  192</span><span class="keywordtype">REAL</span>, <span class="keywordtype">DIMENSION(D%NIJT,D%NKT,KRR)</span>, <span class="keywordtype">INTENT(IN)</span> ::  PRM      <span class="comment">! Mixing ratios at  t-1</span></div>
 <div class="line"><a id="l00193" name="l00193"></a><span class="lineno">  193</span>                                                  <span class="comment">! with PRM(:,:,:,1) = cons.</span></div>
 <div class="line"><a id="l00194" name="l00194"></a><span class="lineno">  194</span>                                                  <span class="comment">! mixing ratio</span></div>
-<div class="line"><a id="l00195" name="l00195"></a><span class="lineno">  195</span><span class="keywordtype">REAL</span>, <span class="keywordtype">DIMENSION(D%NIJT,D%NKT,KSV)</span>, <span class="keywordtype">INTENT(IN)</span> ::  PSVM     <span class="comment">! Scalars at t-1      </span></div>
+<div class="line"><a id="l00195" name="l00195"></a><span class="lineno">  195</span><span class="keywordtype">REAL</span>, <span class="keywordtype">DIMENSION(D%NIJT,D%NKT,KSV)</span>, <span class="keywordtype">INTENT(IN)</span> ::  PSVM     <span class="comment">! Scalars at t-1</span></div>
 <div class="line"><a id="l00196" name="l00196"></a><span class="lineno">  196</span><span class="keywordtype">REAL</span>, <span class="keywordtype">DIMENSION(MERGE(D%NIJT,0,OCOMPUTE_SRC),&amp;
                 MERGE(D%NKT,0,OCOMPUTE_SRC))</span>,  <span class="keywordtype">INTENT(IN)</span>   ::  PSRCM</div>
 <div class="line"><a id="l00197" name="l00197"></a><span class="lineno">  197</span>                                  <span class="comment">! s&#39;r&#39;c/2Sigma_s2 at t-1 multiplied by Lambda_3</span></div>
@@ -302,7 +302,7 @@ $(function() {
 <div class="line"><a id="l00219" name="l00219"></a><span class="lineno">  219</span>                  zwork1,zwork2,zwork3,zwork4, &amp;</div>
 <div class="line"><a id="l00220" name="l00220"></a><span class="lineno">  220</span>                  zgxmm_pth,zgymm_pth,zgxmm_prm,zgymm_prm, zgxmm_psv,zgymm_psv</div>
 <div class="line"><a id="l00221" name="l00221"></a><span class="lineno">  221</span><span class="comment">!                                                 working variables for explicit array</span></div>
-<div class="line"><a id="l00222" name="l00222"></a><span class="lineno">  222</span><span class="comment">!                                                     </span></div>
+<div class="line"><a id="l00222" name="l00222"></a><span class="lineno">  222</span><span class="comment">!</span></div>
 <div class="line"><a id="l00223" name="l00223"></a><span class="lineno">  223</span><span class="keywordtype">INTEGER</span> :: IKB      <span class="comment">! vertical index value for the first inner mass point</span></div>
 <div class="line"><a id="l00224" name="l00224"></a><span class="lineno">  224</span><span class="keywordtype">INTEGER</span> :: IKE      <span class="comment">! vertical index value for the last inner mass point</span></div>
 <div class="line"><a id="l00225" name="l00225"></a><span class="lineno">  225</span><span class="keywordtype">INTEGER</span>::  JSV,JIJ,JK <span class="comment">! loop index</span></div>
@@ -312,7 +312,7 @@ $(function() {
 <div class="line"><a id="l00229" name="l00229"></a><span class="lineno">  229</span><span class="keywordtype">TYPE</span>(<a class="code hl_struct" href="structmodd__field_1_1tfieldmetadata.html">tfieldmetadata</a>) :: TZFIELD</div>
 <div class="line"><a id="l00230" name="l00230"></a><span class="lineno">  230</span><span class="comment">! ---------------------------------------------------------------------------</span></div>
 <div class="line"><a id="l00231" name="l00231"></a><span class="lineno">  231</span><span class="comment">!</span></div>
-<div class="line"><a id="l00232" name="l00232"></a><span class="lineno">  232</span><span class="comment">!*      1.  DEFAULT VALUES,  1D REDELSPERGER NUMBERS </span></div>
+<div class="line"><a id="l00232" name="l00232"></a><span class="lineno">  232</span><span class="comment">!*      1.  DEFAULT VALUES,  1D REDELSPERGER NUMBERS</span></div>
 <div class="line"><a id="l00233" name="l00233"></a><span class="lineno">  233</span><span class="comment">!           ----------------------------------------</span></div>
 <div class="line"><a id="l00234" name="l00234"></a><span class="lineno">  234</span><span class="comment">!</span></div>
 <div class="line"><a id="l00235" name="l00235"></a><span class="lineno">  235</span><span class="keywordtype">REAL</span>(KIND=jphook) :: zhook_handle</div>
@@ -331,7 +331,7 @@ $(function() {
 <div class="line"><a id="l00248" name="l00248"></a><span class="lineno">  248</span><span class="keywordflow">ENDIF</span></div>
 <div class="line"><a id="l00249" name="l00249"></a><span class="lineno">  249</span><span class="comment">!</span></div>
 <div class="line"><a id="l00250" name="l00250"></a><span class="lineno">  250</span>ikb=d%NKTB</div>
-<div class="line"><a id="l00251" name="l00251"></a><span class="lineno">  251</span>ike=d%NKTE </div>
+<div class="line"><a id="l00251" name="l00251"></a><span class="lineno">  251</span>ike=d%NKTE</div>
 <div class="line"><a id="l00252" name="l00252"></a><span class="lineno">  252</span>iije=d%NIJE</div>
 <div class="line"><a id="l00253" name="l00253"></a><span class="lineno">  253</span>iijb=d%NIJB</div>
 <div class="line"><a id="l00254" name="l00254"></a><span class="lineno">  254</span>ikt=d%NKT</div>
@@ -357,21 +357,21 @@ $(function() {
 <div class="line"><a id="l00274" name="l00274"></a><span class="lineno">  274</span><span class="keywordflow">IF</span> (oocean) <span class="keywordflow">THEN</span></div>
 <div class="line"><a id="l00275" name="l00275"></a><span class="lineno">  275</span><span class="comment">!$acc kernels</span></div>
 <div class="line"><a id="l00276" name="l00276"></a><span class="lineno">  276</span>  <span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
-<div class="line"><a id="l00277" name="l00277"></a><span class="lineno">  277</span>  zwork1(iijb:iije,1:ikt) = cst%XG * cst%XALPHAOC * plm(iijb:iije,1:ikt) &amp; </div>
+<div class="line"><a id="l00277" name="l00277"></a><span class="lineno">  277</span>  zwork1(iijb:iije,1:ikt) = cst%XG * cst%XALPHAOC * plm(iijb:iije,1:ikt) &amp;</div>
 <div class="line"><a id="l00278" name="l00278"></a><span class="lineno">  278</span>                                    * pleps(iijb:iije,1:ikt) / ptkem(iijb:iije,1:ikt)</div>
 <div class="line"><a id="l00279" name="l00279"></a><span class="lineno">  279</span>  <span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
 <div class="line"><a id="l00280" name="l00280"></a><span class="lineno">  280</span><span class="comment">!$acc end kernels</span></div>
 <div class="line"><a id="l00281" name="l00281"></a><span class="lineno">  281</span><span class="keywordflow">ELSE</span></div>
 <div class="line"><a id="l00282" name="l00282"></a><span class="lineno">  282</span><span class="comment">!$acc kernels</span></div>
 <div class="line"><a id="l00283" name="l00283"></a><span class="lineno">  283</span>  <span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
-<div class="line"><a id="l00284" name="l00284"></a><span class="lineno">  284</span>  zwork1(iijb:iije,1:ikt) = cst%XG / pthvref(iijb:iije,1:ikt) * plm(iijb:iije,1:ikt) &amp; </div>
+<div class="line"><a id="l00284" name="l00284"></a><span class="lineno">  284</span>  zwork1(iijb:iije,1:ikt) = cst%XG / pthvref(iijb:iije,1:ikt) * plm(iijb:iije,1:ikt) &amp;</div>
 <div class="line"><a id="l00285" name="l00285"></a><span class="lineno">  285</span>                                    * pleps(iijb:iije,1:ikt) / ptkem(iijb:iije,1:ikt)</div>
 <div class="line"><a id="l00286" name="l00286"></a><span class="lineno">  286</span>  <span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
 <div class="line"><a id="l00287" name="l00287"></a><span class="lineno">  287</span><span class="comment">!$acc end kernels</span></div>
 <div class="line"><a id="l00288" name="l00288"></a><span class="lineno">  288</span><span class="keywordflow">END IF</span></div>
 <div class="line"><a id="l00289" name="l00289"></a><span class="lineno">  289</span><span class="comment">!</span></div>
 <div class="line"><a id="l00290" name="l00290"></a><span class="lineno">  290</span>pbll_o_e=<a class="code hl_function" href="shugrad_8h.html#abacd9e8cce2826c376c2874e230a9d29">mzm</a>(zwork1)</div>
-<div class="line"><a id="l00291" name="l00291"></a><span class="lineno">  291</span>zwork1=<a class="code hl_function" href="shugrad_8h.html#af6fcf32b87d3c269dfbbcc0917459380">gz_m_w</a>(pthlm,pdzz)</div>
+<div class="line"><a id="l00291" name="l00291"></a><span class="lineno">  291</span>zwork1=<a class="code hl_function" href="shugrad_8h.html#a80027e128883164e617dc4db37b14183">gz_m_w</a>(pthlm,pinv_dzz)</div>
 <div class="line"><a id="l00292" name="l00292"></a><span class="lineno">  292</span><span class="comment">!</span></div>
 <div class="line"><a id="l00293" name="l00293"></a><span class="lineno">  293</span><span class="keywordflow">IF</span> (oocean) <span class="keywordflow">THEN</span></div>
 <div class="line"><a id="l00294" name="l00294"></a><span class="lineno">  294</span><span class="comment">!$acc kernels</span></div>
@@ -382,7 +382,7 @@ $(function() {
 <div class="line"><a id="l00299" name="l00299"></a><span class="lineno">  299</span><span class="comment">!$acc end kernels</span></div>
 <div class="line"><a id="l00300" name="l00300"></a><span class="lineno">  300</span><span class="keywordflow">ELSE</span></div>
 <div class="line"><a id="l00301" name="l00301"></a><span class="lineno">  301</span>  <span class="keywordflow">IF</span> (krr /= 0) <span class="keywordflow">THEN</span>                <span class="comment">! moist case</span></div>
-<div class="line"><a id="l00302" name="l00302"></a><span class="lineno">  302</span>    zwork2=<a class="code hl_function" href="shugrad_8h.html#af6fcf32b87d3c269dfbbcc0917459380">gz_m_w</a>(prm(:,:,1),pdzz)</div>
+<div class="line"><a id="l00302" name="l00302"></a><span class="lineno">  302</span>    zwork2=<a class="code hl_function" href="shugrad_8h.html#a80027e128883164e617dc4db37b14183">gz_m_w</a>(prm(:,:,1),pinv_dzz)</div>
 <div class="line"><a id="l00303" name="l00303"></a><span class="lineno">  303</span><span class="comment">!$acc kernels</span></div>
 <div class="line"><a id="l00304" name="l00304"></a><span class="lineno">  304</span>    <span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
 <div class="line"><a id="l00305" name="l00305"></a><span class="lineno">  305</span>    predth1(iijb:iije,1:ikt)= pturb_spp(iijb:iije,1:ikt,<a class="code hl_variable" href="namespacemodd__turb__n.html#af7407207b8c1775078900e1dbe88a4b7">nctv</a>)*pbll_o_e(iijb:iije,1:ikt) * petheta(iijb:iije,1:ikt) &amp;</div>
@@ -391,7 +391,7 @@ $(function() {
 <div class="line"><a id="l00308" name="l00308"></a><span class="lineno">  308</span>                                      * zwork2(iijb:iije,1:ikt)</div>
 <div class="line"><a id="l00309" name="l00309"></a><span class="lineno">  309</span>    <span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
 <div class="line"><a id="l00310" name="l00310"></a><span class="lineno">  310</span><span class="comment">!$acc end kernels</span></div>
-<div class="line"><a id="l00311" name="l00311"></a><span class="lineno">  311</span>  <span class="keywordflow">ELSE</span>    </div>
+<div class="line"><a id="l00311" name="l00311"></a><span class="lineno">  311</span>  <span class="keywordflow">ELSE</span></div>
 <div class="line"><a id="l00312" name="l00312"></a><span class="lineno">  312</span>                          <span class="comment">! dry case</span></div>
 <div class="line"><a id="l00313" name="l00313"></a><span class="lineno">  313</span><span class="comment">!$acc kernels</span></div>
 <div class="line"><a id="l00314" name="l00314"></a><span class="lineno">  314</span>    <span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
@@ -463,7 +463,7 @@ $(function() {
 <div class="line"><a id="l00380" name="l00380"></a><span class="lineno">  380</span><span class="comment">!</span></div>
 <div class="line"><a id="l00381" name="l00381"></a><span class="lineno">  381</span><span class="comment">!          For the scalar variables</span></div>
 <div class="line"><a id="l00382" name="l00382"></a><span class="lineno">  382</span><span class="keywordflow">DO</span> jsv=1,ksv</div>
-<div class="line"><a id="l00383" name="l00383"></a><span class="lineno">  383</span>  zwork1=<a class="code hl_function" href="shugrad_8h.html#af6fcf32b87d3c269dfbbcc0917459380">gz_m_w</a>(psvm(:,:,jsv),pdzz)</div>
+<div class="line"><a id="l00383" name="l00383"></a><span class="lineno">  383</span>  zwork1=<a class="code hl_function" href="shugrad_8h.html#a80027e128883164e617dc4db37b14183">gz_m_w</a>(psvm(:,:,jsv),pinv_dzz)</div>
 <div class="line"><a id="l00384" name="l00384"></a><span class="lineno">  384</span><span class="comment">!$acc kernels</span></div>
 <div class="line"><a id="l00385" name="l00385"></a><span class="lineno">  385</span>  <span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
 <div class="line"><a id="l00386" name="l00386"></a><span class="lineno">  386</span>  preds1(iijb:iije,1:ikt,jsv)=pturb_spp(iijb:iije,1:ikt,<a class="code hl_variable" href="namespacemodd__turb__n.html#af7407207b8c1775078900e1dbe88a4b7">nctv</a>)*pbll_o_e(iijb:iije,1:ikt)*zwork1(iijb:iije,1:ikt)</div>
@@ -473,8 +473,8 @@ $(function() {
 <div class="line"><a id="l00390" name="l00390"></a><span class="lineno">  390</span><span class="comment">!</span></div>
 <div class="line"><a id="l00391" name="l00391"></a><span class="lineno">  391</span><span class="comment">!$acc kernels present_cr(ZW2)</span></div>
 <div class="line"><a id="l00392" name="l00392"></a><span class="lineno">  392</span><span class="keywordflow">DO</span> jsv=1,ksv</div>
-<div class="line"><a id="l00393" name="l00393"></a><span class="lineno">  393</span> <span class="keywordflow">DO</span> jk=1,ikt </div>
-<div class="line"><a id="l00394" name="l00394"></a><span class="lineno">  394</span>   <span class="keywordflow">DO</span> jij=iijb,iije </div>
+<div class="line"><a id="l00393" name="l00393"></a><span class="lineno">  393</span> <span class="keywordflow">DO</span> jk=1,ikt</div>
+<div class="line"><a id="l00394" name="l00394"></a><span class="lineno">  394</span>   <span class="keywordflow">DO</span> jij=iijb,iije</div>
 <div class="line"><a id="l00395" name="l00395"></a><span class="lineno">  395</span>    <span class="keywordflow">IF</span>(preds1(jij,jk,jsv) &lt; 0.) <span class="keywordflow">THEN</span></div>
 <div class="line"><a id="l00396" name="l00396"></a><span class="lineno">  396</span>     zw2(jij,jk)=-1.</div>
 <div class="line"><a id="l00397" name="l00397"></a><span class="lineno">  397</span>    <span class="keywordflow">ELSE</span></div>
@@ -506,7 +506,7 @@ $(function() {
 <div class="line"><a id="l00423" name="l00423"></a><span class="lineno">  423</span><span class="comment">!</span></div>
 <div class="line"><a id="l00424" name="l00424"></a><span class="lineno">  424</span><span class="keywordflow">ELSE</span> <span class="keywordflow">IF</span> (o2d) <span class="keywordflow">THEN</span>                      <span class="comment">! 3D case in a 2D model</span></div>
 <div class="line"><a id="l00425" name="l00425"></a><span class="lineno">  425</span><span class="comment">!</span></div>
-<div class="line"><a id="l00426" name="l00426"></a><span class="lineno">  426</span>    zgxmm_pth=<a class="code hl_function" href="shugrad_8h.html#accab5ad7e9602840f81e668f832b930b">gx_m_m</a>(oflat,pthlm,pdxx,pdzz,pdzx)</div>
+<div class="line"><a id="l00426" name="l00426"></a><span class="lineno">  426</span>    zgxmm_pth=<a class="code hl_function" href="shugrad_8h.html#ae3a2a446b4082e6ad9ba92bbfe9e2106">gx_m_m</a>(oflat,pthlm,pinv_dxx,pinv_dzz,pdzx)</div>
 <div class="line"><a id="l00427" name="l00427"></a><span class="lineno">  427</span><span class="comment">!$acc kernels</span></div>
 <div class="line"><a id="l00428" name="l00428"></a><span class="lineno">  428</span>    <span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
 <div class="line"><a id="l00429" name="l00429"></a><span class="lineno">  429</span>    zwork1(iijb:iije,1:ikt) = zgxmm_pth(iijb:iije,1:ikt)**2</div>
@@ -515,7 +515,7 @@ $(function() {
 <div class="line"><a id="l00432" name="l00432"></a><span class="lineno">  432</span>    zwork2=<a class="code hl_function" href="shugrad_8h.html#abacd9e8cce2826c376c2874e230a9d29">mzm</a>(zwork1)</div>
 <div class="line"><a id="l00433" name="l00433"></a><span class="lineno">  433</span>    <span class="comment">!</span></div>
 <div class="line"><a id="l00434" name="l00434"></a><span class="lineno">  434</span>  <span class="keywordflow">IF</span> (krr /= 0) <span class="keywordflow">THEN</span>                 <span class="comment">! moist 3D case</span></div>
-<div class="line"><a id="l00435" name="l00435"></a><span class="lineno">  435</span>    zgxmm_prm=<a class="code hl_function" href="shugrad_8h.html#accab5ad7e9602840f81e668f832b930b">gx_m_m</a>(oflat,prm(:,:,1),pdxx,pdzz,pdzx)</div>
+<div class="line"><a id="l00435" name="l00435"></a><span class="lineno">  435</span>    zgxmm_prm=<a class="code hl_function" href="shugrad_8h.html#ae3a2a446b4082e6ad9ba92bbfe9e2106">gx_m_m</a>(oflat,prm(:,:,1),pinv_dxx,pinv_dzz,pdzx)</div>
 <div class="line"><a id="l00436" name="l00436"></a><span class="lineno">  436</span><span class="comment">!$acc kernels</span></div>
 <div class="line"><a id="l00437" name="l00437"></a><span class="lineno">  437</span>    <span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
 <div class="line"><a id="l00438" name="l00438"></a><span class="lineno">  438</span>    zwork1(iijb:iije,1:ikt) = zgxmm_prm(iijb:iije,1:ikt)**2</div>
@@ -545,15 +545,15 @@ $(function() {
 <div class="line"><a id="l00462" name="l00462"></a><span class="lineno">  462</span>    <span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
 <div class="line"><a id="l00463" name="l00463"></a><span class="lineno">  463</span><span class="comment">!</span></div>
 <div class="line"><a id="l00464" name="l00464"></a><span class="lineno">  464</span>    pred2th3(iijb:iije,ikb)=pred2th3(iijb:iije,ikb+ikl)</div>
-<div class="line"><a id="l00465" name="l00465"></a><span class="lineno">  465</span>    pred2r3(iijb:iije,ikb)=pred2r3(iijb:iije,ikb+ikl) </div>
+<div class="line"><a id="l00465" name="l00465"></a><span class="lineno">  465</span>    pred2r3(iijb:iije,ikb)=pred2r3(iijb:iije,ikb+ikl)</div>
 <div class="line"><a id="l00466" name="l00466"></a><span class="lineno">  466</span>    pred2thr3(iijb:iije,ikb)=pred2thr3(iijb:iije,ikb+ikl)</div>
 <div class="line"><a id="l00467" name="l00467"></a><span class="lineno">  467</span><span class="comment">!$acc end kernels</span></div>
 <div class="line"><a id="l00468" name="l00468"></a><span class="lineno">  468</span><span class="comment">!</span></div>
 <div class="line"><a id="l00469" name="l00469"></a><span class="lineno">  469</span>  <span class="keywordflow">ELSE</span>                 <span class="comment">! dry 3D case in a 2D model</span></div>
 <div class="line"><a id="l00470" name="l00470"></a><span class="lineno">  470</span><span class="comment">!$acc kernels</span></div>
 <div class="line"><a id="l00471" name="l00471"></a><span class="lineno">  471</span>    <span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
-<div class="line"><a id="l00472" name="l00472"></a><span class="lineno">  472</span>    pred2th3(iijb:iije,1:ikt) = predth1(iijb:iije,1:ikt)**2 +  pturb_spp(iijb:iije,1:ikt,<a class="code hl_variable" href="namespacemodd__turb__n.html#af7407207b8c1775078900e1dbe88a4b7">nctv</a>)**2 &amp; </div>
-<div class="line"><a id="l00473" name="l00473"></a><span class="lineno">  473</span>                                       * pbll_o_e(iijb:iije,1:ikt)**2 * zwork2(iijb:iije,1:ikt)      </div>
+<div class="line"><a id="l00472" name="l00472"></a><span class="lineno">  472</span>    pred2th3(iijb:iije,1:ikt) = predth1(iijb:iije,1:ikt)**2 +  pturb_spp(iijb:iije,1:ikt,<a class="code hl_variable" href="namespacemodd__turb__n.html#af7407207b8c1775078900e1dbe88a4b7">nctv</a>)**2 &amp;</div>
+<div class="line"><a id="l00473" name="l00473"></a><span class="lineno">  473</span>                                       * pbll_o_e(iijb:iije,1:ikt)**2 * zwork2(iijb:iije,1:ikt)</div>
 <div class="line"><a id="l00474" name="l00474"></a><span class="lineno">  474</span>    <span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
 <div class="line"><a id="l00475" name="l00475"></a><span class="lineno">  475</span>    pred2th3(iijb:iije,ikb)=pred2th3(iijb:iije,ikb+ikl)</div>
 <div class="line"><a id="l00476" name="l00476"></a><span class="lineno">  476</span><span class="comment">!</span></div>
@@ -566,8 +566,8 @@ $(function() {
 <div class="line"><a id="l00483" name="l00483"></a><span class="lineno">  483</span><span class="comment">!</span></div>
 <div class="line"><a id="l00484" name="l00484"></a><span class="lineno">  484</span><span class="keywordflow">ELSE</span>                                 <span class="comment">! 3D case in a 3D model</span></div>
 <div class="line"><a id="l00485" name="l00485"></a><span class="lineno">  485</span><span class="comment">!</span></div>
-<div class="line"><a id="l00486" name="l00486"></a><span class="lineno">  486</span>  zgxmm_pth=<a class="code hl_function" href="shugrad_8h.html#accab5ad7e9602840f81e668f832b930b">gx_m_m</a>(oflat,pthlm,pdxx,pdzz,pdzx)</div>
-<div class="line"><a id="l00487" name="l00487"></a><span class="lineno">  487</span>  zgymm_pth=<a class="code hl_function" href="shugrad_8h.html#abe9d92849bded41ee5793c3ceaa07776">gy_m_m</a>(oflat,pthlm,pdyy,pdzz,pdzy)</div>
+<div class="line"><a id="l00486" name="l00486"></a><span class="lineno">  486</span>  zgxmm_pth=<a class="code hl_function" href="shugrad_8h.html#ae3a2a446b4082e6ad9ba92bbfe9e2106">gx_m_m</a>(oflat,pthlm,pinv_dxx,pinv_dzz,pdzx)</div>
+<div class="line"><a id="l00487" name="l00487"></a><span class="lineno">  487</span>  zgymm_pth=<a class="code hl_function" href="shugrad_8h.html#a67df2c3e34cb17e623cf8cefd85813b3">gy_m_m</a>(oflat,pthlm,pinv_dyy,pinv_dzz,pdzy)</div>
 <div class="line"><a id="l00488" name="l00488"></a><span class="lineno">  488</span><span class="comment">!$acc kernels</span></div>
 <div class="line"><a id="l00489" name="l00489"></a><span class="lineno">  489</span>  <span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
 <div class="line"><a id="l00490" name="l00490"></a><span class="lineno">  490</span>  zwork1(iijb:iije,1:ikt) = zgxmm_pth(iijb:iije,1:ikt)**2 + zgymm_pth(iijb:iije,1:ikt)**2</div>
@@ -576,8 +576,8 @@ $(function() {
 <div class="line"><a id="l00493" name="l00493"></a><span class="lineno">  493</span>  zwork2=<a class="code hl_function" href="shugrad_8h.html#abacd9e8cce2826c376c2874e230a9d29">mzm</a>(zwork1)</div>
 <div class="line"><a id="l00494" name="l00494"></a><span class="lineno">  494</span>  <span class="comment">!</span></div>
 <div class="line"><a id="l00495" name="l00495"></a><span class="lineno">  495</span>  <span class="keywordflow">IF</span> (krr /= 0) <span class="keywordflow">THEN</span>                 <span class="comment">! moist 3D case</span></div>
-<div class="line"><a id="l00496" name="l00496"></a><span class="lineno">  496</span>    zgxmm_prm=<a class="code hl_function" href="shugrad_8h.html#accab5ad7e9602840f81e668f832b930b">gx_m_m</a>(oflat,prm(:,:,1),pdxx,pdzz,pdzx)</div>
-<div class="line"><a id="l00497" name="l00497"></a><span class="lineno">  497</span>    zgymm_prm=<a class="code hl_function" href="shugrad_8h.html#abe9d92849bded41ee5793c3ceaa07776">gy_m_m</a>(oflat,prm(:,:,1),pdyy,pdzz,pdzy)</div>
+<div class="line"><a id="l00496" name="l00496"></a><span class="lineno">  496</span>    zgxmm_prm=<a class="code hl_function" href="shugrad_8h.html#ae3a2a446b4082e6ad9ba92bbfe9e2106">gx_m_m</a>(oflat,prm(:,:,1),pinv_dxx,pinv_dzz,pdzx)</div>
+<div class="line"><a id="l00497" name="l00497"></a><span class="lineno">  497</span>    zgymm_prm=<a class="code hl_function" href="shugrad_8h.html#a67df2c3e34cb17e623cf8cefd85813b3">gy_m_m</a>(oflat,prm(:,:,1),pinv_dyy,pinv_dzz,pdzy)</div>
 <div class="line"><a id="l00498" name="l00498"></a><span class="lineno">  498</span><span class="comment">!$acc kernels</span></div>
 <div class="line"><a id="l00499" name="l00499"></a><span class="lineno">  499</span>    <span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
 <div class="line"><a id="l00500" name="l00500"></a><span class="lineno">  500</span>    zwork1(iijb:iije,1:ikt) = zgxmm_prm(iijb:iije,1:ikt)**2 + zgymm_prm(iijb:iije,1:ikt)**2</div>
@@ -596,7 +596,7 @@ $(function() {
 <div class="line"><a id="l00513" name="l00513"></a><span class="lineno">  513</span><span class="comment">!$acc kernels</span></div>
 <div class="line"><a id="l00514" name="l00514"></a><span class="lineno">  514</span>    <span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
 <div class="line"><a id="l00515" name="l00515"></a><span class="lineno">  515</span>    pred2th3(iijb:iije,1:ikt)= predth1(iijb:iije,1:ikt)**2 +  ( pturb_spp(iijb:iije,1:ikt,<a class="code hl_variable" href="namespacemodd__turb__n.html#af7407207b8c1775078900e1dbe88a4b7">nctv</a>)*pbll_o_e(iijb:iije,1:ikt) &amp;</div>
-<div class="line"><a id="l00516" name="l00516"></a><span class="lineno">  516</span>                                      * petheta(iijb:iije,1:ikt) )**2 * zwork2(iijb:iije,1:ikt)      </div>
+<div class="line"><a id="l00516" name="l00516"></a><span class="lineno">  516</span>                                      * petheta(iijb:iije,1:ikt) )**2 * zwork2(iijb:iije,1:ikt)</div>
 <div class="line"><a id="l00517" name="l00517"></a><span class="lineno">  517</span><span class="comment">!</span></div>
 <div class="line"><a id="l00518" name="l00518"></a><span class="lineno">  518</span>    pred2r3(iijb:iije,1:ikt)= predr1(iijb:iije,1:ikt)**2 + (pturb_spp(iijb:iije,1:ikt,<a class="code hl_variable" href="namespacemodd__turb__n.html#af7407207b8c1775078900e1dbe88a4b7">nctv</a>)*pbll_o_e(iijb:iije,1:ikt) &amp;</div>
 <div class="line"><a id="l00519" name="l00519"></a><span class="lineno">  519</span>                                     * pemoist(iijb:iije,1:ikt))**2 * zwork3(iijb:iije,1:ikt)</div>
@@ -618,7 +618,7 @@ $(function() {
 <div class="line"><a id="l00535" name="l00535"></a><span class="lineno">  535</span>    pred2th3(iijb:iije,1:ikt) = predth1(iijb:iije,1:ikt)**2 + pturb_spp(iijb:iije,1:ikt,<a class="code hl_variable" href="namespacemodd__turb__n.html#af7407207b8c1775078900e1dbe88a4b7">nctv</a>)**2 &amp;</div>
 <div class="line"><a id="l00536" name="l00536"></a><span class="lineno">  536</span>                                        * pbll_o_e(iijb:iije,1:ikt)**2 * zwork2(iijb:iije,1:ikt)</div>
 <div class="line"><a id="l00537" name="l00537"></a><span class="lineno">  537</span>    <span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
-<div class="line"><a id="l00538" name="l00538"></a><span class="lineno">  538</span><span class="comment">! </span></div>
+<div class="line"><a id="l00538" name="l00538"></a><span class="lineno">  538</span><span class="comment">!</span></div>
 <div class="line"><a id="l00539" name="l00539"></a><span class="lineno">  539</span>    pred2th3(iijb:iije,ikb)=pred2th3(iijb:iije,ikb+ikl)</div>
 <div class="line"><a id="l00540" name="l00540"></a><span class="lineno">  540</span><span class="comment">!</span></div>
 <div class="line"><a id="l00541" name="l00541"></a><span class="lineno">  541</span>    pred2r3(iijb:iije,1:ikt) = 0.</div>
@@ -677,7 +677,7 @@ $(function() {
 <div class="line"><a id="l00594" name="l00594"></a><span class="lineno">  594</span>        zw1=<a class="code hl_function" href="shugrad_8h.html#abacd9e8cce2826c376c2874e230a9d29">mzm</a>(zwork1)</div>
 <div class="line"><a id="l00595" name="l00595"></a><span class="lineno">  595</span><span class="keywordflow">      END IF</span></div>
 <div class="line"><a id="l00596" name="l00596"></a><span class="lineno">  596</span>      <span class="comment">!</span></div>
-<div class="line"><a id="l00597" name="l00597"></a><span class="lineno">  597</span>      zgxmm_psv=<a class="code hl_function" href="shugrad_8h.html#accab5ad7e9602840f81e668f832b930b">gx_m_m</a>(oflat,psvm(:,:,jsv),pdxx,pdzz,pdzx)</div>
+<div class="line"><a id="l00597" name="l00597"></a><span class="lineno">  597</span>      zgxmm_psv=<a class="code hl_function" href="shugrad_8h.html#ae3a2a446b4082e6ad9ba92bbfe9e2106">gx_m_m</a>(oflat,psvm(:,:,jsv),pinv_dxx,pinv_dzz,pdzx)</div>
 <div class="line"><a id="l00598" name="l00598"></a><span class="lineno">  598</span>      <span class="comment">!Already computed ZGXMM_PTH=GX_M_M(OFLAT,PTHLM,PDXX,PDZZ,PDZX,ZGXMM_PTH)</span></div>
 <div class="line"><a id="l00599" name="l00599"></a><span class="lineno">  599</span>      <span class="comment">!</span></div>
 <div class="line"><a id="l00600" name="l00600"></a><span class="lineno">  600</span><span class="comment">!$acc kernels</span></div>
@@ -688,7 +688,7 @@ $(function() {
 <div class="line"><a id="l00605" name="l00605"></a><span class="lineno">  605</span>      zwork2=<a class="code hl_function" href="shugrad_8h.html#abacd9e8cce2826c376c2874e230a9d29">mzm</a>(zwork1)</div>
 <div class="line"><a id="l00606" name="l00606"></a><span class="lineno">  606</span>      <span class="comment">!</span></div>
 <div class="line"><a id="l00607" name="l00607"></a><span class="lineno">  607</span><span class="comment">!$acc kernels</span></div>
-<div class="line"><a id="l00608" name="l00608"></a><span class="lineno">  608</span>      <span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)    </span></div>
+<div class="line"><a id="l00608" name="l00608"></a><span class="lineno">  608</span>      <span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
 <div class="line"><a id="l00609" name="l00609"></a><span class="lineno">  609</span>      <span class="keywordflow">IF</span> (krr /= 0) <span class="keywordflow">THEN</span></div>
 <div class="line"><a id="l00610" name="l00610"></a><span class="lineno">  610</span>        zwork1(iijb:iije,1:ikt) = zw1(iijb:iije,1:ikt)*petheta(iijb:iije,1:ikt)</div>
 <div class="line"><a id="l00611" name="l00611"></a><span class="lineno">  611</span>      <span class="keywordflow">ELSE</span></div>
@@ -751,9 +751,9 @@ $(function() {
 <div class="line"><a id="l00668" name="l00668"></a><span class="lineno">  668</span>        zw1=<a class="code hl_function" href="shugrad_8h.html#abacd9e8cce2826c376c2874e230a9d29">mzm</a>(zwork1)</div>
 <div class="line"><a id="l00669" name="l00669"></a><span class="lineno">  669</span><span class="keywordflow">      END IF</span></div>
 <div class="line"><a id="l00670" name="l00670"></a><span class="lineno">  670</span>      <span class="comment">!</span></div>
-<div class="line"><a id="l00671" name="l00671"></a><span class="lineno">  671</span>      zgxmm_psv=<a class="code hl_function" href="shugrad_8h.html#accab5ad7e9602840f81e668f832b930b">gx_m_m</a>(oflat,psvm(:,:,jsv),pdxx,pdzz,pdzx)</div>
+<div class="line"><a id="l00671" name="l00671"></a><span class="lineno">  671</span>      zgxmm_psv=<a class="code hl_function" href="shugrad_8h.html#ae3a2a446b4082e6ad9ba92bbfe9e2106">gx_m_m</a>(oflat,psvm(:,:,jsv),pinv_dxx,pinv_dzz,pdzx)</div>
 <div class="line"><a id="l00672" name="l00672"></a><span class="lineno">  672</span>      <span class="comment">!Already computed ZGXMM_PTH=GX_M_M(OFLAT,PTHLM,PDXX,PDZZ,PDZX,ZGXMM_PTH)</span></div>
-<div class="line"><a id="l00673" name="l00673"></a><span class="lineno">  673</span>      zgymm_psv=<a class="code hl_function" href="shugrad_8h.html#abe9d92849bded41ee5793c3ceaa07776">gy_m_m</a>(oflat,psvm(:,:,jsv),pdyy,pdzz,pdzy)</div>
+<div class="line"><a id="l00673" name="l00673"></a><span class="lineno">  673</span>      zgymm_psv=<a class="code hl_function" href="shugrad_8h.html#a67df2c3e34cb17e623cf8cefd85813b3">gy_m_m</a>(oflat,psvm(:,:,jsv),pinv_dyy,pinv_dzz,pdzy)</div>
 <div class="line"><a id="l00674" name="l00674"></a><span class="lineno">  674</span>      <span class="comment">!Already computed ZGYMM_PTH=GY_M_M(OFLAT,PTHLM,PDYY,PDZZ,PDZY,ZGYMM_PTH)</span></div>
 <div class="line"><a id="l00675" name="l00675"></a><span class="lineno">  675</span>      <span class="comment">!</span></div>
 <div class="line"><a id="l00676" name="l00676"></a><span class="lineno">  676</span><span class="comment">!$acc kernels</span></div>
@@ -808,7 +808,7 @@ $(function() {
 <div class="line"><a id="l00725" name="l00725"></a><span class="lineno">  725</span>        <span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
 <div class="line"><a id="l00726" name="l00726"></a><span class="lineno">  726</span><span class="comment">!$acc end kernels</span></div>
 <div class="line"><a id="l00727" name="l00727"></a><span class="lineno">  727</span><span class="keywordflow">      END IF</span></div>
-<div class="line"><a id="l00728" name="l00728"></a><span class="lineno">  728</span><span class="keywordflow">  END IF</span> </div>
+<div class="line"><a id="l00728" name="l00728"></a><span class="lineno">  728</span><span class="keywordflow">  END IF</span></div>
 <div class="line"><a id="l00729" name="l00729"></a><span class="lineno">  729</span><span class="comment">!</span></div>
 <div class="line"><a id="l00730" name="l00730"></a><span class="lineno">  730</span><span class="keywordflow">  END IF</span> <span class="comment">! end of HTURBDIM if-block</span></div>
 <div class="line"><a id="l00731" name="l00731"></a><span class="lineno">  731</span><span class="comment">!</span></div>
@@ -899,7 +899,7 @@ $(function() {
 <div class="line"><a id="l00816" name="l00816"></a><span class="lineno">  816</span><span class="keywordflow">IF</span> (lhook) <span class="keyword">CALL </span>dr_hook(<span class="stringliteral">&#39;PRANDTL&#39;</span>,1,zhook_handle)</div>
 <div class="line"><a id="l00817" name="l00817"></a><span class="lineno">  817</span><span class="keyword">CONTAINS</span></div>
 <div class="line"><a id="l00818" name="l00818"></a><span class="lineno">  818</span>include <span class="stringliteral">&quot;shugrad.h&quot;</span></div>
-<div class="line"><a id="l00819" name="l00819"></a><span class="lineno">  819</span><span class="keyword">END SUBROUTINE </span><a class="code hl_function" href="namespacemode__prandtl.html#af27ef73496197fdbb893d5b113dce3fb">prandtl</a></div>
+<div class="line"><a id="l00819" name="l00819"></a><span class="lineno">  819</span><span class="keyword">END SUBROUTINE </span><a class="code hl_function" href="namespacemode__prandtl.html#a0c045a8f446f929becf086648dfdb747">prandtl</a></div>
 </div>
 <div class="line"><a id="l00820" name="l00820"></a><span class="lineno">  820</span><span class="comment">!</span></div>
 <div class="line"><a id="l00821" name="l00821"></a><span class="lineno">  821</span><span class="keyword">SUBROUTINE </span><a class="code hl_function" href="namespacemode__prandtl.html#afc4a63d8845434ac6af8f964c8d013fb">smooth_turb_funct</a>(D,CSTURB,TURBN,PPHI3,PF_LIM,PF)</div>
@@ -930,12 +930,12 @@ $(function() {
 <div class="line"><a id="l00845" name="l00845"></a><span class="lineno">  845</span><span class="comment">!</span></div>
 <div class="line"><a id="l00846" name="l00846"></a><span class="lineno">  846</span><span class="keywordflow">IF</span>(turbn%LSMOOTH_PRANDTL) <span class="keywordflow">THEN</span></div>
 <div class="line"><a id="l00847" name="l00847"></a><span class="lineno">  847</span><span class="comment">!$acc kernels</span></div>
-<div class="line"><a id="l00848" name="l00848"></a><span class="lineno">  848</span>  <span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)    </span></div>
-<div class="line"><a id="l00849" name="l00849"></a><span class="lineno">  849</span>  zcoef(iijb:iije,1:ikt) = max(min((  10.*(1.-pphi3(iijb:iije,1:ikt)/<a class="code hl_variable" href="namespacemodd__cturb.html#ab0abf86555ea82d1f03f3fdfaa8a7f71">csturb</a>%XPHI_LIM)) ,1.), 0.) </div>
+<div class="line"><a id="l00848" name="l00848"></a><span class="lineno">  848</span>  <span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
+<div class="line"><a id="l00849" name="l00849"></a><span class="lineno">  849</span>  zcoef(iijb:iije,1:ikt) = max(min((  10.*(1.-pphi3(iijb:iije,1:ikt)/<a class="code hl_variable" href="namespacemodd__cturb.html#ab0abf86555ea82d1f03f3fdfaa8a7f71">csturb</a>%XPHI_LIM)) ,1.), 0.)</div>
 <div class="line"><a id="l00850" name="l00850"></a><span class="lineno">  850</span>  <span class="comment">!</span></div>
 <div class="line"><a id="l00851" name="l00851"></a><span class="lineno">  851</span>  pf(iijb:iije,1:ikt) =     zcoef(iijb:iije,1:ikt)   * pf(iijb:iije,1:ikt)    &amp;</div>
 <div class="line"><a id="l00852" name="l00852"></a><span class="lineno">  852</span>            + (1.-zcoef(iijb:iije,1:ikt))  * pf_lim(iijb:iije,1:ikt)</div>
-<div class="line"><a id="l00853" name="l00853"></a><span class="lineno">  853</span>  <span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)    </span></div>
+<div class="line"><a id="l00853" name="l00853"></a><span class="lineno">  853</span>  <span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
 <div class="line"><a id="l00854" name="l00854"></a><span class="lineno">  854</span><span class="comment">!$acc end kernels</span></div>
 <div class="line"><a id="l00855" name="l00855"></a><span class="lineno">  855</span><span class="keywordflow">ENDIF</span></div>
 <div class="line"><a id="l00856" name="l00856"></a><span class="lineno">  856</span><span class="comment">!</span></div>
@@ -976,7 +976,7 @@ $(function() {
 <div class="line"><a id="l00889" name="l00889"></a><span class="lineno">  889</span><span class="comment">!$acc kernels present(PPHI3)</span></div>
 <div class="line"><a id="l00890" name="l00890"></a><span class="lineno">  890</span><span class="keywordflow">IF</span> (ghturbdim_3dim) <span class="keywordflow">THEN</span></div>
 <div class="line"><a id="l00891" name="l00891"></a><span class="lineno">  891</span>        <span class="comment">!* 3DIM case</span></div>
-<div class="line"><a id="l00892" name="l00892"></a><span class="lineno">  892</span>  <span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)    </span></div>
+<div class="line"><a id="l00892" name="l00892"></a><span class="lineno">  892</span>  <span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
 <div class="line"><a id="l00893" name="l00893"></a><span class="lineno">  893</span>  <span class="keywordflow">IF</span> (ouserv) <span class="keywordflow">THEN</span></div>
 <div class="line"><a id="l00894" name="l00894"></a><span class="lineno">  894</span>    zw1(iijb:iije,1:ikt) = 1. + 1.5* (predth1(iijb:iije,1:ikt)+predr1(iijb:iije,1:ikt)) +      &amp;</div>
 <div class="line"><a id="l00895" name="l00895"></a><span class="lineno">  895</span>                   ( 0.5 * (predth1(iijb:iije,1:ikt)**2+predr1(iijb:iije,1:ikt)**2)  &amp;</div>
@@ -1000,13 +1000,13 @@ $(function() {
 <div class="line"><a id="l00913" name="l00913"></a><span class="lineno">  913</span>            (pred2th3(iijb:iije,1:ikt) / predth1(iijb:iije,1:ikt) + zw2(iijb:iije,1:ikt)) &amp;</div>
 <div class="line"><a id="l00914" name="l00914"></a><span class="lineno">  914</span>            / zw1(iijb:iije,1:ikt)</div>
 <div class="line"><a id="l00915" name="l00915"></a><span class="lineno">  915</span><span class="keywordflow">  END IF</span></div>
-<div class="line"><a id="l00916" name="l00916"></a><span class="lineno">  916</span>  <span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)    </span></div>
+<div class="line"><a id="l00916" name="l00916"></a><span class="lineno">  916</span>  <span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
 <div class="line"><a id="l00917" name="l00917"></a><span class="lineno">  917</span> </div>
-<div class="line"><a id="l00918" name="l00918"></a><span class="lineno">  918</span>  <span class="comment">!$mnh_expand_where(JIJ=IIJB:IIJE,JK=1:IKT)    </span></div>
+<div class="line"><a id="l00918" name="l00918"></a><span class="lineno">  918</span>  <span class="comment">!$mnh_expand_where(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
 <div class="line"><a id="l00919" name="l00919"></a><span class="lineno">  919</span>  <span class="keywordflow">WHERE</span>( pphi3(iijb:iije,1:ikt) &lt;= 0. .OR. pphi3(iijb:iije,1:ikt) &gt; csturb%XPHI_LIM )</div>
 <div class="line"><a id="l00920" name="l00920"></a><span class="lineno">  920</span>    pphi3(iijb:iije,1:ikt) = csturb%XPHI_LIM</div>
 <div class="line"><a id="l00921" name="l00921"></a><span class="lineno">  921</span><span class="keywordflow">  END WHERE</span></div>
-<div class="line"><a id="l00922" name="l00922"></a><span class="lineno">  922</span>  <span class="comment">!$mnh_end_expand_where(JIJ=IIJB:IIJE,JK=1:IKT)    </span></div>
+<div class="line"><a id="l00922" name="l00922"></a><span class="lineno">  922</span>  <span class="comment">!$mnh_end_expand_where(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
 <div class="line"><a id="l00923" name="l00923"></a><span class="lineno">  923</span><span class="keywordflow">ELSE</span></div>
 <div class="line"><a id="l00924" name="l00924"></a><span class="lineno">  924</span>        <span class="comment">!* 1DIM case</span></div>
 <div class="line"><a id="l00925" name="l00925"></a><span class="lineno">  925</span>  <span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
@@ -1015,7 +1015,7 @@ $(function() {
 <div class="line"><a id="l00928" name="l00928"></a><span class="lineno">  928</span>  <span class="keywordflow">ELSE</span></div>
 <div class="line"><a id="l00929" name="l00929"></a><span class="lineno">  929</span>    pphi3(iijb:iije,1:ikt)= 1./(1.+predth1(iijb:iije,1:ikt))</div>
 <div class="line"><a id="l00930" name="l00930"></a><span class="lineno">  930</span><span class="keywordflow">  END IF</span></div>
-<div class="line"><a id="l00931" name="l00931"></a><span class="lineno">  931</span>  <span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)    </span></div>
+<div class="line"><a id="l00931" name="l00931"></a><span class="lineno">  931</span>  <span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
 <div class="line"><a id="l00932" name="l00932"></a><span class="lineno">  932</span><span class="keywordflow">END IF</span></div>
 <div class="line"><a id="l00933" name="l00933"></a><span class="lineno">  933</span><span class="comment">!</span></div>
 <div class="line"><a id="l00934" name="l00934"></a><span class="lineno">  934</span>pphi3(iijb:iije,ikb-1)=pphi3(iijb:iije,ikb)</div>
@@ -1058,7 +1058,7 @@ $(function() {
 <div class="line"><a id="l00969" name="l00969"></a><span class="lineno">  969</span><span class="comment">!</span></div>
 <div class="line"><a id="l00970" name="l00970"></a><span class="lineno">  970</span><span class="comment">!$acc kernels</span></div>
 <div class="line"><a id="l00971" name="l00971"></a><span class="lineno">  971</span><span class="keywordflow">DO</span> jsv=1,ksv</div>
-<div class="line"><a id="l00972" name="l00972"></a><span class="lineno">  972</span>  <span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)    </span></div>
+<div class="line"><a id="l00972" name="l00972"></a><span class="lineno">  972</span>  <span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
 <div class="line"><a id="l00973" name="l00973"></a><span class="lineno">  973</span>  ppsi_sv(iijb:iije,1:ikt,jsv) = ( 1.                                             &amp;</div>
 <div class="line"><a id="l00974" name="l00974"></a><span class="lineno">  974</span>    - (pturb_spp(iijb:iije,1:ikt,<a class="code hl_variable" href="namespacemodd__turb__n.html#a484ebc3f0bc3c705b982e0d039c738e5">ncpr3</a>)+pturb_spp(iijb:iije,1:ikt,<a class="code hl_variable" href="namespacemodd__turb__n.html#a2dd51ab01a9e09d7c226f35e3dc77f9a">ncpr5</a>)) * &amp;</div>
 <div class="line"><a id="l00975" name="l00975"></a><span class="lineno">  975</span>    (pred2ths(iijb:iije,1:ikt,jsv)/preds1(iijb:iije,1:ikt,jsv)-predth1(iijb:iije,1:ikt)) &amp;</div>
@@ -1067,19 +1067,19 @@ $(function() {
 <div class="line"><a id="l00978" name="l00978"></a><span class="lineno">  978</span>    - pturb_spp(iijb:iije,1:ikt,<a class="code hl_variable" href="namespacemodd__turb__n.html#a484ebc3f0bc3c705b982e0d039c738e5">ncpr3</a>) * &amp;</div>
 <div class="line"><a id="l00979" name="l00979"></a><span class="lineno">  979</span>    predth1(iijb:iije,1:ikt) * pphi3(iijb:iije,1:ikt) &amp;</div>
 <div class="line"><a id="l00980" name="l00980"></a><span class="lineno">  980</span>    - pturb_spp(iijb:iije,1:ikt,<a class="code hl_variable" href="namespacemodd__turb__n.html#acfcc4f126e4aa03fa7e5171096bf99be">ncpr4</a>) * predr1(iijb:iije,1:ikt) * ppsi3(iijb:iije,1:ikt)                 &amp;</div>
-<div class="line"><a id="l00981" name="l00981"></a><span class="lineno">  981</span>                ) / (  1. + pturb_spp(iijb:iije,1:ikt,<a class="code hl_variable" href="namespacemodd__turb__n.html#a2dd51ab01a9e09d7c226f35e3dc77f9a">ncpr5</a>) * ( predth1(iijb:iije,1:ikt) + predr1(iijb:iije,1:ikt) ) )           </div>
-<div class="line"><a id="l00982" name="l00982"></a><span class="lineno">  982</span>  </div>
-<div class="line"><a id="l00983" name="l00983"></a><span class="lineno">  983</span>  <span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)    </span></div>
+<div class="line"><a id="l00981" name="l00981"></a><span class="lineno">  981</span>                ) / (  1. + pturb_spp(iijb:iije,1:ikt,<a class="code hl_variable" href="namespacemodd__turb__n.html#a2dd51ab01a9e09d7c226f35e3dc77f9a">ncpr5</a>) * ( predth1(iijb:iije,1:ikt) + predr1(iijb:iije,1:ikt) ) )</div>
+<div class="line"><a id="l00982" name="l00982"></a><span class="lineno">  982</span> </div>
+<div class="line"><a id="l00983" name="l00983"></a><span class="lineno">  983</span>  <span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
 <div class="line"><a id="l00984" name="l00984"></a><span class="lineno">  984</span><span class="comment">!        control of the PSI_SV positivity</span></div>
-<div class="line"><a id="l00985" name="l00985"></a><span class="lineno">  985</span>  <span class="comment">!$mnh_expand_where(JIJ=IIJB:IIJE,JK=1:IKT)    </span></div>
+<div class="line"><a id="l00985" name="l00985"></a><span class="lineno">  985</span>  <span class="comment">!$mnh_expand_where(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
 <div class="line"><a id="l00986" name="l00986"></a><span class="lineno">  986</span>  <span class="keywordflow">WHERE</span> ( (ppsi_sv(iijb:iije,1:ikt,jsv) &lt;=0.).AND. (predth1(iijb:iije,1:ikt)+predr1(iijb:iije,1:ikt))&lt;=0.)</div>
 <div class="line"><a id="l00987" name="l00987"></a><span class="lineno">  987</span>    ppsi_sv(iijb:iije,1:ikt,jsv)=<a class="code hl_variable" href="namespacemodd__cturb.html#ab0abf86555ea82d1f03f3fdfaa8a7f71">csturb</a>%XPHI_LIM</div>
 <div class="line"><a id="l00988" name="l00988"></a><span class="lineno">  988</span><span class="keywordflow">  END WHERE</span></div>
-<div class="line"><a id="l00989" name="l00989"></a><span class="lineno">  989</span>  <span class="comment">!$mnh_end_expand_where(JIJ=IIJB:IIJE,JK=1:IKT)    </span></div>
+<div class="line"><a id="l00989" name="l00989"></a><span class="lineno">  989</span>  <span class="comment">!$mnh_end_expand_where(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
 <div class="line"><a id="l00990" name="l00990"></a><span class="lineno">  990</span> </div>
-<div class="line"><a id="l00991" name="l00991"></a><span class="lineno">  991</span>  <span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)    </span></div>
+<div class="line"><a id="l00991" name="l00991"></a><span class="lineno">  991</span>  <span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
 <div class="line"><a id="l00992" name="l00992"></a><span class="lineno">  992</span>  ppsi_sv(iijb:iije,1:ikt,jsv) = max( 1.e-4, min(<a class="code hl_variable" href="namespacemodd__cturb.html#ab0abf86555ea82d1f03f3fdfaa8a7f71">csturb</a>%XPHI_LIM,ppsi_sv(iijb:iije,1:ikt,jsv)) )</div>
-<div class="line"><a id="l00993" name="l00993"></a><span class="lineno">  993</span>  <span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)    </span></div>
+<div class="line"><a id="l00993" name="l00993"></a><span class="lineno">  993</span>  <span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
 <div class="line"><a id="l00994" name="l00994"></a><span class="lineno">  994</span><span class="comment">!</span></div>
 <div class="line"><a id="l00995" name="l00995"></a><span class="lineno">  995</span>  ppsi_sv(iijb:iije,ikb-1,jsv)=ppsi_sv(iijb:iije,ikb,jsv)</div>
 <div class="line"><a id="l00996" name="l00996"></a><span class="lineno">  996</span>  ppsi_sv(iijb:iije,ike+1,jsv)=ppsi_sv(iijb:iije,ike,jsv)</div>
@@ -1123,7 +1123,7 @@ $(function() {
 <div class="line"><a id="l01032" name="l01032"></a><span class="lineno"> 1032</span><span class="keywordflow">IF</span> (ghturbdim_3dim) <span class="keywordflow">THEN</span></div>
 <div class="line"><a id="l01033" name="l01033"></a><span class="lineno"> 1033</span>        <span class="comment">!* 3DIM case</span></div>
 <div class="line"><a id="l01034" name="l01034"></a><span class="lineno"> 1034</span>  <span class="keywordflow">IF</span> (ouserv) <span class="keywordflow">THEN</span></div>
-<div class="line"><a id="l01035" name="l01035"></a><span class="lineno"> 1035</span>   <span class="comment">!$mnh_expand_where(JIJ=IIJB:IIJE,JK=1:IKT)    </span></div>
+<div class="line"><a id="l01035" name="l01035"></a><span class="lineno"> 1035</span>   <span class="comment">!$mnh_expand_where(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
 <div class="line"><a id="l01036" name="l01036"></a><span class="lineno"> 1036</span>    <span class="keywordflow">WHERE</span> (pphi3(iijb:iije,1:ikt)&lt;=<a class="code hl_variable" href="namespacemodd__cturb.html#ab0abf86555ea82d1f03f3fdfaa8a7f71">csturb</a>%XPHI_LIM)</div>
 <div class="line"><a id="l01037" name="l01037"></a><span class="lineno"> 1037</span>      pd_phi3dtdz_o_ddtdz(iijb:iije,1:ikt) = pphi3(iijb:iije,1:ikt)                       &amp;</div>
 <div class="line"><a id="l01038" name="l01038"></a><span class="lineno"> 1038</span>          * (1. - predth1(iijb:iije,1:ikt) * (3./2.+predth1(iijb:iije,1:ikt)+predr1(iijb:iije,1:ikt))   &amp;</div>
@@ -1139,11 +1139,11 @@ $(function() {
 <div class="line"><a id="l01048" name="l01048"></a><span class="lineno"> 1048</span>    <span class="keywordflow">ELSEWHERE</span></div>
 <div class="line"><a id="l01049" name="l01049"></a><span class="lineno"> 1049</span>      pd_phi3dtdz_o_ddtdz(iijb:iije,1:ikt) = pphi3(iijb:iije,1:ikt)</div>
 <div class="line"><a id="l01050" name="l01050"></a><span class="lineno"> 1050</span><span class="keywordflow">    ENDWHERE</span></div>
-<div class="line"><a id="l01051" name="l01051"></a><span class="lineno"> 1051</span>   <span class="comment">!$mnh_end_expand_where(JIJ=IIJB:IIJE,JK=1:IKT)    </span></div>
+<div class="line"><a id="l01051" name="l01051"></a><span class="lineno"> 1051</span>   <span class="comment">!$mnh_end_expand_where(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
 <div class="line"><a id="l01052" name="l01052"></a><span class="lineno"> 1052</span> </div>
 <div class="line"><a id="l01053" name="l01053"></a><span class="lineno"> 1053</span><span class="comment">!</span></div>
 <div class="line"><a id="l01054" name="l01054"></a><span class="lineno"> 1054</span>  <span class="keywordflow">ELSE</span></div>
-<div class="line"><a id="l01055" name="l01055"></a><span class="lineno"> 1055</span>   <span class="comment">!$mnh_expand_where(JIJ=IIJB:IIJE,JK=1:IKT)    </span></div>
+<div class="line"><a id="l01055" name="l01055"></a><span class="lineno"> 1055</span>   <span class="comment">!$mnh_expand_where(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
 <div class="line"><a id="l01056" name="l01056"></a><span class="lineno"> 1056</span>    <span class="keywordflow">WHERE</span> (pphi3(iijb:iije,1:ikt)&lt;=<a class="code hl_variable" href="namespacemodd__cturb.html#ab0abf86555ea82d1f03f3fdfaa8a7f71">csturb</a>%XPHI_LIM)</div>
 <div class="line"><a id="l01057" name="l01057"></a><span class="lineno"> 1057</span>    pd_phi3dtdz_o_ddtdz(iijb:iije,1:ikt) = pphi3(iijb:iije,1:ikt)             &amp;</div>
 <div class="line"><a id="l01058" name="l01058"></a><span class="lineno"> 1058</span>          * (1. - predth1(iijb:iije,1:ikt) * (3./2.+predth1(iijb:iije,1:ikt))      &amp;</div>
@@ -1155,7 +1155,7 @@ $(function() {
 <div class="line"><a id="l01064" name="l01064"></a><span class="lineno"> 1064</span>    <span class="keywordflow">ELSEWHERE</span></div>
 <div class="line"><a id="l01065" name="l01065"></a><span class="lineno"> 1065</span>      pd_phi3dtdz_o_ddtdz(iijb:iije,1:ikt) = pphi3(iijb:iije,1:ikt)</div>
 <div class="line"><a id="l01066" name="l01066"></a><span class="lineno"> 1066</span><span class="keywordflow">    ENDWHERE</span></div>
-<div class="line"><a id="l01067" name="l01067"></a><span class="lineno"> 1067</span>   <span class="comment">!$mnh_end_expand_where(JIJ=IIJB:IIJE,JK=1:IKT)    </span></div>
+<div class="line"><a id="l01067" name="l01067"></a><span class="lineno"> 1067</span>   <span class="comment">!$mnh_end_expand_where(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
 <div class="line"><a id="l01068" name="l01068"></a><span class="lineno"> 1068</span><span class="comment">!</span></div>
 <div class="line"><a id="l01069" name="l01069"></a><span class="lineno"> 1069</span><span class="keywordflow">  END IF</span></div>
 <div class="line"><a id="l01070" name="l01070"></a><span class="lineno"> 1070</span><span class="keywordflow">ELSE</span></div>
@@ -1218,11 +1218,11 @@ $(function() {
 <div class="line"><a id="l01125" name="l01125"></a><span class="lineno"> 1125</span><span class="keywordflow">IF</span> (ghturbdim_3dim) <span class="keywordflow">THEN</span></div>
 <div class="line"><a id="l01126" name="l01126"></a><span class="lineno"> 1126</span>        <span class="comment">!* 3DIM case</span></div>
 <div class="line"><a id="l01127" name="l01127"></a><span class="lineno"> 1127</span>  <span class="keywordflow">IF</span> (ouserv) <span class="keywordflow">THEN</span></div>
-<div class="line"><a id="l01128" name="l01128"></a><span class="lineno"> 1128</span>   <span class="comment">!$mnh_expand_where(JIJ=IIJB:IIJE,JK=1:IKT)    </span></div>
+<div class="line"><a id="l01128" name="l01128"></a><span class="lineno"> 1128</span>   <span class="comment">!$mnh_expand_where(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
 <div class="line"><a id="l01129" name="l01129"></a><span class="lineno"> 1129</span>    <span class="keywordflow">WHERE</span> (pphi3(iijb:iije,1:ikt)&lt;=<a class="code hl_variable" href="namespacemodd__cturb.html#ab0abf86555ea82d1f03f3fdfaa8a7f71">csturb</a>%XPHI_LIM)</div>
 <div class="line"><a id="l01130" name="l01130"></a><span class="lineno"> 1130</span>      pd_phi3drdz_o_ddrdz(iijb:iije,1:ikt) = pphi3(iijb:iije,1:ikt) &amp;</div>
 <div class="line"><a id="l01131" name="l01131"></a><span class="lineno"> 1131</span>      * (1.-predr1(iijb:iije,1:ikt)*(3./2.+predth1(iijb:iije,1:ikt)+predr1(iijb:iije,1:ikt)) &amp;</div>
-<div class="line"><a id="l01132" name="l01132"></a><span class="lineno"> 1132</span>      / ((1.+predth1(iijb:iije,1:ikt)+predr1(iijb:iije,1:ikt)) &amp; </div>
+<div class="line"><a id="l01132" name="l01132"></a><span class="lineno"> 1132</span>      / ((1.+predth1(iijb:iije,1:ikt)+predr1(iijb:iije,1:ikt)) &amp;</div>
 <div class="line"><a id="l01133" name="l01133"></a><span class="lineno"> 1133</span>      *(1.+1./2.*(predth1(iijb:iije,1:ikt)+predr1(iijb:iije,1:ikt)))))  &amp;</div>
 <div class="line"><a id="l01134" name="l01134"></a><span class="lineno"> 1134</span>      - predr1(iijb:iije,1:ikt) &amp;</div>
 <div class="line"><a id="l01135" name="l01135"></a><span class="lineno"> 1135</span>      * (pred2thr3(iijb:iije,1:ikt)+pred2th3(iijb:iije,1:ikt)) / (predth1(iijb:iije,1:ikt)         &amp;</div>
@@ -1234,20 +1234,20 @@ $(function() {
 <div class="line"><a id="l01141" name="l01141"></a><span class="lineno"> 1141</span>    <span class="keywordflow">ELSEWHERE</span></div>
 <div class="line"><a id="l01142" name="l01142"></a><span class="lineno"> 1142</span>      pd_phi3drdz_o_ddrdz(iijb:iije,1:ikt) = pphi3(iijb:iije,1:ikt)</div>
 <div class="line"><a id="l01143" name="l01143"></a><span class="lineno"> 1143</span><span class="keywordflow">    END WHERE</span></div>
-<div class="line"><a id="l01144" name="l01144"></a><span class="lineno"> 1144</span>   <span class="comment">!$mnh_end_expand_where(JIJ=IIJB:IIJE,JK=1:IKT)    </span></div>
+<div class="line"><a id="l01144" name="l01144"></a><span class="lineno"> 1144</span>   <span class="comment">!$mnh_end_expand_where(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
 <div class="line"><a id="l01145" name="l01145"></a><span class="lineno"> 1145</span>  <span class="keywordflow">ELSE</span></div>
 <div class="line"><a id="l01146" name="l01146"></a><span class="lineno"> 1146</span>    pd_phi3drdz_o_ddrdz(iijb:iije,1:ikt) = pphi3(iijb:iije,1:ikt)</div>
 <div class="line"><a id="l01147" name="l01147"></a><span class="lineno"> 1147</span><span class="keywordflow">  END IF</span></div>
 <div class="line"><a id="l01148" name="l01148"></a><span class="lineno"> 1148</span><span class="keywordflow">ELSE</span></div>
 <div class="line"><a id="l01149" name="l01149"></a><span class="lineno"> 1149</span>        <span class="comment">!* 1DIM case</span></div>
-<div class="line"><a id="l01150" name="l01150"></a><span class="lineno"> 1150</span>    <span class="comment">!$mnh_expand_where(JIJ=IIJB:IIJE,JK=1:IKT)    </span></div>
+<div class="line"><a id="l01150" name="l01150"></a><span class="lineno"> 1150</span>    <span class="comment">!$mnh_expand_where(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
 <div class="line"><a id="l01151" name="l01151"></a><span class="lineno"> 1151</span>    <span class="keywordflow">WHERE</span> (pphi3(iijb:iije,1:ikt)&lt;=<a class="code hl_variable" href="namespacemodd__cturb.html#ab0abf86555ea82d1f03f3fdfaa8a7f71">csturb</a>%XPHI_LIM)</div>
 <div class="line"><a id="l01152" name="l01152"></a><span class="lineno"> 1152</span>    pd_phi3drdz_o_ddrdz(iijb:iije,1:ikt) = pphi3(iijb:iije,1:ikt)                           &amp;</div>
 <div class="line"><a id="l01153" name="l01153"></a><span class="lineno"> 1153</span>          * (1. - predr1(iijb:iije,1:ikt)*pphi3(iijb:iije,1:ikt))</div>
 <div class="line"><a id="l01154" name="l01154"></a><span class="lineno"> 1154</span>  <span class="keywordflow">ELSEWHERE</span></div>
 <div class="line"><a id="l01155" name="l01155"></a><span class="lineno"> 1155</span>    pd_phi3drdz_o_ddrdz(iijb:iije,1:ikt) = pphi3(iijb:iije,1:ikt)</div>
 <div class="line"><a id="l01156" name="l01156"></a><span class="lineno"> 1156</span><span class="keywordflow">  END WHERE</span></div>
-<div class="line"><a id="l01157" name="l01157"></a><span class="lineno"> 1157</span>  <span class="comment">!$mnh_end_expand_where(JIJ=IIJB:IIJE,JK=1:IKT)    </span></div>
+<div class="line"><a id="l01157" name="l01157"></a><span class="lineno"> 1157</span>  <span class="comment">!$mnh_end_expand_where(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
 <div class="line"><a id="l01158" name="l01158"></a><span class="lineno"> 1158</span><span class="keywordflow">END IF</span></div>
 <div class="line"><a id="l01159" name="l01159"></a><span class="lineno"> 1159</span><span class="comment">!$acc end kernels</span></div>
 <div class="line"><a id="l01160" name="l01160"></a><span class="lineno"> 1160</span><span class="comment">!</span></div>
@@ -1305,14 +1305,14 @@ $(function() {
 <div class="line"><a id="l01210" name="l01210"></a><span class="lineno"> 1210</span><span class="keywordflow">ELSE</span></div>
 <div class="line"><a id="l01211" name="l01211"></a><span class="lineno"> 1211</span>        <span class="comment">!* 1DIM case</span></div>
 <div class="line"><a id="l01212" name="l01212"></a><span class="lineno"> 1212</span><span class="comment">!$acc kernels</span></div>
-<div class="line"><a id="l01213" name="l01213"></a><span class="lineno"> 1213</span>    <span class="comment">!$mnh_expand_where(JIJ=IIJB:IIJE,JK=1:IKT)    </span></div>
+<div class="line"><a id="l01213" name="l01213"></a><span class="lineno"> 1213</span>    <span class="comment">!$mnh_expand_where(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
 <div class="line"><a id="l01214" name="l01214"></a><span class="lineno"> 1214</span>    <span class="keywordflow">WHERE</span> (pphi3(iijb:iije,1:ikt)&lt;=<a class="code hl_variable" href="namespacemodd__cturb.html#ab0abf86555ea82d1f03f3fdfaa8a7f71">csturb</a>%XPHI_LIM)</div>
 <div class="line"><a id="l01215" name="l01215"></a><span class="lineno"> 1215</span>      pd_phi3dtdz2_o_ddtdz(iijb:iije,1:ikt) = pphi3(iijb:iije,1:ikt)*pdtdz(iijb:iije,1:ikt)             &amp;</div>
 <div class="line"><a id="l01216" name="l01216"></a><span class="lineno"> 1216</span>          * (2. - predth1(iijb:iije,1:ikt)*pphi3(iijb:iije,1:ikt))</div>
 <div class="line"><a id="l01217" name="l01217"></a><span class="lineno"> 1217</span>    <span class="keywordflow">ELSEWHERE</span></div>
 <div class="line"><a id="l01218" name="l01218"></a><span class="lineno"> 1218</span>      pd_phi3dtdz2_o_ddtdz(iijb:iije,1:ikt) = pphi3(iijb:iije,1:ikt) * 2. * pdtdz(iijb:iije,1:ikt)</div>
 <div class="line"><a id="l01219" name="l01219"></a><span class="lineno"> 1219</span><span class="keywordflow">    END WHERE</span></div>
-<div class="line"><a id="l01220" name="l01220"></a><span class="lineno"> 1220</span>    <span class="comment">!$mnh_end_expand_where(JIJ=IIJB:IIJE,JK=1:IKT)    </span></div>
+<div class="line"><a id="l01220" name="l01220"></a><span class="lineno"> 1220</span>    <span class="comment">!$mnh_end_expand_where(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
 <div class="line"><a id="l01221" name="l01221"></a><span class="lineno"> 1221</span><span class="comment">!$acc end kernels</span></div>
 <div class="line"><a id="l01222" name="l01222"></a><span class="lineno"> 1222</span><span class="keywordflow">END IF</span></div>
 <div class="line"><a id="l01223" name="l01223"></a><span class="lineno"> 1223</span><span class="comment">!</span></div>
@@ -1586,7 +1586,7 @@ $(function() {
 <div class="line"><a id="l01479" name="l01479"></a><span class="lineno"> 1479</span>pd_m3_wth_w2r_o_ddtdz(iijb:iije,1:ikt) = &amp;</div>
 <div class="line"><a id="l01480" name="l01480"></a><span class="lineno"> 1480</span>- pturb_spp(iijb:iije,1:ikt,<a class="code hl_variable" href="namespacemodd__turb__n.html#ade39ecd1f817a1b3b9ed4ed7cfa961df">ncshf</a>)*pkeff(iijb:iije,1:ikt)*0.75*pturb_spp(iijb:iije,1:ikt,<a class="code hl_variable" href="namespacemodd__turb__n.html#af7407207b8c1775078900e1dbe88a4b7">nctv</a>)*pbll_o_e(iijb:iije,1:ikt) &amp;</div>
 <div class="line"><a id="l01481" name="l01481"></a><span class="lineno"> 1481</span>                               /zwork1(iijb:iije,1:ikt)*pemoist(iijb:iije,1:ikt)/pd(iijb:iije,1:ikt) &amp;</div>
-<div class="line"><a id="l01482" name="l01482"></a><span class="lineno"> 1482</span>                                     * (1. -  predth1(iijb:iije,1:ikt)*(1.5+predth1(iijb:iije,1:ikt)&amp; </div>
+<div class="line"><a id="l01482" name="l01482"></a><span class="lineno"> 1482</span>                                     * (1. -  predth1(iijb:iije,1:ikt)*(1.5+predth1(iijb:iije,1:ikt)&amp;</div>
 <div class="line"><a id="l01483" name="l01483"></a><span class="lineno"> 1483</span>                                     +predr1(iijb:iije,1:ikt))/pd(iijb:iije,1:ikt))</div>
 <div class="line"><a id="l01484" name="l01484"></a><span class="lineno"> 1484</span><span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
 <div class="line"><a id="l01485" name="l01485"></a><span class="lineno"> 1485</span><span class="comment">!</span></div>
@@ -1639,7 +1639,7 @@ $(function() {
 <div class="line"><a id="l01530" name="l01530"></a><span class="lineno"> 1530</span>zwork2=<a class="code hl_function" href="shugrad_8h.html#abacd9e8cce2826c376c2874e230a9d29">mzm</a>(zwork1)</div>
 <div class="line"><a id="l01531" name="l01531"></a><span class="lineno"> 1531</span><span class="comment">!$acc kernels</span></div>
 <div class="line"><a id="l01532" name="l01532"></a><span class="lineno"> 1532</span><span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
-<div class="line"><a id="l01533" name="l01533"></a><span class="lineno"> 1533</span>pm3_wth_wr2(iijb:iije,1:ikt) = - pturb_spp(iijb:iije,1:ikt,<a class="code hl_variable" href="namespacemodd__turb__n.html#ade39ecd1f817a1b3b9ed4ed7cfa961df">ncshf</a>)*pkeff(iijb:iije,1:ikt)&amp; </div>
+<div class="line"><a id="l01533" name="l01533"></a><span class="lineno"> 1533</span>pm3_wth_wr2(iijb:iije,1:ikt) = - pturb_spp(iijb:iije,1:ikt,<a class="code hl_variable" href="namespacemodd__turb__n.html#ade39ecd1f817a1b3b9ed4ed7cfa961df">ncshf</a>)*pkeff(iijb:iije,1:ikt)&amp;</div>
 <div class="line"><a id="l01534" name="l01534"></a><span class="lineno"> 1534</span>                           *0.25*pbll_o_e(iijb:iije,1:ikt)*pturb_spp(iijb:iije,1:ikt,<a class="code hl_variable" href="namespacemodd__turb__n.html#af7407207b8c1775078900e1dbe88a4b7">nctv</a>)*pemoist(iijb:iije,1:ikt)**2 &amp;</div>
 <div class="line"><a id="l01535" name="l01535"></a><span class="lineno"> 1535</span>                           *zwork2(iijb:iije,1:ikt)/csturb%XCTD*pdtdz(iijb:iije,1:ikt)/pd(iijb:iije,1:ikt)</div>
 <div class="line"><a id="l01536" name="l01536"></a><span class="lineno"> 1536</span><span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
@@ -1695,7 +1695,7 @@ $(function() {
 <div class="line"><a id="l01584" name="l01584"></a><span class="lineno"> 1584</span>zwork2=<a class="code hl_function" href="shugrad_8h.html#abacd9e8cce2826c376c2874e230a9d29">mzm</a>(zwork1)</div>
 <div class="line"><a id="l01585" name="l01585"></a><span class="lineno"> 1585</span><span class="comment">!$acc kernels</span></div>
 <div class="line"><a id="l01586" name="l01586"></a><span class="lineno"> 1586</span><span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
-<div class="line"><a id="l01587" name="l01587"></a><span class="lineno"> 1587</span>pd_m3_wth_wr2_o_ddtdz(iijb:iije,1:ikt) = - pturb_spp(iijb:iije,1:ikt,<a class="code hl_variable" href="namespacemodd__turb__n.html#ade39ecd1f817a1b3b9ed4ed7cfa961df">ncshf</a>)*pkeff(iijb:iije,1:ikt)&amp; </div>
+<div class="line"><a id="l01587" name="l01587"></a><span class="lineno"> 1587</span>pd_m3_wth_wr2_o_ddtdz(iijb:iije,1:ikt) = - pturb_spp(iijb:iije,1:ikt,<a class="code hl_variable" href="namespacemodd__turb__n.html#ade39ecd1f817a1b3b9ed4ed7cfa961df">ncshf</a>)*pkeff(iijb:iije,1:ikt)&amp;</div>
 <div class="line"><a id="l01588" name="l01588"></a><span class="lineno"> 1588</span>                           *0.25*pbll_o_e(iijb:iije,1:ikt)*pturb_spp(iijb:iije,1:ikt,<a class="code hl_variable" href="namespacemodd__turb__n.html#af7407207b8c1775078900e1dbe88a4b7">nctv</a>)*pemoist(iijb:iije,1:ikt)**2 &amp;</div>
 <div class="line"><a id="l01589" name="l01589"></a><span class="lineno"> 1589</span>                           *zwork2(iijb:iije,1:ikt)/csturb%XCTD/pd(iijb:iije,1:ikt)     &amp;</div>
 <div class="line"><a id="l01590" name="l01590"></a><span class="lineno"> 1590</span>                           * (1. -  predth1(iijb:iije,1:ikt)* &amp;</div>
@@ -1836,7 +1836,7 @@ $(function() {
 <div class="line"><a id="l01719" name="l01719"></a><span class="lineno"> 1719</span><span class="comment">!</span></div>
 <div class="line"><a id="l01720" name="l01720"></a><span class="lineno"> 1720</span><span class="comment">!$acc kernels</span></div>
 <div class="line"><a id="l01721" name="l01721"></a><span class="lineno"> 1721</span><span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
-<div class="line"><a id="l01722" name="l01722"></a><span class="lineno"> 1722</span>zwork1(iijb:iije,1:ikt) = (1.-0.5*predr1(iijb:iije,1:ikt)*(1.+predr1(iijb:iije,1:ikt))&amp; </div>
+<div class="line"><a id="l01722" name="l01722"></a><span class="lineno"> 1722</span>zwork1(iijb:iije,1:ikt) = (1.-0.5*predr1(iijb:iije,1:ikt)*(1.+predr1(iijb:iije,1:ikt))&amp;</div>
 <div class="line"><a id="l01723" name="l01723"></a><span class="lineno"> 1723</span>                                /pd(iijb:iije,1:ikt))/(1.+predth1(iijb:iije,1:ikt))*pdtdz(iijb:iije,1:ikt)</div>
 <div class="line"><a id="l01724" name="l01724"></a><span class="lineno"> 1724</span><span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
 <div class="line"><a id="l01725" name="l01725"></a><span class="lineno"> 1725</span><span class="comment">!$acc end kernels</span></div>
@@ -1913,7 +1913,7 @@ $(function() {
 <div class="line"><a id="l01794" name="l01794"></a><span class="lineno"> 1794</span>  zwork2=<a class="code hl_function" href="shugrad_8h.html#a349925c18651ed620d6b794e1989d67a">mzf</a>(zwork1)</div>
 <div class="line"><a id="l01795" name="l01795"></a><span class="lineno"> 1795</span><span class="comment">!$acc kernels</span></div>
 <div class="line"><a id="l01796" name="l01796"></a><span class="lineno"> 1796</span>  <span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
-<div class="line"><a id="l01797" name="l01797"></a><span class="lineno"> 1797</span>  pd_m3_th2_w2th_o_ddtdz(iijb:iije,1:ikt) = - 1.5*plm(iijb:iije,1:ikt)*pleps(iijb:iije,1:ikt) &amp; </div>
+<div class="line"><a id="l01797" name="l01797"></a><span class="lineno"> 1797</span>  pd_m3_th2_w2th_o_ddtdz(iijb:iije,1:ikt) = - 1.5*plm(iijb:iije,1:ikt)*pleps(iijb:iije,1:ikt) &amp;</div>
 <div class="line"><a id="l01798" name="l01798"></a><span class="lineno"> 1798</span>                                                   /ptke(iijb:iije,1:ikt)*pturb_spp(iijb:iije,1:ikt,<a class="code hl_variable" href="namespacemodd__turb__n.html#af7407207b8c1775078900e1dbe88a4b7">nctv</a>) * zwork2(iijb:iije,1:ikt)</div>
 <div class="line"><a id="l01799" name="l01799"></a><span class="lineno"> 1799</span>  <span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
 <div class="line"><a id="l01800" name="l01800"></a><span class="lineno"> 1800</span><span class="comment">!$acc end kernels</span></div>
@@ -2009,15 +2009,15 @@ $(function() {
 <div class="line"><a id="l01886" name="l01886"></a><span class="lineno"> 1886</span><span class="comment">!$acc kernels</span></div>
 <div class="line"><a id="l01887" name="l01887"></a><span class="lineno"> 1887</span><span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
 <div class="line"><a id="l01888" name="l01888"></a><span class="lineno"> 1888</span>zwork1(iijb:iije,1:ikt) = pbll_o_e(iijb:iije,1:ikt)*petheta(iijb:iije,1:ikt) &amp;</div>
-<div class="line"><a id="l01889" name="l01889"></a><span class="lineno"> 1889</span>             * (0.5/pd(iijb:iije,1:ikt) - (1.5+predth1(iijb:iije,1:ikt)+predr1(iijb:iije,1:ikt))&amp; </div>
-<div class="line"><a id="l01890" name="l01890"></a><span class="lineno"> 1890</span>             *(1.+0.5*predth1(iijb:iije,1:ikt)+1.5*predr1(iijb:iije,1:ikt)&amp; </div>
+<div class="line"><a id="l01889" name="l01889"></a><span class="lineno"> 1889</span>             * (0.5/pd(iijb:iije,1:ikt) - (1.5+predth1(iijb:iije,1:ikt)+predr1(iijb:iije,1:ikt))&amp;</div>
+<div class="line"><a id="l01890" name="l01890"></a><span class="lineno"> 1890</span>             *(1.+0.5*predth1(iijb:iije,1:ikt)+1.5*predr1(iijb:iije,1:ikt)&amp;</div>
 <div class="line"><a id="l01891" name="l01891"></a><span class="lineno"> 1891</span>             +0.5*predr1(iijb:iije,1:ikt)**2)/pd(iijb:iije,1:ikt)**2)</div>
 <div class="line"><a id="l01892" name="l01892"></a><span class="lineno"> 1892</span> <span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
 <div class="line"><a id="l01893" name="l01893"></a><span class="lineno"> 1893</span><span class="comment">!$acc end kernels</span></div>
 <div class="line"><a id="l01894" name="l01894"></a><span class="lineno"> 1894</span>zwork2=<a class="code hl_function" href="shugrad_8h.html#a349925c18651ed620d6b794e1989d67a">mzf</a>(zwork1)</div>
 <div class="line"><a id="l01895" name="l01895"></a><span class="lineno"> 1895</span><span class="comment">!$acc kernels</span></div>
 <div class="line"><a id="l01896" name="l01896"></a><span class="lineno"> 1896</span><span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
-<div class="line"><a id="l01897" name="l01897"></a><span class="lineno"> 1897</span>pd_m3_th2_wth2_o_ddtdz(iijb:iije,1:ikt) = pleps(iijb:iije,1:ikt) &amp; </div>
+<div class="line"><a id="l01897" name="l01897"></a><span class="lineno"> 1897</span>pd_m3_th2_wth2_o_ddtdz(iijb:iije,1:ikt) = pleps(iijb:iije,1:ikt) &amp;</div>
 <div class="line"><a id="l01898" name="l01898"></a><span class="lineno"> 1898</span>                                 *0.5/csturb%XCTD/psqrt_tke(iijb:iije,1:ikt)*pturb_spp(iijb:iije,1:ikt,<a class="code hl_variable" href="namespacemodd__turb__n.html#af7407207b8c1775078900e1dbe88a4b7">nctv</a>) &amp;</div>
 <div class="line"><a id="l01899" name="l01899"></a><span class="lineno"> 1899</span>                                   &amp; * zwork2(iijb:iije,1:ikt)</div>
 <div class="line"><a id="l01900" name="l01900"></a><span class="lineno"> 1900</span><span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
@@ -2062,7 +2062,7 @@ $(function() {
 <div class="line"><a id="l01937" name="l01937"></a><span class="lineno"> 1937</span><span class="comment">!</span></div>
 <div class="line"><a id="l01938" name="l01938"></a><span class="lineno"> 1938</span><span class="comment">!$acc kernels</span></div>
 <div class="line"><a id="l01939" name="l01939"></a><span class="lineno"> 1939</span><span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
-<div class="line"><a id="l01940" name="l01940"></a><span class="lineno"> 1940</span>zwork1(iijb:iije,1:ikt) = pbll_o_e(iijb:iije,1:ikt)*pemoist(iijb:iije,1:ikt) &amp; </div>
+<div class="line"><a id="l01940" name="l01940"></a><span class="lineno"> 1940</span>zwork1(iijb:iije,1:ikt) = pbll_o_e(iijb:iije,1:ikt)*pemoist(iijb:iije,1:ikt) &amp;</div>
 <div class="line"><a id="l01941" name="l01941"></a><span class="lineno"> 1941</span>                                 /pd(iijb:iije,1:ikt)*pdtdz(iijb:iije,1:ikt)**2</div>
 <div class="line"><a id="l01942" name="l01942"></a><span class="lineno"> 1942</span><span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
 <div class="line"><a id="l01943" name="l01943"></a><span class="lineno"> 1943</span><span class="comment">!$acc end kernels</span></div>
@@ -2116,8 +2116,8 @@ $(function() {
 <div class="line"><a id="l01989" name="l01989"></a><span class="lineno"> 1989</span><span class="comment">!</span></div>
 <div class="line"><a id="l01990" name="l01990"></a><span class="lineno"> 1990</span><span class="comment">!$acc kernels</span></div>
 <div class="line"><a id="l01991" name="l01991"></a><span class="lineno"> 1991</span><span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
-<div class="line"><a id="l01992" name="l01992"></a><span class="lineno"> 1992</span>zwork1(iijb:iije,1:ikt) =  pbll_o_e(iijb:iije,1:ikt)*pemoist(iijb:iije,1:ikt)&amp; </div>
-<div class="line"><a id="l01993" name="l01993"></a><span class="lineno"> 1993</span> /pd(iijb:iije,1:ikt)*pdtdz(iijb:iije,1:ikt)*(2.-predth1(iijb:iije,1:ikt)* &amp; </div>
+<div class="line"><a id="l01992" name="l01992"></a><span class="lineno"> 1992</span>zwork1(iijb:iije,1:ikt) =  pbll_o_e(iijb:iije,1:ikt)*pemoist(iijb:iije,1:ikt)&amp;</div>
+<div class="line"><a id="l01993" name="l01993"></a><span class="lineno"> 1993</span> /pd(iijb:iije,1:ikt)*pdtdz(iijb:iije,1:ikt)*(2.-predth1(iijb:iije,1:ikt)* &amp;</div>
 <div class="line"><a id="l01994" name="l01994"></a><span class="lineno"> 1994</span> (1.5+predth1(iijb:iije,1:ikt)+predr1(iijb:iije,1:ikt))/pd(iijb:iije,1:ikt))</div>
 <div class="line"><a id="l01995" name="l01995"></a><span class="lineno"> 1995</span><span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
 <div class="line"><a id="l01996" name="l01996"></a><span class="lineno"> 1996</span><span class="comment">!$acc end kernels</span></div>
@@ -2167,7 +2167,7 @@ $(function() {
 <div class="line"><a id="l02038" name="l02038"></a><span class="lineno"> 2038</span><span class="comment">!</span></div>
 <div class="line"><a id="l02039" name="l02039"></a><span class="lineno"> 2039</span><span class="comment">!$acc kernels</span></div>
 <div class="line"><a id="l02040" name="l02040"></a><span class="lineno"> 2040</span><span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
-<div class="line"><a id="l02041" name="l02041"></a><span class="lineno"> 2041</span>zwork1(iijb:iije,1:ikt) = (pbll_o_e(iijb:iije,1:ikt)*pemoist(iijb:iije,1:ikt)&amp; </div>
+<div class="line"><a id="l02041" name="l02041"></a><span class="lineno"> 2041</span>zwork1(iijb:iije,1:ikt) = (pbll_o_e(iijb:iije,1:ikt)*pemoist(iijb:iije,1:ikt)&amp;</div>
 <div class="line"><a id="l02042" name="l02042"></a><span class="lineno"> 2042</span>                                  *pdtdz(iijb:iije,1:ikt))**2/pd(iijb:iije,1:ikt)</div>
 <div class="line"><a id="l02043" name="l02043"></a><span class="lineno"> 2043</span><span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
 <div class="line"><a id="l02044" name="l02044"></a><span class="lineno"> 2044</span><span class="comment">!$acc end kernels</span></div>
@@ -2220,15 +2220,15 @@ $(function() {
 <div class="line"><a id="l02089" name="l02089"></a><span class="lineno"> 2089</span><span class="comment">!</span></div>
 <div class="line"><a id="l02090" name="l02090"></a><span class="lineno"> 2090</span><span class="comment">!$acc kernels</span></div>
 <div class="line"><a id="l02091" name="l02091"></a><span class="lineno"> 2091</span><span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
-<div class="line"><a id="l02092" name="l02092"></a><span class="lineno"> 2092</span>zwork1(iijb:iije,1:ikt) = (pbll_o_e(iijb:iije,1:ikt)*pemoist(iijb:iije,1:ikt))**2 &amp; </div>
-<div class="line"><a id="l02093" name="l02093"></a><span class="lineno"> 2093</span>*pdtdz(iijb:iije,1:ikt)/pd(iijb:iije,1:ikt)*(2.-predth1(iijb:iije,1:ikt) &amp; </div>
+<div class="line"><a id="l02092" name="l02092"></a><span class="lineno"> 2092</span>zwork1(iijb:iije,1:ikt) = (pbll_o_e(iijb:iije,1:ikt)*pemoist(iijb:iije,1:ikt))**2 &amp;</div>
+<div class="line"><a id="l02093" name="l02093"></a><span class="lineno"> 2093</span>*pdtdz(iijb:iije,1:ikt)/pd(iijb:iije,1:ikt)*(2.-predth1(iijb:iije,1:ikt) &amp;</div>
 <div class="line"><a id="l02094" name="l02094"></a><span class="lineno"> 2094</span>*(1.5+predth1(iijb:iije,1:ikt)+predr1(iijb:iije,1:ikt))/pd(iijb:iije,1:ikt))</div>
 <div class="line"><a id="l02095" name="l02095"></a><span class="lineno"> 2095</span><span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
 <div class="line"><a id="l02096" name="l02096"></a><span class="lineno"> 2096</span><span class="comment">!$acc end kernels</span></div>
 <div class="line"><a id="l02097" name="l02097"></a><span class="lineno"> 2097</span>zwork2=<a class="code hl_function" href="shugrad_8h.html#a349925c18651ed620d6b794e1989d67a">mzf</a>(zwork1)</div>
 <div class="line"><a id="l02098" name="l02098"></a><span class="lineno"> 2098</span><span class="comment">!$acc kernels</span></div>
 <div class="line"><a id="l02099" name="l02099"></a><span class="lineno"> 2099</span><span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
-<div class="line"><a id="l02100" name="l02100"></a><span class="lineno"> 2100</span>pd_m3_th2_wr2_o_ddtdz(iijb:iije,1:ikt) = 0.25*pturb_spp(iijb:iije,1:ikt,<a class="code hl_variable" href="namespacemodd__turb__n.html#af7407207b8c1775078900e1dbe88a4b7">nctv</a>)**2*pleps(iijb:iije,1:ikt) &amp; </div>
+<div class="line"><a id="l02100" name="l02100"></a><span class="lineno"> 2100</span>pd_m3_th2_wr2_o_ddtdz(iijb:iije,1:ikt) = 0.25*pturb_spp(iijb:iije,1:ikt,<a class="code hl_variable" href="namespacemodd__turb__n.html#af7407207b8c1775078900e1dbe88a4b7">nctv</a>)**2*pleps(iijb:iije,1:ikt) &amp;</div>
 <div class="line"><a id="l02101" name="l02101"></a><span class="lineno"> 2101</span>                                               / psqrt_tke(iijb:iije,1:ikt)/csturb%XCTD * zwork2(iijb:iije,1:ikt)</div>
 <div class="line"><a id="l02102" name="l02102"></a><span class="lineno"> 2102</span><span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
 <div class="line"><a id="l02103" name="l02103"></a><span class="lineno"> 2103</span><span class="comment">!</span></div>
@@ -2272,14 +2272,14 @@ $(function() {
 <div class="line"><a id="l02139" name="l02139"></a><span class="lineno"> 2139</span><span class="comment">!</span></div>
 <div class="line"><a id="l02140" name="l02140"></a><span class="lineno"> 2140</span><span class="comment">!$acc kernels</span></div>
 <div class="line"><a id="l02141" name="l02141"></a><span class="lineno"> 2141</span><span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
-<div class="line"><a id="l02142" name="l02142"></a><span class="lineno"> 2142</span>zwork1(iijb:iije,1:ikt) = pbll_o_e(iijb:iije,1:ikt)*pemoist(iijb:iije,1:ikt) &amp; </div>
+<div class="line"><a id="l02142" name="l02142"></a><span class="lineno"> 2142</span>zwork1(iijb:iije,1:ikt) = pbll_o_e(iijb:iije,1:ikt)*pemoist(iijb:iije,1:ikt) &amp;</div>
 <div class="line"><a id="l02143" name="l02143"></a><span class="lineno"> 2143</span>                                * pdtdz(iijb:iije,1:ikt)*(1.+predr1(iijb:iije,1:ikt))/pd(iijb:iije,1:ikt)</div>
 <div class="line"><a id="l02144" name="l02144"></a><span class="lineno"> 2144</span><span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
 <div class="line"><a id="l02145" name="l02145"></a><span class="lineno"> 2145</span><span class="comment">!$acc end kernels</span></div>
 <div class="line"><a id="l02146" name="l02146"></a><span class="lineno"> 2146</span>zwork2=<a class="code hl_function" href="shugrad_8h.html#a349925c18651ed620d6b794e1989d67a">mzf</a>(zwork1)</div>
 <div class="line"><a id="l02147" name="l02147"></a><span class="lineno"> 2147</span><span class="comment">!$acc kernels</span></div>
 <div class="line"><a id="l02148" name="l02148"></a><span class="lineno"> 2148</span><span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
-<div class="line"><a id="l02149" name="l02149"></a><span class="lineno"> 2149</span>pm3_th2_wthr(iijb:iije,1:ikt) = - 0.5*pturb_spp(iijb:iije,1:ikt,<a class="code hl_variable" href="namespacemodd__turb__n.html#af7407207b8c1775078900e1dbe88a4b7">nctv</a>)*pleps(iijb:iije,1:ikt) &amp; </div>
+<div class="line"><a id="l02149" name="l02149"></a><span class="lineno"> 2149</span>pm3_th2_wthr(iijb:iije,1:ikt) = - 0.5*pturb_spp(iijb:iije,1:ikt,<a class="code hl_variable" href="namespacemodd__turb__n.html#af7407207b8c1775078900e1dbe88a4b7">nctv</a>)*pleps(iijb:iije,1:ikt) &amp;</div>
 <div class="line"><a id="l02150" name="l02150"></a><span class="lineno"> 2150</span>                                       / psqrt_tke(iijb:iije,1:ikt)/csturb%XCTD * zwork2(iijb:iije,1:ikt)</div>
 <div class="line"><a id="l02151" name="l02151"></a><span class="lineno"> 2151</span><span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
 <div class="line"><a id="l02152" name="l02152"></a><span class="lineno"> 2152</span><span class="comment">!</span></div>
@@ -2325,16 +2325,16 @@ $(function() {
 <div class="line"><a id="l02190" name="l02190"></a><span class="lineno"> 2190</span><span class="comment">!</span></div>
 <div class="line"><a id="l02191" name="l02191"></a><span class="lineno"> 2191</span><span class="comment">!$acc kernels</span></div>
 <div class="line"><a id="l02192" name="l02192"></a><span class="lineno"> 2192</span><span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
-<div class="line"><a id="l02193" name="l02193"></a><span class="lineno"> 2193</span>zwork1(iijb:iije,1:ikt) = pbll_o_e(iijb:iije,1:ikt)*pemoist(iijb:iije,1:ikt)* &amp; </div>
-<div class="line"><a id="l02194" name="l02194"></a><span class="lineno"> 2194</span>                 (1.+predr1(iijb:iije,1:ikt))/pd(iijb:iije,1:ikt) * (1. -predth1(iijb:iije,1:ikt)*&amp; </div>
+<div class="line"><a id="l02193" name="l02193"></a><span class="lineno"> 2193</span>zwork1(iijb:iije,1:ikt) = pbll_o_e(iijb:iije,1:ikt)*pemoist(iijb:iije,1:ikt)* &amp;</div>
+<div class="line"><a id="l02194" name="l02194"></a><span class="lineno"> 2194</span>                 (1.+predr1(iijb:iije,1:ikt))/pd(iijb:iije,1:ikt) * (1. -predth1(iijb:iije,1:ikt)*&amp;</div>
 <div class="line"><a id="l02195" name="l02195"></a><span class="lineno"> 2195</span>                 (1.5+predth1(iijb:iije,1:ikt)+predr1(iijb:iije,1:ikt))/pd(iijb:iije,1:ikt))</div>
 <div class="line"><a id="l02196" name="l02196"></a><span class="lineno"> 2196</span><span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
 <div class="line"><a id="l02197" name="l02197"></a><span class="lineno"> 2197</span><span class="comment">!$acc end kernels</span></div>
 <div class="line"><a id="l02198" name="l02198"></a><span class="lineno"> 2198</span>zwork2=<a class="code hl_function" href="shugrad_8h.html#a349925c18651ed620d6b794e1989d67a">mzf</a>(zwork1)</div>
 <div class="line"><a id="l02199" name="l02199"></a><span class="lineno"> 2199</span><span class="comment">!$acc kernels</span></div>
 <div class="line"><a id="l02200" name="l02200"></a><span class="lineno"> 2200</span><span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
-<div class="line"><a id="l02201" name="l02201"></a><span class="lineno"> 2201</span>pd_m3_th2_wthr_o_ddtdz(iijb:iije,1:ikt) = - 0.5*pturb_spp(iijb:iije,1:ikt,<a class="code hl_variable" href="namespacemodd__turb__n.html#af7407207b8c1775078900e1dbe88a4b7">nctv</a>)*pleps(iijb:iije,1:ikt) &amp; </div>
-<div class="line"><a id="l02202" name="l02202"></a><span class="lineno"> 2202</span>                                                / psqrt_tke(iijb:iije,1:ikt)/csturb%XCTD * zwork2(iijb:iije,1:ikt) </div>
+<div class="line"><a id="l02201" name="l02201"></a><span class="lineno"> 2201</span>pd_m3_th2_wthr_o_ddtdz(iijb:iije,1:ikt) = - 0.5*pturb_spp(iijb:iije,1:ikt,<a class="code hl_variable" href="namespacemodd__turb__n.html#af7407207b8c1775078900e1dbe88a4b7">nctv</a>)*pleps(iijb:iije,1:ikt) &amp;</div>
+<div class="line"><a id="l02202" name="l02202"></a><span class="lineno"> 2202</span>                                                / psqrt_tke(iijb:iije,1:ikt)/csturb%XCTD * zwork2(iijb:iije,1:ikt)</div>
 <div class="line"><a id="l02203" name="l02203"></a><span class="lineno"> 2203</span><span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
 <div class="line"><a id="l02204" name="l02204"></a><span class="lineno"> 2204</span><span class="comment">!</span></div>
 <div class="line"><a id="l02205" name="l02205"></a><span class="lineno"> 2205</span>pd_m3_th2_wthr_o_ddtdz(iijb:iije,ikb-1)=pd_m3_th2_wthr_o_ddtdz(iijb:iije,ikb)</div>
@@ -2374,7 +2374,7 @@ $(function() {
 <div class="line"><a id="l02237" name="l02237"></a><span class="lineno"> 2237</span><span class="comment">!</span></div>
 <div class="line"><a id="l02238" name="l02238"></a><span class="lineno"> 2238</span><span class="comment">!$acc kernels</span></div>
 <div class="line"><a id="l02239" name="l02239"></a><span class="lineno"> 2239</span><span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
-<div class="line"><a id="l02240" name="l02240"></a><span class="lineno"> 2240</span>zwork1(iijb:iije,1:ikt) =  (1.+predth1(iijb:iije,1:ikt))* &amp; </div>
+<div class="line"><a id="l02240" name="l02240"></a><span class="lineno"> 2240</span>zwork1(iijb:iije,1:ikt) =  (1.+predth1(iijb:iije,1:ikt))* &amp;</div>
 <div class="line"><a id="l02241" name="l02241"></a><span class="lineno"> 2241</span>                                   (1.+predr1(iijb:iije,1:ikt))/pd(iijb:iije,1:ikt)</div>
 <div class="line"><a id="l02242" name="l02242"></a><span class="lineno"> 2242</span><span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
 <div class="line"><a id="l02243" name="l02243"></a><span class="lineno"> 2243</span><span class="comment">!$acc end kernels</span></div>
@@ -2425,15 +2425,15 @@ $(function() {
 <div class="line"><a id="l02286" name="l02286"></a><span class="lineno"> 2286</span><span class="comment">!</span></div>
 <div class="line"><a id="l02287" name="l02287"></a><span class="lineno"> 2287</span><span class="comment">!$acc kernels</span></div>
 <div class="line"><a id="l02288" name="l02288"></a><span class="lineno"> 2288</span><span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
-<div class="line"><a id="l02289" name="l02289"></a><span class="lineno"> 2289</span>zwork1(iijb:iije,1:ikt) = petheta(iijb:iije,1:ikt)*pbll_o_e(iijb:iije,1:ikt)/pd(iijb:iije,1:ikt) &amp; </div>
-<div class="line"><a id="l02290" name="l02290"></a><span class="lineno"> 2290</span>                             *(1.+predr1(iijb:iije,1:ikt))*(1.-(1.+predth1(iijb:iije,1:ikt)) &amp; </div>
+<div class="line"><a id="l02289" name="l02289"></a><span class="lineno"> 2289</span>zwork1(iijb:iije,1:ikt) = petheta(iijb:iije,1:ikt)*pbll_o_e(iijb:iije,1:ikt)/pd(iijb:iije,1:ikt) &amp;</div>
+<div class="line"><a id="l02290" name="l02290"></a><span class="lineno"> 2290</span>                             *(1.+predr1(iijb:iije,1:ikt))*(1.-(1.+predth1(iijb:iije,1:ikt)) &amp;</div>
 <div class="line"><a id="l02291" name="l02291"></a><span class="lineno"> 2291</span>                             *(1.5+predth1(iijb:iije,1:ikt)+predr1(iijb:iije,1:ikt))/pd(iijb:iije,1:ikt))</div>
 <div class="line"><a id="l02292" name="l02292"></a><span class="lineno"> 2292</span><span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
 <div class="line"><a id="l02293" name="l02293"></a><span class="lineno"> 2293</span><span class="comment">!$acc end kernels</span></div>
 <div class="line"><a id="l02294" name="l02294"></a><span class="lineno"> 2294</span>zwork2=<a class="code hl_function" href="shugrad_8h.html#a349925c18651ed620d6b794e1989d67a">mzf</a>(zwork1)</div>
 <div class="line"><a id="l02295" name="l02295"></a><span class="lineno"> 2295</span><span class="comment">!$acc kernels</span></div>
 <div class="line"><a id="l02296" name="l02296"></a><span class="lineno"> 2296</span><span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
-<div class="line"><a id="l02297" name="l02297"></a><span class="lineno"> 2297</span>pd_m3_thr_wthr_o_ddtdz(iijb:iije,1:ikt) = 0.5*pleps(iijb:iije,1:ikt)/psqrt_tke(iijb:iije,1:ikt) &amp; </div>
+<div class="line"><a id="l02297" name="l02297"></a><span class="lineno"> 2297</span>pd_m3_thr_wthr_o_ddtdz(iijb:iije,1:ikt) = 0.5*pleps(iijb:iije,1:ikt)/psqrt_tke(iijb:iije,1:ikt) &amp;</div>
 <div class="line"><a id="l02298" name="l02298"></a><span class="lineno"> 2298</span>                                                / csturb%XCTD * pturb_spp(iijb:iije,1:ikt,<a class="code hl_variable" href="namespacemodd__turb__n.html#af7407207b8c1775078900e1dbe88a4b7">nctv</a>) * zwork2(iijb:iije,1:ikt)</div>
 <div class="line"><a id="l02299" name="l02299"></a><span class="lineno"> 2299</span><span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
 <div class="line"><a id="l02300" name="l02300"></a><span class="lineno"> 2300</span><span class="comment">!</span></div>
@@ -2477,14 +2477,14 @@ $(function() {
 <div class="line"><a id="l02336" name="l02336"></a><span class="lineno"> 2336</span><span class="comment">!</span></div>
 <div class="line"><a id="l02337" name="l02337"></a><span class="lineno"> 2337</span><span class="comment">!$acc kernels</span></div>
 <div class="line"><a id="l02338" name="l02338"></a><span class="lineno"> 2338</span><span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
-<div class="line"><a id="l02339" name="l02339"></a><span class="lineno"> 2339</span>zwork1(iijb:iije,1:ikt) = (1.+predr1(iijb:iije,1:ikt))*pbll_o_e(iijb:iije,1:ikt)* &amp; </div>
+<div class="line"><a id="l02339" name="l02339"></a><span class="lineno"> 2339</span>zwork1(iijb:iije,1:ikt) = (1.+predr1(iijb:iije,1:ikt))*pbll_o_e(iijb:iije,1:ikt)* &amp;</div>
 <div class="line"><a id="l02340" name="l02340"></a><span class="lineno"> 2340</span>                                  petheta(iijb:iije,1:ikt)*pdrdz(iijb:iije,1:ikt)/pd(iijb:iije,1:ikt)</div>
 <div class="line"><a id="l02341" name="l02341"></a><span class="lineno"> 2341</span><span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
 <div class="line"><a id="l02342" name="l02342"></a><span class="lineno"> 2342</span><span class="comment">!$acc end kernels</span></div>
 <div class="line"><a id="l02343" name="l02343"></a><span class="lineno"> 2343</span>zwork2=<a class="code hl_function" href="shugrad_8h.html#a349925c18651ed620d6b794e1989d67a">mzf</a>(zwork1)</div>
 <div class="line"><a id="l02344" name="l02344"></a><span class="lineno"> 2344</span><span class="comment">!$acc kernels</span></div>
 <div class="line"><a id="l02345" name="l02345"></a><span class="lineno"> 2345</span><span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
-<div class="line"><a id="l02346" name="l02346"></a><span class="lineno"> 2346</span>pm3_thr_wth2(iijb:iije,1:ikt) = - 0.25*pleps(iijb:iije,1:ikt) &amp; </div>
+<div class="line"><a id="l02346" name="l02346"></a><span class="lineno"> 2346</span>pm3_thr_wth2(iijb:iije,1:ikt) = - 0.25*pleps(iijb:iije,1:ikt) &amp;</div>
 <div class="line"><a id="l02347" name="l02347"></a><span class="lineno"> 2347</span>                                    / psqrt_tke(iijb:iije,1:ikt)/csturb%XCTD*pturb_spp(iijb:iije,1:ikt,<a class="code hl_variable" href="namespacemodd__turb__n.html#af7407207b8c1775078900e1dbe88a4b7">nctv</a>) &amp;</div>
 <div class="line"><a id="l02348" name="l02348"></a><span class="lineno"> 2348</span>                                      &amp; * zwork2(iijb:iije,1:ikt)</div>
 <div class="line"><a id="l02349" name="l02349"></a><span class="lineno"> 2349</span><span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
@@ -2531,7 +2531,7 @@ $(function() {
 <div class="line"><a id="l02388" name="l02388"></a><span class="lineno"> 2388</span><span class="comment">!</span></div>
 <div class="line"><a id="l02389" name="l02389"></a><span class="lineno"> 2389</span><span class="comment">!$acc kernels</span></div>
 <div class="line"><a id="l02390" name="l02390"></a><span class="lineno"> 2390</span><span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
-<div class="line"><a id="l02391" name="l02391"></a><span class="lineno"> 2391</span>zwork1(iijb:iije,1:ikt) = -(1.+predr1(iijb:iije,1:ikt))*(pbll_o_e(iijb:iije,1:ikt) &amp; </div>
+<div class="line"><a id="l02391" name="l02391"></a><span class="lineno"> 2391</span>zwork1(iijb:iije,1:ikt) = -(1.+predr1(iijb:iije,1:ikt))*(pbll_o_e(iijb:iije,1:ikt) &amp;</div>
 <div class="line"><a id="l02392" name="l02392"></a><span class="lineno"> 2392</span>                                 *petheta(iijb:iije,1:ikt)/pd(iijb:iije,1:ikt))**2&amp;</div>
 <div class="line"><a id="l02393" name="l02393"></a><span class="lineno"> 2393</span>                                 *pdrdz(iijb:iije,1:ikt)&amp;</div>
 <div class="line"><a id="l02394" name="l02394"></a><span class="lineno"> 2394</span>                                 *(1.5+predth1(iijb:iije,1:ikt)+predr1(iijb:iije,1:ikt))</div>
@@ -2542,7 +2542,7 @@ $(function() {
 <div class="line"><a id="l02399" name="l02399"></a><span class="lineno"> 2399</span><span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
 <div class="line"><a id="l02400" name="l02400"></a><span class="lineno"> 2400</span>pd_m3_thr_wth2_o_ddtdz(iijb:iije,1:ikt) = - 0.25*pleps(iijb:iije,1:ikt) &amp;</div>
 <div class="line"><a id="l02401" name="l02401"></a><span class="lineno"> 2401</span>                                 /psqrt_tke(iijb:iije,1:ikt)/csturb%XCTD*pturb_spp(iijb:iije,1:ikt,<a class="code hl_variable" href="namespacemodd__turb__n.html#af7407207b8c1775078900e1dbe88a4b7">nctv</a>)**2 &amp;</div>
-<div class="line"><a id="l02402" name="l02402"></a><span class="lineno"> 2402</span>                                   &amp; * zwork2(iijb:iije,1:ikt) </div>
+<div class="line"><a id="l02402" name="l02402"></a><span class="lineno"> 2402</span>                                   &amp; * zwork2(iijb:iije,1:ikt)</div>
 <div class="line"><a id="l02403" name="l02403"></a><span class="lineno"> 2403</span><span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
 <div class="line"><a id="l02404" name="l02404"></a><span class="lineno"> 2404</span><span class="comment">!</span></div>
 <div class="line"><a id="l02405" name="l02405"></a><span class="lineno"> 2405</span>pd_m3_thr_wth2_o_ddtdz(iijb:iije,ikb-1)=pd_m3_thr_wth2_o_ddtdz(iijb:iije,ikb)</div>
@@ -2593,7 +2593,7 @@ $(function() {
 <div class="line"><a id="l02448" name="l02448"></a><span class="lineno"> 2448</span>zwork2=<a class="code hl_function" href="shugrad_8h.html#a349925c18651ed620d6b794e1989d67a">mzf</a>(zwork1)</div>
 <div class="line"><a id="l02449" name="l02449"></a><span class="lineno"> 2449</span><span class="comment">!$acc kernels</span></div>
 <div class="line"><a id="l02450" name="l02450"></a><span class="lineno"> 2450</span><span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
-<div class="line"><a id="l02451" name="l02451"></a><span class="lineno"> 2451</span>pd_m3_thr_wth2_o_ddrdz(iijb:iije,1:ikt) = - 0.25*pleps(iijb:iije,1:ikt)/psqrt_tke(iijb:iije,1:ikt)&amp; </div>
+<div class="line"><a id="l02451" name="l02451"></a><span class="lineno"> 2451</span>pd_m3_thr_wth2_o_ddrdz(iijb:iije,1:ikt) = - 0.25*pleps(iijb:iije,1:ikt)/psqrt_tke(iijb:iije,1:ikt)&amp;</div>
 <div class="line"><a id="l02452" name="l02452"></a><span class="lineno"> 2452</span>                                                / csturb%XCTD*pturb_spp(iijb:iije,1:ikt,<a class="code hl_variable" href="namespacemodd__turb__n.html#af7407207b8c1775078900e1dbe88a4b7">nctv</a>) * zwork2(iijb:iije,1:ikt)</div>
 <div class="line"><a id="l02453" name="l02453"></a><span class="lineno"> 2453</span><span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
 <div class="line"><a id="l02454" name="l02454"></a><span class="lineno"> 2454</span><span class="comment">!</span></div>
@@ -2642,7 +2642,7 @@ $(function() {
 <div class="line"><a id="l02495" name="l02495"></a><span class="lineno"> 2495</span>zwork2=<a class="code hl_function" href="shugrad_8h.html#a349925c18651ed620d6b794e1989d67a">mzf</a>(zwork1)</div>
 <div class="line"><a id="l02496" name="l02496"></a><span class="lineno"> 2496</span><span class="comment">!$acc kernels</span></div>
 <div class="line"><a id="l02497" name="l02497"></a><span class="lineno"> 2497</span><span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
-<div class="line"><a id="l02498" name="l02498"></a><span class="lineno"> 2498</span>pm3_thr_w2th(iijb:iije,1:ikt) = - 0.75*plm(iijb:iije,1:ikt)*pleps(iijb:iije,1:ikt)&amp; </div>
+<div class="line"><a id="l02498" name="l02498"></a><span class="lineno"> 2498</span>pm3_thr_w2th(iijb:iije,1:ikt) = - 0.75*plm(iijb:iije,1:ikt)*pleps(iijb:iije,1:ikt)&amp;</div>
 <div class="line"><a id="l02499" name="l02499"></a><span class="lineno"> 2499</span>                                      / ptke(iijb:iije,1:ikt) * pturb_spp(iijb:iije,1:ikt,<a class="code hl_variable" href="namespacemodd__turb__n.html#af7407207b8c1775078900e1dbe88a4b7">nctv</a>) * zwork2(iijb:iije,1:ikt)</div>
 <div class="line"><a id="l02500" name="l02500"></a><span class="lineno"> 2500</span><span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
 <div class="line"><a id="l02501" name="l02501"></a><span class="lineno"> 2501</span><span class="comment">!</span></div>
@@ -2689,8 +2689,8 @@ $(function() {
 <div class="line"><a id="l02540" name="l02540"></a><span class="lineno"> 2540</span><span class="comment">!</span></div>
 <div class="line"><a id="l02541" name="l02541"></a><span class="lineno"> 2541</span><span class="comment">!$acc kernels</span></div>
 <div class="line"><a id="l02542" name="l02542"></a><span class="lineno"> 2542</span><span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
-<div class="line"><a id="l02543" name="l02543"></a><span class="lineno"> 2543</span>zwork1(iijb:iije,1:ikt) =  -petheta(iijb:iije,1:ikt)*pbll_o_e(iijb:iije,1:ikt)*&amp; </div>
-<div class="line"><a id="l02544" name="l02544"></a><span class="lineno"> 2544</span>(1.+predr1(iijb:iije,1:ikt))*pdrdz(iijb:iije,1:ikt)&amp; </div>
+<div class="line"><a id="l02543" name="l02543"></a><span class="lineno"> 2543</span>zwork1(iijb:iije,1:ikt) =  -petheta(iijb:iije,1:ikt)*pbll_o_e(iijb:iije,1:ikt)*&amp;</div>
+<div class="line"><a id="l02544" name="l02544"></a><span class="lineno"> 2544</span>(1.+predr1(iijb:iije,1:ikt))*pdrdz(iijb:iije,1:ikt)&amp;</div>
 <div class="line"><a id="l02545" name="l02545"></a><span class="lineno"> 2545</span>*(1.5+predth1(iijb:iije,1:ikt)+predr1(iijb:iije,1:ikt))/pd(iijb:iije,1:ikt)**2</div>
 <div class="line"><a id="l02546" name="l02546"></a><span class="lineno"> 2546</span><span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
 <div class="line"><a id="l02547" name="l02547"></a><span class="lineno"> 2547</span><span class="comment">!$acc end kernels</span></div>
@@ -3606,6 +3606,7 @@ $(function() {
 <div class="ttc" id="anamespacemode__prandtl_html_a05b29b16981f52aad1f98d5f3d38aa3e"><div class="ttname"><a href="namespacemode__prandtl.html#a05b29b16981f52aad1f98d5f3d38aa3e">mode_prandtl::m3_thr_wthr</a></div><div class="ttdeci">subroutine m3_thr_wthr(d, csturb, turbn, predth1, predr1, pd, pleps, psqrt_tke, pm3_thr_wthr)</div><div class="ttdef"><b>Definition</b> <a href="#l02215">mode_prandtl.F90:2216</a></div></div>
 <div class="ttc" id="anamespacemode__prandtl_html_a068895494453931971b4e1fc9cc2faea"><div class="ttname"><a href="namespacemode__prandtl.html#a068895494453931971b4e1fc9cc2faea">mode_prandtl::m3_r2_wr2</a></div><div class="ttdeci">subroutine m3_r2_wr2(d, csturb, turbn, predr1, predth1, pd, pleps, psqrt_tke, pm3_r2_wr2)</div><div class="ttdef"><b>Definition</b> <a href="#l03002">mode_prandtl.F90:3003</a></div></div>
 <div class="ttc" id="anamespacemode__prandtl_html_a097570046ee9b5d0e96fecd67d6094ed"><div class="ttname"><a href="namespacemode__prandtl.html#a097570046ee9b5d0e96fecd67d6094ed">mode_prandtl::m3_wr_wth2</a></div><div class="ttdeci">subroutine m3_wr_wth2(d, csturb, turbn, pd, pkeff, ptke, psqrt_tke, pbll_o_e, pbeta, pleps, petheta, pdrdz, pm3_wr_wth2, pturb_spp)</div><div class="ttdef"><b>Definition</b> <a href="#l02851">mode_prandtl.F90:2852</a></div></div>
+<div class="ttc" id="anamespacemode__prandtl_html_a0c045a8f446f929becf086648dfdb747"><div class="ttname"><a href="namespacemode__prandtl.html#a0c045a8f446f929becf086648dfdb747">mode_prandtl::prandtl</a></div><div class="ttdeci">subroutine prandtl(d, cst, csturb, turbn, krr, ksv, krri, oturb_diag, hturbdim, oocean, oharat, o2d, ocompute_src, tpfile, oflat, pdzx, pdzy, pinv_dxx, pinv_dyy, pinv_dzz, pthvref, plocpexnm, patheta, pamoist, plm, pleps, ptkem, pthlm, prm, psvm, psrcm, pturb_spp, predth1, predr1, pred2th3, pred2r3, pred2thr3, preds1, pred2ths3, pred2rs3, pbll_o_e, petheta, pemoist)</div><div class="ttdef"><b>Definition</b> <a href="#l00023">mode_prandtl.F90:35</a></div></div>
 <div class="ttc" id="anamespacemode__prandtl_html_a117971a1e7c8278d804535c69668450e"><div class="ttname"><a href="namespacemode__prandtl.html#a117971a1e7c8278d804535c69668450e">mode_prandtl::d_phi3dtdz_o_ddtdz</a></div><div class="ttdeci">subroutine d_phi3dtdz_o_ddtdz(d, csturb, turbn, pphi3, predth1, predr1, pred2th3, pred2thr3, hturbdim, ouserv, pd_phi3dtdz_o_ddtdz)</div><div class="ttdef"><b>Definition</b> <a href="#l01004">mode_prandtl.F90:1005</a></div></div>
 <div class="ttc" id="anamespacemode__prandtl_html_a19de1d985b9367f21a00c197ba7ff15b"><div class="ttname"><a href="namespacemode__prandtl.html#a19de1d985b9367f21a00c197ba7ff15b">mode_prandtl::m3_thr_w2r</a></div><div class="ttdeci">subroutine m3_thr_w2r(d, csturb, turbn, predth1, pd, plm, pleps, ptke, pdtdz, pm3_thr_w2r, pturb_spp)</div><div class="ttdef"><b>Definition</b> <a href="#l03295">mode_prandtl.F90:3296</a></div></div>
 <div class="ttc" id="anamespacemode__prandtl_html_a1c4fc335f53241a4040b1c6a334a5eeb"><div class="ttname"><a href="namespacemode__prandtl.html#a1c4fc335f53241a4040b1c6a334a5eeb">mode_prandtl::d_m3_thr_wr2_o_ddrdz</a></div><div class="ttdeci">subroutine d_m3_thr_wr2_o_ddrdz(d, csturb, turbn, predr1, predth1, pd, pleps, psqrt_tke, pbll_o_e, pemoist, pdtdz, pd_m3_thr_wr2_o_ddrdz, pturb_spp)</div><div class="ttdef"><b>Definition</b> <a href="#l03245">mode_prandtl.F90:3247</a></div></div>
@@ -3663,17 +3664,16 @@ $(function() {
 <div class="ttc" id="anamespacemode__prandtl_html_aeae6ea6ba080f76aa7aa9482b6218ce0"><div class="ttname"><a href="namespacemode__prandtl.html#aeae6ea6ba080f76aa7aa9482b6218ce0">mode_prandtl::m3_wth_wth2</a></div><div class="ttdeci">subroutine m3_wth_wth2(d, csturb, turbn, predth1, predr1, pd, pbll_o_e, petheta, pm3_wth_wth2, pturb_spp)</div><div class="ttdef"><b>Definition</b> <a href="#l01240">mode_prandtl.F90:1241</a></div></div>
 <div class="ttc" id="anamespacemode__prandtl_html_aecf1466ac7653ba77f5657637de2685e"><div class="ttname"><a href="namespacemode__prandtl.html#aecf1466ac7653ba77f5657637de2685e">mode_prandtl::d_m3_th2_wth2_o_ddtdz</a></div><div class="ttdeci">subroutine d_m3_th2_wth2_o_ddtdz(d, csturb, turbn, predth1, predr1, pd, pleps, psqrt_tke, pbll_o_e, petheta, pd_m3_th2_wth2_o_ddtdz, pturb_spp)</div><div class="ttdef"><b>Definition</b> <a href="#l01860">mode_prandtl.F90:1861</a></div></div>
 <div class="ttc" id="anamespacemode__prandtl_html_af0671b31fdee808526ce89e997dc0c50"><div class="ttname"><a href="namespacemode__prandtl.html#af0671b31fdee808526ce89e997dc0c50">mode_prandtl::m3_wth_w2r</a></div><div class="ttdeci">subroutine m3_wth_w2r(d, csturb, turbn, pd, pkeff, ptke, pbll_o_e, pemoist, pdtdz, pm3_wth_w2r, pturb_spp)</div><div class="ttdef"><b>Definition</b> <a href="#l01407">mode_prandtl.F90:1408</a></div></div>
-<div class="ttc" id="anamespacemode__prandtl_html_af27ef73496197fdbb893d5b113dce3fb"><div class="ttname"><a href="namespacemode__prandtl.html#af27ef73496197fdbb893d5b113dce3fb">mode_prandtl::prandtl</a></div><div class="ttdeci">subroutine prandtl(d, cst, csturb, turbn, krr, ksv, krri, oturb_diag, hturbdim, oocean, oharat, o2d, ocompute_src, tpfile, oflat, pdxx, pdyy, pdzz, pdzx, pdzy, pthvref, plocpexnm, patheta, pamoist, plm, pleps, ptkem, pthlm, prm, psvm, psrcm, pturb_spp, predth1, predr1, pred2th3, pred2r3, pred2thr3, preds1, pred2ths3, pred2rs3, pbll_o_e, petheta, pemoist)</div><div class="ttdef"><b>Definition</b> <a href="#l00023">mode_prandtl.F90:35</a></div></div>
 <div class="ttc" id="anamespacemode__prandtl_html_af4832017fe44d04fc97fd1b54689b411"><div class="ttname"><a href="namespacemode__prandtl.html#af4832017fe44d04fc97fd1b54689b411">mode_prandtl::d_m3_th2_w2th_o_ddtdz</a></div><div class="ttdeci">subroutine d_m3_th2_w2th_o_ddtdz(d, csturb, turbn, predth1, predr1, pd, plm, pleps, ptke, ouserv, pd_m3_th2_w2th_o_ddtdz, pturb_spp)</div><div class="ttdef"><b>Definition</b> <a href="#l01743">mode_prandtl.F90:1744</a></div></div>
 <div class="ttc" id="anamespacemode__prandtl_html_af78d610eda436cb099e300c8fdeaaaaf"><div class="ttname"><a href="namespacemode__prandtl.html#af78d610eda436cb099e300c8fdeaaaaf">mode_prandtl::d_m3_wth_w2r_o_ddtdz</a></div><div class="ttdeci">subroutine d_m3_wth_w2r_o_ddtdz(d, csturb, turbn, predth1, predr1, pd, pkeff, ptke, pbll_o_e, pemoist, pd_m3_wth_w2r_o_ddtdz, pturb_spp)</div><div class="ttdef"><b>Definition</b> <a href="#l01450">mode_prandtl.F90:1451</a></div></div>
 <div class="ttc" id="anamespacemode__prandtl_html_afc05cd1271cb723d3aaec8e901bd91ab"><div class="ttname"><a href="namespacemode__prandtl.html#afc05cd1271cb723d3aaec8e901bd91ab">mode_prandtl::m3_wr_w2r</a></div><div class="ttdeci">subroutine m3_wr_w2r(d, csturb, turbn, predr1, predth1, pd, pkeff, ptke, pm3_wr_w2r, pturb_spp)</div><div class="ttdef"><b>Definition</b> <a href="#l02758">mode_prandtl.F90:2759</a></div></div>
 <div class="ttc" id="anamespacemode__prandtl_html_afc4a63d8845434ac6af8f964c8d013fb"><div class="ttname"><a href="namespacemode__prandtl.html#afc4a63d8845434ac6af8f964c8d013fb">mode_prandtl::smooth_turb_funct</a></div><div class="ttdeci">subroutine smooth_turb_funct(d, csturb, turbn, pphi3, pf_lim, pf)</div><div class="ttdef"><b>Definition</b> <a href="#l00822">mode_prandtl.F90:823</a></div></div>
 <div class="ttc" id="anamespacemode__prandtl_html_affb6c220cfade3448e5a7ca03b92a09d"><div class="ttname"><a href="namespacemode__prandtl.html#affb6c220cfade3448e5a7ca03b92a09d">mode_prandtl::d_m3_thr_wr2_o_ddtdz</a></div><div class="ttdeci">subroutine d_m3_thr_wr2_o_ddtdz(d, csturb, turbn, predr1, predth1, pd, pleps, psqrt_tke, pbll_o_e, pemoist, pd_m3_thr_wr2_o_ddtdz, pturb_spp)</div><div class="ttdef"><b>Definition</b> <a href="#l03271">mode_prandtl.F90:3272</a></div></div>
 <div class="ttc" id="ashugrad_8h_html_a349925c18651ed620d6b794e1989d67a"><div class="ttname"><a href="shugrad_8h.html#a349925c18651ed620d6b794e1989d67a">mzf</a></div><div class="ttdeci">real function, dimension(size(pin, 1), size(pin, 2)) mzf(pin)</div><div class="ttdef"><b>Definition</b> <a href="shugrad_8h_source.html#l00141">shugrad.h:142</a></div></div>
+<div class="ttc" id="ashugrad_8h_html_a67df2c3e34cb17e623cf8cefd85813b3"><div class="ttname"><a href="shugrad_8h.html#a67df2c3e34cb17e623cf8cefd85813b3">gy_m_m</a></div><div class="ttdeci">real function, dimension(size(pa, 1), size(pa, 2)) gy_m_m(oflat, pa, pinv_dyy, pinv_dzz, pdzy)</div><div class="ttdef"><b>Definition</b> <a href="shugrad_8h_source.html#l00365">shugrad.h:366</a></div></div>
+<div class="ttc" id="ashugrad_8h_html_a80027e128883164e617dc4db37b14183"><div class="ttname"><a href="shugrad_8h.html#a80027e128883164e617dc4db37b14183">gz_m_w</a></div><div class="ttdeci">real function, dimension(size(py, 1), size(py, 2)) gz_m_w(py, pinv_dzz)</div><div class="ttdef"><b>Definition</b> <a href="shugrad_8h_source.html#l00436">shugrad.h:437</a></div></div>
 <div class="ttc" id="ashugrad_8h_html_abacd9e8cce2826c376c2874e230a9d29"><div class="ttname"><a href="shugrad_8h.html#abacd9e8cce2826c376c2874e230a9d29">mzm</a></div><div class="ttdeci">real function, dimension(size(pin, 1), size(pin, 2)) mzm(pin)</div><div class="ttdef"><b>Definition</b> <a href="shugrad_8h_source.html#l00001">shugrad.h:2</a></div></div>
-<div class="ttc" id="ashugrad_8h_html_abe9d92849bded41ee5793c3ceaa07776"><div class="ttname"><a href="shugrad_8h.html#abe9d92849bded41ee5793c3ceaa07776">gy_m_m</a></div><div class="ttdeci">real function, dimension(size(pa, 1), size(pa, 2)) gy_m_m(oflat, pa, pdyy, pdzz, pdzy)</div><div class="ttdef"><b>Definition</b> <a href="shugrad_8h_source.html#l00365">shugrad.h:366</a></div></div>
-<div class="ttc" id="ashugrad_8h_html_accab5ad7e9602840f81e668f832b930b"><div class="ttname"><a href="shugrad_8h.html#accab5ad7e9602840f81e668f832b930b">gx_m_m</a></div><div class="ttdeci">real function, dimension(size(pa, 1), size(pa, 2)) gx_m_m(oflat, pa, pdxx, pdzz, pdzx)</div><div class="ttdef"><b>Definition</b> <a href="shugrad_8h_source.html#l00313">shugrad.h:314</a></div></div>
-<div class="ttc" id="ashugrad_8h_html_af6fcf32b87d3c269dfbbcc0917459380"><div class="ttname"><a href="shugrad_8h.html#af6fcf32b87d3c269dfbbcc0917459380">gz_m_w</a></div><div class="ttdeci">real function, dimension(size(py, 1), size(py, 2)) gz_m_w(py, pdzz)</div><div class="ttdef"><b>Definition</b> <a href="shugrad_8h_source.html#l00436">shugrad.h:437</a></div></div>
+<div class="ttc" id="ashugrad_8h_html_ae3a2a446b4082e6ad9ba92bbfe9e2106"><div class="ttname"><a href="shugrad_8h.html#ae3a2a446b4082e6ad9ba92bbfe9e2106">gx_m_m</a></div><div class="ttdeci">real function, dimension(size(pa, 1), size(pa, 2)) gx_m_m(oflat, pa, pinv_dxx, pinv_dzz, pdzx)</div><div class="ttdef"><b>Definition</b> <a href="shugrad_8h_source.html#l00313">shugrad.h:314</a></div></div>
 <div class="ttc" id="astructmodd__cst_1_1cst__t_html"><div class="ttname"><a href="structmodd__cst_1_1cst__t.html">modd_cst::cst_t</a></div><div class="ttdef"><b>Definition</b> <a href="modd__cst_8F90_source.html#l00056">modd_cst.F90:56</a></div></div>
 <div class="ttc" id="astructmodd__cturb_1_1csturb__t_html"><div class="ttname"><a href="structmodd__cturb_1_1csturb__t.html">modd_cturb::csturb_t</a></div><div class="ttdef"><b>Definition</b> <a href="modd__cturb_8F90_source.html#l00046">modd_cturb.F90:46</a></div></div>
 <div class="ttc" id="astructmodd__dimphyex_1_1dimphyex__t_html"><div class="ttname"><a href="structmodd__dimphyex_1_1dimphyex__t.html">modd_dimphyex::dimphyex_t</a></div><div class="ttdef"><b>Definition</b> <a href="modd__dimphyexn_8F90_source.html#l00038">modd_dimphyexn.F90:38</a></div></div>

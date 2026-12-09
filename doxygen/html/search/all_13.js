@@ -78,7 +78,7 @@ var searchData=
   ['replicater3_75',['replicater3',['../interfacearrays__manip_1_1replicate.html#a7caec5afca06653c74a65e1435e575a9',1,'arrays_manip::replicate::replicater3()'],['../namespacearrays__manip.html#a69e687bba08266bd9d05fa801aa45216',1,'arrays_manip::replicater3()']]],
   ['rinvxp00_76',['rinvxp00',['../structmodd__cst_1_1cst__t.html#abd708ea97104f72e05fcefe1a64696d8',1,'modd_cst::cst_t::rinvxp00'],['../namespacemodd__cst.html#a449e56d546afb298d983180d01cfebca',1,'modd_cst::rinvxp00']]],
   ['rmc01_77',['rmc01',['../namespacemode__rmc01.html#a88b279ec5da8773f6db696a13a634f76',1,'mode_rmc01']]],
-  ['rotate_5fwind_78',['rotate_wind',['../namespacemode__rotate__wind.html#ac32a9308e1f6f4361ec18ed96b7124d5',1,'mode_rotate_wind']]],
+  ['rotate_5fwind_78',['rotate_wind',['../namespacemode__rotate__wind.html#a3650b8ab6819669a91c075200a834c29',1,'mode_rotate_wind']]],
   ['routines_20from_20within_20a_20loop_20on_20horizontal_20or_20vertical_20dimensions_79',['Call to routines from within a loop on horizontal or vertical dimensions',['../md__2home_2runner_2work_2PHYEX_2PHYEX_2docs_2CodingNorms.html#autotoc_md34',1,'']]],
   ['rrcolss_80',['rrcolss',['../namespacemode__rrcolss.html#ade4519bc9a9cb33d35ca5f7eaebb7df0',1,'mode_rrcolss']]],
   ['rscolrg_81',['rscolrg',['../namespacemode__rscolrg.html#a0af488589f3b2dd75d5bce4f476b0ace',1,'mode_rscolrg']]],

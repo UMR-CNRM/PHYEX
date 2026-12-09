@@ -80,11 +80,11 @@ $(function() {
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions/Subroutines</h2></td></tr>
-<tr class="memitem:a6f51bb07d7e4afc8442be75e16f7e505" id="r_a6f51bb07d7e4afc8442be75e16f7e505"><td class="memItemLeft" align="right" valign="top">subroutine&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6f51bb07d7e4afc8442be75e16f7e505">turb_ver_thermo_flux</a> (d, cst, csturb, turbn, tles, krr, krrl, krri, ksv, kgradients, oocean, odeepoc, oflyer, ocouples, ocompute_src, pexpl, ptstep, tpfile, pdxx, pdyy, pdzz, pdzx, pdzy, pdircoszw, pzz, prhodj, pthvref, phgrad, pzs, psfthm, psfrm, psfthp, psfrp, pwm, pthlm, prm, psvm, ptkem, plm, pleps, plocpexnm, patheta, pamoist, psrcm, pfrac_ice, pbeta, psqrt_tke, pdth_dz, pdr_dz, pred2th3, pred2r3, pred2thr3, pbll_o_e, petheta, pemoist, predth1, predr1, pphi3, ppsi3, pd, pfwth, pfwr, pfth2, pfr2, pfthr, mfmoist, pbl_depth, pwthv, prthls, prrs, pthlp, prp, ptp, pwth, pwrc, psstfl, psstfl_c, pssrfl_c, pturb_spp)</td></tr>
+<tr class="memitem:ab44ce78c58398265eda4ab778881e3ac" id="r_ab44ce78c58398265eda4ab778881e3ac"><td class="memItemLeft" align="right" valign="top">subroutine&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab44ce78c58398265eda4ab778881e3ac">turb_ver_thermo_flux</a> (d, cst, csturb, turbn, tles, krr, krrl, krri, ksv, kgradients, oocean, odeepoc, oflyer, ocouples, ocompute_src, pexpl, ptstep, tpfile, pdxx, pdyy, pdzz, pdzx, pdzy, pinv_dzz, pdircoszw, pzz, prhodj, pthvref, phgrad, pzs, psfthm, psfrm, psfthp, psfrp, pwm, pthlm, prm, psvm, ptkem, plm, pleps, plocpexnm, patheta, pamoist, psrcm, pfrac_ice, pbeta, psqrt_tke, pdth_dz, pdr_dz, pred2th3, pred2r3, pred2thr3, pbll_o_e, petheta, pemoist, predth1, predr1, pphi3, ppsi3, pd, pfwth, pfwr, pfth2, pfr2, pfthr, mfmoist, pbl_depth, pwthv, prthls, prrs, pthlp, prp, ptp, pwth, pwrc, psstfl, psstfl_c, pssrfl_c, pturb_spp)</td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function/Subroutine Documentation</h2>
-<a id="a6f51bb07d7e4afc8442be75e16f7e505" name="a6f51bb07d7e4afc8442be75e16f7e505"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a6f51bb07d7e4afc8442be75e16f7e505">&#9670;&#160;</a></span>turb_ver_thermo_flux()</h2>
+<a id="ab44ce78c58398265eda4ab778881e3ac" name="ab44ce78c58398265eda4ab778881e3ac"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab44ce78c58398265eda4ab778881e3ac">&#9670;&#160;</a></span>turb_ver_thermo_flux()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -203,6 +203,11 @@ Functions/Subroutines</h2></td></tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">real, dimension(d%nijt,d%nkt), intent(in)</td>          <td class="paramname"><span class="paramname"><em>pdzy</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">real, dimension(d%nijt,d%nkt), intent(in)</td>          <td class="paramname"><span class="paramname"><em>pinv_dzz</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -491,8 +496,8 @@ Functions/Subroutines</h2></td></tr>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><img src="namespacemode__turb__ver__thermo__flux_a6f51bb07d7e4afc8442be75e16f7e505_cgraph.png" border="0" usemap="#anamespacemode__turb__ver__thermo__flux_a6f51bb07d7e4afc8442be75e16f7e505_cgraph" loading="lazy" alt=""/></div>
-<map name="anamespacemode__turb__ver__thermo__flux_a6f51bb07d7e4afc8442be75e16f7e505_cgraph" id="anamespacemode__turb__ver__thermo__flux_a6f51bb07d7e4afc8442be75e16f7e505_cgraph">
+<div class="center"><img src="namespacemode__turb__ver__thermo__flux_ab44ce78c58398265eda4ab778881e3ac_cgraph.png" border="0" usemap="#anamespacemode__turb__ver__thermo__flux_ab44ce78c58398265eda4ab778881e3ac_cgraph" loading="lazy" alt=""/></div>
+<map name="anamespacemode__turb__ver__thermo__flux_ab44ce78c58398265eda4ab778881e3ac_cgraph" id="anamespacemode__turb__ver__thermo__flux_ab44ce78c58398265eda4ab778881e3ac_cgraph">
 <area shape="rect" title=" " alt="" coords="5,867,205,912"/>
 <area shape="rect" href="namespacemode__prandtl.html#ac157f386391ac60d09495968c87d7dab" title=" " alt="" coords="276,137,432,181"/>
 <area shape="poly" title=" " alt="" coords="106,866,120,732,149,532,168,429,192,333,219,254,234,223,251,198,265,187,262,192,255,202,239,225,224,256,197,335,173,430,154,533,125,732,111,867"/>
@@ -524,7 +529,7 @@ Here is the call graph for this function:</div>
 <area shape="poly" title=" " alt="" coords="108,910,119,981,141,1075,159,1124,184,1171,215,1213,254,1247,293,1268,336,1282,380,1288,425,1290,509,1282,577,1269,572,1272,510,1287,425,1295,380,1294,335,1287,291,1273,251,1252,211,1216,179,1173,154,1126,136,1076,113,982,107,915"/>
 <area shape="rect" href="shugrad_8h.html#ad7bdd47a44573ebb905fa7d27eec72e0" title=" " alt="" coords="329,1413,378,1441"/>
 <area shape="poly" title=" " alt="" coords="106,910,112,1001,119,1062,130,1129,148,1200,174,1270,209,1335,254,1393,283,1411,316,1422,311,1424,280,1416,251,1397,205,1338,169,1272,143,1202,125,1131,113,1063,107,1001,106,915"/>
-<area shape="rect" href="shugrad_8h.html#a7b90452d79c2aeabcbd5ab57e6322afb" title=" " alt="" coords="317,1312,391,1339"/>
+<area shape="rect" href="shugrad_8h.html#ab2b5d440c828ce48522e349b58b12e10" title=" " alt="" coords="317,1312,391,1339"/>
 <area shape="poly" title=" " alt="" coords="108,910,119,985,142,1087,161,1142,185,1196,216,1247,254,1292,277,1307,304,1318,299,1319,274,1311,251,1296,212,1250,181,1199,156,1144,137,1088,114,986,108,915"/>
 <area shape="rect" href="namespacemode__prandtl.html#afc05cd1271cb723d3aaec8e901bd91ab" title=" " alt="" coords="257,496,451,523"/>
 <area shape="poly" title=" " alt="" coords="107,866,119,802,144,715,163,667,187,621,216,578,251,540,269,528,266,533,254,544,220,581,192,624,168,670,149,716,124,803,112,867"/>
@@ -556,7 +561,7 @@ Here is the call graph for this function:</div>
 <area shape="poly" title=" " alt="" coords="108,910,121,1062,146,1286,165,1402,189,1509,219,1597,236,1630,255,1656,270,1668,290,1678,284,1678,267,1672,251,1659,232,1633,214,1599,184,1511,160,1403,140,1286,115,1062,107,915"/>
 <area shape="rect" href="namespacemode__tm06__h.html#a51014b5bce712d6458cd0dda2a07c078" title=" " alt="" coords="268,1722,440,1750"/>
 <area shape="poly" title=" " alt="" coords="107,910,119,1070,143,1310,162,1435,186,1550,217,1644,235,1681,255,1708,259,1714,254,1712,251,1711,230,1683,212,1646,181,1551,156,1436,137,1311,114,1071,107,915"/>
-<area shape="rect" href="namespacemode__tridiag__thermo.html#aa858633aa85c15c752626079c88f0eda" title=" " alt="" coords="530,825,691,869"/>
+<area shape="rect" href="namespacemode__tridiag__thermo.html#a9c96d854916f946ef40ec8d4f6536db2" title=" " alt="" coords="530,825,691,869"/>
 <area shape="poly" title=" " alt="" coords="204,879,516,853,512,857,206,884"/>
 <area shape="poly" title=" " alt="" coords="430,157,519,157,515,161,433,161"/>
 <area shape="poly" title=" " alt="" coords="645,179,683,208,719,242,764,298,803,357,859,457,853,457,799,360,760,302,715,246,680,212,646,184"/>
@@ -575,7 +580,7 @@ Here is the call graph for this function:</div>
 <area shape="poly" title=" " alt="" coords="631,1260,755,1277,750,1279,632,1265"/>
 <area shape="rect" href="namespacemode__shuman__phy.html#a440add7f9106295e507be65c1c530473" title=" " alt="" coords="503,1418,717,1446"/>
 <area shape="poly" title=" " alt="" coords="378,1425,490,1429,485,1431,380,1430"/>
-<area shape="rect" href="namespacemode__gradient__w__phy.html#a39cdcb14dacbca6a98af057e1da4f040" title=" " alt="" coords="526,1298,694,1343"/>
+<area shape="rect" href="namespacemode__gradient__w__phy.html#a1f75567a2f7cdf4dd9e988bcfd817bd1" title=" " alt="" coords="526,1298,694,1343"/>
 <area shape="poly" title=" " alt="" coords="391,1322,513,1321,508,1324,392,1327"/>
 <area shape="poly" title=" " alt="" coords="694,1309,755,1304,750,1306,696,1314"/>
 <area shape="rect" href="namespacemode__shuman__phy.html#a960e2dc2b7078cc75ef8e5192c212356" title=" " alt="" coords="765,1334,977,1362"/>
@@ -600,10 +605,10 @@ Here is the call graph for this function:</div>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><img src="namespacemode__turb__ver__thermo__flux_a6f51bb07d7e4afc8442be75e16f7e505_icgraph.png" border="0" usemap="#anamespacemode__turb__ver__thermo__flux_a6f51bb07d7e4afc8442be75e16f7e505_icgraph" loading="lazy" alt=""/></div>
-<map name="anamespacemode__turb__ver__thermo__flux_a6f51bb07d7e4afc8442be75e16f7e505_icgraph" id="anamespacemode__turb__ver__thermo__flux_a6f51bb07d7e4afc8442be75e16f7e505_icgraph">
+<div class="center"><img src="namespacemode__turb__ver__thermo__flux_ab44ce78c58398265eda4ab778881e3ac_icgraph.png" border="0" usemap="#anamespacemode__turb__ver__thermo__flux_ab44ce78c58398265eda4ab778881e3ac_icgraph" loading="lazy" alt=""/></div>
+<map name="anamespacemode__turb__ver__thermo__flux_ab44ce78c58398265eda4ab778881e3ac_icgraph" id="anamespacemode__turb__ver__thermo__flux_ab44ce78c58398265eda4ab778881e3ac_icgraph">
 <area shape="rect" title=" " alt="" coords="465,5,665,50"/>
-<area shape="rect" href="namespacemode__turb__ver.html#a999c1a87bc8db836f6fb3fc31767135f" title=" " alt="" coords="236,14,417,42"/>
+<area shape="rect" href="namespacemode__turb__ver.html#aabbd1747d68ae6abb9acc2c5137992fb" title=" " alt="" coords="236,14,417,42"/>
 <area shape="poly" title=" " alt="" coords="447,28,418,30,418,25,452,28"/>
 <area shape="rect" href="turb_8F90.html#a1c4fdc75a2d21e77482a209c74e8b8b1" title=" " alt="" coords="141,14,188,42"/>
 <area shape="poly" title=" " alt="" coords="218,28,188,30,188,25,223,27"/>

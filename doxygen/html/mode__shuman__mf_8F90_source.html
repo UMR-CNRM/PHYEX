@@ -79,14 +79,14 @@ $(function() {
   <div class="headertitle"><div class="title">mode_shuman_mf.F90</div></div>
 </div><!--header-->
 <div class="contents">
-<a href="mode__shuman__mf_8F90.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="comment">!MNH_LIC Copyright 1994-2014 CNRS, Meteo-France and Universite Paul Sabatier</span></div>
+<a href="mode__shuman__mf_8F90.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="comment">!MNH_LIC Copyright 1994-2026 CNRS, Meteo-France and Universite Paul Sabatier</span></div>
 <div class="line"><a id="l00002" name="l00002"></a><span class="lineno">    2</span><span class="comment">!MNH_LIC This is part of the Meso-NH software governed by the CeCILL-C licence</span></div>
-<div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span><span class="comment">!MNH_LIC version 1. See LICENSE, CeCILL-C_V1-en.txt and CeCILL-C_V1-fr.txt  </span></div>
+<div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span><span class="comment">!MNH_LIC version 1. See LICENSE, CeCILL-C_V1-en.txt and CeCILL-C_V1-fr.txt</span></div>
 <div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="comment">!MNH_LIC for details. version 1.</span></div>
 <div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="comment">!     ##################</span></div>
 <div class="line"><a id="l00006" name="l00006"></a><span class="lineno"><a class="line" href="namespacemode__shuman__mf.html">    6</a></span><span class="keyword">MODULE</span> <a class="code hl_namespace" href="namespacemode__shuman__mf.html">mode_shuman_mf</a></div>
 <div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span> </div>
-<div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="comment">!$ACDC singlecolumn </span></div>
+<div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="comment">!$ACDC singlecolumn</span></div>
 <div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span> </div>
 <div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="comment">!     ##################</span></div>
 <div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span><span class="comment">!</span></div>
@@ -468,7 +468,7 @@ $(function() {
 <div class="line"><a id="l00379" name="l00379"></a><span class="lineno">  379</span> </div>
 <div class="line"><a id="l00380" name="l00380"></a><span class="lineno">  380</span><span class="comment">!     ###############################</span></div>
 <div class="foldopen" id="foldopen00381" data-start="" data-end="">
-<div class="line"><a id="l00381" name="l00381"></a><span class="lineno"><a class="line" href="namespacemode__shuman__mf.html#aed5d4563c08dcb0346d55a813e55260c">  381</a></span>      <span class="keyword">SUBROUTINE </span><a class="code hl_function" href="namespacemode__shuman__mf.html#aed5d4563c08dcb0346d55a813e55260c">gz_m_w_mf</a>(D, PY, PDZZ, PGZ_M_W)</div>
+<div class="line"><a id="l00381" name="l00381"></a><span class="lineno"><a class="line" href="namespacemode__shuman__mf.html#ab08b45f0c2fcdd2b6fd43bc0d2a858ee">  381</a></span>      <span class="keyword">SUBROUTINE </span><a class="code hl_function" href="namespacemode__shuman__mf.html#ab08b45f0c2fcdd2b6fd43bc0d2a858ee">gz_m_w_mf</a>(D, PY, PINV_DZZ, PGZ_M_W)</div>
 <div class="line"><a id="l00382" name="l00382"></a><span class="lineno">  382</span><span class="comment">!     ###############################</span></div>
 <div class="line"><a id="l00383" name="l00383"></a><span class="lineno">  383</span><span class="comment">!</span></div>
 <div class="line"><a id="l00384" name="l00384"></a><span class="lineno">  384</span><span class="comment">!!****  *GZ_M_W * - Compute the gradient along z direction for a</span></div>
@@ -521,7 +521,7 @@ $(function() {
 <div class="line"><a id="l00431" name="l00431"></a><span class="lineno">  431</span><span class="comment">!              ------------------------------------</span></div>
 <div class="line"><a id="l00432" name="l00432"></a><span class="lineno">  432</span><span class="comment">!</span></div>
 <div class="line"><a id="l00433" name="l00433"></a><span class="lineno">  433</span><span class="keywordtype">TYPE</span>(<a class="code hl_struct" href="structmodd__dimphyex_1_1dimphyex__t.html">dimphyex_t</a>),             <span class="keywordtype">INTENT(IN)</span>  :: D</div>
-<div class="line"><a id="l00434" name="l00434"></a><span class="lineno">  434</span><span class="keywordtype">REAL</span>, <span class="keywordtype">DIMENSION(D%NIJT,D%NKT)</span>, <span class="keywordtype">INTENT(IN)</span>  :: PDZZ <span class="comment">! Metric coefficient d*zz</span></div>
+<div class="line"><a id="l00434" name="l00434"></a><span class="lineno">  434</span><span class="keywordtype">REAL</span>, <span class="keywordtype">DIMENSION(D%NIJT,D%NKT)</span>, <span class="keywordtype">INTENT(IN)</span>  :: PINV_DZZ <span class="comment">! Inverse metric coefficient</span></div>
 <div class="line"><a id="l00435" name="l00435"></a><span class="lineno">  435</span><span class="keywordtype">REAL</span>, <span class="keywordtype">DIMENSION(D%NIJT,D%NKT)</span>, <span class="keywordtype">INTENT(IN)</span>  :: PY   <span class="comment">! variable at mass localization</span></div>
 <div class="line"><a id="l00436" name="l00436"></a><span class="lineno">  436</span><span class="keywordtype">REAL</span>, <span class="keywordtype">DIMENSION(D%NIJT,D%NKT)</span>, <span class="keywordtype">INTENT(OUT)</span> :: PGZ_M_W  <span class="comment">! result at flux side</span></div>
 <div class="line"><a id="l00437" name="l00437"></a><span class="lineno">  437</span><span class="comment">!</span></div>
@@ -545,18 +545,18 @@ $(function() {
 <div class="line"><a id="l00455" name="l00455"></a><span class="lineno">  455</span><span class="comment">!</span></div>
 <div class="line"><a id="l00456" name="l00456"></a><span class="lineno">  456</span><span class="keywordflow">DO</span> jk=2,ikt-1</div>
 <div class="line"><a id="l00457" name="l00457"></a><span class="lineno">  457</span>  <span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE)</span></div>
-<div class="line"><a id="l00458" name="l00458"></a><span class="lineno">  458</span>  pgz_m_w(iijb:iije,jk) = (py(iijb:iije,jk) - py(iijb:iije,jk-ikl)) / pdzz(iijb:iije,jk)</div>
+<div class="line"><a id="l00458" name="l00458"></a><span class="lineno">  458</span>  pgz_m_w(iijb:iije,jk) = (py(iijb:iije,jk) - py(iijb:iije,jk-ikl)) * pinv_dzz(iijb:iije,jk)</div>
 <div class="line"><a id="l00459" name="l00459"></a><span class="lineno">  459</span>  <span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE)</span></div>
 <div class="line"><a id="l00460" name="l00460"></a><span class="lineno">  460</span><span class="keywordflow">END DO</span></div>
 <div class="line"><a id="l00461" name="l00461"></a><span class="lineno">  461</span><span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE)</span></div>
 <div class="line"><a id="l00462" name="l00462"></a><span class="lineno">  462</span>pgz_m_w(iijb:iije,ika) = 0.</div>
-<div class="line"><a id="l00463" name="l00463"></a><span class="lineno">  463</span>pgz_m_w(iijb:iije,iku) = (py(iijb:iije,iku) - py(iijb:iije,iku-ikl)) / pdzz(iijb:iije,iku)</div>
+<div class="line"><a id="l00463" name="l00463"></a><span class="lineno">  463</span>pgz_m_w(iijb:iije,iku) = (py(iijb:iije,iku) - py(iijb:iije,iku-ikl)) * pinv_dzz(iijb:iije,iku)</div>
 <div class="line"><a id="l00464" name="l00464"></a><span class="lineno">  464</span><span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE)</span></div>
 <div class="line"><a id="l00465" name="l00465"></a><span class="lineno">  465</span><span class="comment">!</span></div>
 <div class="line"><a id="l00466" name="l00466"></a><span class="lineno">  466</span><span class="comment">!-------------------------------------------------------------------------------</span></div>
 <div class="line"><a id="l00467" name="l00467"></a><span class="lineno">  467</span><span class="comment">!</span></div>
 </div>
-<div class="line"><a id="l00468" name="l00468"></a><span class="lineno">  468</span><span class="keyword">END SUBROUTINE </span><a class="code hl_function" href="namespacemode__shuman__mf.html#aed5d4563c08dcb0346d55a813e55260c">gz_m_w_mf</a></div>
+<div class="line"><a id="l00468" name="l00468"></a><span class="lineno">  468</span><span class="keyword">END SUBROUTINE </span><a class="code hl_function" href="namespacemode__shuman__mf.html#ab08b45f0c2fcdd2b6fd43bc0d2a858ee">gz_m_w_mf</a></div>
 <div class="line"><a id="l00469" name="l00469"></a><span class="lineno">  469</span> </div>
 <div class="line"><a id="l00470" name="l00470"></a><span class="lineno">  470</span><span class="keyword">END MODULE </span><a class="code hl_namespace" href="namespacemode__shuman__mf.html">mode_shuman_mf</a></div>
 <div class="ttc" id="anamespacemodd__dimphyex_html"><div class="ttname"><a href="namespacemodd__dimphyex.html">modd_dimphyex</a></div><div class="ttdef"><b>Definition</b> <a href="modd__dimphyexn_8F90_source.html#l00007">modd_dimphyexn.F90:7</a></div></div>
@@ -564,8 +564,8 @@ $(function() {
 <div class="ttc" id="anamespacemode__shuman__mf_html_a2efaa0c7e5021f0270072720bccd9cb9"><div class="ttname"><a href="namespacemode__shuman__mf.html#a2efaa0c7e5021f0270072720bccd9cb9">mode_shuman_mf::mzf_mf</a></div><div class="ttdeci">subroutine mzf_mf(d, pa, pmzf)</div><div class="ttdef"><b>Definition</b> <a href="#l00018">mode_shuman_mf.F90:19</a></div></div>
 <div class="ttc" id="anamespacemode__shuman__mf_html_a57d02463606ff9437ad2c79e9b3dc247"><div class="ttname"><a href="namespacemode__shuman__mf.html#a57d02463606ff9437ad2c79e9b3dc247">mode_shuman_mf::dzm_mf</a></div><div class="ttdeci">subroutine dzm_mf(d, pa, pdzm)</div><div class="ttdef"><b>Definition</b> <a href="#l00290">mode_shuman_mf.F90:291</a></div></div>
 <div class="ttc" id="anamespacemode__shuman__mf_html_a948dc1d9b391c7c9771e24ae28876af6"><div class="ttname"><a href="namespacemode__shuman__mf.html#a948dc1d9b391c7c9771e24ae28876af6">mode_shuman_mf::mzm_mf</a></div><div class="ttdeci">subroutine mzm_mf(d, pa, pmzm)</div><div class="ttdef"><b>Definition</b> <a href="#l00110">mode_shuman_mf.F90:111</a></div></div>
+<div class="ttc" id="anamespacemode__shuman__mf_html_ab08b45f0c2fcdd2b6fd43bc0d2a858ee"><div class="ttname"><a href="namespacemode__shuman__mf.html#ab08b45f0c2fcdd2b6fd43bc0d2a858ee">mode_shuman_mf::gz_m_w_mf</a></div><div class="ttdeci">subroutine gz_m_w_mf(d, py, pinv_dzz, pgz_m_w)</div><div class="ttdef"><b>Definition</b> <a href="#l00381">mode_shuman_mf.F90:382</a></div></div>
 <div class="ttc" id="anamespacemode__shuman__mf_html_ae6a46a2d79272ed66b316475dfb25aa5"><div class="ttname"><a href="namespacemode__shuman__mf.html#ae6a46a2d79272ed66b316475dfb25aa5">mode_shuman_mf::dzf_mf</a></div><div class="ttdeci">subroutine dzf_mf(d, pa, pdzf)</div><div class="ttdef"><b>Definition</b> <a href="#l00200">mode_shuman_mf.F90:201</a></div></div>
-<div class="ttc" id="anamespacemode__shuman__mf_html_aed5d4563c08dcb0346d55a813e55260c"><div class="ttname"><a href="namespacemode__shuman__mf.html#aed5d4563c08dcb0346d55a813e55260c">mode_shuman_mf::gz_m_w_mf</a></div><div class="ttdeci">subroutine gz_m_w_mf(d, py, pdzz, pgz_m_w)</div><div class="ttdef"><b>Definition</b> <a href="#l00381">mode_shuman_mf.F90:382</a></div></div>
 <div class="ttc" id="astructmodd__dimphyex_1_1dimphyex__t_html"><div class="ttname"><a href="structmodd__dimphyex_1_1dimphyex__t.html">modd_dimphyex::dimphyex_t</a></div><div class="ttdef"><b>Definition</b> <a href="modd__dimphyexn_8F90_source.html#l00038">modd_dimphyexn.F90:38</a></div></div>
 </div><!-- fragment --></div><!-- contents -->
 <!-- start footer part -->

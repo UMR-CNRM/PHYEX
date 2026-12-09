@@ -37,7 +37,7 @@ var searchData=
   ['d_5fpsi3drdz_5fo_5fddrdz_34',['d_psi3drdz_o_ddrdz',['../namespacemode__prandtl.html#a301ee2039c31679716f68436f45ab61e',1,'mode_prandtl']]],
   ['d_5fpsi3dtdz_5fo_5fddtdz_35',['d_psi3dtdz_o_ddtdz',['../namespacemode__prandtl.html#a9e9db6f97ce2b1a2f35458175591f1ee',1,'mode_prandtl']]],
   ['dealloc_36',['dealloc',['../structmodd__icet__param_1_1icet__param__t.html#ad3752641aa49271eec264228324df42c',1,'modd_icet_param::icet_param_t::dealloc()'],['../namespacemodd__icet__param.html#a0b41df8edb25c5644d69c9553455a33b',1,'modd_icet_param::dealloc()']]],
-  ['dear_37',['dear',['../namespacemode__dear.html#a5e233d89a775ff4269786930ee13a4e0',1,'mode_dear']]],
+  ['dear_37',['dear',['../namespacemode__dear.html#a85938de01bf78718e3ddf26b9bbe5937',1,'mode_dear']]],
   ['deep_5fconvection_38',['deep_convection',['../deep__convection_8F90.html#a01c8fd5077e5b2ad6affd013ce9d5023',1,'deep_convection.F90']]],
   ['delt_39',['delt',['../namespacemode__delt.html#a5854fbc394f0f13734024427dbff8b02',1,'mode_delt']]],
   ['delta_40',['delta',['../namespacemode__lima__functions.html#a3e22ec601b2ac99348f456ace2fa7aae',1,'mode_lima_functions']]],

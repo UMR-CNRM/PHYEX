@@ -79,7 +79,7 @@ $(function() {
   <div class="headertitle"><div class="title">mode_turb_ver_sv_flux.F90</div></div>
 </div><!--header-->
 <div class="contents">
-<a href="mode__turb__ver__sv__flux_8F90.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="comment">!MNH_LIC Copyright 1994-2025 CNRS, Meteo-France and Universite Paul Sabatier</span></div>
+<a href="mode__turb__ver__sv__flux_8F90.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="comment">!MNH_LIC Copyright 1994-2026 CNRS, Meteo-France and Universite Paul Sabatier</span></div>
 <div class="line"><a id="l00002" name="l00002"></a><span class="lineno">    2</span><span class="comment">!MNH_LIC This is part of the Meso-NH software governed by the CeCILL-C licence</span></div>
 <div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span><span class="comment">!MNH_LIC version 1. See LICENSE, CeCILL-C_V1-en.txt and CeCILL-C_V1-fr.txt</span></div>
 <div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="comment">!MNH_LIC for details. version 1.</span></div>
@@ -91,11 +91,11 @@ $(function() {
 <div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="keywordtype">IMPLICIT NONE</span></div>
 <div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span><span class="keyword">CONTAINS</span></div>
 <div class="foldopen" id="foldopen00012" data-start="" data-end="">
-<div class="line"><a id="l00012" name="l00012"></a><span class="lineno"><a class="line" href="namespacemode__turb__ver__sv__flux.html#a22df995b725a6a40ef9cf65f355dfa98">   12</a></span><span class="keyword">SUBROUTINE </span><a class="code hl_function" href="namespacemode__turb__ver__sv__flux.html#a22df995b725a6a40ef9cf65f355dfa98">turb_ver_sv_flux</a>(D,CST,CSTURB,TURBN,TLES,ONOMIXLG,       &amp;</div>
+<div class="line"><a id="l00012" name="l00012"></a><span class="lineno"><a class="line" href="namespacemode__turb__ver__sv__flux.html#a9a5d853944ae175434df397a10ca85f9">   12</a></span><span class="keyword">SUBROUTINE </span><a class="code hl_function" href="namespacemode__turb__ver__sv__flux.html#a9a5d853944ae175434df397a10ca85f9">turb_ver_sv_flux</a>(D,CST,CSTURB,TURBN,TLES,ONOMIXLG,       &amp;</div>
 <div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span>                      KSV,KSV_LGBEG,KSV_LGEND,                      &amp;</div>
 <div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span>                      OBLOWSNOW,OFLYER,                             &amp;</div>
 <div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span>                      PEXPL,PTSTEP,TPFILE,PRSNOW,                   &amp;</div>
-<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span>                      PDZZ,PDIRCOSZW,                               &amp;</div>
+<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span>                      PDZZ,PINV_DZZ,PDIRCOSZW,                      &amp;</div>
 <div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span>                      PRHODJ,PWM,                                   &amp;</div>
 <div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span>                      PSFSVM,PSFSVP,                                &amp;</div>
 <div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span>                      PSVM,                                         &amp;</div>
@@ -337,7 +337,7 @@ $(function() {
 <div class="line"><a id="l00255" name="l00255"></a><span class="lineno">  255</span><span class="keywordtype">REAL</span>,                   <span class="keywordtype">INTENT(IN)</span>   ::  PTSTEP       <span class="comment">! Double Time Step</span></div>
 <div class="line"><a id="l00256" name="l00256"></a><span class="lineno">  256</span><span class="keywordtype">TYPE</span>(<a class="code hl_struct" href="structmodd__io_1_1tfiledata.html">tfiledata</a>),        <span class="keywordtype">INTENT(INOUT)</span>   ::  TPFILE       <span class="comment">! Output file</span></div>
 <div class="line"><a id="l00257" name="l00257"></a><span class="lineno">  257</span><span class="comment">!</span></div>
-<div class="line"><a id="l00258" name="l00258"></a><span class="lineno">  258</span><span class="keywordtype">REAL</span>, <span class="keywordtype">DIMENSION(D%NIJT,D%NKT)</span>, <span class="keywordtype">INTENT(IN)</span>   ::  PDZZ</div>
+<div class="line"><a id="l00258" name="l00258"></a><span class="lineno">  258</span><span class="keywordtype">REAL</span>, <span class="keywordtype">DIMENSION(D%NIJT,D%NKT)</span>, <span class="keywordtype">INTENT(IN)</span>   ::  PDZZ, PINV_DZZ</div>
 <div class="line"><a id="l00259" name="l00259"></a><span class="lineno">  259</span>                                                      <span class="comment">! Metric coefficients</span></div>
 <div class="line"><a id="l00260" name="l00260"></a><span class="lineno">  260</span><span class="keywordtype">REAL</span>, <span class="keywordtype">DIMENSION(D%NIJT)</span>,   <span class="keywordtype">INTENT(IN)</span>   ::  PDIRCOSZW    <span class="comment">! Director Cosinus of the</span></div>
 <div class="line"><a id="l00261" name="l00261"></a><span class="lineno">  261</span>                                                      <span class="comment">! normal to the ground surface</span></div>
@@ -380,7 +380,7 @@ $(function() {
 <div class="line"><a id="l00298" name="l00298"></a><span class="lineno">  298</span>       zwkles       <span class="comment">! working var. for LES calls</span></div>
 <div class="line"><a id="l00299" name="l00299"></a><span class="lineno">  299</span><span class="keywordtype">REAL</span>, <span class="keywordtype">DIMENSION(D%NIJT,D%NKT)</span> :: ZCSV <span class="comment">!constant (possibly perturbed) for the scalar flux</span></div>
 <div class="line"><a id="l00300" name="l00300"></a><span class="lineno">  300</span><span class="keywordtype">INTEGER</span>             :: IKT          <span class="comment">! array size in k direction</span></div>
-<div class="line"><a id="l00301" name="l00301"></a><span class="lineno">  301</span><span class="keywordtype">INTEGER</span>             :: IIJB,IIJE,IKB,IKE,IKA <span class="comment">! index value for the mass points of the domain </span></div>
+<div class="line"><a id="l00301" name="l00301"></a><span class="lineno">  301</span><span class="keywordtype">INTEGER</span>             :: IIJB,IIJE,IKB,IKE,IKA <span class="comment">! index value for the mass points of the domain</span></div>
 <div class="line"><a id="l00302" name="l00302"></a><span class="lineno">  302</span><span class="keywordtype">INTEGER</span>             :: IKTB,IKTE    <span class="comment">! start, end of k loops in physical domain</span></div>
 <div class="line"><a id="l00303" name="l00303"></a><span class="lineno">  303</span><span class="keywordtype">INTEGER</span>             :: IKL</div>
 <div class="line"><a id="l00304" name="l00304"></a><span class="lineno">  304</span><span class="keywordtype">INTEGER</span>             :: JSV          <span class="comment">! loop counters</span></div>
@@ -400,15 +400,15 @@ $(function() {
 <div class="line"><a id="l00318" name="l00318"></a><span class="lineno">  318</span><span class="comment">!</span></div>
 <div class="line"><a id="l00319" name="l00319"></a><span class="lineno">  319</span><span class="keywordflow">IF</span> (lhook) <span class="keyword">CALL </span>dr_hook(<span class="stringliteral">&#39;TURB_VER_SV_FLUX&#39;</span>,0,zhook_handle)</div>
 <div class="line"><a id="l00320" name="l00320"></a><span class="lineno">  320</span><span class="comment">!</span></div>
-<div class="line"><a id="l00321" name="l00321"></a><span class="lineno">  321</span>ikt=d%NKT  </div>
-<div class="line"><a id="l00322" name="l00322"></a><span class="lineno">  322</span>iktb=d%NKTB          </div>
+<div class="line"><a id="l00321" name="l00321"></a><span class="lineno">  321</span>ikt=d%NKT</div>
+<div class="line"><a id="l00322" name="l00322"></a><span class="lineno">  322</span>iktb=d%NKTB</div>
 <div class="line"><a id="l00323" name="l00323"></a><span class="lineno">  323</span>ikte=d%NKTE</div>
 <div class="line"><a id="l00324" name="l00324"></a><span class="lineno">  324</span>ikb=d%NKB</div>
 <div class="line"><a id="l00325" name="l00325"></a><span class="lineno">  325</span>ike=d%NKE</div>
 <div class="line"><a id="l00326" name="l00326"></a><span class="lineno">  326</span>ika=d%NKA</div>
 <div class="line"><a id="l00327" name="l00327"></a><span class="lineno">  327</span>ikl=d%NKL</div>
 <div class="line"><a id="l00328" name="l00328"></a><span class="lineno">  328</span>iije=d%NIJE</div>
-<div class="line"><a id="l00329" name="l00329"></a><span class="lineno">  329</span>iijb=d%NIJB          </div>
+<div class="line"><a id="l00329" name="l00329"></a><span class="lineno">  329</span>iijb=d%NIJB</div>
 <div class="line"><a id="l00330" name="l00330"></a><span class="lineno">  330</span><span class="comment">!</span></div>
 <div class="line"><a id="l00331" name="l00331"></a><span class="lineno">  331</span><span class="keywordflow">IF</span> (turbn%LHARAT) <span class="keywordflow">THEN</span></div>
 <div class="line"><a id="l00332" name="l00332"></a><span class="lineno">  332</span><span class="comment">!$acc kernels</span></div>
@@ -444,23 +444,23 @@ $(function() {
 <div class="line"><a id="l00362" name="l00362"></a><span class="lineno">  362</span><span class="comment">! Preparation of the arguments for TRIDIAG</span></div>
 <div class="line"><a id="l00363" name="l00363"></a><span class="lineno">  363</span>    <span class="keywordflow">IF</span> (turbn%LHARAT) <span class="keywordflow">THEN</span></div>
 <div class="line"><a id="l00364" name="l00364"></a><span class="lineno">  364</span><span class="comment">!$acc kernels</span></div>
-<div class="line"><a id="l00365" name="l00365"></a><span class="lineno">  365</span>      <span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)  </span></div>
+<div class="line"><a id="l00365" name="l00365"></a><span class="lineno">  365</span>      <span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
 <div class="line"><a id="l00366" name="l00366"></a><span class="lineno">  366</span>      za(iijb:iije,1:ikt) = -ptstep * zkeff(iijb:iije,1:ikt) * zmzmrhodj(iijb:iije,1:ikt) &amp;</div>
-<div class="line"><a id="l00367" name="l00367"></a><span class="lineno">  367</span>                                   / pdzz(iijb:iije,1:ikt)**2</div>
+<div class="line"><a id="l00367" name="l00367"></a><span class="lineno">  367</span>                                   * pinv_dzz(iijb:iije,1:ikt)**2</div>
 <div class="line"><a id="l00368" name="l00368"></a><span class="lineno">  368</span>      <span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
 <div class="line"><a id="l00369" name="l00369"></a><span class="lineno">  369</span><span class="comment">!$acc end kernels</span></div>
 <div class="line"><a id="l00370" name="l00370"></a><span class="lineno">  370</span>    <span class="keywordflow">ELSE</span></div>
 <div class="line"><a id="l00371" name="l00371"></a><span class="lineno">  371</span><span class="comment">!$acc kernels</span></div>
 <div class="line"><a id="l00372" name="l00372"></a><span class="lineno">  372</span>      <span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
 <div class="line"><a id="l00373" name="l00373"></a><span class="lineno">  373</span>      za(iijb:iije,1:ikt) = -ptstep*zcsv(iijb:iije,1:ikt)*ppsi_sv(iijb:iije,1:ikt,jsv) *   &amp;</div>
-<div class="line"><a id="l00374" name="l00374"></a><span class="lineno">  374</span>           zkeff(iijb:iije,1:ikt) * zmzmrhodj(iijb:iije,1:ikt) / pdzz(iijb:iije,1:ikt)**2</div>
+<div class="line"><a id="l00374" name="l00374"></a><span class="lineno">  374</span>           zkeff(iijb:iije,1:ikt) * zmzmrhodj(iijb:iije,1:ikt) * pinv_dzz(iijb:iije,1:ikt)**2</div>
 <div class="line"><a id="l00375" name="l00375"></a><span class="lineno">  375</span>      <span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
 <div class="line"><a id="l00376" name="l00376"></a><span class="lineno">  376</span><span class="comment">!$acc end kernels</span></div>
 <div class="line"><a id="l00377" name="l00377"></a><span class="lineno">  377</span><span class="keywordflow">    ENDIF</span></div>
 <div class="line"><a id="l00378" name="l00378"></a><span class="lineno">  378</span><span class="comment">!$acc kernels</span></div>
-<div class="line"><a id="l00379" name="l00379"></a><span class="lineno">  379</span>  <span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT) </span></div>
+<div class="line"><a id="l00379" name="l00379"></a><span class="lineno">  379</span>  <span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
 <div class="line"><a id="l00380" name="l00380"></a><span class="lineno">  380</span>  zsource(iijb:iije,1:ikt) = 0.</div>
-<div class="line"><a id="l00381" name="l00381"></a><span class="lineno">  381</span>  <span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT) </span></div>
+<div class="line"><a id="l00381" name="l00381"></a><span class="lineno">  381</span>  <span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
 <div class="line"><a id="l00382" name="l00382"></a><span class="lineno">  382</span><span class="comment">!$acc end kernels</span></div>
 <div class="line"><a id="l00383" name="l00383"></a><span class="lineno">  383</span><span class="comment">!</span></div>
 <div class="line"><a id="l00384" name="l00384"></a><span class="lineno">  384</span><span class="comment">! Compute the sources for the JSVth scalar variable</span></div>
@@ -486,7 +486,7 @@ $(function() {
 <div class="line"><a id="l00404" name="l00404"></a><span class="lineno">  404</span>    <span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE)</span></div>
 <div class="line"><a id="l00405" name="l00405"></a><span class="lineno">  405</span><span class="comment">!$acc end kernels</span></div>
 <div class="line"><a id="l00406" name="l00406"></a><span class="lineno">  406</span><span class="keywordflow">  END IF</span></div>
-<div class="line"><a id="l00407" name="l00407"></a><span class="lineno">  407</span><span class="comment">!$acc kernels </span></div>
+<div class="line"><a id="l00407" name="l00407"></a><span class="lineno">  407</span><span class="comment">!$acc kernels</span></div>
 <div class="line"><a id="l00408" name="l00408"></a><span class="lineno">  408</span>  zsource(iijb:iije,iktb+1:ikte-1) = 0.</div>
 <div class="line"><a id="l00409" name="l00409"></a><span class="lineno">  409</span>  zsource(iijb:iije,ike) = 0.</div>
 <div class="line"><a id="l00410" name="l00410"></a><span class="lineno">  410</span><span class="comment">!$acc end kernels</span></div>
@@ -506,7 +506,7 @@ $(function() {
 <div class="line"><a id="l00424" name="l00424"></a><span class="lineno">  424</span>    <span class="comment">! Diagnostic of the cartesian vertical flux</span></div>
 <div class="line"><a id="l00425" name="l00425"></a><span class="lineno">  425</span>    <span class="comment">!</span></div>
 <div class="line"><a id="l00426" name="l00426"></a><span class="lineno">  426</span>     zflxz(iijb:iije,:) = -zcsv(iijb:iije,:) * ppsi_sv(iijb:iije,:,jsv) * <a class="code hl_function" href="shugrad_8h.html#abacd9e8cce2826c376c2874e230a9d29">mzm</a>(plm(iijb:iije,:)*sqrt(ptkem(iijb:iije,:))) &amp;</div>
-<div class="line"><a id="l00427" name="l00427"></a><span class="lineno">  427</span>       &amp; / pdzz(iijb:iije,:) * &amp;</div>
+<div class="line"><a id="l00427" name="l00427"></a><span class="lineno">  427</span>       &amp; * pinv_dzz(iijb:iije,:) * &amp;</div>
 <div class="line"><a id="l00428" name="l00428"></a><span class="lineno">  428</span>                  <a class="code hl_function" href="shugrad_8h.html#ad7bdd47a44573ebb905fa7d27eec72e0">dzm</a>( turbn%XIMPL*zres(iijb:iije,:) + pexpl*psvm(iijb:iije,:,jsv) )</div>
 <div class="line"><a id="l00429" name="l00429"></a><span class="lineno">  429</span>    <span class="comment">! surface flux</span></div>
 <div class="line"><a id="l00430" name="l00430"></a><span class="lineno">  430</span>    <span class="comment">!* in 3DIM case, a part of the flux goes vertically, and another goes horizontally</span></div>
@@ -517,7 +517,7 @@ $(function() {
 <div class="line"><a id="l00435" name="l00435"></a><span class="lineno">  435</span><span class="comment">!$acc kernels</span></div>
 <div class="line"><a id="l00436" name="l00436"></a><span class="lineno">  436</span>      <span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE)</span></div>
 <div class="line"><a id="l00437" name="l00437"></a><span class="lineno">  437</span>      zflxz(iijb:iije,ikb) = (turbn%XIMPL*psfsvp(iijb:iije,jsv) + pexpl*psfsvm(iijb:iije,jsv))  &amp;</div>
-<div class="line"><a id="l00438" name="l00438"></a><span class="lineno">  438</span>                       * pdircoszw(iijb:iije)  </div>
+<div class="line"><a id="l00438" name="l00438"></a><span class="lineno">  438</span>                       * pdircoszw(iijb:iije)</div>
 <div class="line"><a id="l00439" name="l00439"></a><span class="lineno">  439</span>      <span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE)</span></div>
 <div class="line"><a id="l00440" name="l00440"></a><span class="lineno">  440</span><span class="comment">!$acc end kernels</span></div>
 <div class="line"><a id="l00441" name="l00441"></a><span class="lineno">  441</span>    <span class="keywordflow">ELSE</span></div>
@@ -566,7 +566,7 @@ $(function() {
 <div class="line"><a id="l00484" name="l00484"></a><span class="lineno">  484</span>      ndims      = 3,                            &amp;</div>
 <div class="line"><a id="l00485" name="l00485"></a><span class="lineno">  485</span>      ltimedep   = .true.                        )</div>
 <div class="line"><a id="l00486" name="l00486"></a><span class="lineno">  486</span>    <span class="comment">!</span></div>
-<div class="line"><a id="l00487" name="l00487"></a><span class="lineno">  487</span><span class="comment">!$acc update self(ZFLXZ)    </span></div>
+<div class="line"><a id="l00487" name="l00487"></a><span class="lineno">  487</span><span class="comment">!$acc update self(ZFLXZ)</span></div>
 <div class="line"><a id="l00488" name="l00488"></a><span class="lineno">  488</span>    <span class="keyword">CALL </span><a class="code hl_interface" href="interfacemode__io__field__write__phy_1_1io__field__write__phy.html">io_field_write_phy</a>(d,tpfile,tzfield,zflxz)</div>
 <div class="line"><a id="l00489" name="l00489"></a><span class="lineno">  489</span><span class="keywordflow">  END IF</span></div>
 <div class="line"><a id="l00490" name="l00490"></a><span class="lineno">  490</span>  <span class="comment">!</span></div>
@@ -576,9 +576,9 @@ $(function() {
 <div class="line"><a id="l00494" name="l00494"></a><span class="lineno">  494</span>    <span class="keyword">CALL </span><a class="code hl_function" href="second__mnh_8F90.html#ab77599c13627b7817a8e83222d38ec2d">second_mnh</a>(ztime1)</div>
 <div class="line"><a id="l00495" name="l00495"></a><span class="lineno">  495</span>    zwkles = <a class="code hl_function" href="shugrad_8h.html#a349925c18651ed620d6b794e1989d67a">mzf</a>(zflxz)</div>
 <div class="line"><a id="l00496" name="l00496"></a><span class="lineno">  496</span>    <span class="keyword">CALL </span><a class="code hl_interface" href="interfacemodi__les__mean__subgrid__phy_1_1les__mean__subgrid__phy.html">les_mean_subgrid_phy</a>(d, tles, zwkles, tles%X_LES_SUBGRID_WSv(:,:,:,jsv) )</div>
-<div class="line"><a id="l00497" name="l00497"></a><span class="lineno">  497</span>    zwkles = <a class="code hl_function" href="shugrad_8h.html#a7b90452d79c2aeabcbd5ab57e6322afb">gz_w_m</a>(pwm,pdzz)*<a class="code hl_function" href="shugrad_8h.html#a349925c18651ed620d6b794e1989d67a">mzf</a>(zflxz)</div>
+<div class="line"><a id="l00497" name="l00497"></a><span class="lineno">  497</span>    zwkles = <a class="code hl_function" href="shugrad_8h.html#ab2b5d440c828ce48522e349b58b12e10">gz_w_m</a>(pwm,pinv_dzz)*<a class="code hl_function" href="shugrad_8h.html#a349925c18651ed620d6b794e1989d67a">mzf</a>(zflxz)</div>
 <div class="line"><a id="l00498" name="l00498"></a><span class="lineno">  498</span>    <span class="keyword">CALL </span><a class="code hl_interface" href="interfacemodi__les__mean__subgrid__phy_1_1les__mean__subgrid__phy.html">les_mean_subgrid_phy</a>(d, tles, zwkles, tles%X_LES_RES_ddxa_W_SBG_UaSv(:,:,:,jsv) )</div>
-<div class="line"><a id="l00499" name="l00499"></a><span class="lineno">  499</span>    zwkles = <a class="code hl_function" href="shugrad_8h.html#a349925c18651ed620d6b794e1989d67a">mzf</a>(<a class="code hl_function" href="shugrad_8h.html#af6fcf32b87d3c269dfbbcc0917459380">gz_m_w</a>(psvm(:,:,jsv),pdzz)*zflxz)</div>
+<div class="line"><a id="l00499" name="l00499"></a><span class="lineno">  499</span>    zwkles = <a class="code hl_function" href="shugrad_8h.html#a349925c18651ed620d6b794e1989d67a">mzf</a>(<a class="code hl_function" href="shugrad_8h.html#a80027e128883164e617dc4db37b14183">gz_m_w</a>(psvm(:,:,jsv),pinv_dzz)*zflxz)</div>
 <div class="line"><a id="l00500" name="l00500"></a><span class="lineno">  500</span>    <span class="keyword">CALL </span><a class="code hl_interface" href="interfacemodi__les__mean__subgrid__phy_1_1les__mean__subgrid__phy.html">les_mean_subgrid_phy</a>(d, tles, zwkles, tles%X_LES_RES_ddxa_Sv_SBG_UaSv(:,:,:,jsv) )</div>
 <div class="line"><a id="l00501" name="l00501"></a><span class="lineno">  501</span>    zwkles = -zcsvp*sqrt(ptkem)/plm*<a class="code hl_function" href="shugrad_8h.html#a349925c18651ed620d6b794e1989d67a">mzf</a>(zflxz)</div>
 <div class="line"><a id="l00502" name="l00502"></a><span class="lineno">  502</span>    <span class="keyword">CALL </span><a class="code hl_interface" href="interfacemodi__les__mean__subgrid__phy_1_1les__mean__subgrid__phy.html">les_mean_subgrid_phy</a>(d, tles, zwkles, tles%X_LES_SUBGRID_SvPz(:,:,:,jsv) )</div>
@@ -596,7 +596,7 @@ $(function() {
 <div class="line"><a id="l00514" name="l00514"></a><span class="lineno">  514</span><span class="keyword">CONTAINS</span></div>
 <div class="line"><a id="l00515" name="l00515"></a><span class="lineno">  515</span>include <span class="stringliteral">&quot;shugrad.h&quot;</span></div>
 </div>
-<div class="line"><a id="l00516" name="l00516"></a><span class="lineno">  516</span><span class="keyword">END SUBROUTINE </span><a class="code hl_function" href="namespacemode__turb__ver__sv__flux.html#a22df995b725a6a40ef9cf65f355dfa98">turb_ver_sv_flux</a></div>
+<div class="line"><a id="l00516" name="l00516"></a><span class="lineno">  516</span><span class="keyword">END SUBROUTINE </span><a class="code hl_function" href="namespacemode__turb__ver__sv__flux.html#a9a5d853944ae175434df397a10ca85f9">turb_ver_sv_flux</a></div>
 <div class="line"><a id="l00517" name="l00517"></a><span class="lineno">  517</span><span class="keyword">END MODULE </span><a class="code hl_namespace" href="namespacemode__turb__ver__sv__flux.html">mode_turb_ver_sv_flux</a></div>
 <div class="ttc" id="ainterfacemode__io__field__write__phy_1_1io__field__write__phy_html"><div class="ttname"><a href="interfacemode__io__field__write__phy_1_1io__field__write__phy.html">mode_io_field_write_phy::io_field_write_phy</a></div><div class="ttdef"><b>Definition</b> <a href="mode__io__field__write__phy_8F90_source.html#l00003">mode_io_field_write_phy.F90:3</a></div></div>
 <div class="ttc" id="ainterfacemodi__les__mean__subgrid__phy_1_1les__mean__subgrid__phy_html"><div class="ttname"><a href="interfacemodi__les__mean__subgrid__phy_1_1les__mean__subgrid__phy.html">modi_les_mean_subgrid_phy::les_mean_subgrid_phy</a></div><div class="ttdef"><b>Definition</b> <a href="les__mean__subgrid__phy_8F90_source.html#l00016">les_mean_subgrid_phy.F90:16</a></div></div>
@@ -616,14 +616,14 @@ $(function() {
 <div class="ttc" id="anamespacemode__tridiag_html"><div class="ttname"><a href="namespacemode__tridiag.html">mode_tridiag</a></div><div class="ttdef"><b>Definition</b> <a href="mode__tridiag_8F90_source.html#l00005">mode_tridiag.F90:5</a></div></div>
 <div class="ttc" id="anamespacemode__tridiag_html_ac1f755ab941ee9931e36e4b8bb12a27e"><div class="ttname"><a href="namespacemode__tridiag.html#ac1f755ab941ee9931e36e4b8bb12a27e">mode_tridiag::tridiag</a></div><div class="ttdeci">subroutine tridiag(d, pvarm, pa, ptstep, pexpl, pimpl, prhodj, psource, pvarp)</div><div class="ttdef"><b>Definition</b> <a href="mode__tridiag_8F90_source.html#l00008">mode_tridiag.F90:10</a></div></div>
 <div class="ttc" id="anamespacemode__turb__ver__sv__flux_html"><div class="ttname"><a href="namespacemode__turb__ver__sv__flux.html">mode_turb_ver_sv_flux</a></div><div class="ttdef"><b>Definition</b> <a href="#l00006">mode_turb_ver_sv_flux.F90:6</a></div></div>
-<div class="ttc" id="anamespacemode__turb__ver__sv__flux_html_a22df995b725a6a40ef9cf65f355dfa98"><div class="ttname"><a href="namespacemode__turb__ver__sv__flux.html#a22df995b725a6a40ef9cf65f355dfa98">mode_turb_ver_sv_flux::turb_ver_sv_flux</a></div><div class="ttdeci">subroutine turb_ver_sv_flux(d, cst, csturb, turbn, tles, onomixlg, ksv, ksv_lgbeg, ksv_lgend, oblowsnow, oflyer, pexpl, ptstep, tpfile, prsnow, pdzz, pdircoszw, prhodj, pwm, psfsvm, psfsvp, psvm, ptkem, plm, mfmoist, ppsi_sv, pturb_spp, prsvs, pwsv)</div><div class="ttdef"><b>Definition</b> <a href="#l00012">mode_turb_ver_sv_flux.F90:22</a></div></div>
+<div class="ttc" id="anamespacemode__turb__ver__sv__flux_html_a9a5d853944ae175434df397a10ca85f9"><div class="ttname"><a href="namespacemode__turb__ver__sv__flux.html#a9a5d853944ae175434df397a10ca85f9">mode_turb_ver_sv_flux::turb_ver_sv_flux</a></div><div class="ttdeci">subroutine turb_ver_sv_flux(d, cst, csturb, turbn, tles, onomixlg, ksv, ksv_lgbeg, ksv_lgend, oblowsnow, oflyer, pexpl, ptstep, tpfile, prsnow, pdzz, pinv_dzz, pdircoszw, prhodj, pwm, psfsvm, psfsvp, psvm, ptkem, plm, mfmoist, ppsi_sv, pturb_spp, prsvs, pwsv)</div><div class="ttdef"><b>Definition</b> <a href="#l00012">mode_turb_ver_sv_flux.F90:22</a></div></div>
 <div class="ttc" id="anamespacemodi__les__mean__subgrid__phy_html"><div class="ttname"><a href="namespacemodi__les__mean__subgrid__phy.html">modi_les_mean_subgrid_phy</a></div><div class="ttdef"><b>Definition</b> <a href="les__mean__subgrid__phy_8F90_source.html#l00012">les_mean_subgrid_phy.F90:12</a></div></div>
 <div class="ttc" id="asecond__mnh_8F90_html_ab77599c13627b7817a8e83222d38ec2d"><div class="ttname"><a href="second__mnh_8F90.html#ab77599c13627b7817a8e83222d38ec2d">second_mnh</a></div><div class="ttdeci">subroutine second_mnh(xt)</div><div class="ttdef"><b>Definition</b> <a href="second__mnh_8F90_source.html#l00001">second_mnh.F90:2</a></div></div>
 <div class="ttc" id="ashugrad_8h_html_a349925c18651ed620d6b794e1989d67a"><div class="ttname"><a href="shugrad_8h.html#a349925c18651ed620d6b794e1989d67a">mzf</a></div><div class="ttdeci">real function, dimension(size(pin, 1), size(pin, 2)) mzf(pin)</div><div class="ttdef"><b>Definition</b> <a href="shugrad_8h_source.html#l00141">shugrad.h:142</a></div></div>
-<div class="ttc" id="ashugrad_8h_html_a7b90452d79c2aeabcbd5ab57e6322afb"><div class="ttname"><a href="shugrad_8h.html#a7b90452d79c2aeabcbd5ab57e6322afb">gz_w_m</a></div><div class="ttdeci">real function, dimension(size(pa, 1), size(pa, 2)) gz_w_m(pa, pdzz)</div><div class="ttdef"><b>Definition</b> <a href="shugrad_8h_source.html#l00597">shugrad.h:598</a></div></div>
+<div class="ttc" id="ashugrad_8h_html_a80027e128883164e617dc4db37b14183"><div class="ttname"><a href="shugrad_8h.html#a80027e128883164e617dc4db37b14183">gz_m_w</a></div><div class="ttdeci">real function, dimension(size(py, 1), size(py, 2)) gz_m_w(py, pinv_dzz)</div><div class="ttdef"><b>Definition</b> <a href="shugrad_8h_source.html#l00436">shugrad.h:437</a></div></div>
+<div class="ttc" id="ashugrad_8h_html_ab2b5d440c828ce48522e349b58b12e10"><div class="ttname"><a href="shugrad_8h.html#ab2b5d440c828ce48522e349b58b12e10">gz_w_m</a></div><div class="ttdeci">real function, dimension(size(pa, 1), size(pa, 2)) gz_w_m(pa, pinv_dzz)</div><div class="ttdef"><b>Definition</b> <a href="shugrad_8h_source.html#l00597">shugrad.h:598</a></div></div>
 <div class="ttc" id="ashugrad_8h_html_abacd9e8cce2826c376c2874e230a9d29"><div class="ttname"><a href="shugrad_8h.html#abacd9e8cce2826c376c2874e230a9d29">mzm</a></div><div class="ttdeci">real function, dimension(size(pin, 1), size(pin, 2)) mzm(pin)</div><div class="ttdef"><b>Definition</b> <a href="shugrad_8h_source.html#l00001">shugrad.h:2</a></div></div>
 <div class="ttc" id="ashugrad_8h_html_ad7bdd47a44573ebb905fa7d27eec72e0"><div class="ttname"><a href="shugrad_8h.html#ad7bdd47a44573ebb905fa7d27eec72e0">dzm</a></div><div class="ttdeci">real function, dimension(size(pin, 1), size(pin, 2)) dzm(pin)</div><div class="ttdef"><b>Definition</b> <a href="shugrad_8h_source.html#l00297">shugrad.h:298</a></div></div>
-<div class="ttc" id="ashugrad_8h_html_af6fcf32b87d3c269dfbbcc0917459380"><div class="ttname"><a href="shugrad_8h.html#af6fcf32b87d3c269dfbbcc0917459380">gz_m_w</a></div><div class="ttdeci">real function, dimension(size(py, 1), size(py, 2)) gz_m_w(py, pdzz)</div><div class="ttdef"><b>Definition</b> <a href="shugrad_8h_source.html#l00436">shugrad.h:437</a></div></div>
 <div class="ttc" id="astructmodd__cst_1_1cst__t_html"><div class="ttname"><a href="structmodd__cst_1_1cst__t.html">modd_cst::cst_t</a></div><div class="ttdef"><b>Definition</b> <a href="modd__cst_8F90_source.html#l00056">modd_cst.F90:56</a></div></div>
 <div class="ttc" id="astructmodd__cturb_1_1csturb__t_html"><div class="ttname"><a href="structmodd__cturb_1_1csturb__t.html">modd_cturb::csturb_t</a></div><div class="ttdef"><b>Definition</b> <a href="modd__cturb_8F90_source.html#l00046">modd_cturb.F90:46</a></div></div>
 <div class="ttc" id="astructmodd__dimphyex_1_1dimphyex__t_html"><div class="ttname"><a href="structmodd__dimphyex_1_1dimphyex__t.html">modd_dimphyex::dimphyex_t</a></div><div class="ttdef"><b>Definition</b> <a href="modd__dimphyexn_8F90_source.html#l00038">modd_dimphyexn.F90:38</a></div></div>

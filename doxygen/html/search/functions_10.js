@@ -40,7 +40,7 @@ var searchData=
   ['replicater2_37',['replicater2',['../interfacearrays__manip_1_1replicate.html#a2ccf36dc273530fa5395f620cc1b2397',1,'arrays_manip::replicate::replicater2()'],['../namespacearrays__manip.html#a9d3c57276a35298986e2d26629821a56',1,'arrays_manip::replicater2()']]],
   ['replicater3_38',['replicater3',['../interfacearrays__manip_1_1replicate.html#a7caec5afca06653c74a65e1435e575a9',1,'arrays_manip::replicate::replicater3()'],['../namespacearrays__manip.html#a69e687bba08266bd9d05fa801aa45216',1,'arrays_manip::replicater3()']]],
   ['rmc01_39',['rmc01',['../namespacemode__rmc01.html#a88b279ec5da8773f6db696a13a634f76',1,'mode_rmc01']]],
-  ['rotate_5fwind_40',['rotate_wind',['../namespacemode__rotate__wind.html#ac32a9308e1f6f4361ec18ed96b7124d5',1,'mode_rotate_wind']]],
+  ['rotate_5fwind_40',['rotate_wind',['../namespacemode__rotate__wind.html#a3650b8ab6819669a91c075200a834c29',1,'mode_rotate_wind']]],
   ['rrcolss_41',['rrcolss',['../namespacemode__rrcolss.html#ade4519bc9a9cb33d35ca5f7eaebb7df0',1,'mode_rrcolss']]],
   ['rscolrg_42',['rscolrg',['../namespacemode__rscolrg.html#a0af488589f3b2dd75d5bce4f476b0ace',1,'mode_rscolrg']]],
   ['runner_5ffrom_5fargs_43',['runner_from_args',['../namespacepyphyex_1_1phyex1d_1_1cli.html#a1ad3408e98b46af8a2520dc9eeb9ff6d',1,'pyphyex::phyex1d::cli']]],

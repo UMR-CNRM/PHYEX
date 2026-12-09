@@ -111,8 +111,8 @@ $(function() {
 <div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span> </div>
 <div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span><span class="comment">!     #################################################################</span></div>
 <div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span><span class="comment">!!</span></div>
-<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span><span class="comment">!!****  *SHALLOW_MF* - </span></div>
-<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span><span class="comment">!!       </span></div>
+<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span><span class="comment">!!****  *SHALLOW_MF* -</span></div>
+<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span><span class="comment">!!</span></div>
 <div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span><span class="comment">!!</span></div>
 <div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span><span class="comment">!!    PURPOSE</span></div>
 <div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span><span class="comment">!!    -------</span></div>
@@ -124,7 +124,7 @@ $(function() {
 <div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span><span class="comment">!!</span></div>
 <div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span><span class="comment">!!    EXTERNAL</span></div>
 <div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span><span class="comment">!!    --------</span></div>
-<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span><span class="comment">!!      </span></div>
+<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span><span class="comment">!!</span></div>
 <div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span><span class="comment">!!    IMPLICIT ARGUMENTS</span></div>
 <div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span><span class="comment">!!    ------------------</span></div>
 <div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span><span class="comment">!!</span></div>
@@ -144,13 +144,13 @@ $(function() {
 <div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span><span class="comment">!!      S.Riette DUAL case</span></div>
 <div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span><span class="comment">!!      S. Riette Jan 2012: support for both order of vertical levels</span></div>
 <div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span><span class="comment">!!      R.Honnert 07/2012 : elemnts of Rio according to Bouteloup</span></div>
-<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span><span class="comment">!!      R.Honnert 07/2012 : MF gray zone </span></div>
-<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span><span class="comment">!!      R.Honnert 10/2016 : SURF=gray zone initilisation + EDKF  </span></div>
+<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span><span class="comment">!!      R.Honnert 07/2012 : MF gray zone</span></div>
+<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span><span class="comment">!!      R.Honnert 10/2016 : SURF=gray zone initilisation + EDKF</span></div>
 <div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span><span class="comment">!!      R.Honnert 10/2016 : Update with Arome</span></div>
 <div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span><span class="comment">!!      S. Riette Nov 2016: HFRAC_ICE support</span></div>
 <div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span><span class="comment">!!      Philippe Wautelet 28/05/2018: corrected truncated integer division (2/3 -&gt; 2./3.)</span></div>
 <div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span><span class="comment">!!      Q.Rodier  01/2019 : support RM17 mixing length</span></div>
-<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span><span class="comment">!!      R.Honnert 1/2019  : remove SURF </span></div>
+<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span><span class="comment">!!      R.Honnert 1/2019  : remove SURF</span></div>
 <div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span><span class="comment">!  P. Wautelet 10/04/2019: replace ABORT and STOP calls by Print_msg</span></div>
 <div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span><span class="comment">!  R. Honnert     04/2021: remove HRIO and BOUT schemes</span></div>
 <div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span><span class="comment">!!      A. Marcel Jan 2025: TKE mixing</span></div>
@@ -176,13 +176,13 @@ $(function() {
 <div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span><span class="keywordtype">USE </span><a class="code hl_namespace" href="namespacemodd__rain__ice__param__n.html">modd_rain_ice_param_n</a>, <span class="keywordtype">ONLY</span>: <a class="code hl_struct" href="structmodd__rain__ice__param__n_1_1rain__ice__param__t.html">rain_ice_param_t</a></div>
 <div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span><span class="keywordtype">USE </span><a class="code hl_namespace" href="namespacemodd__parameters.html">modd_parameters</a>,      <span class="keywordtype">ONLY</span>: <a class="code hl_variable" href="namespacemodd__parameters.html#a8d7bfabb4fc0f0bed19c0931c96a5e39">jpsvmax</a></div>
 <div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span><span class="comment">!</span></div>
-<div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span><span class="keywordtype">USE </span><a class="code hl_namespace" href="namespacemode__compute__mf__cloud.html">mode_compute_mf_cloud</a>,       <span class="keywordtype">ONLY</span>: <a class="code hl_function" href="namespacemode__compute__mf__cloud.html#a359731d1879d82d3d4b5dc51023f2ff6">compute_mf_cloud</a></div>
-<div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span><span class="keywordtype">USE </span><a class="code hl_namespace" href="namespacemode__compute__updraft.html">mode_compute_updraft</a>,        <span class="keywordtype">ONLY</span>: <a class="code hl_function" href="namespacemode__compute__updraft.html#a3caf0e215166983e113650f9275a9a0c">compute_updraft</a></div>
-<div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span><span class="keywordtype">USE </span><a class="code hl_namespace" href="namespacemode__compute__updraft__raha.html">mode_compute_updraft_raha</a>,   <span class="keywordtype">ONLY</span>: <a class="code hl_function" href="namespacemode__compute__updraft__raha.html#a1c6766f24f6d006dedad472f57333e41">compute_updraft_raha</a></div>
-<div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span><span class="keywordtype">USE </span><a class="code hl_namespace" href="namespacemode__compute__updraft__rhcj10.html">mode_compute_updraft_rhcj10</a>, <span class="keywordtype">ONLY</span>: <a class="code hl_function" href="namespacemode__compute__updraft__rhcj10.html#a4ece62b1a5d08263a54814075342fcbd">compute_updraft_rhcj10</a></div>
-<div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span><span class="keywordtype">USE </span><a class="code hl_namespace" href="namespacemode__mf__turb.html">mode_mf_turb</a>,                <span class="keywordtype">ONLY</span>: <a class="code hl_function" href="namespacemode__mf__turb.html#a418a9fc5be9a534770f5aabe88b90c7c">mf_turb</a></div>
+<div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span><span class="keywordtype">USE </span><a class="code hl_namespace" href="namespacemode__compute__mf__cloud.html">mode_compute_mf_cloud</a>,       <span class="keywordtype">ONLY</span>: <a class="code hl_function" href="namespacemode__compute__mf__cloud.html#ab0aeff8706723029fd5858d9e903837e">compute_mf_cloud</a></div>
+<div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span><span class="keywordtype">USE </span><a class="code hl_namespace" href="namespacemode__compute__updraft.html">mode_compute_updraft</a>,        <span class="keywordtype">ONLY</span>: <a class="code hl_function" href="namespacemode__compute__updraft.html#a5af64dad35dc985583361b4764d419d9">compute_updraft</a></div>
+<div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span><span class="keywordtype">USE </span><a class="code hl_namespace" href="namespacemode__compute__updraft__raha.html">mode_compute_updraft_raha</a>,   <span class="keywordtype">ONLY</span>: <a class="code hl_function" href="namespacemode__compute__updraft__raha.html#a04166e92cbef0bb7addc74f60449aa2b">compute_updraft_raha</a></div>
+<div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span><span class="keywordtype">USE </span><a class="code hl_namespace" href="namespacemode__compute__updraft__rhcj10.html">mode_compute_updraft_rhcj10</a>, <span class="keywordtype">ONLY</span>: <a class="code hl_function" href="namespacemode__compute__updraft__rhcj10.html#ab25a25aa367ce6bd6aba8d94c95f0947">compute_updraft_rhcj10</a></div>
+<div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span><span class="keywordtype">USE </span><a class="code hl_namespace" href="namespacemode__mf__turb.html">mode_mf_turb</a>,                <span class="keywordtype">ONLY</span>: <a class="code hl_function" href="namespacemode__mf__turb.html#a67a7cc4564cc6830fc724e31207ec679">mf_turb</a></div>
 <div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span><span class="keywordtype">USE </span><a class="code hl_namespace" href="namespacemode__mf__turb__expl.html">mode_mf_turb_expl</a>,           <span class="keywordtype">ONLY</span>: <a class="code hl_function" href="namespacemode__mf__turb__expl.html#a76bb3583555e52033705a81abcc27f99">mf_turb_expl</a></div>
-<div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span><span class="keywordtype">USE </span><a class="code hl_namespace" href="namespacemode__msg.html">mode_msg</a>,                    <span class="keywordtype">ONLY</span>: <a class="code hl_interface" href="interfacemode__msg_1_1print__msg.html">print_msg</a> </div>
+<div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span><span class="keywordtype">USE </span><a class="code hl_namespace" href="namespacemode__msg.html">mode_msg</a>,                    <span class="keywordtype">ONLY</span>: <a class="code hl_interface" href="interfacemode__msg_1_1print__msg.html">print_msg</a></div>
 <div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span><span class="keywordtype">USE </span><a class="code hl_namespace" href="namespacemode__thl__rt__from__th__r__mf.html">mode_thl_rt_from_th_r_mf</a>,    <span class="keywordtype">ONLY</span>: <a class="code hl_function" href="namespacemode__thl__rt__from__th__r__mf.html#a062e500b316b3f16e305ea89255d078d">thl_rt_from_th_r_mf</a></div>
 <div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span><span class="keywordtype">USE </span><a class="code hl_namespace" href="namespacemodd__io.html">modd_io</a>, <span class="keywordtype">ONLY</span>:<a class="code hl_variable" href="namespacemodd__io.html#a09f5ecc44d0713a5a1386030c8b6f257">nverb_fatal</a></div>
 <div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span><span class="comment">!</span></div>
@@ -206,7 +206,7 @@ $(function() {
 <div class="line"><a id="l00124" name="l00124"></a><span class="lineno">  124</span><span class="keywordtype">LOGICAL</span>,                <span class="keywordtype">INTENT(IN)</span>   :: ONOMIXLG  <span class="comment">! False if mixing of lagrangian tracer</span></div>
 <div class="line"><a id="l00125" name="l00125"></a><span class="lineno">  125</span><span class="keywordtype">INTEGER</span>,                <span class="keywordtype">INTENT(IN)</span>   :: KSV_LGBEG <span class="comment">! first index of lag. tracer</span></div>
 <div class="line"><a id="l00126" name="l00126"></a><span class="lineno">  126</span><span class="keywordtype">INTEGER</span>,                <span class="keywordtype">INTENT(IN)</span>   :: KSV_LGEND <span class="comment">! last  index of lag. tracer</span></div>
-<div class="line"><a id="l00127" name="l00127"></a><span class="lineno">  127</span><span class="keywordtype">REAL</span>,                   <span class="keywordtype">INTENT(IN)</span>   :: PTSTEP    <span class="comment">! Dynamical timestep </span></div>
+<div class="line"><a id="l00127" name="l00127"></a><span class="lineno">  127</span><span class="keywordtype">REAL</span>,                   <span class="keywordtype">INTENT(IN)</span>   :: PTSTEP    <span class="comment">! Dynamical timestep</span></div>
 <div class="line"><a id="l00128" name="l00128"></a><span class="lineno">  128</span><span class="keywordtype">REAL</span>, <span class="keywordtype">DIMENSION(D%NIJT,D%NKT)</span>,   <span class="keywordtype">INTENT(IN)</span> ::  PZZ         <span class="comment">! Height of flux point</span></div>
 <div class="line"><a id="l00129" name="l00129"></a><span class="lineno">  129</span><span class="keywordtype">REAL</span>, <span class="keywordtype">DIMENSION(D%NIJT,D%NKT)</span>,   <span class="keywordtype">INTENT(IN)</span> ::  PDZZ        <span class="comment">! Metric coefficients</span></div>
 <div class="line"><a id="l00130" name="l00130"></a><span class="lineno">  130</span><span class="keywordtype">REAL</span>, <span class="keywordtype">DIMENSION(D%NIJT,D%NKT)</span>,   <span class="keywordtype">INTENT(IN)</span> ::  PRHODJ      <span class="comment">! dry density * Grid size</span></div>
@@ -274,240 +274,245 @@ $(function() {
 <div class="line"><a id="l00192" name="l00192"></a><span class="lineno">  192</span>          ZBUO_INTEG                                <span class="comment">! integrated buoyancy</span></div>
 <div class="line"><a id="l00193" name="l00193"></a><span class="lineno">  193</span><span class="keywordtype">REAL</span>, <span class="keywordtype">DIMENSION(D%NIJT,D%NKT)</span> :: ZFRAC_ICE</div>
 <div class="line"><a id="l00194" name="l00194"></a><span class="lineno">  194</span><span class="keywordtype">REAL</span>, <span class="keywordtype">DIMENSION(D%NIJT,D%NKT)</span> :: ZWK</div>
-<div class="line"><a id="l00195" name="l00195"></a><span class="lineno">  195</span> </div>
-<div class="line"><a id="l00196" name="l00196"></a><span class="lineno">  196</span><span class="keywordtype">REAL</span>, <span class="keywordtype">DIMENSION(D%NIJT,D%NKT,KSV)</span> ::  &amp;</div>
-<div class="line"><a id="l00197" name="l00197"></a><span class="lineno">  197</span>                                          ZSV_UP,&amp;  <span class="comment">! updraft scalar var.</span></div>
-<div class="line"><a id="l00198" name="l00198"></a><span class="lineno">  198</span>                                          ZFLXZSVMF <span class="comment">! Flux     </span></div>
-<div class="line"><a id="l00199" name="l00199"></a><span class="lineno">  199</span><span class="keywordtype">REAL</span>, <span class="keywordtype">DIMENSION(D%NIJT)</span> :: ZDEPTH             <span class="comment">! Deepness of cloud</span></div>
-<div class="line"><a id="l00200" name="l00200"></a><span class="lineno">  200</span><span class="keywordtype">REAL</span>, <span class="keywordtype">DIMENSION(D%NIJT)</span> :: ZXCTV, ZXCMF       <span class="comment">! 2D (possibly perturbed) version of TURBN%XCTV and PARAMMF%XCMF</span></div>
-<div class="line"><a id="l00201" name="l00201"></a><span class="lineno">  201</span><span class="keywordtype">REAL</span>, <span class="keywordtype">DIMENSION(D%NIJT,D%NKT)</span> :: ZFRAC_ICE_UP <span class="comment">! liquid/solid fraction in updraft</span></div>
-<div class="line"><a id="l00202" name="l00202"></a><span class="lineno">  202</span><span class="keywordtype">REAL</span>, <span class="keywordtype">DIMENSION(D%NIJT,D%NKT)</span> :: ZRSAT_UP <span class="comment">! Rsat in updraft</span></div>
-<div class="line"><a id="l00203" name="l00203"></a><span class="lineno">  203</span><span class="keywordtype">REAL</span>, <span class="keywordtype">DIMENSION(D%NIJT,D%NKT)</span> :: ZTH_UP</div>
-<div class="line"><a id="l00204" name="l00204"></a><span class="lineno">  204</span> </div>
-<div class="line"><a id="l00205" name="l00205"></a><span class="lineno">  205</span><span class="keywordtype">LOGICAL</span> :: GENTR_DETR  <span class="comment">! flag to recompute entrainment, detrainment and mass flux</span></div>
-<div class="line"><a id="l00206" name="l00206"></a><span class="lineno">  206</span><span class="keywordtype">INTEGER</span> :: JIJ, JK, JSV</div>
-<div class="line"><a id="l00207" name="l00207"></a><span class="lineno">  207</span><span class="keywordtype">INTEGER</span> :: IIJB,IIJE <span class="comment">! physical horizontal domain indices</span></div>
-<div class="line"><a id="l00208" name="l00208"></a><span class="lineno">  208</span><span class="keywordtype">INTEGER</span> :: IKT</div>
-<div class="line"><a id="l00209" name="l00209"></a><span class="lineno">  209</span><span class="comment">!</span></div>
-<div class="line"><a id="l00210" name="l00210"></a><span class="lineno">  210</span><span class="keywordtype">REAL</span>(KIND=jphook) :: zhook_handle</div>
-<div class="line"><a id="l00211" name="l00211"></a><span class="lineno">  211</span><span class="keywordtype">CHARACTER(LEN=100)</span> :: CTEMP</div>
-<div class="line"><a id="l00212" name="l00212"></a><span class="lineno">  212</span><span class="comment">!------------------------------------------------------------------------</span></div>
-<div class="line"><a id="l00213" name="l00213"></a><span class="lineno">  213</span> </div>
-<div class="line"><a id="l00214" name="l00214"></a><span class="lineno">  214</span><span class="comment">!!! 1. Initialisation</span></div>
-<div class="line"><a id="l00215" name="l00215"></a><span class="lineno">  215</span><span class="keywordflow">IF</span> (lhook) <span class="keyword">CALL </span>dr_hook(<span class="stringliteral">&#39;SHALLOW_MF&#39;</span>,0,zhook_handle)</div>
-<div class="line"><a id="l00216" name="l00216"></a><span class="lineno">  216</span><span class="comment">!</span></div>
-<div class="line"><a id="l00217" name="l00217"></a><span class="lineno">  217</span>iije=d%NIJE</div>
-<div class="line"><a id="l00218" name="l00218"></a><span class="lineno">  218</span>iijb=d%NIJB</div>
-<div class="line"><a id="l00219" name="l00219"></a><span class="lineno">  219</span>ikt=d%NKT</div>
-<div class="line"><a id="l00220" name="l00220"></a><span class="lineno">  220</span><span class="comment">!</span></div>
-<div class="line"><a id="l00221" name="l00221"></a><span class="lineno">  221</span><span class="keywordflow">IF</span> (<span class="keyword">PRESENT</span>(pxctv)) <span class="keywordflow">THEN</span></div>
-<div class="line"><a id="l00222" name="l00222"></a><span class="lineno">  222</span>  zxctv(:) = pxctv(:)</div>
-<div class="line"><a id="l00223" name="l00223"></a><span class="lineno">  223</span><span class="keywordflow">ELSE</span></div>
-<div class="line"><a id="l00224" name="l00224"></a><span class="lineno">  224</span>  zxctv(:) = turbn%XCTV</div>
-<div class="line"><a id="l00225" name="l00225"></a><span class="lineno">  225</span><span class="keywordflow">ENDIF</span></div>
-<div class="line"><a id="l00226" name="l00226"></a><span class="lineno">  226</span><span class="comment">!</span></div>
-<div class="line"><a id="l00227" name="l00227"></a><span class="lineno">  227</span><span class="keywordflow">IF</span> (<span class="keyword">PRESENT</span>(pxcmf)) <span class="keywordflow">THEN</span></div>
-<div class="line"><a id="l00228" name="l00228"></a><span class="lineno">  228</span>  zxcmf(:) = pxcmf(:)</div>
-<div class="line"><a id="l00229" name="l00229"></a><span class="lineno">  229</span><span class="keywordflow">ELSE</span></div>
-<div class="line"><a id="l00230" name="l00230"></a><span class="lineno">  230</span>  zxcmf(:) = parammf%XCMF</div>
-<div class="line"><a id="l00231" name="l00231"></a><span class="lineno">  231</span><span class="keywordflow">ENDIF</span></div>
-<div class="line"><a id="l00232" name="l00232"></a><span class="lineno">  232</span><span class="comment">!</span></div>
-<div class="line"><a id="l00233" name="l00233"></a><span class="lineno">  233</span><span class="comment">! updraft governing variables</span></div>
-<div class="line"><a id="l00234" name="l00234"></a><span class="lineno">  234</span><span class="keywordflow">IF</span> (parammf%CMF_UPDRAFT == <span class="stringliteral">&#39;EDKF&#39;</span>  .OR. parammf%CMF_UPDRAFT == <span class="stringliteral">&#39;RHCJ&#39;</span>) <span class="keywordflow">THEN</span></div>
-<div class="line"><a id="l00235" name="l00235"></a><span class="lineno">  235</span>  pentr(:,:)      = 1.e20</div>
-<div class="line"><a id="l00236" name="l00236"></a><span class="lineno">  236</span>  pdetr(:,:)      = 1.e20</div>
-<div class="line"><a id="l00237" name="l00237"></a><span class="lineno">  237</span>  pemf(:,:)       = 1.e20</div>
-<div class="line"><a id="l00238" name="l00238"></a><span class="lineno">  238</span>  zbuo_integ(:,:) = 1.e20</div>
-<div class="line"><a id="l00239" name="l00239"></a><span class="lineno">  239</span><span class="keywordflow">ENDIF</span></div>
-<div class="line"><a id="l00240" name="l00240"></a><span class="lineno">  240</span> </div>
-<div class="line"><a id="l00241" name="l00241"></a><span class="lineno">  241</span><span class="comment">! Thermodynamics functions</span></div>
-<div class="line"><a id="l00242" name="l00242"></a><span class="lineno">  242</span>zfrac_ice(:,:) = 0.</div>
-<div class="line"><a id="l00243" name="l00243"></a><span class="lineno">  243</span><span class="keywordflow">IF</span> (krr.GE.4) <span class="keywordflow">THEN</span></div>
-<div class="line"><a id="l00244" name="l00244"></a><span class="lineno">  244</span>  <span class="comment">!$mnh_expand_where(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
-<div class="line"><a id="l00245" name="l00245"></a><span class="lineno">  245</span>  <span class="keywordflow">WHERE</span>(prm(iijb:iije,1:ikt,2)+prm(iijb:iije,1:ikt,4) &gt; 1.e-20)</div>
-<div class="line"><a id="l00246" name="l00246"></a><span class="lineno">  246</span>    zfrac_ice(iijb:iije,1:ikt) = prm(iijb:iije,1:ikt,4) / (prm(iijb:iije,1:ikt,2)+prm(iijb:iije,1:ikt,4))</div>
-<div class="line"><a id="l00247" name="l00247"></a><span class="lineno">  247</span><span class="keywordflow">  ENDWHERE</span></div>
-<div class="line"><a id="l00248" name="l00248"></a><span class="lineno">  248</span>  <span class="comment">!$mnh_end_expand_where(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
-<div class="line"><a id="l00249" name="l00249"></a><span class="lineno">  249</span><span class="keywordflow">ENDIF</span></div>
-<div class="line"><a id="l00250" name="l00250"></a><span class="lineno">  250</span><span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
-<div class="line"><a id="l00251" name="l00251"></a><span class="lineno">  251</span>zwk(iijb:iije,1:ikt)=pthm(iijb:iije,1:ikt)*pexnm(iijb:iije,1:ikt)</div>
-<div class="line"><a id="l00252" name="l00252"></a><span class="lineno">  252</span><span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
-<div class="line"><a id="l00253" name="l00253"></a><span class="lineno">  253</span><span class="keyword">CALL </span><a class="code hl_function" href="compute__frac__ice_8func_8h.html#a6acd9214f569a56dfe4b0fd2b94c133e">compute_frac_ice</a>(cst, nebn%CFRAC_ICE_SHALLOW_MF,nebn,zfrac_ice(iijb:iije,1:ikt),zwk(iijb:iije,1:ikt))</div>
-<div class="line"><a id="l00254" name="l00254"></a><span class="lineno">  254</span> </div>
-<div class="line"><a id="l00255" name="l00255"></a><span class="lineno">  255</span><span class="comment">! Conservative variables at t-dt</span></div>
-<div class="line"><a id="l00256" name="l00256"></a><span class="lineno">  256</span><span class="keyword">CALL </span><a class="code hl_function" href="namespacemode__thl__rt__from__th__r__mf.html#a062e500b316b3f16e305ea89255d078d">thl_rt_from_th_r_mf</a>(d, cst, krr,krrl,krri,    &amp;</div>
-<div class="line"><a id="l00257" name="l00257"></a><span class="lineno">  257</span>                         pthm, prm, pexnm, &amp;</div>
-<div class="line"><a id="l00258" name="l00258"></a><span class="lineno">  258</span>                         zthlm, zrtm       )</div>
+<div class="line"><a id="l00195" name="l00195"></a><span class="lineno">  195</span><span class="keywordtype">REAL</span>, <span class="keywordtype">DIMENSION(D%NIJT,D%NKT)</span> :: ZINV_DZZ <span class="comment">! inverse of the vertical metric coefficient</span></div>
+<div class="line"><a id="l00196" name="l00196"></a><span class="lineno">  196</span> </div>
+<div class="line"><a id="l00197" name="l00197"></a><span class="lineno">  197</span><span class="keywordtype">REAL</span>, <span class="keywordtype">DIMENSION(D%NIJT,D%NKT,KSV)</span> ::  &amp;</div>
+<div class="line"><a id="l00198" name="l00198"></a><span class="lineno">  198</span>                                          ZSV_UP,&amp;  <span class="comment">! updraft scalar var.</span></div>
+<div class="line"><a id="l00199" name="l00199"></a><span class="lineno">  199</span>                                          ZFLXZSVMF <span class="comment">! Flux</span></div>
+<div class="line"><a id="l00200" name="l00200"></a><span class="lineno">  200</span><span class="keywordtype">REAL</span>, <span class="keywordtype">DIMENSION(D%NIJT)</span> :: ZDEPTH             <span class="comment">! Deepness of cloud</span></div>
+<div class="line"><a id="l00201" name="l00201"></a><span class="lineno">  201</span><span class="keywordtype">REAL</span>, <span class="keywordtype">DIMENSION(D%NIJT)</span> :: ZXCTV, ZXCMF       <span class="comment">! 2D (possibly perturbed) version of TURBN%XCTV and PARAMMF%XCMF</span></div>
+<div class="line"><a id="l00202" name="l00202"></a><span class="lineno">  202</span><span class="keywordtype">REAL</span>, <span class="keywordtype">DIMENSION(D%NIJT,D%NKT)</span> :: ZFRAC_ICE_UP <span class="comment">! liquid/solid fraction in updraft</span></div>
+<div class="line"><a id="l00203" name="l00203"></a><span class="lineno">  203</span><span class="keywordtype">REAL</span>, <span class="keywordtype">DIMENSION(D%NIJT,D%NKT)</span> :: ZRSAT_UP <span class="comment">! Rsat in updraft</span></div>
+<div class="line"><a id="l00204" name="l00204"></a><span class="lineno">  204</span><span class="keywordtype">REAL</span>, <span class="keywordtype">DIMENSION(D%NIJT,D%NKT)</span> :: ZTH_UP</div>
+<div class="line"><a id="l00205" name="l00205"></a><span class="lineno">  205</span> </div>
+<div class="line"><a id="l00206" name="l00206"></a><span class="lineno">  206</span><span class="keywordtype">LOGICAL</span> :: GENTR_DETR  <span class="comment">! flag to recompute entrainment, detrainment and mass flux</span></div>
+<div class="line"><a id="l00207" name="l00207"></a><span class="lineno">  207</span><span class="keywordtype">INTEGER</span> :: JIJ, JK, JSV</div>
+<div class="line"><a id="l00208" name="l00208"></a><span class="lineno">  208</span><span class="keywordtype">INTEGER</span> :: IIJB,IIJE <span class="comment">! physical horizontal domain indices</span></div>
+<div class="line"><a id="l00209" name="l00209"></a><span class="lineno">  209</span><span class="keywordtype">INTEGER</span> :: IKT</div>
+<div class="line"><a id="l00210" name="l00210"></a><span class="lineno">  210</span><span class="comment">!</span></div>
+<div class="line"><a id="l00211" name="l00211"></a><span class="lineno">  211</span><span class="keywordtype">REAL</span>(KIND=jphook) :: zhook_handle</div>
+<div class="line"><a id="l00212" name="l00212"></a><span class="lineno">  212</span><span class="keywordtype">CHARACTER(LEN=100)</span> :: CTEMP</div>
+<div class="line"><a id="l00213" name="l00213"></a><span class="lineno">  213</span><span class="comment">!------------------------------------------------------------------------</span></div>
+<div class="line"><a id="l00214" name="l00214"></a><span class="lineno">  214</span> </div>
+<div class="line"><a id="l00215" name="l00215"></a><span class="lineno">  215</span><span class="comment">!!! 1. Initialisation</span></div>
+<div class="line"><a id="l00216" name="l00216"></a><span class="lineno">  216</span><span class="keywordflow">IF</span> (lhook) <span class="keyword">CALL </span>dr_hook(<span class="stringliteral">&#39;SHALLOW_MF&#39;</span>,0,zhook_handle)</div>
+<div class="line"><a id="l00217" name="l00217"></a><span class="lineno">  217</span><span class="comment">!</span></div>
+<div class="line"><a id="l00218" name="l00218"></a><span class="lineno">  218</span>iije=d%NIJE</div>
+<div class="line"><a id="l00219" name="l00219"></a><span class="lineno">  219</span>iijb=d%NIJB</div>
+<div class="line"><a id="l00220" name="l00220"></a><span class="lineno">  220</span>ikt=d%NKT</div>
+<div class="line"><a id="l00221" name="l00221"></a><span class="lineno">  221</span><span class="comment">!</span></div>
+<div class="line"><a id="l00222" name="l00222"></a><span class="lineno">  222</span><span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
+<div class="line"><a id="l00223" name="l00223"></a><span class="lineno">  223</span>zinv_dzz(iijb:iije,1:ikt) = 1. / pdzz(iijb:iije,1:ikt)</div>
+<div class="line"><a id="l00224" name="l00224"></a><span class="lineno">  224</span><span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
+<div class="line"><a id="l00225" name="l00225"></a><span class="lineno">  225</span><span class="comment">!</span></div>
+<div class="line"><a id="l00226" name="l00226"></a><span class="lineno">  226</span><span class="keywordflow">IF</span> (<span class="keyword">PRESENT</span>(pxctv)) <span class="keywordflow">THEN</span></div>
+<div class="line"><a id="l00227" name="l00227"></a><span class="lineno">  227</span>  zxctv(:) = pxctv(:)</div>
+<div class="line"><a id="l00228" name="l00228"></a><span class="lineno">  228</span><span class="keywordflow">ELSE</span></div>
+<div class="line"><a id="l00229" name="l00229"></a><span class="lineno">  229</span>  zxctv(:) = turbn%XCTV</div>
+<div class="line"><a id="l00230" name="l00230"></a><span class="lineno">  230</span><span class="keywordflow">ENDIF</span></div>
+<div class="line"><a id="l00231" name="l00231"></a><span class="lineno">  231</span><span class="comment">!</span></div>
+<div class="line"><a id="l00232" name="l00232"></a><span class="lineno">  232</span><span class="keywordflow">IF</span> (<span class="keyword">PRESENT</span>(pxcmf)) <span class="keywordflow">THEN</span></div>
+<div class="line"><a id="l00233" name="l00233"></a><span class="lineno">  233</span>  zxcmf(:) = pxcmf(:)</div>
+<div class="line"><a id="l00234" name="l00234"></a><span class="lineno">  234</span><span class="keywordflow">ELSE</span></div>
+<div class="line"><a id="l00235" name="l00235"></a><span class="lineno">  235</span>  zxcmf(:) = parammf%XCMF</div>
+<div class="line"><a id="l00236" name="l00236"></a><span class="lineno">  236</span><span class="keywordflow">ENDIF</span></div>
+<div class="line"><a id="l00237" name="l00237"></a><span class="lineno">  237</span><span class="comment">!</span></div>
+<div class="line"><a id="l00238" name="l00238"></a><span class="lineno">  238</span><span class="comment">! updraft governing variables</span></div>
+<div class="line"><a id="l00239" name="l00239"></a><span class="lineno">  239</span><span class="keywordflow">IF</span> (parammf%CMF_UPDRAFT == <span class="stringliteral">&#39;EDKF&#39;</span>  .OR. parammf%CMF_UPDRAFT == <span class="stringliteral">&#39;RHCJ&#39;</span>) <span class="keywordflow">THEN</span></div>
+<div class="line"><a id="l00240" name="l00240"></a><span class="lineno">  240</span>  pentr(:,:)      = 1.e20</div>
+<div class="line"><a id="l00241" name="l00241"></a><span class="lineno">  241</span>  pdetr(:,:)      = 1.e20</div>
+<div class="line"><a id="l00242" name="l00242"></a><span class="lineno">  242</span>  pemf(:,:)       = 1.e20</div>
+<div class="line"><a id="l00243" name="l00243"></a><span class="lineno">  243</span>  zbuo_integ(:,:) = 1.e20</div>
+<div class="line"><a id="l00244" name="l00244"></a><span class="lineno">  244</span><span class="keywordflow">ENDIF</span></div>
+<div class="line"><a id="l00245" name="l00245"></a><span class="lineno">  245</span> </div>
+<div class="line"><a id="l00246" name="l00246"></a><span class="lineno">  246</span><span class="comment">! Thermodynamics functions</span></div>
+<div class="line"><a id="l00247" name="l00247"></a><span class="lineno">  247</span>zfrac_ice(:,:) = 0.</div>
+<div class="line"><a id="l00248" name="l00248"></a><span class="lineno">  248</span><span class="keywordflow">IF</span> (krr.GE.4) <span class="keywordflow">THEN</span></div>
+<div class="line"><a id="l00249" name="l00249"></a><span class="lineno">  249</span>  <span class="comment">!$mnh_expand_where(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
+<div class="line"><a id="l00250" name="l00250"></a><span class="lineno">  250</span>  <span class="keywordflow">WHERE</span>(prm(iijb:iije,1:ikt,2)+prm(iijb:iije,1:ikt,4) &gt; 1.e-20)</div>
+<div class="line"><a id="l00251" name="l00251"></a><span class="lineno">  251</span>    zfrac_ice(iijb:iije,1:ikt) = prm(iijb:iije,1:ikt,4) / (prm(iijb:iije,1:ikt,2)+prm(iijb:iije,1:ikt,4))</div>
+<div class="line"><a id="l00252" name="l00252"></a><span class="lineno">  252</span><span class="keywordflow">  ENDWHERE</span></div>
+<div class="line"><a id="l00253" name="l00253"></a><span class="lineno">  253</span>  <span class="comment">!$mnh_end_expand_where(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
+<div class="line"><a id="l00254" name="l00254"></a><span class="lineno">  254</span><span class="keywordflow">ENDIF</span></div>
+<div class="line"><a id="l00255" name="l00255"></a><span class="lineno">  255</span><span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
+<div class="line"><a id="l00256" name="l00256"></a><span class="lineno">  256</span>zwk(iijb:iije,1:ikt)=pthm(iijb:iije,1:ikt)*pexnm(iijb:iije,1:ikt)</div>
+<div class="line"><a id="l00257" name="l00257"></a><span class="lineno">  257</span><span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
+<div class="line"><a id="l00258" name="l00258"></a><span class="lineno">  258</span><span class="keyword">CALL </span><a class="code hl_function" href="compute__frac__ice_8func_8h.html#a6acd9214f569a56dfe4b0fd2b94c133e">compute_frac_ice</a>(cst, nebn%CFRAC_ICE_SHALLOW_MF,nebn,zfrac_ice(iijb:iije,1:ikt),zwk(iijb:iije,1:ikt))</div>
 <div class="line"><a id="l00259" name="l00259"></a><span class="lineno">  259</span> </div>
-<div class="line"><a id="l00260" name="l00260"></a><span class="lineno">  260</span><span class="comment">! Virtual potential temperature at t-dt</span></div>
-<div class="line"><a id="l00261" name="l00261"></a><span class="lineno">  261</span><span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
-<div class="line"><a id="l00262" name="l00262"></a><span class="lineno">  262</span>zthvm(iijb:iije,1:ikt) = pthm(iijb:iije,1:ikt)*&amp;</div>
-<div class="line"><a id="l00263" name="l00263"></a><span class="lineno">  263</span>                             &amp; ((1.+cst%XRV / cst%XRD *prm(iijb:iije,1:ikt,1))/(1.+zrtm(iijb:iije,1:ikt))) </div>
-<div class="line"><a id="l00264" name="l00264"></a><span class="lineno">  264</span><span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
-<div class="line"><a id="l00265" name="l00265"></a><span class="lineno">  265</span><span class="comment">! </span></div>
-<div class="line"><a id="l00266" name="l00266"></a><span class="lineno">  266</span><span class="comment">!!! 2. Compute updraft</span></div>
-<div class="line"><a id="l00267" name="l00267"></a><span class="lineno">  267</span><span class="comment">!!!    ---------------</span></div>
-<div class="line"><a id="l00268" name="l00268"></a><span class="lineno">  268</span><span class="comment">!</span></div>
-<div class="line"><a id="l00269" name="l00269"></a><span class="lineno">  269</span><span class="keywordflow">IF</span> (parammf%CMF_UPDRAFT == <span class="stringliteral">&#39;EDKF&#39;</span>) <span class="keywordflow">THEN</span></div>
-<div class="line"><a id="l00270" name="l00270"></a><span class="lineno">  270</span>  gentr_detr = .true.</div>
-<div class="line"><a id="l00271" name="l00271"></a><span class="lineno">  271</span>  <span class="keyword">CALL </span><a class="code hl_function" href="namespacemode__compute__updraft.html#a3caf0e215166983e113650f9275a9a0c">compute_updraft</a>(d, cst, nebn, parammf, turbn, csturb,     &amp;</div>
-<div class="line"><a id="l00272" name="l00272"></a><span class="lineno">  272</span>                       ksv, gentr_detr,                          &amp;</div>
-<div class="line"><a id="l00273" name="l00273"></a><span class="lineno">  273</span>                       onomixlg,ksv_lgbeg,ksv_lgend,             &amp;</div>
-<div class="line"><a id="l00274" name="l00274"></a><span class="lineno">  274</span>                       pzz,pdzz,                                 &amp;</div>
-<div class="line"><a id="l00275" name="l00275"></a><span class="lineno">  275</span>                       psfth,psfrv,pexnm, ppabsm,prhodref,       &amp;</div>
-<div class="line"><a id="l00276" name="l00276"></a><span class="lineno">  276</span>                       pum,pvm,ptkem,                            &amp;</div>
-<div class="line"><a id="l00277" name="l00277"></a><span class="lineno">  277</span>                       pthm,prm(:,:,1),zthlm,zrtm,psvm,          &amp;</div>
-<div class="line"><a id="l00278" name="l00278"></a><span class="lineno">  278</span>                       zth_up,pthl_up,prt_up,prv_up,prc_up,pri_up, &amp;</div>
-<div class="line"><a id="l00279" name="l00279"></a><span class="lineno">  279</span>                       pthv_up, pw_up, pu_up, pv_up, zsv_up,     &amp;</div>
-<div class="line"><a id="l00280" name="l00280"></a><span class="lineno">  280</span>                       pfrac_up,zfrac_ice_up,zrsat_up,ptke_up,pemf,pdetr,&amp;</div>
-<div class="line"><a id="l00281" name="l00281"></a><span class="lineno">  281</span>                       pentr,zbuo_integ,kklcl,kketl,kkctl,zdepth,&amp;</div>
-<div class="line"><a id="l00282" name="l00282"></a><span class="lineno">  282</span>                       pdx,pdy,zxcmf)</div>
-<div class="line"><a id="l00283" name="l00283"></a><span class="lineno">  283</span><span class="keywordflow">ELSEIF</span> (parammf%CMF_UPDRAFT == <span class="stringliteral">&#39;RHCJ&#39;</span>) <span class="keywordflow">THEN</span></div>
-<div class="line"><a id="l00284" name="l00284"></a><span class="lineno">  284</span>  gentr_detr = .true.</div>
-<div class="line"><a id="l00285" name="l00285"></a><span class="lineno">  285</span>  <span class="keyword">CALL </span><a class="code hl_function" href="namespacemode__compute__updraft__rhcj10.html#a4ece62b1a5d08263a54814075342fcbd">compute_updraft_rhcj10</a>(d, cst, nebn, parammf, turbn, csturb,&amp;</div>
-<div class="line"><a id="l00286" name="l00286"></a><span class="lineno">  286</span>                       ksv, gentr_detr,                          &amp;</div>
-<div class="line"><a id="l00287" name="l00287"></a><span class="lineno">  287</span>                       onomixlg,ksv_lgbeg,ksv_lgend,             &amp;</div>
-<div class="line"><a id="l00288" name="l00288"></a><span class="lineno">  288</span>                       pzz,pdzz,                                 &amp;</div>
-<div class="line"><a id="l00289" name="l00289"></a><span class="lineno">  289</span>                       psfth,psfrv,ppabsm,prhodref,              &amp;</div>
-<div class="line"><a id="l00290" name="l00290"></a><span class="lineno">  290</span>                       pum,pvm,ptkem,                            &amp;</div>
-<div class="line"><a id="l00291" name="l00291"></a><span class="lineno">  291</span>                       pthm,prm(:,:,1),zthlm,zrtm,psvm,          &amp;</div>
-<div class="line"><a id="l00292" name="l00292"></a><span class="lineno">  292</span>                       zth_up,pthl_up,prt_up,prv_up,prc_up,pri_up,&amp;</div>
-<div class="line"><a id="l00293" name="l00293"></a><span class="lineno">  293</span>                       pthv_up, pw_up, pu_up, pv_up, zsv_up,     &amp;</div>
-<div class="line"><a id="l00294" name="l00294"></a><span class="lineno">  294</span>                       pfrac_up,zfrac_ice_up,zrsat_up,ptke_up,pemf,pdetr,&amp;</div>
-<div class="line"><a id="l00295" name="l00295"></a><span class="lineno">  295</span>                       pentr,zbuo_integ,kklcl,kketl,kkctl,zdepth,&amp;</div>
-<div class="line"><a id="l00296" name="l00296"></a><span class="lineno">  296</span>                       zxcmf )</div>
-<div class="line"><a id="l00297" name="l00297"></a><span class="lineno">  297</span><span class="keywordflow">ELSEIF</span> (parammf%CMF_UPDRAFT == <span class="stringliteral">&#39;RAHA&#39;</span>) <span class="keywordflow">THEN</span></div>
-<div class="line"><a id="l00298" name="l00298"></a><span class="lineno">  298</span>   <span class="keyword">CALL </span><a class="code hl_function" href="namespacemode__compute__updraft__raha.html#a1c6766f24f6d006dedad472f57333e41">compute_updraft_raha</a>(d, cst, nebn, parammf,              &amp;</div>
-<div class="line"><a id="l00299" name="l00299"></a><span class="lineno">  299</span>                       ksv, gentr_detr,                          &amp;</div>
-<div class="line"><a id="l00300" name="l00300"></a><span class="lineno">  300</span>                       onomixlg,ksv_lgbeg,ksv_lgend,             &amp;</div>
-<div class="line"><a id="l00301" name="l00301"></a><span class="lineno">  301</span>                       pzz,pdzz,                                 &amp;</div>
-<div class="line"><a id="l00302" name="l00302"></a><span class="lineno">  302</span>                       psfth,psfrv,                              &amp;</div>
-<div class="line"><a id="l00303" name="l00303"></a><span class="lineno">  303</span>                       ppabsm,prhodref,pum,pvm,ptkem,            &amp;</div>
-<div class="line"><a id="l00304" name="l00304"></a><span class="lineno">  304</span>                       pexnm,pthm,prm(:,:,1),zthlm,zrtm,         &amp;</div>
-<div class="line"><a id="l00305" name="l00305"></a><span class="lineno">  305</span>                       psvm,zth_up,pthl_up,prt_up,               &amp;</div>
-<div class="line"><a id="l00306" name="l00306"></a><span class="lineno">  306</span>                       prv_up,prc_up,pri_up, pthv_up,            &amp;</div>
-<div class="line"><a id="l00307" name="l00307"></a><span class="lineno">  307</span>                       pw_up, pu_up, pv_up, zsv_up,              &amp;</div>
-<div class="line"><a id="l00308" name="l00308"></a><span class="lineno">  308</span>                       pfrac_up,zfrac_ice_up,zrsat_up,ptke_up,    &amp;</div>
-<div class="line"><a id="l00309" name="l00309"></a><span class="lineno">  309</span>                       pemf,pdetr,pentr,                         &amp;</div>
-<div class="line"><a id="l00310" name="l00310"></a><span class="lineno">  310</span>                       zbuo_integ,kklcl,kketl,kkctl,             &amp;</div>
-<div class="line"><a id="l00311" name="l00311"></a><span class="lineno">  311</span>                       zdepth )</div>
-<div class="line"><a id="l00312" name="l00312"></a><span class="lineno">  312</span><span class="keywordflow">ELSEIF</span> (parammf%CMF_UPDRAFT == <span class="stringliteral">&#39;DUAL&#39;</span>) <span class="keywordflow">THEN</span></div>
-<div class="line"><a id="l00313" name="l00313"></a><span class="lineno">  313</span>  <span class="comment">!Updraft characteristics are already computed and received by interface</span></div>
-<div class="line"><a id="l00314" name="l00314"></a><span class="lineno">  314</span><span class="keywordflow">ELSE</span></div>
-<div class="line"><a id="l00315" name="l00315"></a><span class="lineno">  315</span>  ctemp=<span class="stringliteral">&#39;no updraft model for EDKF: CMF_UPDRAFT=&#39;</span>//parammf%CMF_UPDRAFT</div>
-<div class="line"><a id="l00316" name="l00316"></a><span class="lineno">  316</span>  <span class="keyword">CALL </span><a class="code hl_interface" href="interfacemode__msg_1_1print__msg.html">print_msg</a>( <a class="code hl_variable" href="namespacemodd__io.html#a09f5ecc44d0713a5a1386030c8b6f257">nverb_fatal</a>, <span class="stringliteral">&#39;GEN&#39;</span>, <span class="stringliteral">&#39;SHALLOW_MF&#39;</span>, ctemp)</div>
-<div class="line"><a id="l00317" name="l00317"></a><span class="lineno">  317</span><span class="keywordflow">ENDIF</span></div>
-<div class="line"><a id="l00318" name="l00318"></a><span class="lineno">  318</span> </div>
-<div class="line"><a id="l00319" name="l00319"></a><span class="lineno">  319</span><span class="comment">!!! 5. Compute diagnostic convective cloud fraction and content</span></div>
-<div class="line"><a id="l00320" name="l00320"></a><span class="lineno">  320</span><span class="comment">!!!    --------------------------------------------------------</span></div>
-<div class="line"><a id="l00321" name="l00321"></a><span class="lineno">  321</span><span class="comment">!</span></div>
-<div class="line"><a id="l00322" name="l00322"></a><span class="lineno">  322</span><span class="keyword">CALL </span><a class="code hl_function" href="namespacemode__compute__mf__cloud.html#a359731d1879d82d3d4b5dc51023f2ff6">compute_mf_cloud</a>(d,cst,turbn,parammf,icep,nebn%LSTATNW, &amp;</div>
-<div class="line"><a id="l00323" name="l00323"></a><span class="lineno">  323</span>                      nebn%LTAUCONV,krr,krrl,krri,      &amp;</div>
-<div class="line"><a id="l00324" name="l00324"></a><span class="lineno">  324</span>                      zfrac_ice,                        &amp;</div>
-<div class="line"><a id="l00325" name="l00325"></a><span class="lineno">  325</span>                      prv_up,prc_up,pri_up,pemf,        &amp;</div>
-<div class="line"><a id="l00326" name="l00326"></a><span class="lineno">  326</span>                      pthl_up,prt_up,pfrac_up,zth_up,   &amp;</div>
-<div class="line"><a id="l00327" name="l00327"></a><span class="lineno">  327</span>                      pexnm,zthlm,zrtm,                 &amp;</div>
-<div class="line"><a id="l00328" name="l00328"></a><span class="lineno">  328</span>                      pthm, prm,                        &amp;</div>
-<div class="line"><a id="l00329" name="l00329"></a><span class="lineno">  329</span>                      pdzz,kklcl,                       &amp;</div>
-<div class="line"><a id="l00330" name="l00330"></a><span class="lineno">  330</span>                      ppabsm,prhodref,                  &amp;</div>
-<div class="line"><a id="l00331" name="l00331"></a><span class="lineno">  331</span>                      prc_mf,pri_mf,pcf_mf,psigmf,ptaufunc,&amp;</div>
-<div class="line"><a id="l00332" name="l00332"></a><span class="lineno">  332</span>                      phlc_hrc, phlc_hcf, phli_hri, phli_hcf,&amp;</div>
-<div class="line"><a id="l00333" name="l00333"></a><span class="lineno">  333</span>                      pweight_mf_cloud,zxctv)</div>
-<div class="line"><a id="l00334" name="l00334"></a><span class="lineno">  334</span> </div>
-<div class="line"><a id="l00335" name="l00335"></a><span class="lineno">  335</span><span class="comment">!!! 3. Compute fluxes of conservative variables and their divergence = tendency</span></div>
-<div class="line"><a id="l00336" name="l00336"></a><span class="lineno">  336</span><span class="comment">!!!    ------------------------------------------------------------------------</span></div>
-<div class="line"><a id="l00337" name="l00337"></a><span class="lineno">  337</span><span class="comment">!</span></div>
-<div class="line"><a id="l00338" name="l00338"></a><span class="lineno">  338</span><span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
-<div class="line"><a id="l00339" name="l00339"></a><span class="lineno">  339</span>zemf_o_rhodref(iijb:iije,1:ikt)=pemf(iijb:iije,1:ikt)/prhodref(iijb:iije,1:ikt)</div>
-<div class="line"><a id="l00340" name="l00340"></a><span class="lineno">  340</span><span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
-<div class="line"><a id="l00341" name="l00341"></a><span class="lineno">  341</span> </div>
-<div class="line"><a id="l00342" name="l00342"></a><span class="lineno">  342</span><span class="keywordflow">IF</span> ( parammf%XIMPL_MF &gt; 1.e-10 ) <span class="keywordflow">THEN</span>  </div>
-<div class="line"><a id="l00343" name="l00343"></a><span class="lineno">  343</span>  <span class="keyword">CALL </span><a class="code hl_function" href="namespacemode__mf__turb.html#a418a9fc5be9a534770f5aabe88b90c7c">mf_turb</a>(d, ksv, parammf, &amp;</div>
-<div class="line"><a id="l00344" name="l00344"></a><span class="lineno">  344</span>             onomixlg,ksv_lgbeg,ksv_lgend,                            &amp;</div>
-<div class="line"><a id="l00345" name="l00345"></a><span class="lineno">  345</span>             ptstep, pdzz, prhodj, &amp;</div>
-<div class="line"><a id="l00346" name="l00346"></a><span class="lineno">  346</span>             zthlm,zthvm,zrtm,pum,pvm,psvm,ptkem,                     &amp;</div>
-<div class="line"><a id="l00347" name="l00347"></a><span class="lineno">  347</span>             pdthldt_mf,pdrtdt_mf,pdudt_mf,pdvdt_mf,pdsvdt_mf,pdtkedt_mf, &amp;</div>
-<div class="line"><a id="l00348" name="l00348"></a><span class="lineno">  348</span>             zemf_o_rhodref,pthl_up,pthv_up,prt_up,pu_up,pv_up,zsv_up,ptke_up,&amp;</div>
-<div class="line"><a id="l00349" name="l00349"></a><span class="lineno">  349</span>             pflxzthmf,pflxzthvmf,pflxzrmf,pflxzumf,pflxzvmf,         &amp;</div>
-<div class="line"><a id="l00350" name="l00350"></a><span class="lineno">  350</span>             zflxzsvmf,pflxztkemf,pfrac_up                            )</div>
-<div class="line"><a id="l00351" name="l00351"></a><span class="lineno">  351</span><span class="keywordflow">ELSE</span></div>
-<div class="line"><a id="l00352" name="l00352"></a><span class="lineno">  352</span>  <span class="keyword">CALL </span><a class="code hl_function" href="namespacemode__mf__turb__expl.html#a76bb3583555e52033705a81abcc27f99">mf_turb_expl</a>(d, parammf,                                        &amp;</div>
-<div class="line"><a id="l00353" name="l00353"></a><span class="lineno">  353</span>         prhodj,zthlm,zthvm,zrtm,pum,pvm,ptkem,                        &amp;</div>
-<div class="line"><a id="l00354" name="l00354"></a><span class="lineno">  354</span>         pdthldt_mf,pdrtdt_mf,pdudt_mf,pdvdt_mf,pdtkedt_mf,            &amp;</div>
-<div class="line"><a id="l00355" name="l00355"></a><span class="lineno">  355</span>         zemf_o_rhodref,pthl_up,pthv_up,prt_up,pu_up,pv_up,ptke_up,    &amp;</div>
-<div class="line"><a id="l00356" name="l00356"></a><span class="lineno">  356</span>         pflxzthmf,pflxzthvmf,pflxzrmf,pflxzumf,pflxzvmf,pflxztkemf,   &amp;</div>
-<div class="line"><a id="l00357" name="l00357"></a><span class="lineno">  357</span>         pfrac_up)</div>
-<div class="line"><a id="l00358" name="l00358"></a><span class="lineno">  358</span><span class="keywordflow">ENDIF</span></div>
-<div class="line"><a id="l00359" name="l00359"></a><span class="lineno">  359</span> </div>
-<div class="line"><a id="l00360" name="l00360"></a><span class="lineno">  360</span><span class="comment">! security in the case PARAMMF%CMF_UPDRAFT = &#39;DUAL&#39;</span></div>
-<div class="line"><a id="l00361" name="l00361"></a><span class="lineno">  361</span><span class="comment">! to be modified if &#39;DUAL&#39; is evolving (momentum mixing for example)</span></div>
-<div class="line"><a id="l00362" name="l00362"></a><span class="lineno">  362</span><span class="keywordflow">IF</span>( parammf%CMF_UPDRAFT == <span class="stringliteral">&#39;DUAL&#39;</span>) <span class="keywordflow">THEN</span></div>
-<div class="line"><a id="l00363" name="l00363"></a><span class="lineno">  363</span>  <span class="comment">! Now thetav_up from vdfhghtnn is used!</span></div>
-<div class="line"><a id="l00364" name="l00364"></a><span class="lineno">  364</span>  pflxzthvmf(:,:)=0.</div>
-<div class="line"><a id="l00365" name="l00365"></a><span class="lineno">  365</span>  <span class="comment">! Yes/No UV mixing!</span></div>
-<div class="line"><a id="l00366" name="l00366"></a><span class="lineno">  366</span>  <span class="comment">! Now 50% momentum mixing if UVMIX TRUE (we know 100% too much 0% too little)</span></div>
-<div class="line"><a id="l00367" name="l00367"></a><span class="lineno">  367</span>  <span class="comment">! If LMIXUV=FALSE have no impact (0.5*0.=0.)</span></div>
-<div class="line"><a id="l00368" name="l00368"></a><span class="lineno">  368</span>  pdudt_mf=0.5*pdudt_mf</div>
-<div class="line"><a id="l00369" name="l00369"></a><span class="lineno">  369</span>  pdvdt_mf=0.5*pdvdt_mf</div>
-<div class="line"><a id="l00370" name="l00370"></a><span class="lineno">  370</span><span class="keywordflow">ENDIF</span></div>
-<div class="line"><a id="l00371" name="l00371"></a><span class="lineno">  371</span><span class="comment">!</span></div>
-<div class="line"><a id="l00372" name="l00372"></a><span class="lineno">  372</span><span class="keywordflow">IF</span>(<span class="keyword">PRESENT</span>(buconf)) <span class="keywordflow">THEN</span></div>
-<div class="line"><a id="l00373" name="l00373"></a><span class="lineno">  373</span> <span class="keywordflow">IF</span>( buconf%LBUDGET_U ) <span class="keywordflow">THEN</span></div>
-<div class="line"><a id="l00374" name="l00374"></a><span class="lineno">  374</span>   <span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
-<div class="line"><a id="l00375" name="l00375"></a><span class="lineno">  375</span>   zwork(iijb:iije,1:ikt)=prhodj(iijb:iije,1:ikt)*pdudt_mf(iijb:iije,1:ikt)</div>
-<div class="line"><a id="l00376" name="l00376"></a><span class="lineno">  376</span>   <span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
-<div class="line"><a id="l00377" name="l00377"></a><span class="lineno">  377</span>   <span class="keyword">CALL </span><a class="code hl_function" href="namespacemode__shuman__phy.html#ad7e5b1c3c9f74262b10ca07db9ca6893">mxm_phy</a>(d, zwork, zwork2)</div>
-<div class="line"><a id="l00378" name="l00378"></a><span class="lineno">  378</span>   <span class="keyword">CALL </span>tbudgets(<a class="code hl_variable" href="namespacemodd__budget.html#afd163328c8717f0b04dc67f8ebc4e09f">nbudget_u</a>)%PTR%ADD_PHY(d, <span class="stringliteral">&#39;MAFL&#39;</span>, zwork2)</div>
-<div class="line"><a id="l00379" name="l00379"></a><span class="lineno">  379</span><span class="keywordflow"> END IF</span></div>
-<div class="line"><a id="l00380" name="l00380"></a><span class="lineno">  380</span><span class="comment">!</span></div>
-<div class="line"><a id="l00381" name="l00381"></a><span class="lineno">  381</span> <span class="keywordflow">IF</span>( buconf%LBUDGET_V ) <span class="keywordflow">THEN</span></div>
-<div class="line"><a id="l00382" name="l00382"></a><span class="lineno">  382</span>   <span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
-<div class="line"><a id="l00383" name="l00383"></a><span class="lineno">  383</span>   zwork(iijb:iije,1:ikt)=prhodj(iijb:iije,1:ikt)*pdvdt_mf(iijb:iije,1:ikt)</div>
-<div class="line"><a id="l00384" name="l00384"></a><span class="lineno">  384</span>   <span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT) </span></div>
-<div class="line"><a id="l00385" name="l00385"></a><span class="lineno">  385</span>   <span class="keyword">CALL </span><a class="code hl_function" href="namespacemode__shuman__phy.html#a022e15d54f09a2283f66868ffa20e725">mym_phy</a>(d, zwork, zwork2)</div>
-<div class="line"><a id="l00386" name="l00386"></a><span class="lineno">  386</span>   <span class="keyword">CALL </span>tbudgets(<a class="code hl_variable" href="namespacemodd__budget.html#a941db24d55f98b03c0d8684b17cfe7f7">nbudget_v</a>)%PTR%ADD_PHY(d, <span class="stringliteral">&#39;MAFL&#39;</span>, zwork2)</div>
-<div class="line"><a id="l00387" name="l00387"></a><span class="lineno">  387</span><span class="keywordflow"> END IF</span></div>
-<div class="line"><a id="l00388" name="l00388"></a><span class="lineno">  388</span><span class="comment">! </span></div>
-<div class="line"><a id="l00389" name="l00389"></a><span class="lineno">  389</span> <span class="keywordflow">IF</span>( buconf%LBUDGET_TH ) <span class="keywordflow">THEN</span> </div>
-<div class="line"><a id="l00390" name="l00390"></a><span class="lineno">  390</span>   <span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
-<div class="line"><a id="l00391" name="l00391"></a><span class="lineno">  391</span>   zwork(iijb:iije,1:ikt)=prhodj(iijb:iije,1:ikt)*pdthldt_mf(iijb:iije,1:ikt)</div>
-<div class="line"><a id="l00392" name="l00392"></a><span class="lineno">  392</span>   <span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
-<div class="line"><a id="l00393" name="l00393"></a><span class="lineno">  393</span>   <span class="keyword">CALL </span>tbudgets(<a class="code hl_variable" href="namespacemodd__budget.html#a0d120a8b4c8fb6af560c814c1d3c2c19">nbudget_th</a>)%PTR%ADD_PHY(d, <span class="stringliteral">&#39;MAFL&#39;</span>, zwork)</div>
-<div class="line"><a id="l00394" name="l00394"></a><span class="lineno">  394</span><span class="keywordflow"> END IF</span></div>
-<div class="line"><a id="l00395" name="l00395"></a><span class="lineno">  395</span><span class="comment">!</span></div>
-<div class="line"><a id="l00396" name="l00396"></a><span class="lineno">  396</span> <span class="keywordflow">IF</span>( buconf%LBUDGET_RV ) <span class="keywordflow">THEN</span></div>
-<div class="line"><a id="l00397" name="l00397"></a><span class="lineno">  397</span>   <span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
-<div class="line"><a id="l00398" name="l00398"></a><span class="lineno">  398</span>   zwork(iijb:iije,1:ikt)=prhodj(iijb:iije,1:ikt)*pdrtdt_mf(iijb:iije,1:ikt)</div>
-<div class="line"><a id="l00399" name="l00399"></a><span class="lineno">  399</span>   <span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
-<div class="line"><a id="l00400" name="l00400"></a><span class="lineno">  400</span>   <span class="keyword">CALL </span>tbudgets(<a class="code hl_variable" href="namespacemodd__budget.html#a032a9fef7c9e0c47fa34eae42fc05279">nbudget_rv</a>)%PTR%ADD_PHY(d, <span class="stringliteral">&#39;MAFL&#39;</span>, zwork)</div>
-<div class="line"><a id="l00401" name="l00401"></a><span class="lineno">  401</span><span class="keywordflow"> END IF</span></div>
-<div class="line"><a id="l00402" name="l00402"></a><span class="lineno">  402</span><span class="comment">!</span></div>
-<div class="line"><a id="l00403" name="l00403"></a><span class="lineno">  403</span> <span class="keywordflow">IF</span>( buconf%LBUDGET_SV ) <span class="keywordflow">THEN</span></div>
-<div class="line"><a id="l00404" name="l00404"></a><span class="lineno">  404</span>   <span class="keywordflow">DO</span> jsv=1,ksv</div>
-<div class="line"><a id="l00405" name="l00405"></a><span class="lineno">  405</span>    <span class="keywordflow">IF</span> (onomixlg .AND. jsv &gt;= ksv_lgbeg .AND. jsv&lt;= ksv_lgend) <span class="keywordflow">THEN</span></div>
-<div class="line"><a id="l00406" name="l00406"></a><span class="lineno">  406</span>      <span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
-<div class="line"><a id="l00407" name="l00407"></a><span class="lineno">  407</span>      zwork(iijb:iije,1:ikt)=max(prsvs(iijb:iije,1:ikt,jsv) + prhodj(iijb:iije,1:ikt)* &amp;</div>
-<div class="line"><a id="l00408" name="l00408"></a><span class="lineno">  408</span>                             pdsvdt_mf(iijb:iije,1:ikt,jsv),psvmin(jsv))</div>
-<div class="line"><a id="l00409" name="l00409"></a><span class="lineno">  409</span>      zwork(iijb:iije,1:ikt)=prsvs(iijb:iije,1:ikt,jsv) - zwork(iijb:iije,1:ikt)</div>
-<div class="line"><a id="l00410" name="l00410"></a><span class="lineno">  410</span>      <span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
-<div class="line"><a id="l00411" name="l00411"></a><span class="lineno">  411</span>    <span class="keywordflow">ELSE</span></div>
-<div class="line"><a id="l00412" name="l00412"></a><span class="lineno">  412</span>      <span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
-<div class="line"><a id="l00413" name="l00413"></a><span class="lineno">  413</span>      zwork(iijb:iije,1:ikt)=prhodj(iijb:iije,1:ikt)*pdsvdt_mf(iijb:iije,1:ikt,jsv)</div>
-<div class="line"><a id="l00414" name="l00414"></a><span class="lineno">  414</span>      <span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
-<div class="line"><a id="l00415" name="l00415"></a><span class="lineno">  415</span><span class="keywordflow">    END IF</span></div>
-<div class="line"><a id="l00416" name="l00416"></a><span class="lineno">  416</span>    <span class="keyword">CALL </span>tbudgets(<a class="code hl_variable" href="namespacemodd__budget.html#aab05ad1db5848733632fdbcefeb4a0a0">nbudget_sv1</a> - 1 + jsv)%PTR%ADD_PHY(d, <span class="stringliteral">&#39;MAFL&#39;</span>, zwork )</div>
-<div class="line"><a id="l00417" name="l00417"></a><span class="lineno">  417</span><span class="keywordflow">   END DO</span></div>
-<div class="line"><a id="l00418" name="l00418"></a><span class="lineno">  418</span><span class="keywordflow"> END IF</span></div>
-<div class="line"><a id="l00419" name="l00419"></a><span class="lineno">  419</span><span class="keywordflow">END IF</span></div>
-<div class="line"><a id="l00420" name="l00420"></a><span class="lineno">  420</span><span class="comment">!</span></div>
-<div class="line"><a id="l00421" name="l00421"></a><span class="lineno">  421</span><span class="keywordflow">IF</span> (lhook) <span class="keyword">CALL </span>dr_hook(<span class="stringliteral">&#39;SHALLOW_MF&#39;</span>,1,zhook_handle)</div>
-<div class="line"><a id="l00422" name="l00422"></a><span class="lineno">  422</span><span class="comment">!</span></div>
-<div class="line"><a id="l00423" name="l00423"></a><span class="lineno">  423</span><span class="keyword">CONTAINS</span></div>
-<div class="line"><a id="l00424" name="l00424"></a><span class="lineno">  424</span>include <span class="stringliteral">&quot;compute_frac_ice.func.h&quot;</span></div>
+<div class="line"><a id="l00260" name="l00260"></a><span class="lineno">  260</span><span class="comment">! Conservative variables at t-dt</span></div>
+<div class="line"><a id="l00261" name="l00261"></a><span class="lineno">  261</span><span class="keyword">CALL </span><a class="code hl_function" href="namespacemode__thl__rt__from__th__r__mf.html#a062e500b316b3f16e305ea89255d078d">thl_rt_from_th_r_mf</a>(d, cst, krr,krrl,krri,    &amp;</div>
+<div class="line"><a id="l00262" name="l00262"></a><span class="lineno">  262</span>                         pthm, prm, pexnm, &amp;</div>
+<div class="line"><a id="l00263" name="l00263"></a><span class="lineno">  263</span>                         zthlm, zrtm       )</div>
+<div class="line"><a id="l00264" name="l00264"></a><span class="lineno">  264</span> </div>
+<div class="line"><a id="l00265" name="l00265"></a><span class="lineno">  265</span><span class="comment">! Virtual potential temperature at t-dt</span></div>
+<div class="line"><a id="l00266" name="l00266"></a><span class="lineno">  266</span><span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
+<div class="line"><a id="l00267" name="l00267"></a><span class="lineno">  267</span>zthvm(iijb:iije,1:ikt) = pthm(iijb:iije,1:ikt)*&amp;</div>
+<div class="line"><a id="l00268" name="l00268"></a><span class="lineno">  268</span>                             &amp; ((1.+cst%XRV / cst%XRD *prm(iijb:iije,1:ikt,1))/(1.+zrtm(iijb:iije,1:ikt)))</div>
+<div class="line"><a id="l00269" name="l00269"></a><span class="lineno">  269</span><span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
+<div class="line"><a id="l00270" name="l00270"></a><span class="lineno">  270</span><span class="comment">!</span></div>
+<div class="line"><a id="l00271" name="l00271"></a><span class="lineno">  271</span><span class="comment">!!! 2. Compute updraft</span></div>
+<div class="line"><a id="l00272" name="l00272"></a><span class="lineno">  272</span><span class="comment">!!!    ---------------</span></div>
+<div class="line"><a id="l00273" name="l00273"></a><span class="lineno">  273</span><span class="comment">!</span></div>
+<div class="line"><a id="l00274" name="l00274"></a><span class="lineno">  274</span><span class="keywordflow">IF</span> (parammf%CMF_UPDRAFT == <span class="stringliteral">&#39;EDKF&#39;</span>) <span class="keywordflow">THEN</span></div>
+<div class="line"><a id="l00275" name="l00275"></a><span class="lineno">  275</span>  gentr_detr = .true.</div>
+<div class="line"><a id="l00276" name="l00276"></a><span class="lineno">  276</span>  <span class="keyword">CALL </span><a class="code hl_function" href="namespacemode__compute__updraft.html#a5af64dad35dc985583361b4764d419d9">compute_updraft</a>(d, cst, nebn, parammf, turbn, csturb,     &amp;</div>
+<div class="line"><a id="l00277" name="l00277"></a><span class="lineno">  277</span>                       ksv, gentr_detr,                          &amp;</div>
+<div class="line"><a id="l00278" name="l00278"></a><span class="lineno">  278</span>                       onomixlg,ksv_lgbeg,ksv_lgend,             &amp;</div>
+<div class="line"><a id="l00279" name="l00279"></a><span class="lineno">  279</span>                       pzz,pdzz,zinv_dzz,                        &amp;</div>
+<div class="line"><a id="l00280" name="l00280"></a><span class="lineno">  280</span>                       psfth,psfrv,pexnm, ppabsm,prhodref,       &amp;</div>
+<div class="line"><a id="l00281" name="l00281"></a><span class="lineno">  281</span>                       pum,pvm,ptkem,                            &amp;</div>
+<div class="line"><a id="l00282" name="l00282"></a><span class="lineno">  282</span>                       pthm,prm(:,:,1),zthlm,zrtm,psvm,          &amp;</div>
+<div class="line"><a id="l00283" name="l00283"></a><span class="lineno">  283</span>                       zth_up,pthl_up,prt_up,prv_up,prc_up,pri_up, &amp;</div>
+<div class="line"><a id="l00284" name="l00284"></a><span class="lineno">  284</span>                       pthv_up, pw_up, pu_up, pv_up, zsv_up,     &amp;</div>
+<div class="line"><a id="l00285" name="l00285"></a><span class="lineno">  285</span>                       pfrac_up,zfrac_ice_up,zrsat_up,ptke_up,pemf,pdetr,&amp;</div>
+<div class="line"><a id="l00286" name="l00286"></a><span class="lineno">  286</span>                       pentr,zbuo_integ,kklcl,kketl,kkctl,zdepth,&amp;</div>
+<div class="line"><a id="l00287" name="l00287"></a><span class="lineno">  287</span>                       pdx,pdy,zxcmf)</div>
+<div class="line"><a id="l00288" name="l00288"></a><span class="lineno">  288</span><span class="keywordflow">ELSEIF</span> (parammf%CMF_UPDRAFT == <span class="stringliteral">&#39;RHCJ&#39;</span>) <span class="keywordflow">THEN</span></div>
+<div class="line"><a id="l00289" name="l00289"></a><span class="lineno">  289</span>  gentr_detr = .true.</div>
+<div class="line"><a id="l00290" name="l00290"></a><span class="lineno">  290</span>  <span class="keyword">CALL </span><a class="code hl_function" href="namespacemode__compute__updraft__rhcj10.html#ab25a25aa367ce6bd6aba8d94c95f0947">compute_updraft_rhcj10</a>(d, cst, nebn, parammf, turbn, csturb,&amp;</div>
+<div class="line"><a id="l00291" name="l00291"></a><span class="lineno">  291</span>                       ksv, gentr_detr,                          &amp;</div>
+<div class="line"><a id="l00292" name="l00292"></a><span class="lineno">  292</span>                       onomixlg,ksv_lgbeg,ksv_lgend,             &amp;</div>
+<div class="line"><a id="l00293" name="l00293"></a><span class="lineno">  293</span>                       pzz,pdzz,zinv_dzz,                        &amp;</div>
+<div class="line"><a id="l00294" name="l00294"></a><span class="lineno">  294</span>                       psfth,psfrv,ppabsm,prhodref,              &amp;</div>
+<div class="line"><a id="l00295" name="l00295"></a><span class="lineno">  295</span>                       pum,pvm,ptkem,                            &amp;</div>
+<div class="line"><a id="l00296" name="l00296"></a><span class="lineno">  296</span>                       pthm,prm(:,:,1),zthlm,zrtm,psvm,          &amp;</div>
+<div class="line"><a id="l00297" name="l00297"></a><span class="lineno">  297</span>                       zth_up,pthl_up,prt_up,prv_up,prc_up,pri_up,&amp;</div>
+<div class="line"><a id="l00298" name="l00298"></a><span class="lineno">  298</span>                       pthv_up, pw_up, pu_up, pv_up, zsv_up,     &amp;</div>
+<div class="line"><a id="l00299" name="l00299"></a><span class="lineno">  299</span>                       pfrac_up,zfrac_ice_up,zrsat_up,ptke_up,pemf,pdetr,&amp;</div>
+<div class="line"><a id="l00300" name="l00300"></a><span class="lineno">  300</span>                       pentr,zbuo_integ,kklcl,kketl,kkctl,zdepth,&amp;</div>
+<div class="line"><a id="l00301" name="l00301"></a><span class="lineno">  301</span>                       zxcmf )</div>
+<div class="line"><a id="l00302" name="l00302"></a><span class="lineno">  302</span><span class="keywordflow">ELSEIF</span> (parammf%CMF_UPDRAFT == <span class="stringliteral">&#39;RAHA&#39;</span>) <span class="keywordflow">THEN</span></div>
+<div class="line"><a id="l00303" name="l00303"></a><span class="lineno">  303</span>   <span class="keyword">CALL </span><a class="code hl_function" href="namespacemode__compute__updraft__raha.html#a04166e92cbef0bb7addc74f60449aa2b">compute_updraft_raha</a>(d, cst, nebn, parammf,              &amp;</div>
+<div class="line"><a id="l00304" name="l00304"></a><span class="lineno">  304</span>                       ksv, gentr_detr,                          &amp;</div>
+<div class="line"><a id="l00305" name="l00305"></a><span class="lineno">  305</span>                       onomixlg,ksv_lgbeg,ksv_lgend,             &amp;</div>
+<div class="line"><a id="l00306" name="l00306"></a><span class="lineno">  306</span>                       pzz,zinv_dzz,                             &amp;</div>
+<div class="line"><a id="l00307" name="l00307"></a><span class="lineno">  307</span>                       psfth,psfrv,                              &amp;</div>
+<div class="line"><a id="l00308" name="l00308"></a><span class="lineno">  308</span>                       ppabsm,prhodref,pum,pvm,ptkem,            &amp;</div>
+<div class="line"><a id="l00309" name="l00309"></a><span class="lineno">  309</span>                       pexnm,pthm,prm(:,:,1),zthlm,zrtm,         &amp;</div>
+<div class="line"><a id="l00310" name="l00310"></a><span class="lineno">  310</span>                       psvm,zth_up,pthl_up,prt_up,               &amp;</div>
+<div class="line"><a id="l00311" name="l00311"></a><span class="lineno">  311</span>                       prv_up,prc_up,pri_up, pthv_up,            &amp;</div>
+<div class="line"><a id="l00312" name="l00312"></a><span class="lineno">  312</span>                       pw_up, pu_up, pv_up, zsv_up,              &amp;</div>
+<div class="line"><a id="l00313" name="l00313"></a><span class="lineno">  313</span>                       pfrac_up,zfrac_ice_up,zrsat_up,ptke_up,    &amp;</div>
+<div class="line"><a id="l00314" name="l00314"></a><span class="lineno">  314</span>                       pemf,pdetr,pentr,                         &amp;</div>
+<div class="line"><a id="l00315" name="l00315"></a><span class="lineno">  315</span>                       zbuo_integ,kklcl,kketl,kkctl,             &amp;</div>
+<div class="line"><a id="l00316" name="l00316"></a><span class="lineno">  316</span>                       zdepth )</div>
+<div class="line"><a id="l00317" name="l00317"></a><span class="lineno">  317</span><span class="keywordflow">ELSEIF</span> (parammf%CMF_UPDRAFT == <span class="stringliteral">&#39;DUAL&#39;</span>) <span class="keywordflow">THEN</span></div>
+<div class="line"><a id="l00318" name="l00318"></a><span class="lineno">  318</span>  <span class="comment">!Updraft characteristics are already computed and received by interface</span></div>
+<div class="line"><a id="l00319" name="l00319"></a><span class="lineno">  319</span><span class="keywordflow">ELSE</span></div>
+<div class="line"><a id="l00320" name="l00320"></a><span class="lineno">  320</span>  ctemp=<span class="stringliteral">&#39;no updraft model for EDKF: CMF_UPDRAFT=&#39;</span>//parammf%CMF_UPDRAFT</div>
+<div class="line"><a id="l00321" name="l00321"></a><span class="lineno">  321</span>  <span class="keyword">CALL </span><a class="code hl_interface" href="interfacemode__msg_1_1print__msg.html">print_msg</a>( <a class="code hl_variable" href="namespacemodd__io.html#a09f5ecc44d0713a5a1386030c8b6f257">nverb_fatal</a>, <span class="stringliteral">&#39;GEN&#39;</span>, <span class="stringliteral">&#39;SHALLOW_MF&#39;</span>, ctemp)</div>
+<div class="line"><a id="l00322" name="l00322"></a><span class="lineno">  322</span><span class="keywordflow">ENDIF</span></div>
+<div class="line"><a id="l00323" name="l00323"></a><span class="lineno">  323</span> </div>
+<div class="line"><a id="l00324" name="l00324"></a><span class="lineno">  324</span><span class="comment">!!! 5. Compute diagnostic convective cloud fraction and content</span></div>
+<div class="line"><a id="l00325" name="l00325"></a><span class="lineno">  325</span><span class="comment">!!!    --------------------------------------------------------</span></div>
+<div class="line"><a id="l00326" name="l00326"></a><span class="lineno">  326</span><span class="comment">!</span></div>
+<div class="line"><a id="l00327" name="l00327"></a><span class="lineno">  327</span><span class="keyword">CALL </span><a class="code hl_function" href="namespacemode__compute__mf__cloud.html#ab0aeff8706723029fd5858d9e903837e">compute_mf_cloud</a>(d,cst,turbn,parammf,icep,nebn%LSTATNW, &amp;</div>
+<div class="line"><a id="l00328" name="l00328"></a><span class="lineno">  328</span>                      nebn%LTAUCONV,krr,krrl,krri,      &amp;</div>
+<div class="line"><a id="l00329" name="l00329"></a><span class="lineno">  329</span>                      zfrac_ice,                        &amp;</div>
+<div class="line"><a id="l00330" name="l00330"></a><span class="lineno">  330</span>                      prv_up,prc_up,pri_up,pemf,        &amp;</div>
+<div class="line"><a id="l00331" name="l00331"></a><span class="lineno">  331</span>                      pthl_up,prt_up,pfrac_up,zth_up,   &amp;</div>
+<div class="line"><a id="l00332" name="l00332"></a><span class="lineno">  332</span>                      pexnm,zthlm,zrtm,                 &amp;</div>
+<div class="line"><a id="l00333" name="l00333"></a><span class="lineno">  333</span>                      pthm, prm,                        &amp;</div>
+<div class="line"><a id="l00334" name="l00334"></a><span class="lineno">  334</span>                      zinv_dzz,kklcl,                   &amp;</div>
+<div class="line"><a id="l00335" name="l00335"></a><span class="lineno">  335</span>                      ppabsm,prhodref,                  &amp;</div>
+<div class="line"><a id="l00336" name="l00336"></a><span class="lineno">  336</span>                      prc_mf,pri_mf,pcf_mf,psigmf,ptaufunc,&amp;</div>
+<div class="line"><a id="l00337" name="l00337"></a><span class="lineno">  337</span>                      phlc_hrc, phlc_hcf, phli_hri, phli_hcf,&amp;</div>
+<div class="line"><a id="l00338" name="l00338"></a><span class="lineno">  338</span>                      pweight_mf_cloud,zxctv)</div>
+<div class="line"><a id="l00339" name="l00339"></a><span class="lineno">  339</span> </div>
+<div class="line"><a id="l00340" name="l00340"></a><span class="lineno">  340</span><span class="comment">!!! 3. Compute fluxes of conservative variables and their divergence = tendency</span></div>
+<div class="line"><a id="l00341" name="l00341"></a><span class="lineno">  341</span><span class="comment">!!!    ------------------------------------------------------------------------</span></div>
+<div class="line"><a id="l00342" name="l00342"></a><span class="lineno">  342</span><span class="comment">!</span></div>
+<div class="line"><a id="l00343" name="l00343"></a><span class="lineno">  343</span><span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
+<div class="line"><a id="l00344" name="l00344"></a><span class="lineno">  344</span>zemf_o_rhodref(iijb:iije,1:ikt)=pemf(iijb:iije,1:ikt)/prhodref(iijb:iije,1:ikt)</div>
+<div class="line"><a id="l00345" name="l00345"></a><span class="lineno">  345</span><span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
+<div class="line"><a id="l00346" name="l00346"></a><span class="lineno">  346</span> </div>
+<div class="line"><a id="l00347" name="l00347"></a><span class="lineno">  347</span><span class="keywordflow">IF</span> ( parammf%XIMPL_MF &gt; 1.e-10 ) <span class="keywordflow">THEN</span></div>
+<div class="line"><a id="l00348" name="l00348"></a><span class="lineno">  348</span>  <span class="keyword">CALL </span><a class="code hl_function" href="namespacemode__mf__turb.html#a67a7cc4564cc6830fc724e31207ec679">mf_turb</a>(d, ksv, parammf, &amp;</div>
+<div class="line"><a id="l00349" name="l00349"></a><span class="lineno">  349</span>             onomixlg,ksv_lgbeg,ksv_lgend,                            &amp;</div>
+<div class="line"><a id="l00350" name="l00350"></a><span class="lineno">  350</span>             ptstep, zinv_dzz, prhodj, &amp;</div>
+<div class="line"><a id="l00351" name="l00351"></a><span class="lineno">  351</span>             zthlm,zthvm,zrtm,pum,pvm,psvm,ptkem,                     &amp;</div>
+<div class="line"><a id="l00352" name="l00352"></a><span class="lineno">  352</span>             pdthldt_mf,pdrtdt_mf,pdudt_mf,pdvdt_mf,pdsvdt_mf,pdtkedt_mf, &amp;</div>
+<div class="line"><a id="l00353" name="l00353"></a><span class="lineno">  353</span>             zemf_o_rhodref,pthl_up,pthv_up,prt_up,pu_up,pv_up,zsv_up,ptke_up,&amp;</div>
+<div class="line"><a id="l00354" name="l00354"></a><span class="lineno">  354</span>             pflxzthmf,pflxzthvmf,pflxzrmf,pflxzumf,pflxzvmf,         &amp;</div>
+<div class="line"><a id="l00355" name="l00355"></a><span class="lineno">  355</span>             zflxzsvmf,pflxztkemf,pfrac_up                            )</div>
+<div class="line"><a id="l00356" name="l00356"></a><span class="lineno">  356</span><span class="keywordflow">ELSE</span></div>
+<div class="line"><a id="l00357" name="l00357"></a><span class="lineno">  357</span>  <span class="keyword">CALL </span><a class="code hl_function" href="namespacemode__mf__turb__expl.html#a76bb3583555e52033705a81abcc27f99">mf_turb_expl</a>(d, parammf,                                        &amp;</div>
+<div class="line"><a id="l00358" name="l00358"></a><span class="lineno">  358</span>         prhodj,zthlm,zthvm,zrtm,pum,pvm,ptkem,                        &amp;</div>
+<div class="line"><a id="l00359" name="l00359"></a><span class="lineno">  359</span>         pdthldt_mf,pdrtdt_mf,pdudt_mf,pdvdt_mf,pdtkedt_mf,            &amp;</div>
+<div class="line"><a id="l00360" name="l00360"></a><span class="lineno">  360</span>         zemf_o_rhodref,pthl_up,pthv_up,prt_up,pu_up,pv_up,ptke_up,    &amp;</div>
+<div class="line"><a id="l00361" name="l00361"></a><span class="lineno">  361</span>         pflxzthmf,pflxzthvmf,pflxzrmf,pflxzumf,pflxzvmf,pflxztkemf,   &amp;</div>
+<div class="line"><a id="l00362" name="l00362"></a><span class="lineno">  362</span>         pfrac_up)</div>
+<div class="line"><a id="l00363" name="l00363"></a><span class="lineno">  363</span><span class="keywordflow">ENDIF</span></div>
+<div class="line"><a id="l00364" name="l00364"></a><span class="lineno">  364</span> </div>
+<div class="line"><a id="l00365" name="l00365"></a><span class="lineno">  365</span><span class="comment">! security in the case PARAMMF%CMF_UPDRAFT = &#39;DUAL&#39;</span></div>
+<div class="line"><a id="l00366" name="l00366"></a><span class="lineno">  366</span><span class="comment">! to be modified if &#39;DUAL&#39; is evolving (momentum mixing for example)</span></div>
+<div class="line"><a id="l00367" name="l00367"></a><span class="lineno">  367</span><span class="keywordflow">IF</span>( parammf%CMF_UPDRAFT == <span class="stringliteral">&#39;DUAL&#39;</span>) <span class="keywordflow">THEN</span></div>
+<div class="line"><a id="l00368" name="l00368"></a><span class="lineno">  368</span>  <span class="comment">! Now thetav_up from vdfhghtnn is used!</span></div>
+<div class="line"><a id="l00369" name="l00369"></a><span class="lineno">  369</span>  pflxzthvmf(:,:)=0.</div>
+<div class="line"><a id="l00370" name="l00370"></a><span class="lineno">  370</span>  <span class="comment">! Yes/No UV mixing!</span></div>
+<div class="line"><a id="l00371" name="l00371"></a><span class="lineno">  371</span>  <span class="comment">! Now 50% momentum mixing if UVMIX TRUE (we know 100% too much 0% too little)</span></div>
+<div class="line"><a id="l00372" name="l00372"></a><span class="lineno">  372</span>  <span class="comment">! If LMIXUV=FALSE have no impact (0.5*0.=0.)</span></div>
+<div class="line"><a id="l00373" name="l00373"></a><span class="lineno">  373</span>  pdudt_mf=0.5*pdudt_mf</div>
+<div class="line"><a id="l00374" name="l00374"></a><span class="lineno">  374</span>  pdvdt_mf=0.5*pdvdt_mf</div>
+<div class="line"><a id="l00375" name="l00375"></a><span class="lineno">  375</span><span class="keywordflow">ENDIF</span></div>
+<div class="line"><a id="l00376" name="l00376"></a><span class="lineno">  376</span><span class="comment">!</span></div>
+<div class="line"><a id="l00377" name="l00377"></a><span class="lineno">  377</span><span class="keywordflow">IF</span>(<span class="keyword">PRESENT</span>(buconf)) <span class="keywordflow">THEN</span></div>
+<div class="line"><a id="l00378" name="l00378"></a><span class="lineno">  378</span> <span class="keywordflow">IF</span>( buconf%LBUDGET_U ) <span class="keywordflow">THEN</span></div>
+<div class="line"><a id="l00379" name="l00379"></a><span class="lineno">  379</span>   <span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
+<div class="line"><a id="l00380" name="l00380"></a><span class="lineno">  380</span>   zwork(iijb:iije,1:ikt)=prhodj(iijb:iije,1:ikt)*pdudt_mf(iijb:iije,1:ikt)</div>
+<div class="line"><a id="l00381" name="l00381"></a><span class="lineno">  381</span>   <span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
+<div class="line"><a id="l00382" name="l00382"></a><span class="lineno">  382</span>   <span class="keyword">CALL </span><a class="code hl_function" href="namespacemode__shuman__phy.html#ad7e5b1c3c9f74262b10ca07db9ca6893">mxm_phy</a>(d, zwork, zwork2)</div>
+<div class="line"><a id="l00383" name="l00383"></a><span class="lineno">  383</span>   <span class="keyword">CALL </span>tbudgets(<a class="code hl_variable" href="namespacemodd__budget.html#afd163328c8717f0b04dc67f8ebc4e09f">nbudget_u</a>)%PTR%ADD_PHY(d, <span class="stringliteral">&#39;MAFL&#39;</span>, zwork2)</div>
+<div class="line"><a id="l00384" name="l00384"></a><span class="lineno">  384</span><span class="keywordflow"> END IF</span></div>
+<div class="line"><a id="l00385" name="l00385"></a><span class="lineno">  385</span><span class="comment">!</span></div>
+<div class="line"><a id="l00386" name="l00386"></a><span class="lineno">  386</span> <span class="keywordflow">IF</span>( buconf%LBUDGET_V ) <span class="keywordflow">THEN</span></div>
+<div class="line"><a id="l00387" name="l00387"></a><span class="lineno">  387</span>   <span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
+<div class="line"><a id="l00388" name="l00388"></a><span class="lineno">  388</span>   zwork(iijb:iije,1:ikt)=prhodj(iijb:iije,1:ikt)*pdvdt_mf(iijb:iije,1:ikt)</div>
+<div class="line"><a id="l00389" name="l00389"></a><span class="lineno">  389</span>   <span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
+<div class="line"><a id="l00390" name="l00390"></a><span class="lineno">  390</span>   <span class="keyword">CALL </span><a class="code hl_function" href="namespacemode__shuman__phy.html#a022e15d54f09a2283f66868ffa20e725">mym_phy</a>(d, zwork, zwork2)</div>
+<div class="line"><a id="l00391" name="l00391"></a><span class="lineno">  391</span>   <span class="keyword">CALL </span>tbudgets(<a class="code hl_variable" href="namespacemodd__budget.html#a941db24d55f98b03c0d8684b17cfe7f7">nbudget_v</a>)%PTR%ADD_PHY(d, <span class="stringliteral">&#39;MAFL&#39;</span>, zwork2)</div>
+<div class="line"><a id="l00392" name="l00392"></a><span class="lineno">  392</span><span class="keywordflow"> END IF</span></div>
+<div class="line"><a id="l00393" name="l00393"></a><span class="lineno">  393</span><span class="comment">!</span></div>
+<div class="line"><a id="l00394" name="l00394"></a><span class="lineno">  394</span> <span class="keywordflow">IF</span>( buconf%LBUDGET_TH ) <span class="keywordflow">THEN</span></div>
+<div class="line"><a id="l00395" name="l00395"></a><span class="lineno">  395</span>   <span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
+<div class="line"><a id="l00396" name="l00396"></a><span class="lineno">  396</span>   zwork(iijb:iije,1:ikt)=prhodj(iijb:iije,1:ikt)*pdthldt_mf(iijb:iije,1:ikt)</div>
+<div class="line"><a id="l00397" name="l00397"></a><span class="lineno">  397</span>   <span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
+<div class="line"><a id="l00398" name="l00398"></a><span class="lineno">  398</span>   <span class="keyword">CALL </span>tbudgets(<a class="code hl_variable" href="namespacemodd__budget.html#a0d120a8b4c8fb6af560c814c1d3c2c19">nbudget_th</a>)%PTR%ADD_PHY(d, <span class="stringliteral">&#39;MAFL&#39;</span>, zwork)</div>
+<div class="line"><a id="l00399" name="l00399"></a><span class="lineno">  399</span><span class="keywordflow"> END IF</span></div>
+<div class="line"><a id="l00400" name="l00400"></a><span class="lineno">  400</span><span class="comment">!</span></div>
+<div class="line"><a id="l00401" name="l00401"></a><span class="lineno">  401</span> <span class="keywordflow">IF</span>( buconf%LBUDGET_RV ) <span class="keywordflow">THEN</span></div>
+<div class="line"><a id="l00402" name="l00402"></a><span class="lineno">  402</span>   <span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
+<div class="line"><a id="l00403" name="l00403"></a><span class="lineno">  403</span>   zwork(iijb:iije,1:ikt)=prhodj(iijb:iije,1:ikt)*pdrtdt_mf(iijb:iije,1:ikt)</div>
+<div class="line"><a id="l00404" name="l00404"></a><span class="lineno">  404</span>   <span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
+<div class="line"><a id="l00405" name="l00405"></a><span class="lineno">  405</span>   <span class="keyword">CALL </span>tbudgets(<a class="code hl_variable" href="namespacemodd__budget.html#a032a9fef7c9e0c47fa34eae42fc05279">nbudget_rv</a>)%PTR%ADD_PHY(d, <span class="stringliteral">&#39;MAFL&#39;</span>, zwork)</div>
+<div class="line"><a id="l00406" name="l00406"></a><span class="lineno">  406</span><span class="keywordflow"> END IF</span></div>
+<div class="line"><a id="l00407" name="l00407"></a><span class="lineno">  407</span><span class="comment">!</span></div>
+<div class="line"><a id="l00408" name="l00408"></a><span class="lineno">  408</span> <span class="keywordflow">IF</span>( buconf%LBUDGET_SV ) <span class="keywordflow">THEN</span></div>
+<div class="line"><a id="l00409" name="l00409"></a><span class="lineno">  409</span>   <span class="keywordflow">DO</span> jsv=1,ksv</div>
+<div class="line"><a id="l00410" name="l00410"></a><span class="lineno">  410</span>    <span class="keywordflow">IF</span> (onomixlg .AND. jsv &gt;= ksv_lgbeg .AND. jsv&lt;= ksv_lgend) <span class="keywordflow">THEN</span></div>
+<div class="line"><a id="l00411" name="l00411"></a><span class="lineno">  411</span>      <span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
+<div class="line"><a id="l00412" name="l00412"></a><span class="lineno">  412</span>      zwork(iijb:iije,1:ikt)=max(prsvs(iijb:iije,1:ikt,jsv) + prhodj(iijb:iije,1:ikt)* &amp;</div>
+<div class="line"><a id="l00413" name="l00413"></a><span class="lineno">  413</span>                             pdsvdt_mf(iijb:iije,1:ikt,jsv),psvmin(jsv))</div>
+<div class="line"><a id="l00414" name="l00414"></a><span class="lineno">  414</span>      zwork(iijb:iije,1:ikt)=prsvs(iijb:iije,1:ikt,jsv) - zwork(iijb:iije,1:ikt)</div>
+<div class="line"><a id="l00415" name="l00415"></a><span class="lineno">  415</span>      <span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
+<div class="line"><a id="l00416" name="l00416"></a><span class="lineno">  416</span>    <span class="keywordflow">ELSE</span></div>
+<div class="line"><a id="l00417" name="l00417"></a><span class="lineno">  417</span>      <span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
+<div class="line"><a id="l00418" name="l00418"></a><span class="lineno">  418</span>      zwork(iijb:iije,1:ikt)=prhodj(iijb:iije,1:ikt)*pdsvdt_mf(iijb:iije,1:ikt,jsv)</div>
+<div class="line"><a id="l00419" name="l00419"></a><span class="lineno">  419</span>      <span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)</span></div>
+<div class="line"><a id="l00420" name="l00420"></a><span class="lineno">  420</span><span class="keywordflow">    END IF</span></div>
+<div class="line"><a id="l00421" name="l00421"></a><span class="lineno">  421</span>    <span class="keyword">CALL </span>tbudgets(<a class="code hl_variable" href="namespacemodd__budget.html#aab05ad1db5848733632fdbcefeb4a0a0">nbudget_sv1</a> - 1 + jsv)%PTR%ADD_PHY(d, <span class="stringliteral">&#39;MAFL&#39;</span>, zwork )</div>
+<div class="line"><a id="l00422" name="l00422"></a><span class="lineno">  422</span><span class="keywordflow">   END DO</span></div>
+<div class="line"><a id="l00423" name="l00423"></a><span class="lineno">  423</span><span class="keywordflow"> END IF</span></div>
+<div class="line"><a id="l00424" name="l00424"></a><span class="lineno">  424</span><span class="keywordflow">END IF</span></div>
 <div class="line"><a id="l00425" name="l00425"></a><span class="lineno">  425</span><span class="comment">!</span></div>
+<div class="line"><a id="l00426" name="l00426"></a><span class="lineno">  426</span><span class="keywordflow">IF</span> (lhook) <span class="keyword">CALL </span>dr_hook(<span class="stringliteral">&#39;SHALLOW_MF&#39;</span>,1,zhook_handle)</div>
+<div class="line"><a id="l00427" name="l00427"></a><span class="lineno">  427</span><span class="comment">!</span></div>
+<div class="line"><a id="l00428" name="l00428"></a><span class="lineno">  428</span><span class="keyword">CONTAINS</span></div>
+<div class="line"><a id="l00429" name="l00429"></a><span class="lineno">  429</span>include <span class="stringliteral">&quot;compute_frac_ice.func.h&quot;</span></div>
+<div class="line"><a id="l00430" name="l00430"></a><span class="lineno">  430</span><span class="comment">!</span></div>
 </div>
-<div class="line"><a id="l00426" name="l00426"></a><span class="lineno">  426</span><span class="keyword">END SUBROUTINE </span><a class="code hl_function" href="shallow__mf_8F90.html#a997dad679ebb1f43c84d2ddd1fc0c0ba">shallow_mf</a></div>
-<div class="line"><a id="l00427" name="l00427"></a><span class="lineno">  427</span> </div>
+<div class="line"><a id="l00431" name="l00431"></a><span class="lineno">  431</span><span class="keyword">END SUBROUTINE </span><a class="code hl_function" href="shallow__mf_8F90.html#a997dad679ebb1f43c84d2ddd1fc0c0ba">shallow_mf</a></div>
+<div class="line"><a id="l00432" name="l00432"></a><span class="lineno">  432</span> </div>
 <div class="ttc" id="acompute__frac__ice_8func_8h_html_a6acd9214f569a56dfe4b0fd2b94c133e"><div class="ttname"><a href="compute__frac__ice_8func_8h.html#a6acd9214f569a56dfe4b0fd2b94c133e">compute_frac_ice</a></div><div class="ttdeci">elemental subroutine compute_frac_ice(cst, hfrac_ice, nebn, pfrac_ice, pt)</div><div class="ttdef"><b>Definition</b> <a href="compute__frac__ice_8func_8h_source.html#l00005">compute_frac_ice.func.h:6</a></div></div>
 <div class="ttc" id="ainterfacemode__msg_1_1print__msg_html"><div class="ttname"><a href="interfacemode__msg_1_1print__msg.html">mode_msg::print_msg</a></div><div class="ttdef"><b>Definition</b> <a href="mode__msg_8F90_source.html#l00015">mode_msg.F90:15</a></div></div>
 <div class="ttc" id="anamespacemodd__budget_html"><div class="ttname"><a href="namespacemodd__budget.html">modd_budget</a></div><div class="ttdef"><b>Definition</b> <a href="modd__budget_8F90_source.html#l00002">modd_budget.F90:2</a></div></div>
@@ -528,17 +533,17 @@ $(function() {
 <div class="ttc" id="anamespacemodd__rain__ice__param__n_html"><div class="ttname"><a href="namespacemodd__rain__ice__param__n.html">modd_rain_ice_param_n</a></div><div class="ttdef"><b>Definition</b> <a href="modd__rain__ice__paramn_8F90_source.html#l00006">modd_rain_ice_paramn.F90:6</a></div></div>
 <div class="ttc" id="anamespacemodd__turb__n_html"><div class="ttname"><a href="namespacemodd__turb__n.html">modd_turb_n</a></div><div class="ttdef"><b>Definition</b> <a href="modd__turbn_8F90_source.html#l00007">modd_turbn.F90:7</a></div></div>
 <div class="ttc" id="anamespacemode__compute__mf__cloud_html"><div class="ttname"><a href="namespacemode__compute__mf__cloud.html">mode_compute_mf_cloud</a></div><div class="ttdef"><b>Definition</b> <a href="mode__compute__mf__cloud_8F90_source.html#l00007">mode_compute_mf_cloud.F90:7</a></div></div>
-<div class="ttc" id="anamespacemode__compute__mf__cloud_html_a359731d1879d82d3d4b5dc51023f2ff6"><div class="ttname"><a href="namespacemode__compute__mf__cloud.html#a359731d1879d82d3d4b5dc51023f2ff6">mode_compute_mf_cloud::compute_mf_cloud</a></div><div class="ttdeci">subroutine compute_mf_cloud(d, cst, turbn, parammf, icep, ostatnw, otauconv, krr, krrl, krri, pfrac_ice, prv_up, prc_up, pri_up, pemf, pthl_up, prt_up, pfrac_up, pth_up, pexnm, pthlm, prtm, pthm, prm, pdzz, kklcl, ppabsm, prhodref, prc_mf, pri_mf, pcf_mf, psigmf, ptaufunc, phlc_hrc, phlc_hcf, phli_hri, phli_hcf, pweight_mf_cloud, pxctv)</div><div class="ttdef"><b>Definition</b> <a href="mode__compute__mf__cloud_8F90_source.html#l00014">mode_compute_mf_cloud.F90:25</a></div></div>
+<div class="ttc" id="anamespacemode__compute__mf__cloud_html_ab0aeff8706723029fd5858d9e903837e"><div class="ttname"><a href="namespacemode__compute__mf__cloud.html#ab0aeff8706723029fd5858d9e903837e">mode_compute_mf_cloud::compute_mf_cloud</a></div><div class="ttdeci">subroutine compute_mf_cloud(d, cst, turbn, parammf, icep, ostatnw, otauconv, krr, krrl, krri, pfrac_ice, prv_up, prc_up, pri_up, pemf, pthl_up, prt_up, pfrac_up, pth_up, pexnm, pthlm, prtm, pthm, prm, pinv_dzz, kklcl, ppabsm, prhodref, prc_mf, pri_mf, pcf_mf, psigmf, ptaufunc, phlc_hrc, phlc_hcf, phli_hri, phli_hcf, pweight_mf_cloud, pxctv)</div><div class="ttdef"><b>Definition</b> <a href="mode__compute__mf__cloud_8F90_source.html#l00014">mode_compute_mf_cloud.F90:25</a></div></div>
 <div class="ttc" id="anamespacemode__compute__updraft__raha_html"><div class="ttname"><a href="namespacemode__compute__updraft__raha.html">mode_compute_updraft_raha</a></div><div class="ttdef"><b>Definition</b> <a href="mode__compute__updraft__raha_8F90_source.html#l00007">mode_compute_updraft_raha.F90:7</a></div></div>
-<div class="ttc" id="anamespacemode__compute__updraft__raha_html_a1c6766f24f6d006dedad472f57333e41"><div class="ttname"><a href="namespacemode__compute__updraft__raha.html#a1c6766f24f6d006dedad472f57333e41">mode_compute_updraft_raha::compute_updraft_raha</a></div><div class="ttdeci">subroutine compute_updraft_raha(d, cst, nebn, parammf, ksv, oentr_detr, onomixlg, ksv_lgbeg, ksv_lgend, pzz, pdzz, psfth, psfrv, ppabsm, prhodref, pum, pvm, ptkem, pexnm, pthm, prvm, pthlm, prtm, psvm, pth_up, pthl_up, prt_up, prv_up, prc_up, pri_up, pthv_up, pw_up, pu_up, pv_up, psv_up, pfrac_up, pfrac_ice_up, prsat_up, ptke_up, pemf, pdetr, pentr, pbuo_integ, kklcl, kketl, kkctl, pdepth)</div><div class="ttdef"><b>Definition</b> <a href="mode__compute__updraft__raha_8F90_source.html#l00012">mode_compute_updraft_raha.F90:26</a></div></div>
+<div class="ttc" id="anamespacemode__compute__updraft__raha_html_a04166e92cbef0bb7addc74f60449aa2b"><div class="ttname"><a href="namespacemode__compute__updraft__raha.html#a04166e92cbef0bb7addc74f60449aa2b">mode_compute_updraft_raha::compute_updraft_raha</a></div><div class="ttdeci">subroutine compute_updraft_raha(d, cst, nebn, parammf, ksv, oentr_detr, onomixlg, ksv_lgbeg, ksv_lgend, pzz, pinv_dzz, psfth, psfrv, ppabsm, prhodref, pum, pvm, ptkem, pexnm, pthm, prvm, pthlm, prtm, psvm, pth_up, pthl_up, prt_up, prv_up, prc_up, pri_up, pthv_up, pw_up, pu_up, pv_up, psv_up, pfrac_up, pfrac_ice_up, prsat_up, ptke_up, pemf, pdetr, pentr, pbuo_integ, kklcl, kketl, kkctl, pdepth)</div><div class="ttdef"><b>Definition</b> <a href="mode__compute__updraft__raha_8F90_source.html#l00012">mode_compute_updraft_raha.F90:26</a></div></div>
 <div class="ttc" id="anamespacemode__compute__updraft__rhcj10_html"><div class="ttname"><a href="namespacemode__compute__updraft__rhcj10.html">mode_compute_updraft_rhcj10</a></div><div class="ttdef"><b>Definition</b> <a href="mode__compute__updraft__rhcj10_8F90_source.html#l00007">mode_compute_updraft_rhcj10.F90:7</a></div></div>
-<div class="ttc" id="anamespacemode__compute__updraft__rhcj10_html_a4ece62b1a5d08263a54814075342fcbd"><div class="ttname"><a href="namespacemode__compute__updraft__rhcj10.html#a4ece62b1a5d08263a54814075342fcbd">mode_compute_updraft_rhcj10::compute_updraft_rhcj10</a></div><div class="ttdeci">subroutine compute_updraft_rhcj10(d, cst, nebn, parammf, turbn, csturb, ksv, oentr_detr, onomixlg, ksv_lgbeg, ksv_lgend, pzz, pdzz, psfth, psfrv, ppabsm, prhodref, pum, pvm, ptkem, pthm, prvm, pthlm, prtm, psvm, pth_up, pthl_up, prt_up, prv_up, prc_up, pri_up, pthv_up, pw_up, pu_up, pv_up, psv_up, pfrac_up, pfrac_ice_up, prsat_up, ptke_up, pemf, pdetr, pentr, pbuo_integ, kklcl, kketl, kkctl, pdepth, pxcmf)</div><div class="ttdef"><b>Definition</b> <a href="mode__compute__updraft__rhcj10_8F90_source.html#l00013">mode_compute_updraft_rhcj10.F90:28</a></div></div>
+<div class="ttc" id="anamespacemode__compute__updraft__rhcj10_html_ab25a25aa367ce6bd6aba8d94c95f0947"><div class="ttname"><a href="namespacemode__compute__updraft__rhcj10.html#ab25a25aa367ce6bd6aba8d94c95f0947">mode_compute_updraft_rhcj10::compute_updraft_rhcj10</a></div><div class="ttdeci">subroutine compute_updraft_rhcj10(d, cst, nebn, parammf, turbn, csturb, ksv, oentr_detr, onomixlg, ksv_lgbeg, ksv_lgend, pzz, pdzz, pinv_dzz, psfth, psfrv, ppabsm, prhodref, pum, pvm, ptkem, pthm, prvm, pthlm, prtm, psvm, pth_up, pthl_up, prt_up, prv_up, prc_up, pri_up, pthv_up, pw_up, pu_up, pv_up, psv_up, pfrac_up, pfrac_ice_up, prsat_up, ptke_up, pemf, pdetr, pentr, pbuo_integ, kklcl, kketl, kkctl, pdepth, pxcmf)</div><div class="ttdef"><b>Definition</b> <a href="mode__compute__updraft__rhcj10_8F90_source.html#l00013">mode_compute_updraft_rhcj10.F90:28</a></div></div>
 <div class="ttc" id="anamespacemode__compute__updraft_html"><div class="ttname"><a href="namespacemode__compute__updraft.html">mode_compute_updraft</a></div><div class="ttdef"><b>Definition</b> <a href="mode__compute__updraft_8F90_source.html#l00007">mode_compute_updraft.F90:7</a></div></div>
-<div class="ttc" id="anamespacemode__compute__updraft_html_a3caf0e215166983e113650f9275a9a0c"><div class="ttname"><a href="namespacemode__compute__updraft.html#a3caf0e215166983e113650f9275a9a0c">mode_compute_updraft::compute_updraft</a></div><div class="ttdeci">subroutine compute_updraft(d, cst, nebn, parammf, turbn, csturb, ksv, oentr_detr, onomixlg, ksv_lgbeg, ksv_lgend, pzz, pdzz, psfth, psfrv, pexnm, ppabsm, prhodref, pum, pvm, ptkem, pthm, prvm, pthlm, prtm, psvm, pth_up, pthl_up, prt_up, prv_up, prc_up, pri_up, pthv_up, pw_up, pu_up, pv_up, psv_up, pfrac_up, pfrac_ice_up, prsat_up, ptke_up, pemf, pdetr, pentr, pbuo_integ, kklcl, kketl, kkctl, pdepth, pdx, pdy, pxcmf)</div><div class="ttdef"><b>Definition</b> <a href="mode__compute__updraft_8F90_source.html#l00012">mode_compute_updraft.F90:27</a></div></div>
+<div class="ttc" id="anamespacemode__compute__updraft_html_a5af64dad35dc985583361b4764d419d9"><div class="ttname"><a href="namespacemode__compute__updraft.html#a5af64dad35dc985583361b4764d419d9">mode_compute_updraft::compute_updraft</a></div><div class="ttdeci">subroutine compute_updraft(d, cst, nebn, parammf, turbn, csturb, ksv, oentr_detr, onomixlg, ksv_lgbeg, ksv_lgend, pzz, pdzz, pinv_dzz, psfth, psfrv, pexnm, ppabsm, prhodref, pum, pvm, ptkem, pthm, prvm, pthlm, prtm, psvm, pth_up, pthl_up, prt_up, prv_up, prc_up, pri_up, pthv_up, pw_up, pu_up, pv_up, psv_up, pfrac_up, pfrac_ice_up, prsat_up, ptke_up, pemf, pdetr, pentr, pbuo_integ, kklcl, kketl, kkctl, pdepth, pdx, pdy, pxcmf)</div><div class="ttdef"><b>Definition</b> <a href="mode__compute__updraft_8F90_source.html#l00012">mode_compute_updraft.F90:27</a></div></div>
 <div class="ttc" id="anamespacemode__mf__turb__expl_html"><div class="ttname"><a href="namespacemode__mf__turb__expl.html">mode_mf_turb_expl</a></div><div class="ttdef"><b>Definition</b> <a href="mode__mf__turb__expl_8F90_source.html#l00006">mode_mf_turb_expl.F90:6</a></div></div>
 <div class="ttc" id="anamespacemode__mf__turb__expl_html_a76bb3583555e52033705a81abcc27f99"><div class="ttname"><a href="namespacemode__mf__turb__expl.html#a76bb3583555e52033705a81abcc27f99">mode_mf_turb_expl::mf_turb_expl</a></div><div class="ttdeci">subroutine mf_turb_expl(d, parammf, prhodj, pthlm, pthvm, prtm, pum, pvm, ptkem, pthldt, prtdt, pudt, pvdt, ptkedt, pemf, pthl_up, pthv_up, prt_up, pu_up, pv_up, ptke_up, pflxzthlmf, pflxzthvmf, pflxzrmf, pflxzumf, pflxzvmf, pflxztkemf, pfrac_up)</div><div class="ttdef"><b>Definition</b> <a href="mode__mf__turb__expl_8F90_source.html#l00010">mode_mf_turb_expl.F90:16</a></div></div>
 <div class="ttc" id="anamespacemode__mf__turb_html"><div class="ttname"><a href="namespacemode__mf__turb.html">mode_mf_turb</a></div><div class="ttdef"><b>Definition</b> <a href="mode__mf__turb_8F90_source.html#l00006">mode_mf_turb.F90:6</a></div></div>
-<div class="ttc" id="anamespacemode__mf__turb_html_a418a9fc5be9a534770f5aabe88b90c7c"><div class="ttname"><a href="namespacemode__mf__turb.html#a418a9fc5be9a534770f5aabe88b90c7c">mode_mf_turb::mf_turb</a></div><div class="ttdeci">subroutine mf_turb(d, ksv, parammf, onomixlg, ksv_lgbeg, ksv_lgend, ptstep, pdzz, prhodj, pthlm, pthvm, prtm, pum, pvm, psvm, ptkem, pthldt, prtdt, pudt, pvdt, psvdt, ptkedt, pemf, pthl_up, pthv_up, prt_up, pu_up, pv_up, psv_up, ptke_up, pflxzthmf, pflxzthvmf, pflxzrmf, pflxzumf, pflxzvmf, pflxzsvmf, pflxztkemf, pfrac_up)</div><div class="ttdef"><b>Definition</b> <a href="mode__mf__turb_8F90_source.html#l00011">mode_mf_turb.F90:19</a></div></div>
+<div class="ttc" id="anamespacemode__mf__turb_html_a67a7cc4564cc6830fc724e31207ec679"><div class="ttname"><a href="namespacemode__mf__turb.html#a67a7cc4564cc6830fc724e31207ec679">mode_mf_turb::mf_turb</a></div><div class="ttdeci">subroutine mf_turb(d, ksv, parammf, onomixlg, ksv_lgbeg, ksv_lgend, ptstep, pinv_dzz, prhodj, pthlm, pthvm, prtm, pum, pvm, psvm, ptkem, pthldt, prtdt, pudt, pvdt, psvdt, ptkedt, pemf, pthl_up, pthv_up, prt_up, pu_up, pv_up, psv_up, ptke_up, pflxzthmf, pflxzthvmf, pflxzrmf, pflxzumf, pflxzvmf, pflxzsvmf, pflxztkemf, pfrac_up)</div><div class="ttdef"><b>Definition</b> <a href="mode__mf__turb_8F90_source.html#l00011">mode_mf_turb.F90:19</a></div></div>
 <div class="ttc" id="anamespacemode__msg_html"><div class="ttname"><a href="namespacemode__msg.html">mode_msg</a></div><div class="ttdef"><b>Definition</b> <a href="mode__msg_8F90_source.html#l00005">mode_msg.F90:5</a></div></div>
 <div class="ttc" id="anamespacemode__shuman__phy_html"><div class="ttname"><a href="namespacemode__shuman__phy.html">mode_shuman_phy</a></div><div class="ttdef"><b>Definition</b> <a href="mode__shuman__phy_8F90_source.html#l00001">mode_shuman_phy.F90:1</a></div></div>
 <div class="ttc" id="anamespacemode__shuman__phy_html_a022e15d54f09a2283f66868ffa20e725"><div class="ttname"><a href="namespacemode__shuman__phy.html#a022e15d54f09a2283f66868ffa20e725">mode_shuman_phy::mym_phy</a></div><div class="ttdeci">subroutine mym_phy(d, pa, pmym)</div><div class="ttdef"><b>Definition</b> <a href="mode__shuman__phy_8F90_source.html#l00230">mode_shuman_phy.F90:231</a></div></div>

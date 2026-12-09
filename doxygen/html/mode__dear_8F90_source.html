@@ -79,7 +79,7 @@ $(function() {
   <div class="headertitle"><div class="title">mode_dear.F90</div></div>
 </div><!--header-->
 <div class="contents">
-<a href="mode__dear_8F90.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="comment">!MNH_LIC Copyright 1994-2021 CNRS, Meteo-France and Universite Paul Sabatier</span></div>
+<a href="mode__dear_8F90.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="comment">!MNH_LIC Copyright 1994-2026 CNRS, Meteo-France and Universite Paul Sabatier</span></div>
 <div class="line"><a id="l00002" name="l00002"></a><span class="lineno">    2</span><span class="comment">!MNH_LIC This is part of the Meso-NH software governed by the CeCILL-C licence</span></div>
 <div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span><span class="comment">!MNH_LIC version 1. See LICENSE, CeCILL-C_V1-en.txt and CeCILL-C_V1-fr.txt</span></div>
 <div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="comment">!MNH_LIC for details. version 1.</span></div>
@@ -91,8 +91,8 @@ $(function() {
 <div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="keywordtype">IMPLICIT NONE</span></div>
 <div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span><span class="keyword">CONTAINS</span></div>
 <div class="foldopen" id="foldopen00012" data-start="" data-end="">
-<div class="line"><a id="l00012" name="l00012"></a><span class="lineno"><a class="line" href="namespacemode__dear.html#a5e233d89a775ff4269786930ee13a4e0">   12</a></span>  <span class="keyword">SUBROUTINE </span><a class="code hl_function" href="namespacemode__dear.html#a5e233d89a775ff4269786930ee13a4e0">dear</a> (D, CST, TURBN, KRR, KRRI, O2D, OCOMPUTE_SRC, OOCEAN, &amp;</div>
-<div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span>                &amp; PLM,PRT, PDZZ, PZZ, PTKET, PTHVREF, &amp;</div>
+<div class="line"><a id="l00012" name="l00012"></a><span class="lineno"><a class="line" href="namespacemode__dear.html#a85938de01bf78718e3ddf26b9bbe5937">   12</a></span>  <span class="keyword">SUBROUTINE </span><a class="code hl_function" href="namespacemode__dear.html#a85938de01bf78718e3ddf26b9bbe5937">dear</a> (D, CST, TURBN, KRR, KRRI, O2D, OCOMPUTE_SRC, OOCEAN, &amp;</div>
+<div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span>                &amp; PLM,PRT, PINV_DZZ, PZZ, PTKET, PTHVREF,       &amp;</div>
 <div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span>                &amp; PTHLT, PLOCPEXNM, PSRCT, PAMOIST, PDIRCOSZW, &amp;</div>
 <div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span>                &amp; PDXX, PDYY, PATHETA)</div>
 <div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span>    <span class="comment">!     ####################</span></div>
@@ -137,7 +137,7 @@ $(function() {
 <div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>    <span class="keywordtype">LOGICAL</span>, <span class="keywordtype">INTENT(IN)</span> :: O2D</div>
 <div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>    <span class="keywordtype">LOGICAL</span>, <span class="keywordtype">INTENT(IN)</span> :: OOCEAN</div>
 <div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>    <span class="keywordtype">INTEGER</span>, <span class="keywordtype">INTENT(IN)</span> :: KRRI, KRR</div>
-<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span><span class="keywordtype">    REAL</span>, <span class="keywordtype">INTENT(IN)</span> :: PDZZ(D%NIJT, D%NKT)</div>
+<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span><span class="keywordtype">    REAL</span>, <span class="keywordtype">INTENT(IN)</span> :: PINV_DZZ(D%NIJT, D%NKT)</div>
 <div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span><span class="keywordtype">    REAL</span>, <span class="keywordtype">INTENT(IN)</span> :: PZZ(D%NIJT, D%NKT)</div>
 <div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span><span class="keywordtype">    REAL</span>, <span class="keywordtype">INTENT(IN)</span> :: PTKET(D%NIJT, D%NKT)</div>
 <div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span><span class="keywordtype">    REAL</span>, <span class="keywordtype">INTENT(IN)</span> :: PDIRCOSZW(D%NIJT)</div>
@@ -222,10 +222,10 @@ $(function() {
 <div class="line"><a id="l00140" name="l00140"></a><span class="lineno">  140</span><span class="comment">!$acc loop independent collapse( 2 )</span></div>
 <div class="line"><a id="l00141" name="l00141"></a><span class="lineno">  141</span>      <span class="keywordflow">DO</span> jk=iktb + 1,ikte - 1</div>
 <div class="line"><a id="l00142" name="l00142"></a><span class="lineno">  142</span>        <span class="keywordflow">DO</span> jij=iijb,iije</div>
-<div class="line"><a id="l00143" name="l00143"></a><span class="lineno">  143</span>          zdthldz(jij, jk) = 0.5*((pthlt(jij, jk + ikl) - pthlt(jij, jk)) / pdzz(jij, jk + ikl) + (pthlt(jij, jk) - &amp;</div>
-<div class="line"><a id="l00144" name="l00144"></a><span class="lineno">  144</span>                             pthlt(jij,jk-ikl)) / pdzz(jij, jk))</div>
-<div class="line"><a id="l00145" name="l00145"></a><span class="lineno">  145</span>          zdrtdz(jij, jk) = 0.5*((prt(jij, jk + ikl, 1) - prt(jij, jk, 1)) / pdzz(jij, jk + ikl) + (prt(jij, jk, 1) - &amp;</div>
-<div class="line"><a id="l00146" name="l00146"></a><span class="lineno">  146</span>                             prt(jij,jk-ikl, 1)) / pdzz(jij, jk))</div>
+<div class="line"><a id="l00143" name="l00143"></a><span class="lineno">  143</span>          zdthldz(jij, jk) = 0.5*((pthlt(jij, jk + ikl) - pthlt(jij, jk)) * pinv_dzz(jij, jk + ikl) + (pthlt(jij, jk) - &amp;</div>
+<div class="line"><a id="l00144" name="l00144"></a><span class="lineno">  144</span>                             pthlt(jij,jk-ikl)) * pinv_dzz(jij, jk))</div>
+<div class="line"><a id="l00145" name="l00145"></a><span class="lineno">  145</span>          zdrtdz(jij, jk) = 0.5*((prt(jij, jk + ikl, 1) - prt(jij, jk, 1)) * pinv_dzz(jij, jk + ikl) + (prt(jij, jk, 1) - &amp;</div>
+<div class="line"><a id="l00146" name="l00146"></a><span class="lineno">  146</span>                             prt(jij,jk-ikl, 1)) * pinv_dzz(jij, jk))</div>
 <div class="line"><a id="l00147" name="l00147"></a><span class="lineno">  147</span><span class="keywordflow">        END DO</span></div>
 <div class="line"><a id="l00148" name="l00148"></a><span class="lineno">  148</span><span class="keywordflow">      END DO</span></div>
 <div class="line"><a id="l00149" name="l00149"></a><span class="lineno">  149</span><span class="comment">!$acc end kernels</span></div>
@@ -253,8 +253,8 @@ $(function() {
 <div class="line"><a id="l00171" name="l00171"></a><span class="lineno">  171</span><span class="comment">!$acc loop independent collapse( 2 ) private( ZVAR )</span></div>
 <div class="line"><a id="l00172" name="l00172"></a><span class="lineno">  172</span>      <span class="keywordflow">DO</span> jk=iktb + 1,ikte - 1</div>
 <div class="line"><a id="l00173" name="l00173"></a><span class="lineno">  173</span>        <span class="keywordflow">DO</span> jij=iijb,iije</div>
-<div class="line"><a id="l00174" name="l00174"></a><span class="lineno">  174</span>          zdthldz(jij, jk) = 0.5*((pthlt(jij, jk + ikl) - pthlt(jij, jk)) / pdzz(jij, jk + ikl) + (pthlt(jij, jk) - &amp;</div>
-<div class="line"><a id="l00175" name="l00175"></a><span class="lineno">  175</span>                             pthlt(jij,jk-ikl)) / pdzz(jij, jk))</div>
+<div class="line"><a id="l00174" name="l00174"></a><span class="lineno">  174</span>          zdthldz(jij, jk) = 0.5*((pthlt(jij, jk + ikl) - pthlt(jij, jk)) * pinv_dzz(jij, jk + ikl) + (pthlt(jij, jk) - &amp;</div>
+<div class="line"><a id="l00175" name="l00175"></a><span class="lineno">  175</span>                             pthlt(jij,jk-ikl)) * pinv_dzz(jij, jk))</div>
 <div class="line"><a id="l00176" name="l00176"></a><span class="lineno">  176</span>          <span class="keywordflow">IF</span> (oocean) <span class="keywordflow">THEN</span></div>
 <div class="line"><a id="l00177" name="l00177"></a><span class="lineno">  177</span>            zvar = cst%XG*cst%XALPHAOC*zdthldz(jij, jk)</div>
 <div class="line"><a id="l00178" name="l00178"></a><span class="lineno">  178</span>          <span class="keywordflow">ELSE</span></div>
@@ -271,12 +271,12 @@ $(function() {
 <div class="line"><a id="l00189" name="l00189"></a><span class="lineno">  189</span><span class="comment">!$acc kernels present( PWORK2D, PLM )</span></div>
 <div class="line"><a id="l00190" name="l00190"></a><span class="lineno">  190</span>    <span class="comment">!  special case near the surface</span></div>
 <div class="line"><a id="l00191" name="l00191"></a><span class="lineno">  191</span><span class="comment">!$mnh_expand_array ( JIJ=IIJB:IIJE )</span></div>
-<div class="line"><a id="l00192" name="l00192"></a><span class="lineno">  192</span>    zdthldz(iijb:iije, ikb) = (pthlt(iijb:iije, ikb + ikl) - pthlt(iijb:iije, ikb)) / pdzz(iijb:iije, ikb + ikl)</div>
+<div class="line"><a id="l00192" name="l00192"></a><span class="lineno">  192</span>    zdthldz(iijb:iije, ikb) = (pthlt(iijb:iije, ikb + ikl) - pthlt(iijb:iije, ikb)) * pinv_dzz(iijb:iije, ikb + ikl)</div>
 <div class="line"><a id="l00193" name="l00193"></a><span class="lineno">  193</span><span class="comment">!$mnh_end_expand_array ( JIJ=IIJB:IIJE )</span></div>
 <div class="line"><a id="l00194" name="l00194"></a><span class="lineno">  194</span>    <span class="comment">! For dry simulations</span></div>
 <div class="line"><a id="l00195" name="l00195"></a><span class="lineno">  195</span>    <span class="keywordflow">IF</span> (krr &gt; 0) <span class="keywordflow">THEN</span></div>
 <div class="line"><a id="l00196" name="l00196"></a><span class="lineno">  196</span><span class="comment">!$mnh_expand_array ( JIJ=IIJB:IIJE )</span></div>
-<div class="line"><a id="l00197" name="l00197"></a><span class="lineno">  197</span>      zdrtdz(iijb:iije, ikb) = (prt(iijb:iije, ikb + ikl, 1) - prt(iijb:iije, ikb, 1)) / pdzz(iijb:iije, ikb + ikl)</div>
+<div class="line"><a id="l00197" name="l00197"></a><span class="lineno">  197</span>      zdrtdz(iijb:iije, ikb) = (prt(iijb:iije, ikb + ikl, 1) - prt(iijb:iije, ikb, 1)) * pinv_dzz(iijb:iije, ikb + ikl)</div>
 <div class="line"><a id="l00198" name="l00198"></a><span class="lineno">  198</span><span class="comment">!$mnh_end_expand_array ( JIJ=IIJB:IIJE )</span></div>
 <div class="line"><a id="l00199" name="l00199"></a><span class="lineno">  199</span>    <span class="keywordflow">ELSE</span></div>
 <div class="line"><a id="l00200" name="l00200"></a><span class="lineno">  200</span>      zdrtdz(:, ikb) = 0</div>
@@ -345,13 +345,13 @@ $(function() {
 <div class="line"><a id="l00263" name="l00263"></a><span class="lineno">  263</span>    <span class="keyword">CONTAINS</span></div>
 <div class="line"><a id="l00264" name="l00264"></a><span class="lineno">  264</span>    include <span class="stringliteral">&quot;shugrad.h&quot;</span></div>
 </div>
-<div class="line"><a id="l00265" name="l00265"></a><span class="lineno">  265</span><span class="keyword">END SUBROUTINE </span><a class="code hl_function" href="namespacemode__dear.html#a5e233d89a775ff4269786930ee13a4e0">dear</a></div>
+<div class="line"><a id="l00265" name="l00265"></a><span class="lineno">  265</span><span class="keyword">END SUBROUTINE </span><a class="code hl_function" href="namespacemode__dear.html#a85938de01bf78718e3ddf26b9bbe5937">dear</a></div>
 <div class="line"><a id="l00266" name="l00266"></a><span class="lineno">  266</span><span class="keyword">END MODULE </span><a class="code hl_namespace" href="namespacemode__dear.html">mode_dear</a></div>
 <div class="ttc" id="anamespacemodd__cst_html"><div class="ttname"><a href="namespacemodd__cst.html">modd_cst</a></div><div class="ttdef"><b>Definition</b> <a href="modd__cst_8F90_source.html#l00007">modd_cst.F90:7</a></div></div>
 <div class="ttc" id="anamespacemodd__dimphyex_html"><div class="ttname"><a href="namespacemodd__dimphyex.html">modd_dimphyex</a></div><div class="ttdef"><b>Definition</b> <a href="modd__dimphyexn_8F90_source.html#l00007">modd_dimphyexn.F90:7</a></div></div>
 <div class="ttc" id="anamespacemodd__turb__n_html"><div class="ttname"><a href="namespacemodd__turb__n.html">modd_turb_n</a></div><div class="ttdef"><b>Definition</b> <a href="modd__turbn_8F90_source.html#l00007">modd_turbn.F90:7</a></div></div>
 <div class="ttc" id="anamespacemode__dear_html"><div class="ttname"><a href="namespacemode__dear.html">mode_dear</a></div><div class="ttdef"><b>Definition</b> <a href="#l00006">mode_dear.F90:6</a></div></div>
-<div class="ttc" id="anamespacemode__dear_html_a5e233d89a775ff4269786930ee13a4e0"><div class="ttname"><a href="namespacemode__dear.html#a5e233d89a775ff4269786930ee13a4e0">mode_dear::dear</a></div><div class="ttdeci">subroutine dear(d, cst, turbn, krr, krri, o2d, ocompute_src, oocean, plm, prt, pdzz, pzz, ptket, pthvref, pthlt, plocpexnm, psrct, pamoist, pdircoszw, pdxx, pdyy, patheta)</div><div class="ttdef"><b>Definition</b> <a href="#l00012">mode_dear.F90:16</a></div></div>
+<div class="ttc" id="anamespacemode__dear_html_a85938de01bf78718e3ddf26b9bbe5937"><div class="ttname"><a href="namespacemode__dear.html#a85938de01bf78718e3ddf26b9bbe5937">mode_dear::dear</a></div><div class="ttdeci">subroutine dear(d, cst, turbn, krr, krri, o2d, ocompute_src, oocean, plm, prt, pinv_dzz, pzz, ptket, pthvref, pthlt, plocpexnm, psrct, pamoist, pdircoszw, pdxx, pdyy, patheta)</div><div class="ttdef"><b>Definition</b> <a href="#l00012">mode_dear.F90:16</a></div></div>
 <div class="ttc" id="anamespacemode__emoist_html"><div class="ttname"><a href="namespacemode__emoist.html">mode_emoist</a></div><div class="ttdef"><b>Definition</b> <a href="mode__emoist_8F90_source.html#l00005">mode_emoist.F90:5</a></div></div>
 <div class="ttc" id="anamespacemode__emoist_html_ada2b9445e260dc0d0e6a2e498721eb20"><div class="ttname"><a href="namespacemode__emoist.html#ada2b9445e260dc0d0e6a2e498721eb20">mode_emoist::emoist</a></div><div class="ttdeci">subroutine emoist(d, cst, krr, krri, pthlm, prm, plocpexnm, pamoist, psrcm, oocean, pemoist)</div><div class="ttdef"><b>Definition</b> <a href="mode__emoist_8F90_source.html#l00011">mode_emoist.F90:12</a></div></div>
 <div class="ttc" id="anamespacemode__etheta_html"><div class="ttname"><a href="namespacemode__etheta.html">mode_etheta</a></div><div class="ttdef"><b>Definition</b> <a href="mode__etheta_8F90_source.html#l00005">mode_etheta.F90:5</a></div></div>

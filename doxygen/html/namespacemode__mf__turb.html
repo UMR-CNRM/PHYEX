@@ -80,11 +80,11 @@ $(function() {
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions/Subroutines</h2></td></tr>
-<tr class="memitem:a418a9fc5be9a534770f5aabe88b90c7c" id="r_a418a9fc5be9a534770f5aabe88b90c7c"><td class="memItemLeft" align="right" valign="top">subroutine&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a418a9fc5be9a534770f5aabe88b90c7c">mf_turb</a> (d, ksv, parammf, onomixlg, ksv_lgbeg, ksv_lgend, ptstep, pdzz, prhodj, pthlm, pthvm, prtm, pum, pvm, psvm, ptkem, pthldt, prtdt, pudt, pvdt, psvdt, ptkedt, pemf, pthl_up, pthv_up, prt_up, pu_up, pv_up, psv_up, ptke_up, pflxzthmf, pflxzthvmf, pflxzrmf, pflxzumf, pflxzvmf, pflxzsvmf, pflxztkemf, pfrac_up)</td></tr>
+<tr class="memitem:a67a7cc4564cc6830fc724e31207ec679" id="r_a67a7cc4564cc6830fc724e31207ec679"><td class="memItemLeft" align="right" valign="top">subroutine&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a67a7cc4564cc6830fc724e31207ec679">mf_turb</a> (d, ksv, parammf, onomixlg, ksv_lgbeg, ksv_lgend, ptstep, pinv_dzz, prhodj, pthlm, pthvm, prtm, pum, pvm, psvm, ptkem, pthldt, prtdt, pudt, pvdt, psvdt, ptkedt, pemf, pthl_up, pthv_up, prt_up, pu_up, pv_up, psv_up, ptke_up, pflxzthmf, pflxzthvmf, pflxzrmf, pflxzumf, pflxzvmf, pflxzsvmf, pflxztkemf, pfrac_up)</td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function/Subroutine Documentation</h2>
-<a id="a418a9fc5be9a534770f5aabe88b90c7c" name="a418a9fc5be9a534770f5aabe88b90c7c"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a418a9fc5be9a534770f5aabe88b90c7c">&#9670;&#160;</a></span>mf_turb()</h2>
+<a id="a67a7cc4564cc6830fc724e31207ec679" name="a67a7cc4564cc6830fc724e31207ec679"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a67a7cc4564cc6830fc724e31207ec679">&#9670;&#160;</a></span>mf_turb()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -127,7 +127,7 @@ Functions/Subroutines</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">real, dimension(d%nijt,d%nkt), intent(in)</td>          <td class="paramname"><span class="paramname"><em>pdzz</em></span>, </td>
+          <td class="paramtype">real, dimension(d%nijt,d%nkt), intent(in)</td>          <td class="paramname"><span class="paramname"><em>pinv_dzz</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -286,12 +286,12 @@ Functions/Subroutines</h2></td></tr>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><img src="namespacemode__mf__turb_a418a9fc5be9a534770f5aabe88b90c7c_cgraph.png" border="0" usemap="#anamespacemode__mf__turb_a418a9fc5be9a534770f5aabe88b90c7c_cgraph" loading="lazy" alt=""/></div>
-<map name="anamespacemode__mf__turb_a418a9fc5be9a534770f5aabe88b90c7c_cgraph" id="anamespacemode__mf__turb_a418a9fc5be9a534770f5aabe88b90c7c_cgraph">
+<div class="center"><img src="namespacemode__mf__turb_a67a7cc4564cc6830fc724e31207ec679_cgraph.png" border="0" usemap="#anamespacemode__mf__turb_a67a7cc4564cc6830fc724e31207ec679_cgraph" loading="lazy" alt=""/></div>
+<map name="anamespacemode__mf__turb_a67a7cc4564cc6830fc724e31207ec679_cgraph" id="anamespacemode__mf__turb_a67a7cc4564cc6830fc724e31207ec679_cgraph">
 <area shape="rect" title=" " alt="" coords="5,5,181,33"/>
 <area shape="rect" href="namespacemode__shuman__mf.html#a948dc1d9b391c7c9771e24ae28876af6" title=" " alt="" coords="450,5,657,33"/>
 <area shape="poly" title=" " alt="" coords="181,13,229,11,402,11,437,14,432,15,402,16,229,16,181,18"/>
-<area shape="rect" href="namespacemode__tridiag__massflux.html#ad7c7394ed14db9ea34cf9389e151b610" title=" " alt="" coords="229,26,402,71"/>
+<area shape="rect" href="namespacemode__tridiag__massflux.html#a76261a2fb03f39a39c5819117f574355" title=" " alt="" coords="229,26,402,71"/>
 <area shape="poly" title=" " alt="" coords="181,28,216,35,211,35,181,33"/>
 <area shape="poly" title=" " alt="" coords="402,35,432,34,437,34,403,40"/>
 </map>
@@ -299,8 +299,8 @@ Here is the call graph for this function:</div>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><img src="namespacemode__mf__turb_a418a9fc5be9a534770f5aabe88b90c7c_icgraph.png" border="0" usemap="#anamespacemode__mf__turb_a418a9fc5be9a534770f5aabe88b90c7c_icgraph" loading="lazy" alt=""/></div>
-<map name="anamespacemode__mf__turb_a418a9fc5be9a534770f5aabe88b90c7c_icgraph" id="anamespacemode__mf__turb_a418a9fc5be9a534770f5aabe88b90c7c_icgraph">
+<div class="center"><img src="namespacemode__mf__turb_a67a7cc4564cc6830fc724e31207ec679_icgraph.png" border="0" usemap="#anamespacemode__mf__turb_a67a7cc4564cc6830fc724e31207ec679_icgraph" loading="lazy" alt=""/></div>
+<map name="anamespacemode__mf__turb_a67a7cc4564cc6830fc724e31207ec679_icgraph" id="anamespacemode__mf__turb_a67a7cc4564cc6830fc724e31207ec679_icgraph">
 <area shape="rect" title=" " alt="" coords="309,5,484,33"/>
 <area shape="rect" href="shallow__mf_8F90.html#a997dad679ebb1f43c84d2ddd1fc0c0ba" title=" " alt="" coords="165,5,261,33"/>
 <area shape="poly" title=" " alt="" coords="291,19,262,22,262,17,296,19"/>

@@ -80,11 +80,11 @@ $(function() {
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions/Subroutines</h2></td></tr>
-<tr class="memitem:a50b33aa5d6f158387fcc4ffe22449b06" id="r_a50b33aa5d6f158387fcc4ffe22449b06"><td class="memItemLeft" align="right" valign="top">subroutine&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a50b33aa5d6f158387fcc4ffe22449b06">turb_ver_thermo_corr</a> (d, cst, csturb, turbn, nebn, tles, krr, krrl, krri, ksv, ocompute_src, ocouples, pexpl, tpfile, pdxx, pdyy, pdzz, pdzx, pdzy, pdircoszw, prhodj, pthvref, psfthm, psfrm, psfthp, psfrp, pwm, pthlm, prm, psvm, ptkem, plm, pleps, plocpexnm, patheta, pamoist, pbeta, psqrt_tke, pdth_dz, pdr_dz, pred2th3, pred2r3, pred2thr3, pbll_o_e, petheta, pemoist, predth1, predr1, pphi3, ppsi3, pd, pfwth, pfwr, pfth2, pfr2, pfthr, pthlp, prp, mfmoist, pturb_spp, psigs)</td></tr>
+<tr class="memitem:a5c30c59dd2a05585a434ea8726beda97" id="r_a5c30c59dd2a05585a434ea8726beda97"><td class="memItemLeft" align="right" valign="top">subroutine&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5c30c59dd2a05585a434ea8726beda97">turb_ver_thermo_corr</a> (d, cst, csturb, turbn, nebn, tles, krr, krrl, krri, ksv, ocompute_src, ocouples, pexpl, tpfile, pdzz, pdzx, pdzy, pinv_dzz, pdircoszw, prhodj, pthvref, psfthm, psfrm, psfthp, psfrp, pwm, pthlm, prm, psvm, ptkem, plm, pleps, plocpexnm, patheta, pamoist, pbeta, psqrt_tke, pdth_dz, pdr_dz, pred2th3, pred2r3, pred2thr3, pbll_o_e, petheta, pemoist, predth1, predr1, pphi3, ppsi3, pd, pfwth, pfwr, pfth2, pfr2, pfthr, pthlp, prp, mfmoist, pturb_spp, psigs)</td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function/Subroutine Documentation</h2>
-<a id="a50b33aa5d6f158387fcc4ffe22449b06" name="a50b33aa5d6f158387fcc4ffe22449b06"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a50b33aa5d6f158387fcc4ffe22449b06">&#9670;&#160;</a></span>turb_ver_thermo_corr()</h2>
+<a id="a5c30c59dd2a05585a434ea8726beda97" name="a5c30c59dd2a05585a434ea8726beda97"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5c30c59dd2a05585a434ea8726beda97">&#9670;&#160;</a></span>turb_ver_thermo_corr()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -162,16 +162,6 @@ Functions/Subroutines</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">real, dimension(d%nijt,d%nkt), intent(in)</td>          <td class="paramname"><span class="paramname"><em>pdxx</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">real, dimension(d%nijt,d%nkt), intent(in)</td>          <td class="paramname"><span class="paramname"><em>pdyy</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
           <td class="paramtype">real, dimension(d%nijt,d%nkt), intent(in)</td>          <td class="paramname"><span class="paramname"><em>pdzz</em></span>, </td>
         </tr>
         <tr>
@@ -183,6 +173,11 @@ Functions/Subroutines</h2></td></tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">real, dimension(d%nijt,d%nkt), intent(in)</td>          <td class="paramname"><span class="paramname"><em>pdzy</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">real, dimension(d%nijt,d%nkt), intent(in)</td>          <td class="paramname"><span class="paramname"><em>pinv_dzz</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -401,8 +396,8 @@ Functions/Subroutines</h2></td></tr>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><img src="namespacemode__turb__ver__thermo__corr_a50b33aa5d6f158387fcc4ffe22449b06_cgraph.png" border="0" usemap="#anamespacemode__turb__ver__thermo__corr_a50b33aa5d6f158387fcc4ffe22449b06_cgraph" loading="lazy" alt=""/></div>
-<map name="anamespacemode__turb__ver__thermo__corr_a50b33aa5d6f158387fcc4ffe22449b06_cgraph" id="anamespacemode__turb__ver__thermo__corr_a50b33aa5d6f158387fcc4ffe22449b06_cgraph">
+<div class="center"><img src="namespacemode__turb__ver__thermo__corr_a5c30c59dd2a05585a434ea8726beda97_cgraph.png" border="0" usemap="#anamespacemode__turb__ver__thermo__corr_a5c30c59dd2a05585a434ea8726beda97_cgraph" loading="lazy" alt=""/></div>
+<map name="anamespacemode__turb__ver__thermo__corr_a5c30c59dd2a05585a434ea8726beda97_cgraph" id="anamespacemode__turb__ver__thermo__corr_a5c30c59dd2a05585a434ea8726beda97_cgraph">
 <area shape="rect" title=" " alt="" coords="5,1160,207,1205"/>
 <area shape="rect" href="namespacemode__prandtl.html#aeab9abe04a1a6c5211a38fd111632f59" title=" " alt="" coords="277,1296,432,1341"/>
 <area shape="poly" title=" " alt="" coords="138,1203,194,1238,256,1275,283,1288,278,1291,253,1279,191,1243,140,1208"/>
@@ -547,10 +542,10 @@ Here is the call graph for this function:</div>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><img src="namespacemode__turb__ver__thermo__corr_a50b33aa5d6f158387fcc4ffe22449b06_icgraph.png" border="0" usemap="#anamespacemode__turb__ver__thermo__corr_a50b33aa5d6f158387fcc4ffe22449b06_icgraph" loading="lazy" alt=""/></div>
-<map name="anamespacemode__turb__ver__thermo__corr_a50b33aa5d6f158387fcc4ffe22449b06_icgraph" id="anamespacemode__turb__ver__thermo__corr_a50b33aa5d6f158387fcc4ffe22449b06_icgraph">
+<div class="center"><img src="namespacemode__turb__ver__thermo__corr_a5c30c59dd2a05585a434ea8726beda97_icgraph.png" border="0" usemap="#anamespacemode__turb__ver__thermo__corr_a5c30c59dd2a05585a434ea8726beda97_icgraph" loading="lazy" alt=""/></div>
+<map name="anamespacemode__turb__ver__thermo__corr_a5c30c59dd2a05585a434ea8726beda97_icgraph" id="anamespacemode__turb__ver__thermo__corr_a5c30c59dd2a05585a434ea8726beda97_icgraph">
 <area shape="rect" title=" " alt="" coords="465,5,667,50"/>
-<area shape="rect" href="namespacemode__turb__ver.html#a999c1a87bc8db836f6fb3fc31767135f" title=" " alt="" coords="236,14,417,42"/>
+<area shape="rect" href="namespacemode__turb__ver.html#aabbd1747d68ae6abb9acc2c5137992fb" title=" " alt="" coords="236,14,417,42"/>
 <area shape="poly" title=" " alt="" coords="447,28,418,30,418,25,452,28"/>
 <area shape="rect" href="turb_8F90.html#a1c4fdc75a2d21e77482a209c74e8b8b1" title=" " alt="" coords="141,14,188,42"/>
 <area shape="poly" title=" " alt="" coords="218,28,188,30,188,25,223,27"/>

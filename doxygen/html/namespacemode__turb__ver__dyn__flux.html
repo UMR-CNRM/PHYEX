@@ -80,11 +80,11 @@ $(function() {
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions/Subroutines</h2></td></tr>
-<tr class="memitem:abca320138e995f0378530139b383a3cf" id="r_abca320138e995f0378530139b383a3cf"><td class="memItemLeft" align="right" valign="top">subroutine&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abca320138e995f0378530139b383a3cf">turb_ver_dyn_flux</a> (d, cst, csturb, turbn, tles, ksv, o2d, oflat, krr, oocean, ocouples, pexpl, ptstep, tpfile, pdxx, pdyy, pdzz, pdzx, pdzy, pdircoszw, pzz, pcosslope, psinslope, psea_ucu, psea_vcu, prhodj, psfum, psfvm, pcdueff, ptau11m, ptau12m, ptau33m, pthlm, prm, psvm, pum, pvm, pwm, puslopem, pvslopem, ptkem, plm, mfmoist, pwu, pwv, prus, prvs, prws, pdp, ptp, pturb_spp, pssufl_c, pssvfl_c, pssufl, pssvfl)</td></tr>
+<tr class="memitem:aade4ea62be69c0f5cf1a455931b7a484" id="r_aade4ea62be69c0f5cf1a455931b7a484"><td class="memItemLeft" align="right" valign="top">subroutine&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aade4ea62be69c0f5cf1a455931b7a484">turb_ver_dyn_flux</a> (d, cst, csturb, turbn, tles, ksv, o2d, oflat, krr, oocean, ocouples, pexpl, ptstep, tpfile, pdxx, pdyy, pdzz, pdzx, pdzy, pinv_dxx, pinv_dyy, pinv_dzz, pdircoszw, pzz, pcosslope, psinslope, psea_ucu, psea_vcu, prhodj, psfum, psfvm, pcdueff, ptau11m, ptau12m, ptau33m, pthlm, prm, psvm, pum, pvm, pwm, puslopem, pvslopem, ptkem, plm, mfmoist, pwu, pwv, prus, prvs, prws, pdp, ptp, pturb_spp, pssufl_c, pssvfl_c, pssufl, pssvfl)</td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function/Subroutine Documentation</h2>
-<a id="abca320138e995f0378530139b383a3cf" name="abca320138e995f0378530139b383a3cf"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#abca320138e995f0378530139b383a3cf">&#9670;&#160;</a></span>turb_ver_dyn_flux()</h2>
+<a id="aade4ea62be69c0f5cf1a455931b7a484" name="aade4ea62be69c0f5cf1a455931b7a484"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aade4ea62be69c0f5cf1a455931b7a484">&#9670;&#160;</a></span>turb_ver_dyn_flux()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -183,6 +183,21 @@ Functions/Subroutines</h2></td></tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">real, dimension(d%nijt,d%nkt), intent(in)</td>          <td class="paramname"><span class="paramname"><em>pdzy</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">real, dimension(d%nijt,d%nkt), intent(in)</td>          <td class="paramname"><span class="paramname"><em>pinv_dxx</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">real, dimension(d%nijt,d%nkt), intent(in)</td>          <td class="paramname"><span class="paramname"><em>pinv_dyy</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">real, dimension(d%nijt,d%nkt), intent(in)</td>          <td class="paramname"><span class="paramname"><em>pinv_dzz</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -371,8 +386,8 @@ Functions/Subroutines</h2></td></tr>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><img src="namespacemode__turb__ver__dyn__flux_abca320138e995f0378530139b383a3cf_cgraph.png" border="0" usemap="#anamespacemode__turb__ver__dyn__flux_abca320138e995f0378530139b383a3cf_cgraph" loading="lazy" alt=""/></div>
-<map name="anamespacemode__turb__ver__dyn__flux_abca320138e995f0378530139b383a3cf_cgraph" id="anamespacemode__turb__ver__dyn__flux_abca320138e995f0378530139b383a3cf_cgraph">
+<div class="center"><img src="namespacemode__turb__ver__dyn__flux_aade4ea62be69c0f5cf1a455931b7a484_cgraph.png" border="0" usemap="#anamespacemode__turb__ver__dyn__flux_aade4ea62be69c0f5cf1a455931b7a484_cgraph" loading="lazy" alt=""/></div>
+<map name="anamespacemode__turb__ver__dyn__flux_aade4ea62be69c0f5cf1a455931b7a484_cgraph" id="anamespacemode__turb__ver__dyn__flux_aade4ea62be69c0f5cf1a455931b7a484_cgraph">
 <area shape="rect" title=" " alt="" coords="5,769,187,814"/>
 <area shape="rect" href="shugrad_8h.html#a385c9cd68b2d9f0eeba9346f10a2b1e2" title=" " alt="" coords="533,120,575,148"/>
 <area shape="poly" title=" " alt="" coords="97,768,109,646,135,470,153,379,175,297,202,229,217,203,233,184,265,160,302,142,341,130,381,124,457,121,520,127,515,130,457,126,381,129,342,136,304,147,268,164,237,188,221,206,206,232,180,298,158,381,140,471,114,647,102,769"/>
@@ -384,23 +399,23 @@ Here is the call graph for this function:</div>
 <area shape="poly" title=" " alt="" coords="103,811,122,861,149,922,187,987,210,1016,236,1042,266,1060,261,1061,233,1047,206,1020,182,990,144,925,117,863,104,817"/>
 <area shape="rect" href="shugrad_8h.html#ad7bdd47a44573ebb905fa7d27eec72e0" title=" " alt="" coords="530,172,579,200"/>
 <area shape="poly" title=" " alt="" coords="97,768,111,654,138,492,156,409,178,333,203,272,218,248,233,231,265,207,301,191,339,179,379,173,454,171,517,178,512,181,454,176,379,178,341,185,303,196,268,212,236,234,222,251,208,274,183,335,161,410,143,493,116,655,102,769"/>
-<area shape="rect" href="shugrad_8h.html#ae0650da6257382c0b9d93ac3857ec1d5" title=" " alt="" coords="275,244,348,272"/>
+<area shape="rect" href="shugrad_8h.html#aebeaf88b9f471fa075de775ccf9288f9" title=" " alt="" coords="275,244,348,272"/>
 <area shape="poly" title=" " alt="" coords="95,768,100,683,119,560,137,491,161,422,192,356,233,296,263,274,260,279,237,300,197,359,166,424,142,493,125,561,106,684,100,768"/>
-<area shape="rect" href="shugrad_8h.html#a8b53550b9c62a55e550c045e506e7170" title=" " alt="" coords="275,383,348,410"/>
+<area shape="rect" href="shugrad_8h.html#a47bcb1c3d4fdc535fded41521e57d1e1" title=" " alt="" coords="275,383,348,410"/>
 <area shape="poly" title=" " alt="" coords="98,768,110,705,135,617,152,569,174,522,201,476,233,435,263,414,260,418,237,438,205,479,179,524,157,571,140,619,115,706,103,769"/>
-<area shape="rect" href="shugrad_8h.html#abf1f71d046a773a4aa2fd303c2d7d45e" title=" " alt="" coords="271,309,352,337"/>
+<area shape="rect" href="shugrad_8h.html#aec2f074fdfe8d3484cdb4846dbafdf3f" title=" " alt="" coords="271,309,352,337"/>
 <area shape="poly" title=" " alt="" coords="97,768,107,695,130,591,148,534,170,476,198,421,233,369,265,343,263,348,237,373,203,423,175,479,153,536,135,593,112,696,102,769"/>
-<area shape="rect" href="shugrad_8h.html#a67ccda31f8eaa0da46ac30561c8dab9f" title=" " alt="" coords="275,637,348,665"/>
+<area shape="rect" href="shugrad_8h.html#a732de70be343ef59e69352b6e9b53da5" title=" " alt="" coords="275,637,348,665"/>
 <area shape="poly" title=" " alt="" coords="122,767,173,727,233,685,264,670,261,674,236,689,176,731,126,770"/>
-<area shape="rect" href="shugrad_8h.html#af73cf22ac95fb053a018cd4ff64a5af9" title=" " alt="" coords="275,803,348,830"/>
+<area shape="rect" href="shugrad_8h.html#aec5eb4e94cddf33d3c29ebb752f006a6" title=" " alt="" coords="275,803,348,830"/>
 <area shape="poly" title=" " alt="" coords="186,799,262,809,257,812,188,804"/>
-<area shape="rect" href="shugrad_8h.html#aa464ed9e6104b5d476663e0e0681988b" title=" " alt="" coords="271,448,352,476"/>
+<area shape="rect" href="shugrad_8h.html#af0d76c69cb51e993e8a237e077ad3b06" title=" " alt="" coords="271,448,352,476"/>
 <area shape="poly" title=" " alt="" coords="100,768,116,715,142,645,181,569,205,533,233,500,260,481,258,485,237,504,209,536,186,572,147,647,121,717,105,769"/>
-<area shape="rect" href="shugrad_8h.html#ae6daf5a5a01c78399e23b36b24e4cd5b" title=" " alt="" coords="273,64,350,92"/>
+<area shape="rect" href="shugrad_8h.html#a5318ed27386b242ec18cae6a0d2e4f6e" title=" " alt="" coords="273,64,350,92"/>
 <area shape="poly" title=" " alt="" coords="97,768,110,636,137,442,156,340,178,247,203,169,217,138,233,113,260,93,257,98,237,117,222,140,208,170,183,248,161,341,142,442,116,637,102,768"/>
-<area shape="rect" href="shugrad_8h.html#a639473eb00b4ee70c12cfdd26fa35fd8" title=" " alt="" coords="273,699,350,726"/>
+<area shape="rect" href="shugrad_8h.html#a03ef51b5c0f10566a8629f5e7014196f" title=" " alt="" coords="273,699,350,726"/>
 <area shape="poly" title=" " alt="" coords="155,766,234,737,260,729,256,733,236,742,159,770"/>
-<area shape="rect" href="shugrad_8h.html#a7b90452d79c2aeabcbd5ab57e6322afb" title=" " alt="" coords="274,513,348,541"/>
+<area shape="rect" href="shugrad_8h.html#ab2b5d440c828ce48522e349b58b12e10" title=" " alt="" coords="274,513,348,541"/>
 <area shape="poly" title=" " alt="" coords="105,767,153,676,189,621,233,571,267,547,265,551,236,574,194,624,158,678,110,769"/>
 <area shape="rect" href="shugrad_8h.html#a98b05500e5d00f5ab8af75ea445a0196" title=" " alt="" coords="288,751,335,778"/>
 <area shape="poly" title=" " alt="" coords="185,778,274,767,270,771,188,782"/>
@@ -436,52 +451,52 @@ Here is the call graph for this function:</div>
 <area shape="poly" title=" " alt="" coords="344,1073,425,1083,420,1086,346,1078"/>
 <area shape="rect" href="namespacemode__shuman__phy.html#a440add7f9106295e507be65c1c530473" title=" " alt="" coords="723,371,938,398"/>
 <area shape="poly" title=" " alt="" coords="578,184,625,191,650,198,674,209,733,269,810,358,805,359,729,273,671,213,648,203,624,196,581,189"/>
-<area shape="rect" href="namespacemode__gradient__m__phy.html#a1d01248f648bab96433dc23eddaaa898" title=" " alt="" coords="469,224,639,268"/>
+<area shape="rect" href="namespacemode__gradient__m__phy.html#a369e5c4f2e7bf44a4dbec851459ad56a" title=" " alt="" coords="469,224,639,268"/>
 <area shape="poly" title=" " alt="" coords="347,254,455,249,451,253,350,258"/>
 <area shape="poly" title=" " alt="" coords="639,265,673,278,744,318,802,360,797,362,741,323,671,283,640,270"/>
 <area shape="rect" href="namespacemode__shuman__phy.html#ad7e5b1c3c9f74262b10ca07db9ca6893" title=" " alt="" coords="720,147,941,174"/>
 <area shape="poly" title=" " alt="" coords="632,221,672,209,773,178,769,181,673,214,635,225"/>
 <area shape="rect" href="namespacemode__shuman__phy.html#a960e2dc2b7078cc75ef8e5192c212356" title=" " alt="" coords="725,475,936,502"/>
 <area shape="poly" title=" " alt="" coords="639,258,674,278,688,295,696,311,702,342,706,374,712,391,722,408,754,440,790,466,785,467,751,444,718,411,707,393,701,376,697,343,691,312,684,298,671,283,640,263"/>
-<area shape="rect" href="namespacemode__gradient__u__phy.html#afaaeef01c43fe94ab91a4fb957f7440e" title=" " alt="" coords="472,362,637,407"/>
+<area shape="rect" href="namespacemode__gradient__u__phy.html#adef81cc4f5775df1d006244823b1807b" title=" " alt="" coords="472,362,637,407"/>
 <area shape="poly" title=" " alt="" coords="347,392,458,388,454,391,350,397"/>
 <area shape="poly" title=" " alt="" coords="636,362,671,347,709,326,744,300,805,252,802,256,748,305,712,330,674,352,639,366"/>
 <area shape="poly" title=" " alt="" coords="636,382,710,383,706,386,638,387"/>
 <area shape="poly" title=" " alt="" coords="636,405,673,417,788,467,783,468,671,422,638,410"/>
 <area shape="rect" href="namespacemode__shuman__phy.html#a1c4329981fbefbc265709f1515123cf0" title=" " alt="" coords="724,569,937,597"/>
 <area shape="poly" title=" " alt="" coords="637,397,674,417,693,441,701,464,707,487,722,512,752,538,787,561,781,562,749,543,718,516,702,490,695,465,688,443,671,421,638,402"/>
-<area shape="rect" href="namespacemode__gradient__w__phy.html#abc70f65183a5a309b3554844b6ce5457" title=" " alt="" coords="470,293,638,338"/>
+<area shape="rect" href="namespacemode__gradient__w__phy.html#a3eaa13d438045ed9e94a76be5d515462" title=" " alt="" coords="470,293,638,338"/>
 <area shape="poly" title=" " alt="" coords="351,320,457,317,453,320,354,324"/>
 <area shape="poly" title=" " alt="" coords="638,334,760,365,755,368,640,339"/>
 <area shape="poly" title=" " alt="" coords="637,297,671,278,687,261,694,242,702,222,719,202,763,179,759,182,722,207,707,225,699,244,691,263,674,283,641,300"/>
 <area shape="poly" title=" " alt="" coords="638,330,674,348,690,362,700,377,709,392,722,408,758,438,795,465,790,466,755,442,718,412,704,395,695,380,686,366,671,352,639,336"/>
-<area shape="rect" href="namespacemode__gradient__m__phy.html#a8941f997f819b6ece6300491d07ac24e" title=" " alt="" coords="469,621,639,666"/>
+<area shape="rect" href="namespacemode__gradient__m__phy.html#a7485cc8a3785845ff720e2ff8017b37b" title=" " alt="" coords="469,621,639,666"/>
 <area shape="poly" title=" " alt="" coords="347,648,455,645,451,648,349,652"/>
 <area shape="poly" title=" " alt="" coords="638,627,656,618,670,607,685,589,692,573,697,538,700,502,706,482,718,462,750,429,789,404,786,408,754,433,722,465,711,484,705,503,702,539,697,574,689,592,674,610,658,623,641,631"/>
 <area shape="poly" title=" " alt="" coords="638,622,671,606,686,595,695,583,719,556,792,509,788,512,722,560,699,586,689,598,674,611,641,626"/>
 <area shape="rect" href="namespacemode__shuman__phy.html#a022e15d54f09a2283f66868ffa20e725" title=" " alt="" coords="720,664,941,692"/>
 <area shape="poly" title=" " alt="" coords="639,651,707,661,702,663,641,656"/>
-<area shape="rect" href="namespacemode__gradient__v__phy.html#ac49ef4aaed7487f6ae04102b3fa3fafd" title=" " alt="" coords="472,810,637,855"/>
+<area shape="rect" href="namespacemode__gradient__v__phy.html#a4a92469dd64932fb4978b8318c5173c2" title=" " alt="" coords="472,810,637,855"/>
 <area shape="poly" title=" " alt="" coords="347,816,458,825,454,828,349,821"/>
 <area shape="poly" title=" " alt="" coords="637,838,714,847,709,849,638,843"/>
 <area shape="poly" title=" " alt="" coords="601,808,639,781,656,764,670,746,688,707,696,672,697,638,694,605,691,572,691,538,699,501,718,462,748,428,787,404,783,408,751,432,723,465,704,503,696,538,696,572,699,605,702,638,701,672,693,709,675,749,660,768,642,785,604,812"/>
 <area shape="poly" title=" " alt="" coords="599,808,637,781,670,746,684,720,691,697,693,652,696,606,703,582,718,556,746,528,782,508,778,512,749,532,722,559,708,584,701,607,698,652,696,698,689,722,675,749,641,785,602,812"/>
 <area shape="rect" href="namespacemode__shuman__phy.html#ae651e59d4c09e8187d0292f473eaaf33" title=" " alt="" coords="724,955,937,982"/>
 <area shape="poly" title=" " alt="" coords="637,851,673,865,743,904,802,945,796,945,740,908,671,870,637,856"/>
-<area shape="rect" href="namespacemode__gradient__w__phy.html#a4675d14d9ff979468ad4472dd3b5f452" title=" " alt="" coords="470,432,638,476"/>
+<area shape="rect" href="namespacemode__gradient__w__phy.html#aaf848afb72a425146ffe9c62642f6896" title=" " alt="" coords="470,432,638,476"/>
 <area shape="poly" title=" " alt="" coords="351,458,457,455,453,459,354,463"/>
 <area shape="poly" title=" " alt="" coords="637,431,760,401,756,404,640,435"/>
 <area shape="poly" title=" " alt="" coords="638,462,712,472,707,475,640,467"/>
 <area shape="poly" title=" " alt="" coords="638,466,674,486,687,501,695,516,701,546,706,576,712,591,722,607,751,634,785,656,780,657,748,638,718,610,707,593,701,577,696,547,690,518,683,504,671,491,640,471"/>
-<area shape="rect" href="namespacemode__gradient__u__phy.html#ae99cd76acc9f86d2cef5de92bbb3fcdc" title=" " alt="" coords="472,52,637,96"/>
+<area shape="rect" href="namespacemode__gradient__u__phy.html#a309ea11cbe0fe7bfb979d4bbe8751de5" title=" " alt="" coords="472,52,637,96"/>
 <area shape="poly" title=" " alt="" coords="349,75,458,74,454,77,352,79"/>
 <area shape="poly" title=" " alt="" coords="636,84,657,94,674,107,689,125,698,142,705,177,708,213,713,233,723,254,763,312,806,360,801,360,759,315,718,256,708,234,703,214,700,178,693,144,685,128,670,110,654,98,638,89"/>
 <area shape="poly" title=" " alt="" coords="633,94,673,106,775,140,770,142,672,111,635,99"/>
-<area shape="rect" href="namespacemode__gradient__v__phy.html#a0fca17477ef1c684519ade033c1821be" title=" " alt="" coords="472,690,637,735"/>
+<area shape="rect" href="namespacemode__gradient__v__phy.html#ae1adda3b8bfd6800525af1d487b84f55" title=" " alt="" coords="472,690,637,735"/>
 <area shape="poly" title=" " alt="" coords="349,710,458,711,454,714,351,715"/>
 <area shape="poly" title=" " alt="" coords="636,698,655,689,670,676,689,650,698,625,700,600,699,574,697,521,703,492,718,462,749,428,788,404,784,408,752,432,723,465,708,494,702,521,704,574,705,600,703,626,694,653,674,680,658,693,639,703"/>
 <area shape="poly" title=" " alt="" coords="636,700,707,692,703,695,638,705"/>
-<area shape="rect" href="namespacemode__gradient__w__phy.html#a39cdcb14dacbca6a98af057e1da4f040" title=" " alt="" coords="470,501,638,546"/>
+<area shape="rect" href="namespacemode__gradient__w__phy.html#a1f75567a2f7cdf4dd9e988bcfd817bd1" title=" " alt="" coords="470,501,638,546"/>
 <area shape="poly" title=" " alt="" coords="348,524,457,523,452,526,350,529"/>
 <area shape="poly" title=" " alt="" coords="637,510,712,502,707,505,640,515"/>
 <area shape="poly" title=" " alt="" coords="335,768,399,781,486,788,534,787,582,780,628,766,671,745,683,735,690,725,697,703,703,677,718,651,749,624,786,603,782,607,752,628,722,654,708,679,702,704,694,728,686,739,674,749,630,771,583,785,534,792,486,793,398,786,337,773"/>
@@ -502,10 +517,10 @@ Here is the call graph for this function:</div>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><img src="namespacemode__turb__ver__dyn__flux_abca320138e995f0378530139b383a3cf_icgraph.png" border="0" usemap="#anamespacemode__turb__ver__dyn__flux_abca320138e995f0378530139b383a3cf_icgraph" loading="lazy" alt=""/></div>
-<map name="anamespacemode__turb__ver__dyn__flux_abca320138e995f0378530139b383a3cf_icgraph" id="anamespacemode__turb__ver__dyn__flux_abca320138e995f0378530139b383a3cf_icgraph">
+<div class="center"><img src="namespacemode__turb__ver__dyn__flux_aade4ea62be69c0f5cf1a455931b7a484_icgraph.png" border="0" usemap="#anamespacemode__turb__ver__dyn__flux_aade4ea62be69c0f5cf1a455931b7a484_icgraph" loading="lazy" alt=""/></div>
+<map name="anamespacemode__turb__ver__dyn__flux_aade4ea62be69c0f5cf1a455931b7a484_icgraph" id="anamespacemode__turb__ver__dyn__flux_aade4ea62be69c0f5cf1a455931b7a484_icgraph">
 <area shape="rect" title=" " alt="" coords="465,5,647,50"/>
-<area shape="rect" href="namespacemode__turb__ver.html#a999c1a87bc8db836f6fb3fc31767135f" title=" " alt="" coords="236,14,417,42"/>
+<area shape="rect" href="namespacemode__turb__ver.html#aabbd1747d68ae6abb9acc2c5137992fb" title=" " alt="" coords="236,14,417,42"/>
 <area shape="poly" title=" " alt="" coords="447,28,418,30,418,25,453,28"/>
 <area shape="rect" href="turb_8F90.html#a1c4fdc75a2d21e77482a209c74e8b8b1" title=" " alt="" coords="141,14,188,42"/>
 <area shape="poly" title=" " alt="" coords="218,28,188,30,188,25,223,27"/>

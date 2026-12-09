@@ -79,7 +79,7 @@ $(function() {
   <div class="headertitle"><div class="title">mode_tridiag_thermo.F90</div></div>
 </div><!--header-->
 <div class="contents">
-<a href="mode__tridiag__thermo_8F90.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="comment">!MNH_LIC Copyright 2003-2025 CNRS, Meteo-France and Universite Paul Sabatier</span></div>
+<a href="mode__tridiag__thermo_8F90.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="comment">!MNH_LIC Copyright 2003-2026 CNRS, Meteo-France and Universite Paul Sabatier</span></div>
 <div class="line"><a id="l00002" name="l00002"></a><span class="lineno">    2</span><span class="comment">!MNH_LIC This is part of the Meso-NH software governed by the CeCILL-C licence</span></div>
 <div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span><span class="comment">!MNH_LIC version 1. See LICENSE, CeCILL-C_V1-en.txt and CeCILL-C_V1-fr.txt</span></div>
 <div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="comment">!MNH_LIC for details. version 1.</span></div>
@@ -88,10 +88,10 @@ $(function() {
 <div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="comment">!$ACDC singlecolumn</span></div>
 <div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span> </div>
 <div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span><span class="keywordtype">IMPLICIT NONE</span></div>
-<div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="keyword">CONTAINS</span>       </div>
+<div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="keyword">CONTAINS</span></div>
 <div class="foldopen" id="foldopen00011" data-start="" data-end="">
-<div class="line"><a id="l00011" name="l00011"></a><span class="lineno"><a class="line" href="namespacemode__tridiag__thermo.html#aa858633aa85c15c752626079c88f0eda">   11</a></span><span class="keyword">SUBROUTINE </span><a class="code hl_function" href="namespacemode__tridiag__thermo.html#aa858633aa85c15c752626079c88f0eda">tridiag_thermo</a>(D,PVARM,PF,PDFDDTDZ,PTSTEP,TURBN_PIMPL,  &amp;</div>
-<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span>                                 PDZZ,PRHODJ,PVARP             )</div>
+<div class="line"><a id="l00011" name="l00011"></a><span class="lineno"><a class="line" href="namespacemode__tridiag__thermo.html#a9c96d854916f946ef40ec8d4f6536db2">   11</a></span><span class="keyword">SUBROUTINE </span><a class="code hl_function" href="namespacemode__tridiag__thermo.html#a9c96d854916f946ef40ec8d4f6536db2">tridiag_thermo</a>(D,PVARM,PF,PDFDDTDZ,PTSTEP,TURBN_PIMPL,  &amp;</div>
+<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span>                                 PINV_DZZ,PRHODJ,PVARP             )</div>
 <div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span><span class="comment">!      #################################################</span></div>
 <div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span><span class="comment">!</span></div>
 <div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span><span class="comment">!</span></div>
@@ -100,9 +100,9 @@ $(function() {
 <div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span><span class="comment">!!</span></div>
 <div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span><span class="comment">!!     PURPOSE</span></div>
 <div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span><span class="comment">!!     -------</span></div>
-<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span><span class="comment">!        The purpose of this routine is to give a field PVARP at t+1, by </span></div>
-<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span><span class="comment">!      solving an implicit TRIDIAGonal system obtained by the </span></div>
-<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span><span class="comment">!      discretization of the vertical turbulent diffusion. It should be noted </span></div>
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span><span class="comment">!        The purpose of this routine is to give a field PVARP at t+1, by</span></div>
+<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span><span class="comment">!      solving an implicit TRIDIAGonal system obtained by the</span></div>
+<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span><span class="comment">!      discretization of the vertical turbulent diffusion. It should be noted</span></div>
 <div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span><span class="comment">!      that the degree of implicitness can be varied (PIMPL parameter) and that</span></div>
 <div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span><span class="comment">!      the function of F(dT/dz) must have been linearized.</span></div>
 <div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span><span class="comment">!      PVARP is localized at a mass point.</span></div>
@@ -115,18 +115,18 @@ $(function() {
 <div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span><span class="comment">!!     It is discretized as follows:</span></div>
 <div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span><span class="comment">!!</span></div>
 <div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span><span class="comment">!!    PRHODJ(k)*PVARP(k)/PTSTEP</span></div>
-<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span><span class="comment">!!              = </span></div>
-<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span><span class="comment">!!    PRHODJ(k)*PVARM(k)/PTSTEP </span></div>
-<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span><span class="comment">!!  - (PRHODJ(k+1)+PRHODJ(k)  )/2. * PF(k+1)/PDZZ(k+1)</span></div>
-<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span><span class="comment">!!  + (PRHODJ(k)  +PRHODJ(k-1))/2. * PF(k)  /PDZZ(k)</span></div>
-<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span><span class="comment">!!  + (PRHODJ(k+1)+PRHODJ(k)  )/2. * ZEXPL* PDFDDTDZ(k+1) * PVARM(k+1)/PDZZ(k+1)**2</span></div>
-<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span><span class="comment">!!  - (PRHODJ(k+1)+PRHODJ(k)  )/2. * PIMPL* PDFDDTDZ(k+1) * PVARP(k+1)/PDZZ(k+1)**2</span></div>
-<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span><span class="comment">!!  - (PRHODJ(k+1)+PRHODJ(k)  )/2. * ZEXPL* PDFDDTDZ(k+1) * PVARM(k)  /PDZZ(k+1)**2</span></div>
-<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span><span class="comment">!!  + (PRHODJ(k+1)+PRHODJ(k)  )/2. * PIMPL* PDFDDTDZ(k+1) * PVARP(k)  /PDZZ(k+1)**2</span></div>
-<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span><span class="comment">!!  - (PRHODJ(k)  +PRHODJ(k-1))/2. * ZEXPL* PDFDDTDZ(k)   * PVARM(k)  /PDZZ(k)**2</span></div>
-<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span><span class="comment">!!  + (PRHODJ(k)  +PRHODJ(k-1))/2. * PIMPL* PDFDDTDZ(k)   * PVARP(k)  /PDZZ(k)**2</span></div>
-<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span><span class="comment">!!  + (PRHODJ(k)  +PRHODJ(k-1))/2. * ZEXPL* PDFDDTDZ(k)   * PVARM(k-1)/PDZZ(k)**2</span></div>
-<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span><span class="comment">!!  - (PRHODJ(k)  +PRHODJ(k-1))/2. * PIMPL* PDFDDTDZ(k)   * PVARP(k-1)/PDZZ(k)**2</span></div>
+<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span><span class="comment">!!              =</span></div>
+<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span><span class="comment">!!    PRHODJ(k)*PVARM(k)/PTSTEP</span></div>
+<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span><span class="comment">!!  - (PRHODJ(k+1)+PRHODJ(k)  )/2. * PF(k+1)* PINV_DZZ(k+1)</span></div>
+<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span><span class="comment">!!  + (PRHODJ(k)  +PRHODJ(k-1))/2. * PF(k)  * PINV_DZZ(k)</span></div>
+<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span><span class="comment">!!  + (PRHODJ(k+1)+PRHODJ(k)  )/2. * ZEXPL* PDFDDTDZ(k+1) * PVARM(k+1)* PINV_DZZ(k+1)**2</span></div>
+<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span><span class="comment">!!  - (PRHODJ(k+1)+PRHODJ(k)  )/2. * PIMPL* PDFDDTDZ(k+1) * PVARP(k+1)* PINV_DZZ(k+1)**2</span></div>
+<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span><span class="comment">!!  - (PRHODJ(k+1)+PRHODJ(k)  )/2. * ZEXPL* PDFDDTDZ(k+1) * PVARM(k)  * PINV_DZZ(k+1)**2</span></div>
+<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span><span class="comment">!!  + (PRHODJ(k+1)+PRHODJ(k)  )/2. * PIMPL* PDFDDTDZ(k+1) * PVARP(k)  * PINV_DZZ(k+1)**2</span></div>
+<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span><span class="comment">!!  - (PRHODJ(k)  +PRHODJ(k-1))/2. * ZEXPL* PDFDDTDZ(k)   * PVARM(k)  * PINV_DZZ(k)**2</span></div>
+<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span><span class="comment">!!  + (PRHODJ(k)  +PRHODJ(k-1))/2. * PIMPL* PDFDDTDZ(k)   * PVARP(k)  * PINV_DZZ(k)**2</span></div>
+<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span><span class="comment">!!  + (PRHODJ(k)  +PRHODJ(k-1))/2. * ZEXPL* PDFDDTDZ(k)   * PVARM(k-1)* PINV_DZZ(k)**2</span></div>
+<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span><span class="comment">!!  - (PRHODJ(k)  +PRHODJ(k-1))/2. * PIMPL* PDFDDTDZ(k)   * PVARP(k-1)* PINV_DZZ(k)**2</span></div>
 <div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span><span class="comment">!!</span></div>
 <div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span><span class="comment">!!</span></div>
 <div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span><span class="comment">!!    The system to solve is:</span></div>
@@ -137,45 +137,45 @@ $(function() {
 <div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span><span class="comment">!!    The RHS of the linear system in PVARP writes:</span></div>
 <div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span><span class="comment">!!</span></div>
 <div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span><span class="comment">!! y(k)    = PRHODJ(k)*PVARM(k)/PTSTEP</span></div>
-<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span><span class="comment">!!  - (PRHODJ(k+1)+PRHODJ(k)  )/2. * PF(k+1)/PDZZ(k+1)</span></div>
-<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span><span class="comment">!!  + (PRHODJ(k)  +PRHODJ(k-1))/2. * PF(k)  /PDZZ(k)</span></div>
-<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span><span class="comment">!!  + (PRHODJ(k+1)+PRHODJ(k)  )/2. * ZEXPL* PDFDDTDZ(k+1) * PVARM(k+1)/PDZZ(k+1)**2</span></div>
-<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span><span class="comment">!!  - (PRHODJ(k+1)+PRHODJ(k)  )/2. * ZEXPL* PDFDDTDZ(k+1) * PVARM(k)  /PDZZ(k+1)**2</span></div>
-<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span><span class="comment">!!  - (PRHODJ(k)  +PRHODJ(k-1))/2. * ZEXPL* PDFDDTDZ(k)   * PVARM(k)  /PDZZ(k)**2</span></div>
-<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span><span class="comment">!!  + (PRHODJ(k)  +PRHODJ(k-1))/2. * ZEXPL* PDFDDTDZ(k)   * PVARM(k-1)/PDZZ(k)**2</span></div>
+<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span><span class="comment">!!  - (PRHODJ(k+1)+PRHODJ(k)  )/2. * PF(k+1)* PINV_DZZ(k+1)</span></div>
+<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span><span class="comment">!!  + (PRHODJ(k)  +PRHODJ(k-1))/2. * PF(k)  * PINV_DZZ(k)</span></div>
+<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span><span class="comment">!!  + (PRHODJ(k+1)+PRHODJ(k)  )/2. * ZEXPL* PDFDDTDZ(k+1) * PVARM(k+1)* PINV_DZZ(k+1)**2</span></div>
+<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span><span class="comment">!!  - (PRHODJ(k+1)+PRHODJ(k)  )/2. * ZEXPL* PDFDDTDZ(k+1) * PVARM(k)  * PINV_DZZ(k+1)**2</span></div>
+<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span><span class="comment">!!  - (PRHODJ(k)  +PRHODJ(k-1))/2. * ZEXPL* PDFDDTDZ(k)   * PVARM(k)  * PINV_DZZ(k)**2</span></div>
+<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span><span class="comment">!!  + (PRHODJ(k)  +PRHODJ(k-1))/2. * ZEXPL* PDFDDTDZ(k)   * PVARM(k-1)* PINV_DZZ(k)**2</span></div>
 <div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span><span class="comment">!!</span></div>
-<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span><span class="comment">!!                      </span></div>
-<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span><span class="comment">!!        Then, the classical TRIDIAGonal algorithm is used to invert the </span></div>
+<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span><span class="comment">!!</span></div>
+<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span><span class="comment">!!        Then, the classical TRIDIAGonal algorithm is used to invert the</span></div>
 <div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span><span class="comment">!!     implicit operator. Its matrix is given by:</span></div>
 <div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span><span class="comment">!!</span></div>
 <div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span><span class="comment">!!     ( b(ikb)   c(ikb)      0        0        0         0        0        0  )</span></div>
-<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span><span class="comment">!!     (   0      a(ikb+1) b(ikb+1) c(ikb+1)    0  ...    0        0        0  ) </span></div>
-<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span><span class="comment">!!     (   0         0     a(ikb+2) b(ikb+2) c(ikb+2).    0        0        0  ) </span></div>
+<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span><span class="comment">!!     (   0      a(ikb+1) b(ikb+1) c(ikb+1)    0  ...    0        0        0  )</span></div>
+<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span><span class="comment">!!     (   0         0     a(ikb+2) b(ikb+2) c(ikb+2).    0        0        0  )</span></div>
 <div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span><span class="comment">!!      .......................................................................</span></div>
-<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span><span class="comment">!!     (   0   ...   0     a(k)     b(k)     c(k)         0   ...  0        0  ) </span></div>
+<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span><span class="comment">!!     (   0   ...   0     a(k)     b(k)     c(k)         0   ...  0        0  )</span></div>
 <div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span><span class="comment">!!      .......................................................................</span></div>
 <div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span><span class="comment">!!     (   0         0        0        0        0 ...a(ike-1) b(ike-1) c(ike-1))</span></div>
 <div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span><span class="comment">!!     (   0         0        0        0        0 ...     0   a(ike)   b(ike)  )</span></div>
 <div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span><span class="comment">!!</span></div>
 <div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span><span class="comment">!!     ikb and ike represent the first and the last inner mass levels of the</span></div>
 <div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span><span class="comment">!!     model. The coefficients are:</span></div>
-<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span><span class="comment">!!         </span></div>
-<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span><span class="comment">!! a(k) = + (PRHODJ(k)  +PRHODJ(k-1))/2. * PIMPL* PDFDDTDZ(k)  /PDZZ(k)**2</span></div>
+<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span><span class="comment">!!</span></div>
+<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span><span class="comment">!! a(k) = + (PRHODJ(k)  +PRHODJ(k-1))/2. * PIMPL* PDFDDTDZ(k)  * PINV_DZZ(k)**2</span></div>
 <div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span><span class="comment">!! b(k) =    PRHODJ(k) / PTSTEP</span></div>
-<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span><span class="comment">!!        - (PRHODJ(k+1)+PRHODJ(k)  )/2. * PIMPL* PDFDDTDZ(k+1)/PDZZ(k+1)**2</span></div>
-<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span><span class="comment">!!        - (PRHODJ(k)  +PRHODJ(k-1))/2. * PIMPL* PDFDDTDZ(k)  /PDZZ(k)**2</span></div>
-<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span><span class="comment">!! c(k) = + (PRHODJ(k+1)+PRHODJ(k)  )/2. * PIMPL* PDFDDTDZ(k+1)/PDZZ(k+1)**2</span></div>
+<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span><span class="comment">!!        - (PRHODJ(k+1)+PRHODJ(k)  )/2. * PIMPL* PDFDDTDZ(k+1)* PINV_DZZ(k+1)**2</span></div>
+<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span><span class="comment">!!        - (PRHODJ(k)  +PRHODJ(k-1))/2. * PIMPL* PDFDDTDZ(k)  * PINV_DZZ(k)**2</span></div>
+<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span><span class="comment">!! c(k) = + (PRHODJ(k+1)+PRHODJ(k)  )/2. * PIMPL* PDFDDTDZ(k+1)* PINV_DZZ(k+1)**2</span></div>
 <div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span><span class="comment">!!</span></div>
 <div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span><span class="comment">!!          for all k /= ikb or ike</span></div>
 <div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span><span class="comment">!!</span></div>
 <div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span><span class="comment">!!</span></div>
 <div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span><span class="comment">!! b(ikb) =  PRHODJ(ikb) / PTSTEP</span></div>
-<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span><span class="comment">!!          -(PRHODJ(ikb+1)+PRHODJ(ikb))/2.*PIMPL*PDFDDTDZ(ikb+1)/PDZZ(ikb+1)**2</span></div>
-<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span><span class="comment">!! c(ikb) = +(PRHODJ(ikb+1)+PRHODJ(ikb))/2.*PIMPL*PDFDDTDZ(ikb+1)/PDZZ(ikb+1)**2</span></div>
+<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span><span class="comment">!!          -(PRHODJ(ikb+1)+PRHODJ(ikb))/2.*PIMPL*PDFDDTDZ(ikb+1)* PINV_DZZ(ikb+1)**2</span></div>
+<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span><span class="comment">!! c(ikb) = +(PRHODJ(ikb+1)+PRHODJ(ikb))/2.*PIMPL*PDFDDTDZ(ikb+1)* PINV_DZZ(ikb+1)**2</span></div>
 <div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span><span class="comment">!!</span></div>
 <div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span><span class="comment">!! b(ike) =  PRHODJ(ike) / PTSTEP</span></div>
-<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span><span class="comment">!!          -(PRHODJ(ike)+PRHODJ(ike-1))/2.*PIMPL*PDFDDTDZ(ike)/PDZZ(ike)**2</span></div>
-<div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span><span class="comment">!! a(ike) = +(PRHODJ(ike)+PRHODJ(ike-1))/2.*PIMPL*PDFDDTDZ(ike)/PDZZ(ike)**2</span></div>
+<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span><span class="comment">!!          -(PRHODJ(ike)+PRHODJ(ike-1))/2.*PIMPL*PDFDDTDZ(ike)* PINV_DZZ(ike)**2</span></div>
+<div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span><span class="comment">!! a(ike) = +(PRHODJ(ike)+PRHODJ(ike-1))/2.*PIMPL*PDFDDTDZ(ike)* PINV_DZZ(ike)**2</span></div>
 <div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span><span class="comment">!!</span></div>
 <div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span><span class="comment">!!</span></div>
 <div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span><span class="comment">!!     EXTERNAL</span></div>
@@ -192,8 +192,8 @@ $(function() {
 <div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span><span class="comment">!!</span></div>
 <div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span><span class="comment">!!     AUTHOR</span></div>
 <div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span><span class="comment">!!     ------</span></div>
-<div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span><span class="comment">!!       V. Masson         * Meteo-France *   </span></div>
-<div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span><span class="comment">!! </span></div>
+<div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span><span class="comment">!!       V. Masson         * Meteo-France *</span></div>
+<div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span><span class="comment">!!</span></div>
 <div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span><span class="comment">!!     MODIFICATIONS</span></div>
 <div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span><span class="comment">!!     -------------</span></div>
 <div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span><span class="comment">!!       Original        04/2003 (from tridiag.f90)</span></div>
@@ -209,7 +209,7 @@ $(function() {
 <div class="line"><a id="l00127" name="l00127"></a><span class="lineno">  127</span><span class="preprocessor"></span><span class="comment">!$mnh_undef(LOOP)</span></div>
 <div class="line"><a id="l00128" name="l00128"></a><span class="lineno">  128</span><span class="comment">!$mnh_undef(OPENACC)</span></div>
 <div class="line"><a id="l00129" name="l00129"></a><span class="lineno">  129</span><span class="preprocessor">#endif</span></div>
-<div class="line"><a id="l00130" name="l00130"></a><span class="lineno">  130</span><span class="preprocessor"></span><span class="comment">!    </span></div>
+<div class="line"><a id="l00130" name="l00130"></a><span class="lineno">  130</span><span class="preprocessor"></span><span class="comment">!</span></div>
 <div class="line"><a id="l00131" name="l00131"></a><span class="lineno">  131</span><span class="keywordtype">IMPLICIT NONE</span></div>
 <div class="line"><a id="l00132" name="l00132"></a><span class="lineno">  132</span><span class="comment">!</span></div>
 <div class="line"><a id="l00133" name="l00133"></a><span class="lineno">  133</span><span class="comment">!</span></div>
@@ -221,7 +221,7 @@ $(function() {
 <div class="line"><a id="l00139" name="l00139"></a><span class="lineno">  139</span><span class="keywordtype">REAL</span>, <span class="keywordtype">DIMENSION(D%NIJT,D%NKT)</span>, <span class="keywordtype">INTENT(IN)</span> :: PDFDDTDZ<span class="comment">! dF/d(dT/dz)          at flux point</span></div>
 <div class="line"><a id="l00140" name="l00140"></a><span class="lineno">  140</span><span class="keywordtype">REAL</span>,                   <span class="keywordtype">INTENT(IN)</span> :: PTSTEP  <span class="comment">! Double time step</span></div>
 <div class="line"><a id="l00141" name="l00141"></a><span class="lineno">  141</span><span class="keywordtype">REAL</span>,                   <span class="keywordtype">INTENT(IN)</span> :: TURBN_PIMPL   <span class="comment">! implicit weight</span></div>
-<div class="line"><a id="l00142" name="l00142"></a><span class="lineno">  142</span><span class="keywordtype">REAL</span>, <span class="keywordtype">DIMENSION(D%NIJT,D%NKT)</span>, <span class="keywordtype">INTENT(IN)</span> :: PDZZ    <span class="comment">! Dz                   at flux point</span></div>
+<div class="line"><a id="l00142" name="l00142"></a><span class="lineno">  142</span><span class="keywordtype">REAL</span>, <span class="keywordtype">DIMENSION(D%NIJT,D%NKT)</span>, <span class="keywordtype">INTENT(IN)</span> :: PINV_DZZ <span class="comment">! Dz                   at flux point</span></div>
 <div class="line"><a id="l00143" name="l00143"></a><span class="lineno">  143</span><span class="keywordtype">REAL</span>, <span class="keywordtype">DIMENSION(D%NIJT,D%NKT)</span>, <span class="keywordtype">INTENT(IN)</span> :: PRHODJ  <span class="comment">! (dry rho)*J          at mass point</span></div>
 <div class="line"><a id="l00144" name="l00144"></a><span class="lineno">  144</span><span class="comment">!</span></div>
 <div class="line"><a id="l00145" name="l00145"></a><span class="lineno">  145</span><span class="keywordtype">REAL</span>, <span class="keywordtype">DIMENSION(D%NIJT,D%NKT)</span>, <span class="keywordtype">INTENT(OUT)</span>:: PVARP   <span class="comment">! variable at t+1      at mass point</span></div>
@@ -232,20 +232,20 @@ $(function() {
 <div class="line"><a id="l00150" name="l00150"></a><span class="lineno">  150</span><span class="keywordtype">REAL</span>, <span class="keywordtype">DIMENSION(D%NIJT,D%NKT)</span>  :: ZRHODJ_DFDDTDZ_O_DZ2</div>
 <div class="line"><a id="l00151" name="l00151"></a><span class="lineno">  151</span><span class="keywordtype">REAL</span>, <span class="keywordtype">DIMENSION(D%NIJT,D%NKT)</span>  :: ZMZM_RHODJ</div>
 <div class="line"><a id="l00152" name="l00152"></a><span class="lineno">  152</span><span class="keywordtype">REAL</span>, <span class="keywordtype">DIMENSION(D%NIJT,D%NKT)</span>  :: ZA, ZB, ZC</div>
-<div class="line"><a id="l00153" name="l00153"></a><span class="lineno">  153</span><span class="keywordtype">REAL</span>, <span class="keywordtype">DIMENSION(D%NIJT,D%NKT)</span>  :: ZY ,ZGAM </div>
+<div class="line"><a id="l00153" name="l00153"></a><span class="lineno">  153</span><span class="keywordtype">REAL</span>, <span class="keywordtype">DIMENSION(D%NIJT,D%NKT)</span>  :: ZY ,ZGAM</div>
 <div class="line"><a id="l00154" name="l00154"></a><span class="lineno">  154</span>                                         <span class="comment">! RHS of the equation, 3D work array</span></div>
 <div class="line"><a id="l00155" name="l00155"></a><span class="lineno">  155</span><span class="keywordtype">REAL</span>, <span class="keywordtype">DIMENSION(D%NIJT)</span>                :: ZBET</div>
 <div class="line"><a id="l00156" name="l00156"></a><span class="lineno">  156</span>                                         <span class="comment">! 2D work array</span></div>
 <div class="line"><a id="l00157" name="l00157"></a><span class="lineno">  157</span><span class="keywordtype">INTEGER</span>             :: JIJ,JK            <span class="comment">! loop counter</span></div>
 <div class="line"><a id="l00158" name="l00158"></a><span class="lineno">  158</span><span class="keywordtype">INTEGER</span>             :: IKB,IKE <span class="comment">! inner limits</span></div>
 <div class="line"><a id="l00159" name="l00159"></a><span class="lineno">  159</span><span class="keywordtype">INTEGER</span>             :: IKT,IKA,IKU  <span class="comment">! array size in k direction</span></div>
-<div class="line"><a id="l00160" name="l00160"></a><span class="lineno">  160</span><span class="keywordtype">INTEGER</span>             :: IKTB,IKTE    <span class="comment">! start, end of k loops in physical domain </span></div>
+<div class="line"><a id="l00160" name="l00160"></a><span class="lineno">  160</span><span class="keywordtype">INTEGER</span>             :: IKTB,IKTE    <span class="comment">! start, end of k loops in physical domain</span></div>
 <div class="line"><a id="l00161" name="l00161"></a><span class="lineno">  161</span><span class="keywordtype">INTEGER</span>             :: IIJB,IIJE    <span class="comment">! start, end of ij loops in physical domain</span></div>
 <div class="line"><a id="l00162" name="l00162"></a><span class="lineno">  162</span><span class="keywordtype">INTEGER</span>             :: IKL</div>
 <div class="line"><a id="l00163" name="l00163"></a><span class="lineno">  163</span><span class="comment">!</span></div>
 <div class="line"><a id="l00164" name="l00164"></a><span class="lineno">  164</span><span class="keywordtype">REAL</span>                :: PIMPL <span class="comment">! bypass AMD GPU perf problem with scalar pointer</span></div>
 <div class="line"><a id="l00165" name="l00165"></a><span class="lineno">  165</span><span class="comment">! ---------------------------------------------------------------------------</span></div>
-<div class="line"><a id="l00166" name="l00166"></a><span class="lineno">  166</span><span class="comment">!                                              </span></div>
+<div class="line"><a id="l00166" name="l00166"></a><span class="lineno">  166</span><span class="comment">!</span></div>
 <div class="line"><a id="l00167" name="l00167"></a><span class="lineno">  167</span><span class="comment">!*      1.  Preliminaries</span></div>
 <div class="line"><a id="l00168" name="l00168"></a><span class="lineno">  168</span><span class="comment">!           -------------</span></div>
 <div class="line"><a id="l00169" name="l00169"></a><span class="lineno">  169</span><span class="comment">!</span></div>
@@ -256,8 +256,8 @@ $(function() {
 <div class="line"><a id="l00174" name="l00174"></a><span class="lineno">  174</span>pimpl = turbn_pimpl</div>
 <div class="line"><a id="l00175" name="l00175"></a><span class="lineno">  175</span><span class="comment">!</span></div>
 <div class="line"><a id="l00176" name="l00176"></a><span class="lineno">  176</span><span class="comment">!$acc data present( zrhodj_dfddtdz_o_dz2, zmzm_rhodj, za, zb, zc, zy, zgam, zbet, zmzm_rhodj )</span></div>
-<div class="line"><a id="l00177" name="l00177"></a><span class="lineno">  177</span>ikt=d%NKT  </div>
-<div class="line"><a id="l00178" name="l00178"></a><span class="lineno">  178</span>iktb=d%NKTB          </div>
+<div class="line"><a id="l00177" name="l00177"></a><span class="lineno">  177</span>ikt=d%NKT</div>
+<div class="line"><a id="l00178" name="l00178"></a><span class="lineno">  178</span>iktb=d%NKTB</div>
 <div class="line"><a id="l00179" name="l00179"></a><span class="lineno">  179</span>ikte=d%NKTE</div>
 <div class="line"><a id="l00180" name="l00180"></a><span class="lineno">  180</span>ikb=d%NKB</div>
 <div class="line"><a id="l00181" name="l00181"></a><span class="lineno">  181</span>ike=d%NKE</div>
@@ -273,7 +273,7 @@ $(function() {
 <div class="line"><a id="l00191" name="l00191"></a><span class="lineno">  191</span><span class="keywordflow">DO</span> jk=iktb,ikte</div>
 <div class="line"><a id="l00192" name="l00192"></a><span class="lineno">  192</span>  <span class="keywordflow">DO</span> jij=iijb,iije</div>
 <div class="line"><a id="l00193" name="l00193"></a><span class="lineno">  193</span>    zrhodj_dfddtdz_o_dz2(jij,jk) = zmzm_rhodj(jij,jk)*pdfddtdz(jij,jk) &amp;</div>
-<div class="line"><a id="l00194" name="l00194"></a><span class="lineno">  194</span>                                                /pdzz(jij,jk)**2</div>
+<div class="line"><a id="l00194" name="l00194"></a><span class="lineno">  194</span>                                                * pinv_dzz(jij,jk)**2</div>
 <div class="line"><a id="l00195" name="l00195"></a><span class="lineno">  195</span><span class="keywordflow">  END DO</span></div>
 <div class="line"><a id="l00196" name="l00196"></a><span class="lineno">  196</span><span class="keywordflow">END DO</span></div>
 <div class="line"><a id="l00197" name="l00197"></a><span class="lineno">  197</span><span class="comment">!$mnh_end_do()</span></div>
@@ -293,8 +293,8 @@ $(function() {
 <div class="line"><a id="l00211" name="l00211"></a><span class="lineno">  211</span><span class="comment">!$acc kernels</span></div>
 <div class="line"><a id="l00212" name="l00212"></a><span class="lineno">  212</span><span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE)</span></div>
 <div class="line"><a id="l00213" name="l00213"></a><span class="lineno">  213</span>zy(iijb:iije,ikb) = prhodj(iijb:iije,ikb)*pvarm(iijb:iije,ikb)/ptstep                  &amp;</div>
-<div class="line"><a id="l00214" name="l00214"></a><span class="lineno">  214</span>    - zmzm_rhodj(iijb:iije,ikb+ikl) * pf(iijb:iije,ikb+ikl)/pdzz(iijb:iije,ikb+ikl)    &amp;</div>
-<div class="line"><a id="l00215" name="l00215"></a><span class="lineno">  215</span>    + zmzm_rhodj(iijb:iije,ikb  ) * pf(iijb:iije,ikb  )/pdzz(iijb:iije,ikb  )          &amp;</div>
+<div class="line"><a id="l00214" name="l00214"></a><span class="lineno">  214</span>    - zmzm_rhodj(iijb:iije,ikb+ikl) * pf(iijb:iije,ikb+ikl)* pinv_dzz(iijb:iije,ikb+ikl)    &amp;</div>
+<div class="line"><a id="l00215" name="l00215"></a><span class="lineno">  215</span>    + zmzm_rhodj(iijb:iije,ikb  ) * pf(iijb:iije,ikb  )* pinv_dzz(iijb:iije,ikb  )     &amp;</div>
 <div class="line"><a id="l00216" name="l00216"></a><span class="lineno">  216</span>    + zrhodj_dfddtdz_o_dz2(iijb:iije,ikb+ikl) * pimpl * pvarm(iijb:iije,ikb+ikl) &amp;</div>
 <div class="line"><a id="l00217" name="l00217"></a><span class="lineno">  217</span>    - zrhodj_dfddtdz_o_dz2(iijb:iije,ikb+ikl) * pimpl * pvarm(iijb:iije,ikb  )</div>
 <div class="line"><a id="l00218" name="l00218"></a><span class="lineno">  218</span><span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE)</span></div>
@@ -304,8 +304,8 @@ $(function() {
 <div class="line"><a id="l00222" name="l00222"></a><span class="lineno">  222</span><span class="keywordflow">DO</span> jk=iktb+1,ikte-1</div>
 <div class="line"><a id="l00223" name="l00223"></a><span class="lineno">  223</span>  <span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE)</span></div>
 <div class="line"><a id="l00224" name="l00224"></a><span class="lineno">  224</span>  zy(iijb:iije,jk) = prhodj(iijb:iije,jk)*pvarm(iijb:iije,jk)/ptstep                 &amp;</div>
-<div class="line"><a id="l00225" name="l00225"></a><span class="lineno">  225</span>    - zmzm_rhodj(iijb:iije,jk+ikl) * pf(iijb:iije,jk+ikl)/pdzz(iijb:iije,jk+ikl)     &amp;</div>
-<div class="line"><a id="l00226" name="l00226"></a><span class="lineno">  226</span>    + zmzm_rhodj(iijb:iije,jk  ) * pf(iijb:iije,jk  )/pdzz(iijb:iije,jk  )           &amp;</div>
+<div class="line"><a id="l00225" name="l00225"></a><span class="lineno">  225</span>    - zmzm_rhodj(iijb:iije,jk+ikl) * pf(iijb:iije,jk+ikl)* pinv_dzz(iijb:iije,jk+ikl)     &amp;</div>
+<div class="line"><a id="l00226" name="l00226"></a><span class="lineno">  226</span>    + zmzm_rhodj(iijb:iije,jk  ) * pf(iijb:iije,jk  )* pinv_dzz(iijb:iije,jk  )      &amp;</div>
 <div class="line"><a id="l00227" name="l00227"></a><span class="lineno">  227</span>    + zrhodj_dfddtdz_o_dz2(iijb:iije,jk+ikl) * pimpl * pvarm(iijb:iije,jk+ikl) &amp;</div>
 <div class="line"><a id="l00228" name="l00228"></a><span class="lineno">  228</span>    - zrhodj_dfddtdz_o_dz2(iijb:iije,jk+ikl) * pimpl * pvarm(iijb:iije,jk  )   &amp;</div>
 <div class="line"><a id="l00229" name="l00229"></a><span class="lineno">  229</span>    - zrhodj_dfddtdz_o_dz2(iijb:iije,jk    ) * pimpl * pvarm(iijb:iije,jk  )   &amp;</div>
@@ -313,12 +313,12 @@ $(function() {
 <div class="line"><a id="l00231" name="l00231"></a><span class="lineno">  231</span>  <span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE)</span></div>
 <div class="line"><a id="l00232" name="l00232"></a><span class="lineno">  232</span><span class="keywordflow">END DO</span></div>
 <div class="line"><a id="l00233" name="l00233"></a><span class="lineno">  233</span><span class="comment">!$acc end kernels</span></div>
-<div class="line"><a id="l00234" name="l00234"></a><span class="lineno">  234</span><span class="comment">! </span></div>
+<div class="line"><a id="l00234" name="l00234"></a><span class="lineno">  234</span><span class="comment">!</span></div>
 <div class="line"><a id="l00235" name="l00235"></a><span class="lineno">  235</span><span class="comment">!$acc kernels</span></div>
 <div class="line"><a id="l00236" name="l00236"></a><span class="lineno">  236</span><span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE)</span></div>
 <div class="line"><a id="l00237" name="l00237"></a><span class="lineno">  237</span>zy(iijb:iije,ike) = prhodj(iijb:iije,ike)*pvarm(iijb:iije,ike)/ptstep               &amp;</div>
-<div class="line"><a id="l00238" name="l00238"></a><span class="lineno">  238</span>    - zmzm_rhodj(iijb:iije,ike+ikl) * pf(iijb:iije,ike+ikl)/pdzz(iijb:iije,ike+ikl) &amp;</div>
-<div class="line"><a id="l00239" name="l00239"></a><span class="lineno">  239</span>    + zmzm_rhodj(iijb:iije,ike  ) * pf(iijb:iije,ike  )/pdzz(iijb:iije,ike  )       &amp;</div>
+<div class="line"><a id="l00238" name="l00238"></a><span class="lineno">  238</span>    - zmzm_rhodj(iijb:iije,ike+ikl) * pf(iijb:iije,ike+ikl)* pinv_dzz(iijb:iije,ike+ikl) &amp;</div>
+<div class="line"><a id="l00239" name="l00239"></a><span class="lineno">  239</span>    + zmzm_rhodj(iijb:iije,ike  ) * pf(iijb:iije,ike  )* pinv_dzz(iijb:iije,ike  )  &amp;</div>
 <div class="line"><a id="l00240" name="l00240"></a><span class="lineno">  240</span>    - zrhodj_dfddtdz_o_dz2(iijb:iije,ike ) * pimpl * pvarm(iijb:iije,ike  )   &amp;</div>
 <div class="line"><a id="l00241" name="l00241"></a><span class="lineno">  241</span>    + zrhodj_dfddtdz_o_dz2(iijb:iije,ike ) * pimpl * pvarm(iijb:iije,ike-ikl)</div>
 <div class="line"><a id="l00242" name="l00242"></a><span class="lineno">  242</span><span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE)</span></div>
@@ -376,26 +376,26 @@ $(function() {
 <div class="line"><a id="l00294" name="l00294"></a><span class="lineno">  294</span><span class="comment">!$acc loop seq</span></div>
 <div class="line"><a id="l00295" name="l00295"></a><span class="lineno">  295</span>  <span class="keywordflow">DO</span> jk = ikb+ikl,ike-ikl,ikl</div>
 <div class="line"><a id="l00296" name="l00296"></a><span class="lineno">  296</span>    <span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE)</span></div>
-<div class="line"><a id="l00297" name="l00297"></a><span class="lineno">  297</span>    zgam(iijb:iije,jk) = zc(iijb:iije,jk-ikl) / zbet(iijb:iije)  </div>
+<div class="line"><a id="l00297" name="l00297"></a><span class="lineno">  297</span>    zgam(iijb:iije,jk) = zc(iijb:iije,jk-ikl) / zbet(iijb:iije)</div>
 <div class="line"><a id="l00298" name="l00298"></a><span class="lineno">  298</span>                                                    <span class="comment">! gam(k) = c(k-1) / bet</span></div>
 <div class="line"><a id="l00299" name="l00299"></a><span class="lineno">  299</span>    zbet(iijb:iije)    = zb(iijb:iije,jk) - za(iijb:iije,jk) * zgam(iijb:iije,jk)</div>
-<div class="line"><a id="l00300" name="l00300"></a><span class="lineno">  300</span>                                                    <span class="comment">! bet = b(k) - a(k)* gam(k)  </span></div>
+<div class="line"><a id="l00300" name="l00300"></a><span class="lineno">  300</span>                                                    <span class="comment">! bet = b(k) - a(k)* gam(k)</span></div>
 <div class="line"><a id="l00301" name="l00301"></a><span class="lineno">  301</span>    pvarp(iijb:iije,jk)= ( zy(iijb:iije,jk) - za(iijb:iije,jk) * pvarp(iijb:iije,jk-ikl) ) &amp;</div>
 <div class="line"><a id="l00302" name="l00302"></a><span class="lineno">  302</span>                               / zbet(iijb:iije)</div>
-<div class="line"><a id="l00303" name="l00303"></a><span class="lineno">  303</span>                                        <span class="comment">! res(k) = (y(k) -a(k)*res(k-1))/ bet </span></div>
+<div class="line"><a id="l00303" name="l00303"></a><span class="lineno">  303</span>                                        <span class="comment">! res(k) = (y(k) -a(k)*res(k-1))/ bet</span></div>
 <div class="line"><a id="l00304" name="l00304"></a><span class="lineno">  304</span>    <span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE)</span></div>
 <div class="line"><a id="l00305" name="l00305"></a><span class="lineno">  305</span><span class="keywordflow">  END DO</span></div>
 <div class="line"><a id="l00306" name="l00306"></a><span class="lineno">  306</span><span class="comment">!$acc end parallel</span></div>
 <div class="line"><a id="l00307" name="l00307"></a><span class="lineno">  307</span><span class="comment">!$acc kernels</span></div>
 <div class="line"><a id="l00308" name="l00308"></a><span class="lineno">  308</span>  <span class="comment">! special treatment for the last level</span></div>
 <div class="line"><a id="l00309" name="l00309"></a><span class="lineno">  309</span>  <span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE)</span></div>
-<div class="line"><a id="l00310" name="l00310"></a><span class="lineno">  310</span>  zgam(iijb:iije,ike) = zc(iijb:iije,ike-ikl) / zbet(iijb:iije) </div>
+<div class="line"><a id="l00310" name="l00310"></a><span class="lineno">  310</span>  zgam(iijb:iije,ike) = zc(iijb:iije,ike-ikl) / zbet(iijb:iije)</div>
 <div class="line"><a id="l00311" name="l00311"></a><span class="lineno">  311</span>                                                    <span class="comment">! gam(k) = c(k-1) / bet</span></div>
 <div class="line"><a id="l00312" name="l00312"></a><span class="lineno">  312</span>  zbet(iijb:iije)     = zb(iijb:iije,ike) - za(iijb:iije,ike) * zgam(iijb:iije,ike)</div>
-<div class="line"><a id="l00313" name="l00313"></a><span class="lineno">  313</span>                                                    <span class="comment">! bet = b(k) - a(k)* gam(k)  </span></div>
+<div class="line"><a id="l00313" name="l00313"></a><span class="lineno">  313</span>                                                    <span class="comment">! bet = b(k) - a(k)* gam(k)</span></div>
 <div class="line"><a id="l00314" name="l00314"></a><span class="lineno">  314</span>  pvarp(iijb:iije,ike)= ( zy(iijb:iije,ike) - za(iijb:iije,ike) * pvarp(iijb:iije,ike-ikl) ) &amp;</div>
 <div class="line"><a id="l00315" name="l00315"></a><span class="lineno">  315</span>                              / zbet(iijb:iije)</div>
-<div class="line"><a id="l00316" name="l00316"></a><span class="lineno">  316</span>                                       <span class="comment">! res(k) = (y(k) -a(k)*res(k-1))/ bet </span></div>
+<div class="line"><a id="l00316" name="l00316"></a><span class="lineno">  316</span>                                       <span class="comment">! res(k) = (y(k) -a(k)*res(k-1))/ bet</span></div>
 <div class="line"><a id="l00317" name="l00317"></a><span class="lineno">  317</span>  <span class="comment">!$mnh_end_expand_array(JIJ=IIJB:IIJE)</span></div>
 <div class="line"><a id="l00318" name="l00318"></a><span class="lineno">  318</span><span class="comment">!$acc end kernels</span></div>
 <div class="line"><a id="l00319" name="l00319"></a><span class="lineno">  319</span><span class="comment">!</span></div>
@@ -412,7 +412,7 @@ $(function() {
 <div class="line"><a id="l00330" name="l00330"></a><span class="lineno">  330</span><span class="comment">!$acc end parallel</span></div>
 <div class="line"><a id="l00331" name="l00331"></a><span class="lineno">  331</span><span class="comment">!</span></div>
 <div class="line"><a id="l00332" name="l00332"></a><span class="lineno">  332</span><span class="keywordflow">ELSE</span></div>
-<div class="line"><a id="l00333" name="l00333"></a><span class="lineno">  333</span><span class="comment">! </span></div>
+<div class="line"><a id="l00333" name="l00333"></a><span class="lineno">  333</span><span class="comment">!</span></div>
 <div class="line"><a id="l00334" name="l00334"></a><span class="lineno">  334</span><span class="comment">!$acc kernels</span></div>
 <div class="line"><a id="l00335" name="l00335"></a><span class="lineno">  335</span>  <span class="keywordflow">DO</span> jk=iktb,ikte</div>
 <div class="line"><a id="l00336" name="l00336"></a><span class="lineno">  336</span>    <span class="comment">!$mnh_expand_array(JIJ=IIJB:IIJE)</span></div>
@@ -421,7 +421,7 @@ $(function() {
 <div class="line"><a id="l00339" name="l00339"></a><span class="lineno">  339</span><span class="keywordflow">  END DO</span></div>
 <div class="line"><a id="l00340" name="l00340"></a><span class="lineno">  340</span><span class="comment">!$acc end kernels</span></div>
 <div class="line"><a id="l00341" name="l00341"></a><span class="lineno">  341</span><span class="comment">!</span></div>
-<div class="line"><a id="l00342" name="l00342"></a><span class="lineno">  342</span><span class="keywordflow">END IF</span> </div>
+<div class="line"><a id="l00342" name="l00342"></a><span class="lineno">  342</span><span class="keywordflow">END IF</span></div>
 <div class="line"><a id="l00343" name="l00343"></a><span class="lineno">  343</span><span class="comment">!</span></div>
 <div class="line"><a id="l00344" name="l00344"></a><span class="lineno">  344</span><span class="comment">!</span></div>
 <div class="line"><a id="l00345" name="l00345"></a><span class="lineno">  345</span><span class="comment">!*       4.  FILL THE UPPER AND LOWER EXTERNAL VALUES</span></div>
@@ -442,11 +442,11 @@ $(function() {
 <div class="line"><a id="l00360" name="l00360"></a><span class="lineno">  360</span><span class="keyword">CONTAINS</span></div>
 <div class="line"><a id="l00361" name="l00361"></a><span class="lineno">  361</span>include <span class="stringliteral">&quot;shugrad.h&quot;</span></div>
 </div>
-<div class="line"><a id="l00362" name="l00362"></a><span class="lineno">  362</span><span class="keyword">END SUBROUTINE </span><a class="code hl_function" href="namespacemode__tridiag__thermo.html#aa858633aa85c15c752626079c88f0eda">tridiag_thermo</a></div>
+<div class="line"><a id="l00362" name="l00362"></a><span class="lineno">  362</span><span class="keyword">END SUBROUTINE </span><a class="code hl_function" href="namespacemode__tridiag__thermo.html#a9c96d854916f946ef40ec8d4f6536db2">tridiag_thermo</a></div>
 <div class="line"><a id="l00363" name="l00363"></a><span class="lineno">  363</span><span class="keyword">END MODULE </span><a class="code hl_namespace" href="namespacemode__tridiag__thermo.html">mode_tridiag_thermo</a></div>
 <div class="ttc" id="anamespacemodd__dimphyex_html"><div class="ttname"><a href="namespacemodd__dimphyex.html">modd_dimphyex</a></div><div class="ttdef"><b>Definition</b> <a href="modd__dimphyexn_8F90_source.html#l00007">modd_dimphyexn.F90:7</a></div></div>
 <div class="ttc" id="anamespacemode__tridiag__thermo_html"><div class="ttname"><a href="namespacemode__tridiag__thermo.html">mode_tridiag_thermo</a></div><div class="ttdef"><b>Definition</b> <a href="#l00005">mode_tridiag_thermo.F90:5</a></div></div>
-<div class="ttc" id="anamespacemode__tridiag__thermo_html_aa858633aa85c15c752626079c88f0eda"><div class="ttname"><a href="namespacemode__tridiag__thermo.html#aa858633aa85c15c752626079c88f0eda">mode_tridiag_thermo::tridiag_thermo</a></div><div class="ttdeci">subroutine tridiag_thermo(d, pvarm, pf, pdfddtdz, ptstep, turbn_pimpl, pdzz, prhodj, pvarp)</div><div class="ttdef"><b>Definition</b> <a href="#l00011">mode_tridiag_thermo.F90:13</a></div></div>
+<div class="ttc" id="anamespacemode__tridiag__thermo_html_a9c96d854916f946ef40ec8d4f6536db2"><div class="ttname"><a href="namespacemode__tridiag__thermo.html#a9c96d854916f946ef40ec8d4f6536db2">mode_tridiag_thermo::tridiag_thermo</a></div><div class="ttdeci">subroutine tridiag_thermo(d, pvarm, pf, pdfddtdz, ptstep, turbn_pimpl, pinv_dzz, prhodj, pvarp)</div><div class="ttdef"><b>Definition</b> <a href="#l00011">mode_tridiag_thermo.F90:13</a></div></div>
 <div class="ttc" id="ashugrad_8h_html_abacd9e8cce2826c376c2874e230a9d29"><div class="ttname"><a href="shugrad_8h.html#abacd9e8cce2826c376c2874e230a9d29">mzm</a></div><div class="ttdeci">real function, dimension(size(pin, 1), size(pin, 2)) mzm(pin)</div><div class="ttdef"><b>Definition</b> <a href="shugrad_8h_source.html#l00001">shugrad.h:2</a></div></div>
 <div class="ttc" id="astructmodd__dimphyex_1_1dimphyex__t_html"><div class="ttname"><a href="structmodd__dimphyex_1_1dimphyex__t.html">modd_dimphyex::dimphyex_t</a></div><div class="ttdef"><b>Definition</b> <a href="modd__dimphyexn_8F90_source.html#l00038">modd_dimphyexn.F90:38</a></div></div>
 </div><!-- fragment --></div><!-- contents -->
