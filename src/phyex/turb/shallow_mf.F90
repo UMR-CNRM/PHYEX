@@ -75,6 +75,7 @@
 !!      A. Marcel Jan 2025: bi-Gaussian PDF and associated subgrid precipitation
 !!      A. Marcel Jan 2025: KIC formulation from Rooy and Siebesma (2008)
 !!      A. Marcel Jan 2025: relaxation of the small fraction assumption
+!!      S. Riette Dec 2026: PTSTEP given to MF_TURB_EXPL (flux-corrected transport)
 !! --------------------------------------------------------------------------
 !
 !*      0. DECLARATIONS
@@ -349,7 +350,7 @@ IF ( PARAMMF%XIMPL_MF > 1.E-10 ) THEN
              PFLXZTHMF,PFLXZTHVMF,PFLXZRMF,PFLXZUMF,PFLXZVMF,         &
              ZFLXZSVMF,PFLXZTKEMF,PFRAC_UP                            )
 ELSE
-  CALL MF_TURB_EXPL(D, PARAMMF,                                        &
+  CALL MF_TURB_EXPL(D, PARAMMF, PTSTEP,                                &
          PRHODJ,ZTHLM,ZTHVM,ZRTM,PUM,PVM,PTKEM,                        &
          PDTHLDT_MF,PDRTDT_MF,PDUDT_MF,PDVDT_MF,PDTKEDT_MF,            &
          ZEMF_O_RHODREF,PTHL_UP,PTHV_UP,PRT_UP,PU_UP,PV_UP,PTKE_UP,    &

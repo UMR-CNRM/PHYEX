@@ -7,7 +7,7 @@
 !    ######################
 IMPLICIT NONE
 CONTAINS
-      SUBROUTINE MF_TURB_EXPL(D, PARAMMF,                             &
+      SUBROUTINE MF_TURB_EXPL(D, PARAMMF, PTSTEP,                     &
                 PRHODJ,PTHLM,PTHVM,PRTM,PUM,PVM,PTKEM,                &
                 PTHLDT,PRTDT,PUDT,PVDT,PTKEDT,                        &
                 PEMF,PTHL_UP,PTHV_UP,PRT_UP,PU_UP,PV_UP,PTKE_UP,      &
@@ -50,6 +50,8 @@ CONTAINS
 !!    -------------
 !!  A. Marcel Jan 2025: TKE mixing
 !!      A. Marcel Jan 2025: relaxation of the small fraction assumption
+!!      S. Riette Dec 2026: CMF_SUBSIDENCE, centred or upwind environmental value at the flux levels
+!!      S. Riette Dec 2026: CMF_SUBSIDENCE='FCTM', flux-corrected transport (new argument PTSTEP)
 !!
 !! --------------------------------------------------------------------------
 !       
@@ -59,7 +61,8 @@ USE MODD_DIMPHYEX,        ONLY: DIMPHYEX_t
 USE MODD_PARAM_MFSHALL_n, ONLY: PARAM_MFSHALL_t
 !
 USE YOMHOOK , ONLY : LHOOK, DR_HOOK, JPHOOK
-USE MODE_SHUMAN_MF, ONLY: MZM_MF
+USE MODE_SHUMAN_MF, ONLY: MZMW_MF
+USE MODE_MF_FCT, ONLY: MF_FCT_STEP
 
 IMPLICIT NONE
 
@@ -69,6 +72,7 @@ IMPLICIT NONE
 
 TYPE(DIMPHYEX_t),       INTENT(IN)   :: D
 TYPE(PARAM_MFSHALL_t),  INTENT(IN)   :: PARAMMF
+REAL,                   INTENT(IN)   :: PTSTEP ! time step (used by the FCT only)
 
 REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)   :: PRHODJ      ! dry density * Grid size
 
@@ -109,6 +113,10 @@ REAL, DIMENSION(D%NIJT,D%NKT) :: ZRELAX_ALPHA_COEFF ! 1/(1-fraction)
 INTEGER                              :: JK, JIJ            ! loop counter
 INTEGER :: IIJB,IIJE ! physical horizontal domain indices
 INTEGER :: IKT,IKB,IKE,IKL
+REAL :: ZWUP ! weight of the mass level above the flux level for the environmental value at the flux level
+LOGICAL :: GFCT ! .TRUE. for the flux-corrected transport
+REAL, DIMENSION(D%NIJT,D%NKT) :: ZEMF, ZONE ! mass flux (with the relaxation coefficient), 1.
+REAL, DIMENSION(D%NIJT,D%NKT) :: ZVARL, ZTHSM_M, ZFLXCOR ! FCT work arrays
 REAL(KIND=JPHOOK) :: ZHOOK_HANDLE
 
 !----------------------------------------------------------------------------
@@ -136,7 +144,21 @@ PRTDT(:,:)      = 0.
 PUDT(:,:)       = 0.
 PVDT(:,:)       = 0.
 PTKEDT(:,:)     = 0.
+ZTHSDT(:,:)     = 0.
+ZQTDT(:,:)      = 0.
 !
+! Environmental value at the flux levels for the compensating subsidence:
+! centred (mean of the two adjacent mass levels) or upwind (mass level above,
+! the environment subsiding), the latter being positive definite.
+! With the flux-corrected transport (FCT), the upwind solution is corrected by the
+! limited difference between the centred and upwind fluxes; the limitation ensures
+! monotonicity (no new local extremum)
+GFCT=PARAMMF%CMF_SUBSIDENCE=='FCTM'
+IF(PARAMMF%CMF_SUBSIDENCE=='UPWD' .OR. GFCT) THEN
+  ZWUP=1.
+ELSE
+  ZWUP=0.5
+ENDIF
 IF(PARAMMF%LRELAX_ALPHA_MF) THEN
   !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
   ZRELAX_ALPHA_COEFF(IIJB:IIJE, 1:IKT)=1./(1.-PFRAC_UP(IIJB:IIJE, 1:IKT))
@@ -153,8 +175,8 @@ ENDIF
 !          -----------------------------------------------
 !   ( Resulting fluxes are in flux level (w-point) as PEMF and PTHL_UP )
 
-CALL MZM_MF(D, PRTM , ZRTM_F)
-CALL MZM_MF(D, PTHLM, ZTHLM_F)
+CALL MZMW_MF(D, ZWUP, PRTM , ZRTM_F)
+CALL MZMW_MF(D, ZWUP, PTHLM, ZTHLM_F)
 !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 ZQTM(IIJB:IIJE,1:IKT)   = ZRTM_F(IIJB:IIJE,1:IKT)/(1.+ZRTM_F(IIJB:IIJE,1:IKT))
 ZQT_UP(IIJB:IIJE,1:IKT) = PRT_UP(IIJB:IIJE,1:IKT)/(1.+PRT_UP(IIJB:IIJE,1:IKT))
@@ -162,9 +184,9 @@ ZTHS_UP(IIJB:IIJE,1:IKT)= PTHL_UP(IIJB:IIJE,1:IKT)*(1.+PARAMMF%XLAMBDA_MF*ZQT_UP
 ZTHSM(IIJB:IIJE,1:IKT)  = ZTHLM_F(IIJB:IIJE,1:IKT)*(1.+PARAMMF%XLAMBDA_MF*ZQTM(IIJB:IIJE,1:IKT))
 !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 
-CALL MZM_MF(D, PTHLM, PFLXZTHLMF)
-CALL MZM_MF(D, PRTM, PFLXZRMF)
-CALL MZM_MF(D, PTHVM, PFLXZTHVMF)
+CALL MZMW_MF(D, ZWUP, PTHLM, PFLXZTHLMF)
+CALL MZMW_MF(D, ZWUP, PRTM, PFLXZRMF)
+CALL MZMW_MF(D, ZWUP, PTHVM, PFLXZTHVMF)
 !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 PFLXZTHLMF(IIJB:IIJE,1:IKT)  = PEMF(IIJB:IIJE,1:IKT)*ZRELAX_ALPHA_COEFF(IIJB:IIJE,1:IKT)*&
                              & (PTHL_UP(IIJB:IIJE,1:IKT)-PFLXZTHLMF(IIJB:IIJE,1:IKT))  ! ThetaL
@@ -178,8 +200,8 @@ ZFLXZTHSMF(IIJB:IIJE,1:IKT)  = PEMF(IIJB:IIJE,1:IKT)*ZRELAX_ALPHA_COEFF(IIJB:IIJ
 !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 
 IF (PARAMMF%LMIXUV) THEN
-  CALL MZM_MF(D, PUM, PFLXZUMF)
-  CALL MZM_MF(D, PVM, PFLXZVMF)
+  CALL MZMW_MF(D, ZWUP, PUM, PFLXZUMF)
+  CALL MZMW_MF(D, ZWUP, PVM, PFLXZVMF)
   !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
   PFLXZUMF(IIJB:IIJE,1:IKT)  = PEMF(IIJB:IIJE,1:IKT)*ZRELAX_ALPHA_COEFF(IIJB:IIJE,1:IKT)*&
                              & (PU_UP(IIJB:IIJE,1:IKT)-PFLXZUMF(IIJB:IIJE,1:IKT))  ! U
@@ -192,7 +214,7 @@ ELSE
 ENDIF
 
 IF (PARAMMF%LMIXTKE) THEN
-  CALL MZM_MF(D, PTKEM, PFLXZTKEMF)
+  CALL MZMW_MF(D, ZWUP, PTKEM, PFLXZTKEMF)
   !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
   PFLXZTKEMF(IIJB:IIJE,1:IKT) = PEMF(IIJB:IIJE,1:IKT)*ZRELAX_ALPHA_COEFF(IIJB:IIJE,1:IKT)*&
                               & (PTKE_UP(IIJB:IIJE,1:IKT)-PFLXZTKEMF(IIJB:IIJE,1:IKT))
@@ -232,6 +254,70 @@ IF (PARAMMF%LMIXTKE) THEN
   END DO
 ENDIF 
 
+IF (GFCT) THEN
+  !
+  !*      4. FLUX-CORRECTED TRANSPORT
+  !          ------------------------
+  !       The upwind solutions (VAR+PTSTEP*tendency) are corrected by the limited
+  !       antidiffusive fluxes (explicit, PIMPL=0)
+  !
+  !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
+  ZEMF(IIJB:IIJE,1:IKT)=PEMF(IIJB:IIJE,1:IKT)*ZRELAX_ALPHA_COEFF(IIJB:IIJE,1:IKT)
+  ZONE(IIJB:IIJE,1:IKT)=1.
+  ! Theta S at mass points, and its low-order solution
+  ZTHSM_M(IIJB:IIJE,1:IKT)=PTHLM(IIJB:IIJE,1:IKT)*(1.+PARAMMF%XLAMBDA_MF*PRTM(IIJB:IIJE,1:IKT)/ &
+                                                  & (1.+PRTM(IIJB:IIJE,1:IKT)))
+  ZVARL(IIJB:IIJE,1:IKT)=ZTHSM_M(IIJB:IIJE,1:IKT)+PTSTEP*ZTHSDT(IIJB:IIJE,1:IKT)
+  ZFLXCOR(IIJB:IIJE,1:IKT)=ZFLXZTHSMF(IIJB:IIJE,1:IKT)
+  !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
+  CALL MF_FCT_STEP(D, PTSTEP, 0., ZEMF, ZONE, PRHODJ, ZTHSM_M, ZVARL, ZFLXZTHSMF)
+  !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
+  ZTHSDT(IIJB:IIJE,1:IKT)=(ZVARL(IIJB:IIJE,1:IKT)-ZTHSM_M(IIJB:IIJE,1:IKT))/PTSTEP
+  ! Correction of the output ThetaL flux (approximation)
+  PFLXZTHLMF(IIJB:IIJE,1:IKT)=PFLXZTHLMF(IIJB:IIJE,1:IKT)+(ZFLXZTHSMF(IIJB:IIJE,1:IKT)-ZFLXCOR(IIJB:IIJE,1:IKT))/ &
+                                                       & (1.+PARAMMF%XLAMBDA_MF*ZQTM(IIJB:IIJE,1:IKT))
+  ! Rt
+  ZVARL(IIJB:IIJE,1:IKT)=PRTM(IIJB:IIJE,1:IKT)+PTSTEP*PRTDT(IIJB:IIJE,1:IKT)
+  !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
+  CALL MF_FCT_STEP(D, PTSTEP, 0., ZEMF, ZONE, PRHODJ, PRTM, ZVARL, PFLXZRMF)
+  !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
+  PRTDT(IIJB:IIJE,1:IKT)=(ZVARL(IIJB:IIJE,1:IKT)-PRTM(IIJB:IIJE,1:IKT))/PTSTEP
+  !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
+  ! ThetaL from Theta S and Rt (same formula as above)
+  DO JK=IKB,IKE,IKL
+    DO JIJ=IIJB,IIJE
+      ZQTDT(JIJ,JK) = PRTDT(JIJ,JK)/(1.+ ZRTM_F(JIJ,JK)*ZRTM_F(JIJ,JK))
+      PTHLDT(JIJ,JK) = ZTHSDT(JIJ,JK)/(1.+PARAMMF%XLAMBDA_MF*ZQTM(JIJ,JK)) - &
+                     & ZTHLM_F(JIJ,JK)*PARAMMF%XLAMBDA_MF*ZQTDT(JIJ,JK)
+    ENDDO
+  ENDDO
+  !
+  IF (PARAMMF%LMIXUV) THEN
+    !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
+    ZVARL(IIJB:IIJE,1:IKT)=PUM(IIJB:IIJE,1:IKT)+PTSTEP*PUDT(IIJB:IIJE,1:IKT)
+    !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
+    CALL MF_FCT_STEP(D, PTSTEP, 0., ZEMF, ZONE, PRHODJ, PUM, ZVARL, PFLXZUMF)
+    !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
+    PUDT(IIJB:IIJE,1:IKT)=(ZVARL(IIJB:IIJE,1:IKT)-PUM(IIJB:IIJE,1:IKT))/PTSTEP
+    ZVARL(IIJB:IIJE,1:IKT)=PVM(IIJB:IIJE,1:IKT)+PTSTEP*PVDT(IIJB:IIJE,1:IKT)
+    !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
+    CALL MF_FCT_STEP(D, PTSTEP, 0., ZEMF, ZONE, PRHODJ, PVM, ZVARL, PFLXZVMF)
+    !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
+    PVDT(IIJB:IIJE,1:IKT)=(ZVARL(IIJB:IIJE,1:IKT)-PVM(IIJB:IIJE,1:IKT))/PTSTEP
+    !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
+  ENDIF
+  !
+  IF (PARAMMF%LMIXTKE) THEN
+    !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
+    ZVARL(IIJB:IIJE,1:IKT)=PTKEM(IIJB:IIJE,1:IKT)+PTSTEP*PTKEDT(IIJB:IIJE,1:IKT)
+    !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
+    CALL MF_FCT_STEP(D, PTSTEP, 0., ZEMF, ZONE, PRHODJ, PTKEM, ZVARL, PFLXZTKEMF)
+    !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
+    PTKEDT(IIJB:IIJE,1:IKT)=(ZVARL(IIJB:IIJE,1:IKT)-PTKEM(IIJB:IIJE,1:IKT))/PTSTEP
+    !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
+  ENDIF
+ENDIF
+!
 IF (LHOOK) CALL DR_HOOK('MF_TURB_EXPL',1,ZHOOK_HANDLE)
 END SUBROUTINE MF_TURB_EXPL
 END MODULE MODE_MF_TURB_EXPL
