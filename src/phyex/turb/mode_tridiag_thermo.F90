@@ -1,4 +1,4 @@
-!MNH_LIC Copyright 2003-2025 CNRS, Meteo-France and Universite Paul Sabatier
+!MNH_LIC Copyright 2003-2026 CNRS, Meteo-France and Universite Paul Sabatier
 !MNH_LIC This is part of the Meso-NH software governed by the CeCILL-C licence
 !MNH_LIC version 1. See LICENSE, CeCILL-C_V1-en.txt and CeCILL-C_V1-fr.txt
 !MNH_LIC for details. version 1.
@@ -7,9 +7,9 @@ MODULE MODE_TRIDIAG_THERMO
 !$ACDC singlecolumn
 
 IMPLICIT NONE
-CONTAINS       
+CONTAINS
 SUBROUTINE TRIDIAG_THERMO(D,PVARM,PF,PDFDDTDZ,PTSTEP,TURBN_PIMPL,  &
-                                 PDZZ,PRHODJ,PVARP             )
+                                 PINV_DZZ,PRHODJ,PVARP             )
 !      #################################################
 !
 !
@@ -18,9 +18,9 @@ SUBROUTINE TRIDIAG_THERMO(D,PVARM,PF,PDFDDTDZ,PTSTEP,TURBN_PIMPL,  &
 !!
 !!     PURPOSE
 !!     -------
-!        The purpose of this routine is to give a field PVARP at t+1, by 
-!      solving an implicit TRIDIAGonal system obtained by the 
-!      discretization of the vertical turbulent diffusion. It should be noted 
+!        The purpose of this routine is to give a field PVARP at t+1, by
+!      solving an implicit TRIDIAGonal system obtained by the
+!      discretization of the vertical turbulent diffusion. It should be noted
 !      that the degree of implicitness can be varied (PIMPL parameter) and that
 !      the function of F(dT/dz) must have been linearized.
 !      PVARP is localized at a mass point.
@@ -33,18 +33,18 @@ SUBROUTINE TRIDIAG_THERMO(D,PVARM,PF,PDFDDTDZ,PTSTEP,TURBN_PIMPL,  &
 !!     It is discretized as follows:
 !!
 !!    PRHODJ(k)*PVARP(k)/PTSTEP
-!!              = 
-!!    PRHODJ(k)*PVARM(k)/PTSTEP 
-!!  - (PRHODJ(k+1)+PRHODJ(k)  )/2. * PF(k+1)/PDZZ(k+1)
-!!  + (PRHODJ(k)  +PRHODJ(k-1))/2. * PF(k)  /PDZZ(k)
-!!  + (PRHODJ(k+1)+PRHODJ(k)  )/2. * ZEXPL* PDFDDTDZ(k+1) * PVARM(k+1)/PDZZ(k+1)**2
-!!  - (PRHODJ(k+1)+PRHODJ(k)  )/2. * PIMPL* PDFDDTDZ(k+1) * PVARP(k+1)/PDZZ(k+1)**2
-!!  - (PRHODJ(k+1)+PRHODJ(k)  )/2. * ZEXPL* PDFDDTDZ(k+1) * PVARM(k)  /PDZZ(k+1)**2
-!!  + (PRHODJ(k+1)+PRHODJ(k)  )/2. * PIMPL* PDFDDTDZ(k+1) * PVARP(k)  /PDZZ(k+1)**2
-!!  - (PRHODJ(k)  +PRHODJ(k-1))/2. * ZEXPL* PDFDDTDZ(k)   * PVARM(k)  /PDZZ(k)**2
-!!  + (PRHODJ(k)  +PRHODJ(k-1))/2. * PIMPL* PDFDDTDZ(k)   * PVARP(k)  /PDZZ(k)**2
-!!  + (PRHODJ(k)  +PRHODJ(k-1))/2. * ZEXPL* PDFDDTDZ(k)   * PVARM(k-1)/PDZZ(k)**2
-!!  - (PRHODJ(k)  +PRHODJ(k-1))/2. * PIMPL* PDFDDTDZ(k)   * PVARP(k-1)/PDZZ(k)**2
+!!              =
+!!    PRHODJ(k)*PVARM(k)/PTSTEP
+!!  - (PRHODJ(k+1)+PRHODJ(k)  )/2. * PF(k+1)* PINV_DZZ(k+1)
+!!  + (PRHODJ(k)  +PRHODJ(k-1))/2. * PF(k)  * PINV_DZZ(k)
+!!  + (PRHODJ(k+1)+PRHODJ(k)  )/2. * ZEXPL* PDFDDTDZ(k+1) * PVARM(k+1)* PINV_DZZ(k+1)**2
+!!  - (PRHODJ(k+1)+PRHODJ(k)  )/2. * PIMPL* PDFDDTDZ(k+1) * PVARP(k+1)* PINV_DZZ(k+1)**2
+!!  - (PRHODJ(k+1)+PRHODJ(k)  )/2. * ZEXPL* PDFDDTDZ(k+1) * PVARM(k)  * PINV_DZZ(k+1)**2
+!!  + (PRHODJ(k+1)+PRHODJ(k)  )/2. * PIMPL* PDFDDTDZ(k+1) * PVARP(k)  * PINV_DZZ(k+1)**2
+!!  - (PRHODJ(k)  +PRHODJ(k-1))/2. * ZEXPL* PDFDDTDZ(k)   * PVARM(k)  * PINV_DZZ(k)**2
+!!  + (PRHODJ(k)  +PRHODJ(k-1))/2. * PIMPL* PDFDDTDZ(k)   * PVARP(k)  * PINV_DZZ(k)**2
+!!  + (PRHODJ(k)  +PRHODJ(k-1))/2. * ZEXPL* PDFDDTDZ(k)   * PVARM(k-1)* PINV_DZZ(k)**2
+!!  - (PRHODJ(k)  +PRHODJ(k-1))/2. * PIMPL* PDFDDTDZ(k)   * PVARP(k-1)* PINV_DZZ(k)**2
 !!
 !!
 !!    The system to solve is:
@@ -55,45 +55,45 @@ SUBROUTINE TRIDIAG_THERMO(D,PVARM,PF,PDFDDTDZ,PTSTEP,TURBN_PIMPL,  &
 !!    The RHS of the linear system in PVARP writes:
 !!
 !! y(k)    = PRHODJ(k)*PVARM(k)/PTSTEP
-!!  - (PRHODJ(k+1)+PRHODJ(k)  )/2. * PF(k+1)/PDZZ(k+1)
-!!  + (PRHODJ(k)  +PRHODJ(k-1))/2. * PF(k)  /PDZZ(k)
-!!  + (PRHODJ(k+1)+PRHODJ(k)  )/2. * ZEXPL* PDFDDTDZ(k+1) * PVARM(k+1)/PDZZ(k+1)**2
-!!  - (PRHODJ(k+1)+PRHODJ(k)  )/2. * ZEXPL* PDFDDTDZ(k+1) * PVARM(k)  /PDZZ(k+1)**2
-!!  - (PRHODJ(k)  +PRHODJ(k-1))/2. * ZEXPL* PDFDDTDZ(k)   * PVARM(k)  /PDZZ(k)**2
-!!  + (PRHODJ(k)  +PRHODJ(k-1))/2. * ZEXPL* PDFDDTDZ(k)   * PVARM(k-1)/PDZZ(k)**2
+!!  - (PRHODJ(k+1)+PRHODJ(k)  )/2. * PF(k+1)* PINV_DZZ(k+1)
+!!  + (PRHODJ(k)  +PRHODJ(k-1))/2. * PF(k)  * PINV_DZZ(k)
+!!  + (PRHODJ(k+1)+PRHODJ(k)  )/2. * ZEXPL* PDFDDTDZ(k+1) * PVARM(k+1)* PINV_DZZ(k+1)**2
+!!  - (PRHODJ(k+1)+PRHODJ(k)  )/2. * ZEXPL* PDFDDTDZ(k+1) * PVARM(k)  * PINV_DZZ(k+1)**2
+!!  - (PRHODJ(k)  +PRHODJ(k-1))/2. * ZEXPL* PDFDDTDZ(k)   * PVARM(k)  * PINV_DZZ(k)**2
+!!  + (PRHODJ(k)  +PRHODJ(k-1))/2. * ZEXPL* PDFDDTDZ(k)   * PVARM(k-1)* PINV_DZZ(k)**2
 !!
-!!                      
-!!        Then, the classical TRIDIAGonal algorithm is used to invert the 
+!!
+!!        Then, the classical TRIDIAGonal algorithm is used to invert the
 !!     implicit operator. Its matrix is given by:
 !!
 !!     ( b(ikb)   c(ikb)      0        0        0         0        0        0  )
-!!     (   0      a(ikb+1) b(ikb+1) c(ikb+1)    0  ...    0        0        0  ) 
-!!     (   0         0     a(ikb+2) b(ikb+2) c(ikb+2).    0        0        0  ) 
+!!     (   0      a(ikb+1) b(ikb+1) c(ikb+1)    0  ...    0        0        0  )
+!!     (   0         0     a(ikb+2) b(ikb+2) c(ikb+2).    0        0        0  )
 !!      .......................................................................
-!!     (   0   ...   0     a(k)     b(k)     c(k)         0   ...  0        0  ) 
+!!     (   0   ...   0     a(k)     b(k)     c(k)         0   ...  0        0  )
 !!      .......................................................................
 !!     (   0         0        0        0        0 ...a(ike-1) b(ike-1) c(ike-1))
 !!     (   0         0        0        0        0 ...     0   a(ike)   b(ike)  )
 !!
 !!     ikb and ike represent the first and the last inner mass levels of the
 !!     model. The coefficients are:
-!!         
-!! a(k) = + (PRHODJ(k)  +PRHODJ(k-1))/2. * PIMPL* PDFDDTDZ(k)  /PDZZ(k)**2
+!!
+!! a(k) = + (PRHODJ(k)  +PRHODJ(k-1))/2. * PIMPL* PDFDDTDZ(k)  * PINV_DZZ(k)**2
 !! b(k) =    PRHODJ(k) / PTSTEP
-!!        - (PRHODJ(k+1)+PRHODJ(k)  )/2. * PIMPL* PDFDDTDZ(k+1)/PDZZ(k+1)**2
-!!        - (PRHODJ(k)  +PRHODJ(k-1))/2. * PIMPL* PDFDDTDZ(k)  /PDZZ(k)**2
-!! c(k) = + (PRHODJ(k+1)+PRHODJ(k)  )/2. * PIMPL* PDFDDTDZ(k+1)/PDZZ(k+1)**2
+!!        - (PRHODJ(k+1)+PRHODJ(k)  )/2. * PIMPL* PDFDDTDZ(k+1)* PINV_DZZ(k+1)**2
+!!        - (PRHODJ(k)  +PRHODJ(k-1))/2. * PIMPL* PDFDDTDZ(k)  * PINV_DZZ(k)**2
+!! c(k) = + (PRHODJ(k+1)+PRHODJ(k)  )/2. * PIMPL* PDFDDTDZ(k+1)* PINV_DZZ(k+1)**2
 !!
 !!          for all k /= ikb or ike
 !!
 !!
 !! b(ikb) =  PRHODJ(ikb) / PTSTEP
-!!          -(PRHODJ(ikb+1)+PRHODJ(ikb))/2.*PIMPL*PDFDDTDZ(ikb+1)/PDZZ(ikb+1)**2
-!! c(ikb) = +(PRHODJ(ikb+1)+PRHODJ(ikb))/2.*PIMPL*PDFDDTDZ(ikb+1)/PDZZ(ikb+1)**2
+!!          -(PRHODJ(ikb+1)+PRHODJ(ikb))/2.*PIMPL*PDFDDTDZ(ikb+1)* PINV_DZZ(ikb+1)**2
+!! c(ikb) = +(PRHODJ(ikb+1)+PRHODJ(ikb))/2.*PIMPL*PDFDDTDZ(ikb+1)* PINV_DZZ(ikb+1)**2
 !!
 !! b(ike) =  PRHODJ(ike) / PTSTEP
-!!          -(PRHODJ(ike)+PRHODJ(ike-1))/2.*PIMPL*PDFDDTDZ(ike)/PDZZ(ike)**2
-!! a(ike) = +(PRHODJ(ike)+PRHODJ(ike-1))/2.*PIMPL*PDFDDTDZ(ike)/PDZZ(ike)**2
+!!          -(PRHODJ(ike)+PRHODJ(ike-1))/2.*PIMPL*PDFDDTDZ(ike)* PINV_DZZ(ike)**2
+!! a(ike) = +(PRHODJ(ike)+PRHODJ(ike-1))/2.*PIMPL*PDFDDTDZ(ike)* PINV_DZZ(ike)**2
 !!
 !!
 !!     EXTERNAL
@@ -110,8 +110,8 @@ SUBROUTINE TRIDIAG_THERMO(D,PVARM,PF,PDFDDTDZ,PTSTEP,TURBN_PIMPL,  &
 !!
 !!     AUTHOR
 !!     ------
-!!       V. Masson         * Meteo-France *   
-!! 
+!!       V. Masson         * Meteo-France *
+!!
 !!     MODIFICATIONS
 !!     -------------
 !!       Original        04/2003 (from tridiag.f90)
@@ -127,7 +127,7 @@ USE MODD_DIMPHYEX, ONLY : DIMPHYEX_t
 !$mnh_undef(LOOP)
 !$mnh_undef(OPENACC)
 #endif
-!    
+!
 IMPLICIT NONE
 !
 !
@@ -139,7 +139,7 @@ REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN) :: PF      ! flux in dT/dt=-dF/dz at f
 REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN) :: PDFDDTDZ! dF/d(dT/dz)          at flux point
 REAL,                   INTENT(IN) :: PTSTEP  ! Double time step
 REAL,                   INTENT(IN) :: TURBN_PIMPL   ! implicit weight
-REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN) :: PDZZ    ! Dz                   at flux point
+REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN) :: PINV_DZZ ! Dz                   at flux point
 REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN) :: PRHODJ  ! (dry rho)*J          at mass point
 !
 REAL, DIMENSION(D%NIJT,D%NKT), INTENT(OUT):: PVARP   ! variable at t+1      at mass point
@@ -150,20 +150,20 @@ REAL, DIMENSION(D%NIJT,D%NKT), INTENT(OUT):: PVARP   ! variable at t+1      at m
 REAL, DIMENSION(D%NIJT,D%NKT)  :: ZRHODJ_DFDDTDZ_O_DZ2
 REAL, DIMENSION(D%NIJT,D%NKT)  :: ZMZM_RHODJ
 REAL, DIMENSION(D%NIJT,D%NKT)  :: ZA, ZB, ZC
-REAL, DIMENSION(D%NIJT,D%NKT)  :: ZY ,ZGAM 
+REAL, DIMENSION(D%NIJT,D%NKT)  :: ZY ,ZGAM
                                          ! RHS of the equation, 3D work array
 REAL, DIMENSION(D%NIJT)                :: ZBET
                                          ! 2D work array
 INTEGER             :: JIJ,JK            ! loop counter
 INTEGER             :: IKB,IKE ! inner limits
 INTEGER             :: IKT,IKA,IKU  ! array size in k direction
-INTEGER             :: IKTB,IKTE    ! start, end of k loops in physical domain 
+INTEGER             :: IKTB,IKTE    ! start, end of k loops in physical domain
 INTEGER             :: IIJB,IIJE    ! start, end of ij loops in physical domain
 INTEGER             :: IKL
 !
 REAL                :: PIMPL ! bypass AMD GPU perf problem with scalar pointer
 ! ---------------------------------------------------------------------------
-!                                              
+!
 !*      1.  Preliminaries
 !           -------------
 !
@@ -174,8 +174,8 @@ IF (LHOOK) CALL DR_HOOK('TRIDIAG_THERMO',0,ZHOOK_HANDLE)
 PIMPL = TURBN_PIMPL
 !
 !$acc data present( zrhodj_dfddtdz_o_dz2, zmzm_rhodj, za, zb, zc, zy, zgam, zbet, zmzm_rhodj )
-IKT=D%NKT  
-IKTB=D%NKTB          
+IKT=D%NKT
+IKTB=D%NKTB
 IKTE=D%NKTE
 IKB=D%NKB
 IKE=D%NKE
@@ -191,7 +191,7 @@ ZMZM_RHODJ=MZM(PRHODJ)
 DO JK=IKTB,IKTE
   DO JIJ=IIJB,IIJE
     ZRHODJ_DFDDTDZ_O_DZ2(JIJ,JK) = ZMZM_RHODJ(JIJ,JK)*PDFDDTDZ(JIJ,JK) &
-                                                /PDZZ(JIJ,JK)**2
+                                                * PINV_DZZ(JIJ,JK)**2
   END DO
 END DO
 !$mnh_end_do()
@@ -211,8 +211,8 @@ ZY(:,:)=0.
 !$acc kernels
 !$mnh_expand_array(JIJ=IIJB:IIJE)
 ZY(IIJB:IIJE,IKB) = PRHODJ(IIJB:IIJE,IKB)*PVARM(IIJB:IIJE,IKB)/PTSTEP                  &
-    - ZMZM_RHODJ(IIJB:IIJE,IKB+IKL) * PF(IIJB:IIJE,IKB+IKL)/PDZZ(IIJB:IIJE,IKB+IKL)    &
-    + ZMZM_RHODJ(IIJB:IIJE,IKB  ) * PF(IIJB:IIJE,IKB  )/PDZZ(IIJB:IIJE,IKB  )          &
+    - ZMZM_RHODJ(IIJB:IIJE,IKB+IKL) * PF(IIJB:IIJE,IKB+IKL)* PINV_DZZ(IIJB:IIJE,IKB+IKL)    &
+    + ZMZM_RHODJ(IIJB:IIJE,IKB  ) * PF(IIJB:IIJE,IKB  )* PINV_DZZ(IIJB:IIJE,IKB  )     &
     + ZRHODJ_DFDDTDZ_O_DZ2(IIJB:IIJE,IKB+IKL) * PIMPL * PVARM(IIJB:IIJE,IKB+IKL) &
     - ZRHODJ_DFDDTDZ_O_DZ2(IIJB:IIJE,IKB+IKL) * PIMPL * PVARM(IIJB:IIJE,IKB  )
 !$mnh_end_expand_array(JIJ=IIJB:IIJE)
@@ -222,8 +222,8 @@ ZY(IIJB:IIJE,IKB) = PRHODJ(IIJB:IIJE,IKB)*PVARM(IIJB:IIJE,IKB)/PTSTEP           
 DO JK=IKTB+1,IKTE-1
   !$mnh_expand_array(JIJ=IIJB:IIJE)
   ZY(IIJB:IIJE,JK) = PRHODJ(IIJB:IIJE,JK)*PVARM(IIJB:IIJE,JK)/PTSTEP                 &
-    - ZMZM_RHODJ(IIJB:IIJE,JK+IKL) * PF(IIJB:IIJE,JK+IKL)/PDZZ(IIJB:IIJE,JK+IKL)     &
-    + ZMZM_RHODJ(IIJB:IIJE,JK  ) * PF(IIJB:IIJE,JK  )/PDZZ(IIJB:IIJE,JK  )           &
+    - ZMZM_RHODJ(IIJB:IIJE,JK+IKL) * PF(IIJB:IIJE,JK+IKL)* PINV_DZZ(IIJB:IIJE,JK+IKL)     &
+    + ZMZM_RHODJ(IIJB:IIJE,JK  ) * PF(IIJB:IIJE,JK  )* PINV_DZZ(IIJB:IIJE,JK  )      &
     + ZRHODJ_DFDDTDZ_O_DZ2(IIJB:IIJE,JK+IKL) * PIMPL * PVARM(IIJB:IIJE,JK+IKL) &
     - ZRHODJ_DFDDTDZ_O_DZ2(IIJB:IIJE,JK+IKL) * PIMPL * PVARM(IIJB:IIJE,JK  )   &
     - ZRHODJ_DFDDTDZ_O_DZ2(IIJB:IIJE,JK    ) * PIMPL * PVARM(IIJB:IIJE,JK  )   &
@@ -231,12 +231,12 @@ DO JK=IKTB+1,IKTE-1
   !$mnh_end_expand_array(JIJ=IIJB:IIJE)
 END DO
 !$acc end kernels
-! 
+!
 !$acc kernels
 !$mnh_expand_array(JIJ=IIJB:IIJE)
 ZY(IIJB:IIJE,IKE) = PRHODJ(IIJB:IIJE,IKE)*PVARM(IIJB:IIJE,IKE)/PTSTEP               &
-    - ZMZM_RHODJ(IIJB:IIJE,IKE+IKL) * PF(IIJB:IIJE,IKE+IKL)/PDZZ(IIJB:IIJE,IKE+IKL) &
-    + ZMZM_RHODJ(IIJB:IIJE,IKE  ) * PF(IIJB:IIJE,IKE  )/PDZZ(IIJB:IIJE,IKE  )       &
+    - ZMZM_RHODJ(IIJB:IIJE,IKE+IKL) * PF(IIJB:IIJE,IKE+IKL)* PINV_DZZ(IIJB:IIJE,IKE+IKL) &
+    + ZMZM_RHODJ(IIJB:IIJE,IKE  ) * PF(IIJB:IIJE,IKE  )* PINV_DZZ(IIJB:IIJE,IKE  )  &
     - ZRHODJ_DFDDTDZ_O_DZ2(IIJB:IIJE,IKE ) * PIMPL * PVARM(IIJB:IIJE,IKE  )   &
     + ZRHODJ_DFDDTDZ_O_DZ2(IIJB:IIJE,IKE ) * PIMPL * PVARM(IIJB:IIJE,IKE-IKL)
 !$mnh_end_expand_array(JIJ=IIJB:IIJE)
@@ -294,26 +294,26 @@ IF ( PIMPL > 1.E-10 ) THEN
 !$acc loop seq
   DO JK = IKB+IKL,IKE-IKL,IKL
     !$mnh_expand_array(JIJ=IIJB:IIJE)
-    ZGAM(IIJB:IIJE,JK) = ZC(IIJB:IIJE,JK-IKL) / ZBET(IIJB:IIJE)  
+    ZGAM(IIJB:IIJE,JK) = ZC(IIJB:IIJE,JK-IKL) / ZBET(IIJB:IIJE)
                                                     ! gam(k) = c(k-1) / bet
     ZBET(IIJB:IIJE)    = ZB(IIJB:IIJE,JK) - ZA(IIJB:IIJE,JK) * ZGAM(IIJB:IIJE,JK)
-                                                    ! bet = b(k) - a(k)* gam(k)  
+                                                    ! bet = b(k) - a(k)* gam(k)
     PVARP(IIJB:IIJE,JK)= ( ZY(IIJB:IIJE,JK) - ZA(IIJB:IIJE,JK) * PVARP(IIJB:IIJE,JK-IKL) ) &
                                / ZBET(IIJB:IIJE)
-                                        ! res(k) = (y(k) -a(k)*res(k-1))/ bet 
+                                        ! res(k) = (y(k) -a(k)*res(k-1))/ bet
     !$mnh_end_expand_array(JIJ=IIJB:IIJE)
   END DO
 !$acc end parallel
 !$acc kernels
   ! special treatment for the last level
   !$mnh_expand_array(JIJ=IIJB:IIJE)
-  ZGAM(IIJB:IIJE,IKE) = ZC(IIJB:IIJE,IKE-IKL) / ZBET(IIJB:IIJE) 
+  ZGAM(IIJB:IIJE,IKE) = ZC(IIJB:IIJE,IKE-IKL) / ZBET(IIJB:IIJE)
                                                     ! gam(k) = c(k-1) / bet
   ZBET(IIJB:IIJE)     = ZB(IIJB:IIJE,IKE) - ZA(IIJB:IIJE,IKE) * ZGAM(IIJB:IIJE,IKE)
-                                                    ! bet = b(k) - a(k)* gam(k)  
+                                                    ! bet = b(k) - a(k)* gam(k)
   PVARP(IIJB:IIJE,IKE)= ( ZY(IIJB:IIJE,IKE) - ZA(IIJB:IIJE,IKE) * PVARP(IIJB:IIJE,IKE-IKL) ) &
                               / ZBET(IIJB:IIJE)
-                                       ! res(k) = (y(k) -a(k)*res(k-1))/ bet 
+                                       ! res(k) = (y(k) -a(k)*res(k-1))/ bet
   !$mnh_end_expand_array(JIJ=IIJB:IIJE)
 !$acc end kernels
 !
@@ -330,7 +330,7 @@ IF ( PIMPL > 1.E-10 ) THEN
 !$acc end parallel
 !
 ELSE
-! 
+!
 !$acc kernels
   DO JK=IKTB,IKTE
     !$mnh_expand_array(JIJ=IIJB:IIJE)
@@ -339,7 +339,7 @@ ELSE
   END DO
 !$acc end kernels
 !
-END IF 
+END IF
 !
 !
 !*       4.  FILL THE UPPER AND LOWER EXTERNAL VALUES

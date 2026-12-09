@@ -1,4 +1,4 @@
-!MNH_LIC Copyright 1994-2025 CNRS, Meteo-France and Universite Paul Sabatier
+!MNH_LIC Copyright 1994-2026 CNRS, Meteo-France and Universite Paul Sabatier
 !MNH_LIC This is part of the Meso-NH software governed by the CeCILL-C licence
 !MNH_LIC version 1. See LICENSE, CeCILL-C_V1-en.txt and CeCILL-C_V1-fr.txt
 !MNH_LIC for details. version 1.
@@ -11,7 +11,7 @@ IMPLICIT NONE
 CONTAINS
       SUBROUTINE TKE_EPS_SOURCES(D,CST,CSTURB,BUCONF,TURBN,TLES,       &
                     & PTKEM,PLM,PLEPS,PDP,                             &
-                    & PTRH,PRHODJ,PDZZ,PDXX,PDYY,PDZX,PDZY,PZZ,        &
+                    & PTRH,PRHODJ,PDZZ,PINV_DZZ,PZZ,                            &
                     & PTSTEP,PEXPL,                                    &
                     & TPFILE,ODIAG_IN_RUN,OOCEAN,                      &
                     & PSFUM,PSFVM,                                     &
@@ -21,26 +21,26 @@ CONTAINS
 !     ##################################################################
 !
 !
-!!****  *TKE_EPS_SOURCES* - routine to compute the sources of the turbulent 
-!!      evolutive variables: TKE and its dissipation when it is taken into 
+!!****  *TKE_EPS_SOURCES* - routine to compute the sources of the turbulent
+!!      evolutive variables: TKE and its dissipation when it is taken into
 !!      account. The contribution to the heating of tke dissipation is computed.
 !!
 !!    PURPOSE
 !!    -------
 !       The purpose of this routine is to compute the sources necessary for
-!     the evolution of the turbulent kinetic energy and its dissipation 
+!     the evolution of the turbulent kinetic energy and its dissipation
 !     if necessary.
 !
 !!**  METHOD
 !!    ------
-!!      The vertical turbulent flux is computed in an off-centered 
-!!    implicit scheme (a Crank-Nicholson type with coefficients different 
-!!    than 0.5), which allows to vary the degree of implicitness of the 
+!!      The vertical turbulent flux is computed in an off-centered
+!!    implicit scheme (a Crank-Nicholson type with coefficients different
+!!    than 0.5), which allows to vary the degree of implicitness of the
 !!    formulation.
 !!      In high resolution, the horizontal transport terms are also
-!!    calculated, but explicitly. 
-!!      The evolution of the dissipation as a variable is made if 
-!!    the parameter TURBN%CTURBLEN is set equal to KEPS. The same reasoning 
+!!    calculated, but explicitly.
+!!      The evolution of the dissipation as a variable is made if
+!!    the parameter TURBN%CTURBLEN is set equal to KEPS. The same reasoning
 !!    made for TKE applies.
 !!
 !!    EXTERNAL
@@ -49,10 +49,10 @@ CONTAINS
 !!      GX_M_U,GY_M_V          :  Cartesian vertical gradient operators
 !!
 !!      MZF,MZM                :  Shuman functions (mean operators)
-!!      DZF,DZM                :  Shuman functions (difference operators)     
+!!      DZF,DZM                :  Shuman functions (difference operators)
 !!
 !!      SUBROUTINE TRIDIAG     :  to solve an implicit temporal scheme
-!!      
+!!
 !!
 !!    IMPLICIT ARGUMENTS
 !!    ------------------
@@ -69,17 +69,17 @@ CONTAINS
 !!           TURBN%XTKEMIN,XEPSMIN : minimum values for the TKE and its
 !!                        dissipation
 !!
-!!      Module MODD_PARAMETERS: 
+!!      Module MODD_PARAMETERS:
 !!
 !!           JPVEXT_TURB
 !!      Module MODD_BUDGET:
 !!         NBUMOD       : model in which budget is calculated
 !!         CBUTYPE      : type of desired budget
 !!                          'CART' for cartesian box configuration
-!!                          'MASK' for budget zone defined by a mask 
+!!                          'MASK' for budget zone defined by a mask
 !!                          'NONE'  ' for no budget
 !!         LBU_RTKE     : logical for budget of RTKE (turbulent kinetic energy)
-!!                        .TRUE. = budget of RTKE       
+!!                        .TRUE. = budget of RTKE
 !!                        .FALSE. = no budget of RTKE
 !!
 !!
@@ -110,18 +110,18 @@ CONTAINS
 !!                     November 24, 1997 (V. Masson) bug in <v'e>
 !!                                                   removes the DO loops
 !!                     Augu. 9, 1999 (J.Stein) TKE budget correction
-!!                     Mar 07  2001 (V. Masson and J. Stein) remove the horizontal 
+!!                     Mar 07  2001 (V. Masson and J. Stein) remove the horizontal
 !!                                         turbulent transports of Tke computation
 !!                     Nov 06, 2002 (V. Masson) LES budgets
 !!                     July 20, 2003 (J.-P. Pinty P Jabouille) add the dissipative heating
 !!                     May   2006    Remove KEPS
 !!                     October 2009 (G. Tanguy) add ILENCH=LEN(YCOMMENT) after
 !!                                              change of YCOMMENT
-!!                     2012-02 Y. Seity,  add possibility to run with reversed 
+!!                     2012-02 Y. Seity,  add possibility to run with reversed
 !!                                    vertical levels
 !!                     2014-11 Y. Seity,  add output terms for TKE DDHs budgets
-!!                     2015-01 (J. Escobar) missing get_halo(ZRES) for JPHEXT<> 1 
-!!     J.Escobar : 15/09/2015 : WENO5 & JPHEXT <> 1 
+!!                     2015-01 (J. Escobar) missing get_halo(ZRES) for JPHEXT<> 1
+!!     J.Escobar : 15/09/2015 : WENO5 & JPHEXT <> 1
 !!  Philippe Wautelet: 05/2016-04/2018: new data structures and calls for I/O
 !  P. Wautelet 20/05/2019: add name argument to ADDnFIELD_ll + new ADD4DFIELD_ll subroutine
 !  P. Wautelet    02/2020: use the new data structures and subroutines for budgets
@@ -169,14 +169,14 @@ TYPE(TBUDGETCONF_t),     INTENT(IN)   :: BUCONF
 TYPE(TURB_t),            INTENT(IN)   :: TURBN
 TYPE(TLES_t),            INTENT(INOUT):: TLES
 REAL, DIMENSION(D%NIJT,D%NKT),  INTENT(IN)   ::  PTKEM        ! TKE at t-deltat
-REAL, DIMENSION(D%NIJT,D%NKT),  INTENT(IN)   ::  PLM          ! mixing length         
+REAL, DIMENSION(D%NIJT,D%NKT),  INTENT(IN)   ::  PLM          ! mixing length
 REAL, DIMENSION(D%NIJT,D%NKT),  INTENT(IN)   ::  PLEPS        ! dissipative length
 REAL, DIMENSION(D%NIJT,D%NKT),  INTENT(INOUT)::  PDP          ! Dyn. prod. of TKE
 REAL, DIMENSION(D%NIJT,D%NKT),  INTENT(IN)   ::  PTRH
 REAL, DIMENSION(D%NIJT,D%NKT),  INTENT(IN)   ::  PRHODJ       ! density * grid volume
-REAL, DIMENSION(D%NIJT,D%NKT),  INTENT(IN)   ::  PDXX,PDYY,PDZZ,PDZX,PDZY ! metric coefficients
+REAL, DIMENSION(D%NIJT,D%NKT),  INTENT(IN)   ::  PDZZ,PINV_DZZ ! metric coefficients
 REAL, DIMENSION(D%NIJT,D%NKT),  INTENT(IN)   ::  PZZ          ! physical height w-pt
-REAL,                    INTENT(IN)   ::  PTSTEP       ! Time step 
+REAL,                    INTENT(IN)   ::  PTSTEP       ! Time step
 REAL,                    INTENT(IN)   ::  PEXPL        ! Coef. temporal. disc.
 TYPE(TFILEDATA),         INTENT(INOUT)   ::  TPFILE       ! Output file
 LOGICAL,                 INTENT(IN)   ::  ODIAG_IN_RUN ! switch to activate online diagnostics (mesonh)
@@ -191,7 +191,7 @@ REAL, DIMENSION(D%NIJT,D%NKT),  INTENT(OUT)  ::  PTDISS       ! Dissipation TKE 
 REAL, DIMENSION(D%NIJT,D%NKT),  INTENT(IN)   ::  PRTKEMS      ! Advection source
 TYPE(TBUDGETDATA_PTR), DIMENSION(KBUDGETS), INTENT(INOUT) :: TBUDGETS
 INTEGER,                        INTENT(IN)   :: KBUDGETS
-REAL, DIMENSION(D%NIJT,D%NKT),  INTENT(OUT),   OPTIONAL ::  PEDR              ! EDR 
+REAL, DIMENSION(D%NIJT,D%NKT),  INTENT(OUT),   OPTIONAL ::  PEDR              ! EDR
 REAL, DIMENSION(D%NIJT,D%NKT),  INTENT(OUT),   OPTIONAL ::  PTR               ! Transport prod. of TKE
 REAL, DIMENSION(D%NIJT,D%NKT),  INTENT(OUT),   OPTIONAL ::  PDISS             ! Dissipation of TKE
 REAL, DIMENSION(MERGE(D%NIJT,0,ODIAG_IN_RUN),MERGE(D%NKT,0,ODIAG_IN_RUN)),  INTENT(INOUT), OPTIONAL ::  PCURRENT_TKE_DISS
@@ -217,7 +217,7 @@ REAL, DIMENSION(D%NIJT,D%NKT) ::         &
 
 LOGICAL,DIMENSION(D%NIJT,D%NKT) :: GTKENEG
                    ! 3D mask .T. if TKE < CSTURB%XTKEMIN
-INTEGER             :: IIJB,IIJE,IKB,IKE,IKT,IKA,IKL  ! Index value for the mass points of the domain 
+INTEGER             :: IIJB,IIJE,IKB,IKE,IKT,IKA,IKL  ! Index value for the mass points of the domain
 !
 TYPE(LIST_ll), POINTER :: TZFIELDDISS_ll ! list of fields to exchange
 INTEGER                :: IINFO_ll       ! return code of parallel routine
@@ -250,7 +250,7 @@ ZKEFF(IIJB:IIJE,1:IKT) = PLM(IIJB:IIJE,1:IKT) * SQRT(PTKEM(IIJB:IIJE,1:IKT))
 !
 !----------------------------------------------------------------------------
 !
-!*       2.   TKE EQUATION  
+!*       2.   TKE EQUATION
 !             ------------
 !
 !*       2.1  Horizontal turbulent explicit transport
@@ -265,49 +265,49 @@ ELSE
 END IF
 !
 !
-!*       2.2  Explicit TKE sources except horizontal turbulent transport 
+!*       2.2  Explicit TKE sources except horizontal turbulent transport
 !
-! extrapolate the dynamic production with a 1/Z law from its value at the 
+! extrapolate the dynamic production with a 1/Z law from its value at the
 IF (OOCEAN) THEN
   ! W(IKE) value stored in PDP(IKE) to the mass localization of tke(IKE)
-  !$mnh_expand_array(JIJ=IIJB:IIJE)  
-  PDP(IIJB:IIJE,IKE) = PDP(IIJB:IIJE,IKE) * (1. + PDZZ(IIJB:IIJE,IKE)/PDZZ(IIJB:IIJE,IKE+1))
-  !$mnh_end_expand_array(JIJ=IIJB:IIJE)  
+  !$mnh_expand_array(JIJ=IIJB:IIJE)
+  PDP(IIJB:IIJE,IKE) = PDP(IIJB:IIJE,IKE) * (1. + PDZZ(IIJB:IIJE,IKE)* PINV_DZZ(IIJB:IIJE,IKE+1))
+  !$mnh_end_expand_array(JIJ=IIJB:IIJE)
 ELSE
   ! W(IKB+1) value stored in PDP(IKB) to the mass localization tke(IKB)
   !$mnh_expand_array(JIJ=IIJB:IIJE)
-  PDP(IIJB:IIJE,IKB) = PDP(IIJB:IIJE,IKB) * (1. + PDZZ(IIJB:IIJE,IKB+IKL)/PDZZ(IIJB:IIJE,IKB))
+  PDP(IIJB:IIJE,IKB) = PDP(IIJB:IIJE,IKB) * (1. + PDZZ(IIJB:IIJE,IKB+IKL)* PINV_DZZ(IIJB:IIJE,IKB))
   !$mnh_end_expand_array(JIJ=IIJB:IIJE)
 END IF
 !
 ! Compute the source terms for TKE: ( ADVECtion + NUMerical DIFFusion + ..)
-! + (Dynamical Production) + (Thermal Production) - (dissipation) 
+! + (Dynamical Production) + (Thermal Production) - (dissipation)
 !
 !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 ZFLX(IIJB:IIJE,1:IKT) = PTURB_SPP(IIJB:IIJE,1:IKT,NCED) * SQRT(PTKEM(IIJB:IIJE,1:IKT)) / PLEPS(IIJB:IIJE,1:IKT)
 ZSOURCE(IIJB:IIJE,1:IKT) = ( PRTKES(IIJB:IIJE,1:IKT) +  PRTKEMS(IIJB:IIJE,1:IKT) ) &
                                      / PRHODJ(IIJB:IIJE,1:IKT) - PTKEM(IIJB:IIJE,1:IKT) / PTSTEP &
-   + PDP(IIJB:IIJE,1:IKT) + PTP(IIJB:IIJE,1:IKT) + ZTR(IIJB:IIJE,1:IKT) & 
+   + PDP(IIJB:IIJE,1:IKT) + PTP(IIJB:IIJE,1:IKT) + ZTR(IIJB:IIJE,1:IKT) &
    - PEXPL * ZFLX(IIJB:IIJE,1:IKT) * PTKEM(IIJB:IIJE,1:IKT)
 !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 !
 !*       2.2  implicit vertical TKE transport
 !
 !
-! To add here in ZSOURCE surface flux of TKE 
-!(assumed to be 0 for ATM, 
+! To add here in ZSOURCE surface flux of TKE
+!(assumed to be 0 for ATM,
 IF (OOCEAN) THEN
-  !for ocean:wave breaking  simple/very rough param wE = 100 Ustar**3 where ustar is the Tau_atmi/rhocea  
+  !for ocean:wave breaking  simple/very rough param wE = 100 Ustar**3 where ustar is the Tau_atmi/rhocea
   !$mnh_expand_array(JIJ=IIJB:IIJE)
-  ZSOURCE(IIJB:IIJE,IKE)=ZSOURCE(IIJB:IIJE,IKE)-1.E2*((PSFUM(IIJB:IIJE)**2 + PSFVM(IIJB:IIJE)**2)**1.5) /PDZZ(IIJB:IIJE,IKE)  
-  !$mnh_end_expand_array(JIJ=IIJB:IIJE)  
+  ZSOURCE(IIJB:IIJE,IKE)=ZSOURCE(IIJB:IIJE,IKE)-1.E2*((PSFUM(IIJB:IIJE)**2 + PSFVM(IIJB:IIJE)**2)**1.5) * PINV_DZZ(IIJB:IIJE,IKE)
+  !$mnh_end_expand_array(JIJ=IIJB:IIJE)
 END IF
 !$acc end kernels
-! Compute the vector giving the elements just under the diagonal for the 
-! matrix inverted in TRIDIAG 
+! Compute the vector giving the elements just under the diagonal for the
+! matrix inverted in TRIDIAG
 !
 !
-ZA(IIJB:IIJE,:) = - PTSTEP * CSTURB%XCET * MZM(ZKEFF(IIJB:IIJE,:)) * MZM(PRHODJ(IIJB:IIJE,:)) / PDZZ(IIJB:IIJE,:)**2
+ZA(IIJB:IIJE,:) = - PTSTEP * CSTURB%XCET * MZM(ZKEFF(IIJB:IIJE,:)) * MZM(PRHODJ(IIJB:IIJE,:)) * PINV_DZZ(IIJB:IIJE,:)**2
 !
 ! Compute TKE at time t+deltat: ( stored in ZRES )
 !
@@ -338,7 +338,7 @@ ENDIF
 IF(TURBN%LTKEMINTURB) THEN
  !$mnh_expand_where(JIJ=IIJB:IIJE,JK=1:IKT)
  GTKENEG(IIJB:IIJE,1:IKT) =  ZRES(IIJB:IIJE,1:IKT) <= TURBN%XTKEMIN
- WHERE ( GTKENEG(IIJB:IIJE,1:IKT) ) 
+ WHERE ( GTKENEG(IIJB:IIJE,1:IKT) )
    ZRES(IIJB:IIJE,1:IKT) = TURBN%XTKEMIN
  END WHERE
  !$mnh_end_expand_where(JIJ=IIJB:IIJE,JK=1:IKT)
@@ -357,7 +357,7 @@ IF ( TLES%LLES_CALL .OR.                         &
 ! Compute the cartesian vertical flux of TKE in ZFLX
 !
     ZFLX(IIJB:IIJE,:)   = - CSTURB%XCET * MZM(ZKEFF(IIJB:IIJE,:)) *   &
-                  DZM(TURBN%XIMPL * ZRES(IIJB:IIJE,:) + PEXPL * PTKEM(IIJB:IIJE,:) ) / PDZZ(IIJB:IIJE,:)
+                  DZM(TURBN%XIMPL * ZRES(IIJB:IIJE,:) + PEXPL * PTKEM(IIJB:IIJE,:) ) * PINV_DZZ(IIJB:IIJE,:)
 !
 !$acc kernels
   ZFLX(IIJB:IIJE,IKB) = 0.
@@ -366,7 +366,8 @@ IF ( TLES%LLES_CALL .OR.                         &
 !
 ! Compute the whole turbulent TRansport of TKE:
 !
-  PTR(IIJB:IIJE,:)= PTR(IIJB:IIJE,:) - DZF( MZM(PRHODJ(IIJB:IIJE,:)) * ZFLX(IIJB:IIJE,:) / PDZZ(IIJB:IIJE,:) ) /PRHODJ(IIJB:IIJE,:)
+  PTR(IIJB:IIJE,:)= PTR(IIJB:IIJE,:) - DZF( MZM(PRHODJ(IIJB:IIJE,:)) * ZFLX(IIJB:IIJE,:) * PINV_DZZ(IIJB:IIJE,:) ) &
+                    /PRHODJ(IIJB:IIJE,:)
 !
 ! Storage in the LES configuration
 !
@@ -403,10 +404,10 @@ IF (BUCONF%LBUDGET_TKE) THEN
   !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
   ZMWORK1(IIJB:IIJE,1:IKT) = -PTURB_SPP(IIJB:IIJE,1:IKT,NCED) * SQRT(PTKEM(IIJB:IIJE,1:IKT))/PLEPS(IIJB:IIJE,1:IKT) * &
                 (PEXPL*PTKEM(IIJB:IIJE,1:IKT) + TURBN%XIMPL*ZRES(IIJB:IIJE,1:IKT))*PRHODJ(IIJB:IIJE,1:IKT)
-  !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT) 
+  !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
   !$acc end kernels
   CALL TBUDGETS(NBUDGET_TKE)%PTR%ADD_PHY(D, 'DISS',ZMWORK1)
-END IF 
+END IF
 !
 !*       2.5  computes the final RTKE and stores the whole turbulent transport
 !              with the removal of the advection part for MesoNH
@@ -482,7 +483,7 @@ END IF
 IF ( TURBN%LTURB_DIAG .AND. TPFILE%LOPENED ) THEN
 !$acc update self(PDP,PTP,PTR,PDISS)
 !
-! stores the dynamic production 
+! stores the dynamic production
 !
   TZFIELD = TFIELDMETADATA(  &
     CMNHNAME   = 'TKE_DP',   &
@@ -497,7 +498,7 @@ IF ( TURBN%LTURB_DIAG .AND. TPFILE%LOPENED ) THEN
     LTIMEDEP   = .TRUE.      )
   CALL IO_FIELD_WRITE_PHY(D,TPFILE,TZFIELD,PDP)
 !
-! stores the thermal production 
+! stores the thermal production
 !
   TZFIELD = TFIELDMETADATA(  &
     CMNHNAME   = 'TKE_TP',   &
@@ -527,7 +528,7 @@ IF ( TURBN%LTURB_DIAG .AND. TPFILE%LOPENED ) THEN
     LTIMEDEP   = .TRUE.      )
   CALL IO_FIELD_WRITE_PHY(D,TPFILE,TZFIELD,ZTR)
 !
-! stores the dissipation of TKE 
+! stores the dissipation of TKE
 !
   TZFIELD = TFIELDMETADATA(    &
     CMNHNAME   = 'TKE_DISS',   &
@@ -544,8 +545,8 @@ IF ( TURBN%LTURB_DIAG .AND. TPFILE%LOPENED ) THEN
 END IF
 !
 ! Storage in the LES configuration of the Dynamic Production of TKE and
-! the dissipation of TKE 
-! 
+! the dissipation of TKE
+!
 IF (TLES%LLES_CALL ) THEN
   CALL LES_MEAN_SUBGRID_PHY(D,TLES, PDISS, TLES%X_LES_SUBGRID_DISS_Tke )
 END IF

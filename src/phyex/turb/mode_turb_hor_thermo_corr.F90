@@ -1,4 +1,4 @@
-!MNH_LIC Copyright 1994-2025 CNRS, Meteo-France and Universite Paul Sabatier
+!MNH_LIC Copyright 1994-2026 CNRS, Meteo-France and Universite Paul Sabatier
 !MNH_LIC This is part of the Meso-NH software governed by the CeCILL-C licence
 !MNH_LIC version 1. See LICENSE, CeCILL-C_V1-en.txt and CeCILL-C_V1-fr.txt
 !MNH_LIC for details. version 1.
@@ -10,8 +10,8 @@ CONTAINS
                       KRR, KRRL, KRRI,                               &
                       OOCEAN,OCOMPUTE_SRC,O2D, OFLAT,                &
                       TPFILE,                                        &
-                      PINV_PDXX,PINV_PDYY,                           &
-                      PDXX,PDYY,PDZZ,PDZX,PDZY,                      &
+                      PINV_DXX,PINV_DYY,PINV_DZZ,                    &
+                      PDZZ,PDZX,PDZY,                                &
                       PTHVREF,                                       &
                       PWM,PTHLM,PRM,                                 &
                       PTKEM,PLM,PLEPS,                               &
@@ -99,16 +99,17 @@ LOGICAL,                INTENT(IN)   ::  O2D          ! Logical for 2D model ver
 LOGICAL,                INTENT(IN)   ::  OFLAT        ! Logical for zero ororography
 TYPE(TFILEDATA),          INTENT(INOUT)    ::  TPFILE       ! Output file
 !
-REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PINV_PDXX   ! 1./PDXX
-REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PINV_PDYY   ! 1./PDYY
-REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PDXX, PDYY, PDZZ, PDZX, PDZY 
+REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PINV_DXX    ! 1./PDXX
+REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PINV_DYY    ! 1./PDYY
+REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PINV_DZZ    ! 1./PDZZ
+REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::   PDZZ, PDZX, PDZY
                                                          ! Metric coefficients
-REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)   ::  PTHVREF      ! ref. state Virtual 
+REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)   ::  PTHVREF      ! ref. state Virtual
                                                       ! Potential Temperature
 !
 ! Variables at t-1
-REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PWM 
-REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PTHLM 
+REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PWM
+REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PTHLM
 REAL, DIMENSION(D%NIJT,D%NKT,KRR), INTENT(IN)    ::  PRM          ! mixing ratios at t-1,
                               !  where PRM(:,:,:,1) = conservative mixing ratio
 !
@@ -117,9 +118,9 @@ REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PLM          ! Turb. mixing l
 REAL, DIMENSION(D%NIJT,D%NKT,NTURB_S),   INTENT(IN)  ::  PTURB_SPP    ! SPP for turbulence
 REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PLEPS        ! dissipative length
 REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)   ::  PLOCPEXNM    ! Lv(T)/Cp/Exnref at time t-1
-REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)   ::  PATHETA      ! coefficients between 
+REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)   ::  PATHETA      ! coefficients between
 REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)   ::  PAMOIST      ! s and Thetal and Rnp
-REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)   ::  PSRCM        ! normalized 
+REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)   ::  PSRCM        ! normalized
 !
 !
 !
@@ -131,13 +132,13 @@ REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(INOUT) ::  PSIGS
 !*       0.2  declaration of local variables
 !
 REAL, DIMENSION(D%NIJT,D%NKT)   :: ZFLX,ZWORK,ZA,ZWKLES ! work arrays
-!   
+!
 INTEGER             :: IKB,IKE,IIJT,IKT
 INTEGER             :: JIJ,JK
                                     ! Index values for the Beginning and End
-                                    ! mass points of the domain  
-REAL, DIMENSION(D%NIJT,1+JPVEXT:3+JPVEXT) :: ZCOEFF 
-                                    ! coefficients for the uncentred gradient 
+                                    ! mass points of the domain
+REAL, DIMENSION(D%NIJT,1+JPVEXT:3+JPVEXT) :: ZCOEFF
+                                    ! coefficients for the uncentred gradient
                                     ! computation near the ground
 REAL :: ZTIME1, ZTIME2
 TYPE(TFIELDMETADATA) :: TZFIELD
@@ -147,14 +148,14 @@ TYPE(TFIELDMETADATA) :: TZFIELD
 !*       1.   PRELIMINARY COMPUTATIONS
 !             ------------------------
 !
-IKB = 1+JPVEXT               
+IKB = 1+JPVEXT
 IKE = SIZE(PTHLM,2)-JPVEXT
 IIJT=D%NIJT
 IKT=D%NKT
 !
 !
 !
-!  compute the coefficients for the uncentred gradient computation near the 
+!  compute the coefficients for the uncentred gradient computation near the
 !  ground
 !$acc kernels present_cr(ZCOEFF)
 ZCOEFF(:,IKB+2)= - PDZZ(:,IKB+1) /      &
@@ -179,30 +180,30 @@ IF ( ( KRRL > 0 .AND. NEBN%LSUBG_COND) .OR. ( TURBN%LTURB_FLX .AND. TPFILE%LOPEN
   ! Computes the horizontal variance <THl THl>
   IF (.NOT. O2D) THEN
     ZFLX(:,:) = PTURB_SPP(:,:,NCTV) * PLM(:,:) * PLEPS(:,:) *                           &
-       ( GX_M_M(OFLAT,PTHLM,PDXX,PDZZ,PDZX)**2 + GY_M_M(OFLAT,PTHLM,PDYY,PDZZ,PDZY)**2 )
+       ( GX_M_M(OFLAT,PTHLM,PINV_DXX,PINV_DZZ,PDZX)**2 + GY_M_M(OFLAT,PTHLM,PINV_DYY,PINV_DZZ,PDZY)**2 )
   ELSE
     ZFLX(:,:) = PTURB_SPP(:,:,NCTV) * PLM(:,:) * PLEPS(:,:) *                           &
-         GX_M_M(OFLAT,PTHLM,PDXX,PDZZ,PDZX)**2
+         GX_M_M(OFLAT,PTHLM,PINV_DXX,PINV_DZZ,PDZX)**2
   END IF
 !
-! Compute the flux at the first inner U-point with an uncentred vertical  
+! Compute the flux at the first inner U-point with an uncentred vertical
 ! gradient
 !
   ZFLX(:,IKB) = PTURB_SPP(:,IKB,NCTV) * PLM(:,IKB)                  &
   * PLEPS(:,IKB) *  (                                    &
-  ( MXF2D(DXM2D(PTHLM(:,IKB)) * PINV_PDXX(:,IKB))      &
+  ( MXF2D(DXM2D(PTHLM(:,IKB)) * PINV_DXX(:,IKB))       &
    - ( ZCOEFF(:,IKB+2)*PTHLM(:,IKB+2)          &
       +ZCOEFF(:,IKB+1)*PTHLM(:,IKB+1)          &
       +ZCOEFF(:,IKB)*PTHLM(:,IKB)          &
      ) * 0.5 * ( PDZX(:,IKB+1)+PDZX(:,IKB) )     &
-     / MXF2D(PDXX(:,IKB))                                  &
+     * MXF2D(PINV_DXX(:,IKB))                              &
   ) ** 2 +                                                     &
-  ( MYF2D(DYM2D(PTHLM(:,IKB)) * PINV_PDYY(:,IKB))      &
+  ( MYF2D(DYM2D(PTHLM(:,IKB)) * PINV_DYY(:,IKB))       &
    - ( ZCOEFF(:,IKB+2)*PTHLM(:,IKB+2)          &
       +ZCOEFF(:,IKB+1)*PTHLM(:,IKB+1)          &
       +ZCOEFF(:,IKB)*PTHLM(:,IKB)          &
      ) * 0.5 * ( PDZY(:,IKB+1)+PDZY(:,IKB) )     &
-     / MYF2D(PDYY(:,IKB))                                  &
+     * MYF2D(PINV_DYY(:,IKB))                              &
   ) ** 2                                             )
   !
 !$acc kernels present_cr(ZFLX)
@@ -238,14 +239,14 @@ IF ( ( KRRL > 0 .AND. NEBN%LSUBG_COND) .OR. ( TURBN%LTURB_FLX .AND. TPFILE%LOPEN
 !
   IF (TLES%LLES_CALL) THEN
     CALL SECOND_MNH(ZTIME1)
-    CALL LES_MEAN_SUBGRID_PHY(D, TLES, ZFLX, TLES%X_LES_SUBGRID_Thl2, .TRUE. ) 
+    CALL LES_MEAN_SUBGRID_PHY(D, TLES, ZFLX, TLES%X_LES_SUBGRID_Thl2, .TRUE. )
     ZWKLES = MZF(PWM)*ZFLX
     CALL LES_MEAN_SUBGRID_PHY(D, TLES, ZWKLES, TLES%X_LES_RES_W_SBG_Thl2, .TRUE. )
     ZWKLES = -2.*XCTD*SQRT(PTKEM)*ZFLX/PLEPS
     CALL LES_MEAN_SUBGRID_PHY(D, TLES, ZWKLES, TLES%X_LES_SUBGRID_DISS_Thl2, .TRUE. )
     CALL ETHETA(D,CST,KRR,KRRI,PTHLM,PRM,PLOCPEXNM,PATHETA,PSRCM,OOCEAN,OCOMPUTE_SRC,ZA)
     ZWKLES = ZA*ZFLX
-    CALL LES_MEAN_SUBGRID_PHY(D, TLES, ZWKLES, TLES%X_LES_SUBGRID_ThlThv, .TRUE. ) 
+    CALL LES_MEAN_SUBGRID_PHY(D, TLES, ZWKLES, TLES%X_LES_SUBGRID_ThlThv, .TRUE. )
     ZWKLES = -CST%XG/PTHVREF/3.*ZA*ZFLX
     CALL LES_MEAN_SUBGRID_PHY(D, TLES, ZWKLES, TLES%X_LES_SUBGRID_ThlPz, .TRUE. )
     CALL SECOND_MNH(ZTIME2)
@@ -260,48 +261,48 @@ IF ( ( KRRL > 0 .AND. NEBN%LSUBG_COND) .OR. ( TURBN%LTURB_FLX .AND. TPFILE%LOPEN
     IF (.NOT. O2D) THEN
       ZFLX(:,:)=                                                               &
             PLM(:,:) * PLEPS(:,:) *                                          &
-            (GX_M_M(OFLAT,PTHLM,PDXX,PDZZ,PDZX) * GX_M_M(OFLAT,PRM(:,:,1),PDXX,PDZZ,PDZX)  &
-           + GY_M_M(OFLAT,PTHLM,PDYY,PDZZ,PDZY) * GY_M_M(OFLAT,PRM(:,:,1),PDYY,PDZZ,PDZY)  &
+            (GX_M_M(OFLAT,PTHLM,PINV_DXX,PINV_DZZ,PDZX) * GX_M_M(OFLAT,PRM(:,:,1),PINV_DXX,PINV_DZZ,PDZX)  &
+           + GY_M_M(OFLAT,PTHLM,PINV_DYY,PINV_DZZ,PDZY) * GY_M_M(OFLAT,PRM(:,:,1),PINV_DYY,PINV_DZZ,PDZY)  &
             ) * (PTURB_SPP(:,:,NCHT1)+PTURB_SPP(:,:,NCHT2))
     ELSE
       ZFLX(:,:)=                                                               &
             PLM(:,:) * PLEPS(:,:) *                                          &
-            (GX_M_M(OFLAT,PTHLM,PDXX,PDZZ,PDZX) * GX_M_M(OFLAT,PRM(:,:,1),PDXX,PDZZ,PDZX)  &
+            (GX_M_M(OFLAT,PTHLM,PINV_DXX,PINV_DZZ,PDZX) * GX_M_M(OFLAT,PRM(:,:,1),PINV_DXX,PINV_DZZ,PDZX)  &
             ) * (PTURB_SPP(:,:,NCHT1)+PTURB_SPP(:,:,NCHT2))
 
     END IF
 !
-! Compute the flux at the first inner U-point with an uncentred vertical  
+! Compute the flux at the first inner U-point with an uncentred vertical
 ! gradient
     ZFLX(:,IKB) = (PTURB_SPP(:,IKB,NCHT1)+PTURB_SPP(:,IKB,NCHT2)) * PLM(:,IKB)         &
     * PLEPS(:,IKB)  *  (                                   &
-    ( MXF2D(DXM2D(PTHLM(:,IKB)) * PINV_PDXX(:,IKB))      &
+    ( MXF2D(DXM2D(PTHLM(:,IKB)) * PINV_DXX(:,IKB))       &
      - ( ZCOEFF(:,IKB+2)*PTHLM(:,IKB+2)          &
         +ZCOEFF(:,IKB+1)*PTHLM(:,IKB+1)          &
         +ZCOEFF(:,IKB)*PTHLM(:,IKB)          &
        ) * 0.5 * ( PDZX(:,IKB+1)+PDZX(:,IKB) )     &
-       / MXF2D(PDXX(:,IKB))                                  &
+       * MXF2D(PINV_DXX(:,IKB))                              &
     ) *                                                          &
-    ( MXF2D(DXM2D(PRM(:,IKB,1)) * PINV_PDXX(:,IKB))      &
+    ( MXF2D(DXM2D(PRM(:,IKB,1)) * PINV_DXX(:,IKB))       &
      - ( ZCOEFF(:,IKB+2)*PRM(:,IKB+2,1)          &
         +ZCOEFF(:,IKB+1)*PRM(:,IKB+1,1)          &
         +ZCOEFF(:,IKB)*PRM(:,IKB,1)          &
        ) * 0.5 * ( PDZX(:,IKB+1)+PDZX(:,IKB) )     &
-       / MXF2D(PDXX(:,IKB))                                  &
+       * MXF2D(PINV_DXX(:,IKB))                              &
     ) +                                                          &
-    ( MYF2D(DYM2D(PTHLM(:,IKB)) * PINV_PDYY(:,IKB))      &
+    ( MYF2D(DYM2D(PTHLM(:,IKB)) * PINV_DYY(:,IKB))       &
      - ( ZCOEFF(:,IKB+2)*PTHLM(:,IKB+2)          &
         +ZCOEFF(:,IKB+1)*PTHLM(:,IKB+1)          &
         +ZCOEFF(:,IKB)*PTHLM(:,IKB)          &
        ) * 0.5 * ( PDZY(:,IKB+1)+PDZY(:,IKB) )     &
-       / MYF2D(PDYY(:,IKB))                                  &
+       * MYF2D(PINV_DYY(:,IKB))                              &
     ) *                                                          &
-    ( MYF2D(DYM2D(PRM(:,IKB,1)) * PINV_PDYY(:,IKB))           &
+    ( MYF2D(DYM2D(PRM(:,IKB,1)) * PINV_DYY(:,IKB))            &
      - ( ZCOEFF(:,IKB+2)*PRM(:,IKB+2,1)          &
         +ZCOEFF(:,IKB+1)*PRM(:,IKB+1,1)          &
         +ZCOEFF(:,IKB)*PRM(:,IKB,1)          &
        ) * 0.5 * ( PDZY(:,IKB+1)+PDZY(:,IKB) )     &
-       / MYF2D(PDYY(:,IKB))                                  &
+       * MYF2D(PINV_DYY(:,IKB))                              &
     )                                                          )
     !
 !$acc kernels present_cr(ZFLX)
@@ -312,7 +313,7 @@ IF ( ( KRRL > 0 .AND. NEBN%LSUBG_COND) .OR. ( TURBN%LTURB_FLX .AND. TPFILE%LOPEN
     IF ( KRRL > 0 )  THEN
 !$mnh_expand_array(JIJ=1:IIJT,JK=1:IKT)
       ZWORK(1:IIJT,1:IKT) = ZWORK(1:IIJT,1:IKT) +       &
-                     2. * PATHETA(1:IIJT,1:IKT) * PAMOIST(1:IIJT,1:IKT) * ZFLX(1:IIJT,1:IKT)    
+                     2. * PATHETA(1:IIJT,1:IKT) * PAMOIST(1:IIJT,1:IKT) * ZFLX(1:IIJT,1:IKT)
 !$mnh_end_expand_array(JIJ=1:IIJT,JK=1:IKT)
     END IF
 !$acc end kernels
@@ -336,18 +337,18 @@ IF ( ( KRRL > 0 .AND. NEBN%LSUBG_COND) .OR. ( TURBN%LTURB_FLX .AND. TPFILE%LOPEN
 !
     IF (TLES%LLES_CALL) THEN
       CALL SECOND_MNH(ZTIME1)
-      CALL LES_MEAN_SUBGRID_PHY(D, TLES, ZFLX, TLES%X_LES_SUBGRID_ThlRt, .TRUE. ) 
+      CALL LES_MEAN_SUBGRID_PHY(D, TLES, ZFLX, TLES%X_LES_SUBGRID_ThlRt, .TRUE. )
       ZWKLES = MZF(PWM)*ZFLX
       CALL LES_MEAN_SUBGRID_PHY(D, TLES, ZWKLES, TLES%X_LES_RES_W_SBG_ThlRt, .TRUE. )
       ZWKLES = -XCTD*SQRT(PTKEM)*ZFLX/PLEPS
       CALL LES_MEAN_SUBGRID_PHY(D, TLES, ZWKLES, TLES%X_LES_SUBGRID_DISS_ThlRt, .TRUE. )
       ZWKLES = ZA*ZFLX
-      CALL LES_MEAN_SUBGRID_PHY(D, TLES, ZWKLES, TLES%X_LES_SUBGRID_RtThv, .TRUE. ) 
+      CALL LES_MEAN_SUBGRID_PHY(D, TLES, ZWKLES, TLES%X_LES_SUBGRID_RtThv, .TRUE. )
       ZWKLES = -CST%XG/PTHVREF/3.*ZA*ZFLX
       CALL LES_MEAN_SUBGRID_PHY(D, TLES, ZWKLES, TLES%X_LES_SUBGRID_RtPz,.TRUE.)
       CALL EMOIST(D,CST,KRR,KRRI,PTHLM,PRM,PLOCPEXNM,PAMOIST,PSRCM,OOCEAN,ZA)
       ZWKLES = ZA*ZFLX
-      CALL LES_MEAN_SUBGRID_PHY(D, TLES, ZWKLES, TLES%X_LES_SUBGRID_ThlThv, .TRUE. ) 
+      CALL LES_MEAN_SUBGRID_PHY(D, TLES, ZWKLES, TLES%X_LES_SUBGRID_ThlThv, .TRUE. )
       ZWKLES = -CST%XG/PTHVREF/3.*ZA*ZFLX
       CALL LES_MEAN_SUBGRID_PHY(D, TLES, ZWKLES, TLES%X_LES_SUBGRID_ThlPz,.TRUE.)
       CALL SECOND_MNH(ZTIME2)
@@ -359,30 +360,30 @@ IF ( ( KRRL > 0 .AND. NEBN%LSUBG_COND) .OR. ( TURBN%LTURB_FLX .AND. TPFILE%LOPEN
     ! Computes the horizontal variance <Rnp Rnp>
     IF (.NOT. O2D) THEN
       ZFLX(:,:) = TURBN%XCHV * PLM(:,:) * PLEPS(:,:) *                      &
-           ( GX_M_M(OFLAT,PRM(:,:,1),PDXX,PDZZ,PDZX)**2 +                       &
-             GY_M_M(OFLAT,PRM(:,:,1),PDYY,PDZZ,PDZY)**2 )
+           ( GX_M_M(OFLAT,PRM(:,:,1),PINV_DXX,PINV_DZZ,PDZX)**2 +                       &
+             GY_M_M(OFLAT,PRM(:,:,1),PINV_DYY,PINV_DZZ,PDZY)**2 )
     ELSE
       ZFLX(:,:) = TURBN%XCHV * PLM(:,:) * PLEPS(:,:) *                      &
-           ( GX_M_M(OFLAT,PRM(:,:,1),PDXX,PDZZ,PDZX)**2  )
+           ( GX_M_M(OFLAT,PRM(:,:,1),PINV_DXX,PINV_DZZ,PDZX)**2  )
     END IF
 !
-! Compute the flux at the first inner U-point with an uncentred vertical  
+! Compute the flux at the first inner U-point with an uncentred vertical
 ! gradient
     ZFLX(:,IKB) = TURBN%XCHV * PLM(:,IKB)                  &
     * PLEPS(:,IKB) *  (                                    &
-    ( MXF2D(DXM2D(PRM(:,IKB,1)) * PINV_PDXX(:,IKB))      &
+    ( MXF2D(DXM2D(PRM(:,IKB,1)) * PINV_DXX(:,IKB))       &
      - ( ZCOEFF(:,IKB+2)*PRM(:,IKB+2,1)          &
         +ZCOEFF(:,IKB+1)*PRM(:,IKB+1,1)          &
         +ZCOEFF(:,IKB)*PRM(:,IKB,1)          &
        ) * 0.5 * ( PDZX(:,IKB+1)+PDZX(:,IKB) )     &
-       / MXF2D(PDXX(:,IKB))                                  &
+       * MXF2D(PINV_DXX(:,IKB))                              &
     ) ** 2 +                                                     &
-    ( MYF2D(DYM2D(PRM(:,IKB,1)) * PINV_PDYY(:,IKB))           &
+    ( MYF2D(DYM2D(PRM(:,IKB,1)) * PINV_DYY(:,IKB))            &
      - ( ZCOEFF(:,IKB+2)*PRM(:,IKB+2,1)          &
         +ZCOEFF(:,IKB+1)*PRM(:,IKB+1,1)          &
         +ZCOEFF(:,IKB)*PRM(:,IKB,1)          &
        ) * 0.5 * ( PDZY(:,IKB+1)+PDZY(:,IKB) )     &
-       / MYF2D(PDYY(:,IKB))                                  &
+       * MYF2D(PINV_DYY(:,IKB))                              &
     ) ** 2                                             )
 !
 !$acc kernels present_cr(ZFLX)
@@ -390,7 +391,7 @@ IF ( ( KRRL > 0 .AND. NEBN%LSUBG_COND) .OR. ( TURBN%LTURB_FLX .AND. TPFILE%LOPEN
     ZFLX(1:IIJT,IKB-1) = ZFLX(1:IIJT,IKB)
     !$mnh_end_expand_array(JIJ=1:IIJT)
     !
-    IF ( KRRL > 0 ) THEN       
+    IF ( KRRL > 0 ) THEN
     !$mnh_expand_array(JIJ=1:IIJT,JK=1:IKT)
       ZWORK(1:IIJT,1:IKT) = ZWORK(1:IIJT,1:IKT)+ PAMOIST(1:IIJT,1:IKT) * &
                                  PAMOIST(1:IIJT,1:IKT) * ZFLX(1:IIJT,1:IKT)
@@ -418,11 +419,11 @@ IF ( ( KRRL > 0 .AND. NEBN%LSUBG_COND) .OR. ( TURBN%LTURB_FLX .AND. TPFILE%LOPEN
     !
     IF (TLES%LLES_CALL) THEN
       CALL SECOND_MNH(ZTIME1)
-      CALL LES_MEAN_SUBGRID_PHY(D, TLES, ZFLX, TLES%X_LES_SUBGRID_Rt2, .TRUE. ) 
+      CALL LES_MEAN_SUBGRID_PHY(D, TLES, ZFLX, TLES%X_LES_SUBGRID_Rt2, .TRUE. )
       ZWKLES = MZF(PWM)*ZFLX
       CALL LES_MEAN_SUBGRID_PHY(D, TLES, ZWKLES, TLES%X_LES_RES_W_SBG_Rt2, .TRUE. )
       ZWKLES = ZA*ZFLX
-      CALL LES_MEAN_SUBGRID_PHY(D, TLES, ZWKLES, TLES%X_LES_SUBGRID_RtThv, .TRUE. ) 
+      CALL LES_MEAN_SUBGRID_PHY(D, TLES, ZWKLES, TLES%X_LES_SUBGRID_RtThv, .TRUE. )
       ZWKLES = -CST%XG/PTHVREF/3.*ZA*ZFLX
       CALL LES_MEAN_SUBGRID_PHY(D, TLES, ZWKLES, TLES%X_LES_SUBGRID_RtPz,.TRUE.)
       ZWKLES = -2.*XCTD*SQRT(PTKEM)*ZFLX/PLEPS
@@ -435,16 +436,16 @@ IF ( ( KRRL > 0 .AND. NEBN%LSUBG_COND) .OR. ( TURBN%LTURB_FLX .AND. TPFILE%LOPEN
 !
 !        8.5 Complete the Sigma_s computation:
 !
-  IF ( KRRL > 0 ) THEN   
+  IF ( KRRL > 0 ) THEN
     !
     !$acc kernels present_cr(PSIGS)
     PSIGS(:,:)=PSIGS(:,:)*PSIGS(:,:) + ZWORK(:,:)
     ! Extrapolate PSIGS at the ground and at the top
     PSIGS(:,IKB-1) = PSIGS(:,IKB)
     PSIGS(:,IKE+1) = PSIGS(:,IKE)
-    PSIGS(:,:) = SQRT(MAX ( PSIGS(:,:),1.E-12) ) 
+    PSIGS(:,:) = SQRT(MAX ( PSIGS(:,:),1.E-12) )
     !$acc end kernels
-  END IF       
+  END IF
 !
 END IF
 !
