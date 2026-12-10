@@ -36,6 +36,7 @@ class PHYEX(PhysicsBase):
     _NVEXT_TURB = 1
 
     OPTIONS_HELP = {
+        **PhysicsBase.OPTIONS_HELP,
         'pyecrad': 'path to the pyecrad package directory (or its __init__.py file) to use '
                    'instead of the installed pyecrad package',
         'namel': 'namelist name or file name (with a .namel extension)',
@@ -46,8 +47,10 @@ class PHYEX(PhysicsBase):
     }
 
     def __init__(self, dt, method, name, tag, case, grid, prognostic_variables,
-                 pyecrad=None, namel='default', dx=0., dy=0., attrs=None, budgets=False):
-        super().__init__(dt, method, name, tag, case, grid, prognostic_variables)
+                 pyecrad=None, namel='default', dx=0., dy=0., attrs=None, budgets=False,
+                 vertical_advection='centred'):
+        super().__init__(dt, method, name, tag, case, grid, prognostic_variables,
+                         vertical_advection)
         self.budgets = budgets
         self._kbudgets = len(self.BUDGET_VARIABLES) if budgets else 0
         self._pyphyex = None
@@ -1396,7 +1399,8 @@ class PhysicsAromeTQ(PhysicsArome):
     """
 
     def __init__(self, dt, method, name, tag, case, grid, pyecrad=None,
-                 namel='default', dx=0., dy=0., attrs=None, budgets=False):
+                 namel='default', dx=0., dy=0., attrs=None, budgets=False,
+                 vertical_advection='centred'):
         """
         :param dt: timestep (s)
         :param method: 'step-by-step' or 'one-step'
@@ -1409,10 +1413,11 @@ class PhysicsAromeTQ(PhysicsArome):
         :param dx, dy: mesh size
         :param attrs: dictionnary holding caes attributes to override
         :param budgets: True to add the budgets to the output
+        :param vertical_advection: scheme of the vertical advection ('centred' or 'upwind')
         """
         super().__init__(dt, method, name, tag, case, grid,
                          ['T', 'qv', 'qc', 'qi', 'qr', 'qs', 'qg', 'qh', 'u', 'v', 'w', 'tke'],
-                         pyecrad, namel, dx, dy, attrs, budgets)
+                         pyecrad, namel, dx, dy, attrs, budgets, vertical_advection)
 
 
 class PhysicsAromeThetaR(PhysicsArome):
@@ -1421,7 +1426,8 @@ class PhysicsAromeThetaR(PhysicsArome):
     """
 
     def __init__(self, dt, method, name, tag, case, grid, pyecrad=None,
-                 namel='default', dx=0., dy=0., attrs=None, budgets=False):
+                 namel='default', dx=0., dy=0., attrs=None, budgets=False,
+                 vertical_advection='centred'):
         """
         :param dt: timestep (s)
         :param method: 'step-by-step' or 'one-step'
@@ -1434,10 +1440,11 @@ class PhysicsAromeThetaR(PhysicsArome):
         :param dx, dy: mesh size
         :param attrs: dictionnary holding caes attributes to override
         :param budgets: True to add the budgets to the output
+        :param vertical_advection: scheme of the vertical advection ('centred' or 'upwind')
         """
         super().__init__(dt, method, name, tag, case, grid,
                          ['Theta', 'rv', 'rc', 'ri', 'rr', 'rs', 'rg', 'rh', 'u', 'v', 'w', 'tke'],
-                         pyecrad, namel, dx, dy, attrs, budgets)
+                         pyecrad, namel, dx, dy, attrs, budgets, vertical_advection)
 
 
 class PhysicsForcingTQ(PHYEX):
@@ -1446,7 +1453,7 @@ class PhysicsForcingTQ(PHYEX):
     """
 
     def __init__(self, dt, method, name, tag, case, grid, pyecrad=None,
-                 namel='default', dx=0., dy=0., attrs=None):
+                 namel='default', dx=0., dy=0., attrs=None, vertical_advection='centred'):
         """
         :param dt: timestep (s)
         :param method: 'step-by-step' or 'one-step'
@@ -1458,10 +1465,11 @@ class PhysicsForcingTQ(PHYEX):
         :param namel: namelist to use: as a file name or a dictionnary
         :param dx, dy: mesh size
         :param attrs: dictionnary holding caes attributes to override
+        :param vertical_advection: scheme of the vertical advection ('centred' or 'upwind')
         """
         super().__init__(dt, method, name, tag, case, grid,
                          ['T', 'qv', 'qc', 'qi', 'qr', 'qs', 'qg', 'qh', 'u', 'v', 'w', 'tke'],
-                         pyecrad, namel, dx, dy, attrs)
+                         pyecrad, namel, dx, dy, attrs, vertical_advection=vertical_advection)
 
 
 class PhysicsForcingThetaR(PHYEX):
@@ -1470,7 +1478,7 @@ class PhysicsForcingThetaR(PHYEX):
     """
 
     def __init__(self, dt, method, name, tag, case, grid, pyecrad=None,
-                 namel='default', dx=0., dy=0., attrs=None):
+                 namel='default', dx=0., dy=0., attrs=None, vertical_advection='centred'):
         """
         :param dt: timestep (s)
         :param method: 'step-by-step' or 'one-step'
@@ -1482,7 +1490,8 @@ class PhysicsForcingThetaR(PHYEX):
         :param namel: namelist to use: as a file name or a dictionnary
         :param dx, dy: mesh size
         :param attrs: dictionnary holding caes attributes to override
+        :param vertical_advection: scheme of the vertical advection ('centred' or 'upwind')
         """
         super().__init__(dt, method, name, tag, case, grid,
                          ['Theta', 'rv', 'rc', 'ri', 'rr', 'rs', 'rg', 'rh', 'u', 'v', 'w', 'tke'],
-                         pyecrad, namel, dx, dy, attrs)
+                         pyecrad, namel, dx, dy, attrs, vertical_advection=vertical_advection)

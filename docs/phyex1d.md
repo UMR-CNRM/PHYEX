@@ -68,6 +68,11 @@ class: PhysicsAromeTQ, PhysicsAromeThetaR, SimplePhysicsTQ or SimplePhysicsTheta
 physics class (namelist for the PHYEX physics, activation of the different processes for the simplified
 physics...). The list of the keys, with their default values, is given by phyex1d-exp\_run -h.
 
+The vertical advection by the prescribed large-scale vertical velocity (subsidence) is computed with the
+scheme chosen by the vertical\_advection option of all the physics classes: 'centred' (default, second order
+centred scheme, vertical velocity on the mass levels) or 'upwind' (first order upstream scheme, vertical
+velocity on the flux levels, as in Meso-NH), e.g. --exp vertical\_advection=upwind.
+
 The results are stored in OUTPUT\_DIR/\<comparison name\>/\<experiment name\>.hdf5 (OUTPUT\_DIR is given by
 the -o option and the comparison name by the --name option). An experiment is not run again if its result
 file exists (use --force).

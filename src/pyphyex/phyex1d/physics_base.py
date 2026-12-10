@@ -28,7 +28,13 @@ class PhysicsBase(PPPY):
 
     # Description of the options of the constructor (arguments with a default value, except
     # those set by ExperimentRunner), used in the help message of phyex1d-exp_run
-    OPTIONS_HELP = {}
+    OPTIONS_HELP = {
+        'vertical_advection': "scheme used for the vertical advection by the large-scale "
+                              "vertical velocity (subsidence): 'centred' (second order, vertical "
+                              "velocity on mass levels) or 'upwind' (first order, vertical "
+                              "velocity on flux levels, as in Meso-NH)",
+    }
+    VERTICAL_ADVECTION_SCHEMES = ('centred', 'upwind')
 
     # Budget variables, in the order of the NBUDGET_* indexes of MODD_BUDGET (PHYEX),
     # and corresponding state variables
@@ -37,11 +43,16 @@ class PhysicsBase(PPPY):
                           'RV': 'rv', 'RC': 'rc', 'RR': 'rr', 'RI': 'ri', 'RS': 'rs',
                           'RG': 'rg', 'RH': 'rh'}
 
-    def __init__(self, dt, method, name, tag, case, grid, prognostic_variables):
+    def __init__(self, dt, method, name, tag, case, grid, prognostic_variables,
+                 vertical_advection='centred'):
         # The keyword arguments are stored as attributes of the result files
         super().__init__(dt, method, name, tag, inputfile=case.description,
                          grid=grid.filename, experiment_name=name,
                          physics_class=type(self).__name__)
+        if vertical_advection not in self.VERTICAL_ADVECTION_SCHEMES:
+            raise Phyex1DError(f'Wrong vertical_advection option: {vertical_advection} '
+                               f'(must be among {self.VERTICAL_ADVECTION_SCHEMES})')
+        self.vertical_advection = vertical_advection
         self.case = case
         self.grid = grid
         self.prognostic_variables = prognostic_variables
@@ -330,10 +341,11 @@ class PhysicsBase(PPPY):
 
         with self.case:
 
-            def profile(name):
-                """Forcing profile at the current time"""
+            def profile(name, coord=None):
+                """Forcing profile at the current time (on mass levels by default)"""
+                coord = output_coord if coord is None else coord
                 interp = self.case.get_interpolator(name, self.grid)
-                return interp(numpy.column_stack(([time] * len(output_coord), output_coord)))
+                return interp(numpy.column_stack(([time] * len(coord), coord)))
 
             def nudging(var, suffix):
                 """
@@ -414,18 +426,43 @@ class PhysicsBase(PPPY):
 
             # Vertical advection (subsidence)
             if self.case.forc_wa == 1:
-                w = profile('wa')
                 z_mass = self.grid.get_altitude('MASS', state, self.prognostic_variables)
                 variables = [var for var in self.prognostic_variables if var != 'w'] + \
                             self.scalar_variables
                 before = self.budget_fields(state)
-                # The gradient is always computed on the column ordered from ground to space,
-                # so that the results do not depend on the level ordering (numpy.gradient sums
-                # the contributions of the levels in the array order)
+                # The tendencies are always computed on the column ordered from ground to
+                # space, so that the results do not depend on the level ordering (with
+                # numpy.gradient, the contributions of the levels are summed in the array order)
                 order = 1 if self.grid.ascending else -1
-                for var in variables:
-                    grad = numpy.gradient(state[var][::order], z_mass[::order])[::order]
-                    state[var] += - grad * w * timestep
+                z_mass = z_mass[::order]
+                if self.vertical_advection == 'centred':
+                    w = profile('wa')[::order]
+                    for var in variables:
+                        grad = numpy.gradient(state[var][::order], z_mass)
+                        state[var] += (- grad * w * timestep)[::order]
+                else:
+                    # First order upstream scheme, with the vertical velocity on the flux
+                    # levels (index k: flux level under the mass level k), as in Meso-NH
+                    # (FORCING and UPSTREAM_Z); above the last mass level, the gradient of the
+                    # last layer is used
+                    if self.grid.kind in ('H', 'hybridH'):
+                        flux_coord = self.grid.get_altitude('FLUX', state,
+                                                            self.prognostic_variables)
+                    else:
+                        flux_coord = self.grid.get_pressure('FLUX', state,
+                                                            self.prognostic_variables)
+                    w_flux = profile('wa', flux_coord)[::order]
+                    w_down = numpy.maximum(w_flux[:-1], 0.)  # under the mass levels
+                    w_down[0] = 0.  # no transport through the ground
+                    w_up = numpy.minimum(w_flux[1:], 0.)  # above the mass levels
+                    for var in variables:
+                        field = state[var][::order]
+                        grad = numpy.empty(len(field) + 1)  # on flux levels
+                        grad[1:-1] = (field[1:] - field[:-1]) / (z_mass[1:] - z_mass[:-1])
+                        grad[0] = 0.
+                        grad[-1] = grad[-2]
+                        state[var] += (- (w_down * grad[:-1] + w_up * grad[1:]) *
+                                       timestep)[::order]
                 self.budget_record(state, before, 'forc', 'SUBS', variables, timestep)
                 # Negative values (done by the driver)
                 variables = [var for var in variables
