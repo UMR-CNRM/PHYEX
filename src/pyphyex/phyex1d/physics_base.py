@@ -419,8 +419,12 @@ class PhysicsBase(PPPY):
                 variables = [var for var in self.prognostic_variables if var != 'w'] + \
                             self.scalar_variables
                 before = self.budget_fields(state)
+                # The gradient is always computed on the column ordered from ground to space,
+                # so that the results do not depend on the level ordering (numpy.gradient sums
+                # the contributions of the levels in the array order)
+                order = 1 if self.grid.ascending else -1
                 for var in variables:
-                    grad = numpy.gradient(state[var], z_mass)
+                    grad = numpy.gradient(state[var][::order], z_mass[::order])[::order]
                     state[var] += - grad * w * timestep
                 self.budget_record(state, before, 'forc', 'SUBS', variables, timestep)
                 # Negative values (done by the driver)
