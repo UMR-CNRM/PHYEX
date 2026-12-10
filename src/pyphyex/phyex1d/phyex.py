@@ -590,7 +590,7 @@ class PHYEX(PhysicsBase):
         fractional_std = numpy.ones((nkt, )) * 1.  # could be computed by the cloud scheme
         q_liquid = rc * qdm
         # Simple distinction between land (10um) and ocean (13um) by Zhang and Rossow
-        re_liquid = (10. if self.case.surface_type == 'ocean' else 13.)
+        re_liquid = (13. if self.case.surface_type == 'ocean' else 10.)
         re_liquid = numpy.ones((nkt, )) * re_liquid * 1.E-6  # convert in m
         q_ice = ri * qdm
         # Liou and Ou
