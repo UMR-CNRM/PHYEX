@@ -534,14 +534,16 @@ class PHYEX(PhysicsBase):
         re_ice = 326.3 + temperature_c * \
             (12.42 + temperature_c * (0.197 + temperature_c * 0.0012))
         re_ice = numpy.minimum(numpy.maximum(re_ice, 40), 130) * 1.E-6
-        overlap_param = numpy.ones((nkt - 1, ))  # 1 for max
         tskin = numpy.ones((nijt, )) * tskin
         sw_albedo = numpy.ones((nijt, )) * state.get('albedo', 1.)  # albedo diffuse
         sw_albedo_direct = sw_albedo.copy()  # albedo direct
         lw_emissivity = numpy.ones((nijt, )) * state.get('emissivity', 1.)  # emissivity
         q = rv * qdm
 
-        # pyecrad arrays are dimensioned (ncol, nlev), top of atmosphere first
+        # pyecrad arrays are dimensioned (ncol, nlev), top of atmosphere first.
+        # The cloud overlap parameter is not given: ecRad computes it from the overlap
+        # decorrelation length (pyecrad default, 2 km) and applies the overlap scheme of the
+        # namelist (OVERLAP_SCHEME_NAME)
         return self._pyecrad.exec(
             pressure_flux[x, ::order], temperature_flux[x, ::order],
             cos_solar_zenith_angle, tskin, sw_albedo, lw_emissivity,
@@ -549,7 +551,6 @@ class PHYEX(PhysicsBase):
             fractional_std=fractional_std[x, ::order],
             q_liquid=q_liquid[x, ::order], re_liquid=re_liquid[x, ::order],
             q_ice=q_ice[x, ::order], re_ice=re_ice[x, ::order],
-            overlap_param=overlap_param[x, ::order],
             sw_albedo_direct=sw_albedo_direct,
             solar_irradiance=solar_irradiance,
             spectral_solar_cycle_multiplier=spectral_solar_cycle_multiplier,
