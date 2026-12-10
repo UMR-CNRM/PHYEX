@@ -98,6 +98,8 @@ class PHYEX(PhysicsBase):
             # BETA surface scheme: origin of beta and of the roughness lengths
             nml['PHYEX']['BETA_TYPE'] = nml['PHYEX'].get('BETA_TYPE', 'CASE')
             nml['PHYEX']['Z0_TYPE'] = nml['PHYEX'].get('Z0_TYPE', 'CASE')
+            # Radiation: origin of the surface albedo and emissivity
+            nml['PHYEX']['ALBEDO_TYPE'] = nml['PHYEX'].get('ALBEDO_TYPE', 'CASE')
             # Stability correction (BETA scheme and momentum flux computed from z0)
             nml['PHYEX']['LSTAB'] = nml['PHYEX'].get('LSTAB', False)
             # LIMA: CCN activation scheme (as CACTCCN in Meso-NH)
@@ -485,6 +487,66 @@ class PHYEX(PhysicsBase):
         return ([rvs, rcs, rrs, ris, rss, rgs, rhs], thetas, src, hlc_hrc, hlc_hcf, hli_hri,
                 hli_hcf, sv, svs)
 
+    # Surface radiative properties used when they are not given by the case (values of SURFEX):
+    # diffuse albedo, coefficient of the direct albedo of Taylor et al. (1996) and emissivity
+    # of the ocean, albedo and emissivity of the sea ice
+    OCEAN_DIFFUSE_ALBEDO = 0.06
+    OCEAN_TA96_COEF = 0.037
+    OCEAN_EMISSIVITY = 0.96
+    SEAICE_ALBEDO = 0.71
+    SEAICE_EMISSIVITY = 0.97
+
+    def _surface_radiative_properties(self, state, cos_solar_zenith_angle):
+        """
+        Surface albedo and emissivity given to the radiation scheme
+          - ALBEDO_TYPE='CONSTANT': ALBEDO and EMISSIVITY keys of the PHYEX namelist group
+          - ALBEDO_TYPE='CASE' (default): values of the case description (alb and emis);
+            otherwise, values depending on the surface type, as in SURFEX: over ocean, direct
+            albedo of Taylor et al. (1996) (CSEA_ALB='TA96'), diffuse albedo 0.06, emissivity
+            0.96; over sea ice, albedo 0.71 and emissivity 0.97; error over land and land ice
+        :param state: state dictionary (albedo and emissivity are used, if present)
+        :param cos_solar_zenith_angle: cosine of the solar zenith angle, (ncol)
+        :return: (diffuse albedo, direct albedo, emissivity), each dimensioned (ncol)
+        """
+        nml = self.full_phyex_namel['PHYEX']
+        ones = numpy.ones(cos_solar_zenith_angle.shape)
+        if nml['ALBEDO_TYPE'] == 'CONSTANT':
+            missing = [key for key in ('ALBEDO', 'EMISSIVITY') if key not in nml]
+            if missing:
+                raise Phyex1DError("ALBEDO_TYPE='CONSTANT' needs the " + ' and '.join(missing) +
+                                   " key(s) in the PHYEX namelist group")
+            albedo = ones * float(nml['ALBEDO'])
+            return albedo, albedo.copy(), ones * float(nml['EMISSIVITY'])
+        if nml['ALBEDO_TYPE'] != 'CASE':
+            raise Phyex1DError(f"Wrong ALBEDO_TYPE: {nml['ALBEDO_TYPE']}")
+        surface_type = self.case.surface_type
+        hint = ("must be given for a land or land ice surface (alb and emis variables of the case "
+                "description, or ALBEDO_TYPE='CONSTANT' with ALBEDO and EMISSIVITY in the PHYEX "
+                "namelist group)")
+        # Albedo
+        if 'albedo' in state:
+            albedo = ones * state['albedo']
+            albedo_direct = albedo.copy()
+        elif surface_type == 'ocean':
+            albedo = ones * self.OCEAN_DIFFUSE_ALBEDO
+            albedo_direct = self.OCEAN_TA96_COEF / \
+                (1.1 * numpy.maximum(cos_solar_zenith_angle, 0.) ** 1.4 + 0.15)
+        elif surface_type == 'seaice':
+            albedo = ones * self.SEAICE_ALBEDO
+            albedo_direct = albedo.copy()
+        else:
+            raise Phyex1DError('The surface albedo ' + hint)
+        # Emissivity
+        if 'emissivity' in state:
+            emissivity = ones * state['emissivity']
+        elif surface_type == 'ocean':
+            emissivity = ones * self.OCEAN_EMISSIVITY
+        elif surface_type == 'seaice':
+            emissivity = ones * self.SEAICE_EMISSIVITY
+        else:
+            raise Phyex1DError('The surface emissivity ' + hint)
+        return albedo, albedo_direct, emissivity
+
     def _ecrad(self, state, timestep, timestep_number, temperature, rv, rc, ri, qdm):
         """
         Call to ecRad
@@ -537,9 +599,8 @@ class PHYEX(PhysicsBase):
             (12.42 + temperature_c * (0.197 + temperature_c * 0.0012))
         re_ice = numpy.minimum(numpy.maximum(re_ice, 40), 130) * 1.E-6
         tskin = numpy.ones((nijt, )) * tskin
-        sw_albedo = numpy.ones((nijt, )) * state.get('albedo', 1.)  # albedo diffuse
-        sw_albedo_direct = sw_albedo.copy()  # albedo direct
-        lw_emissivity = numpy.ones((nijt, )) * state.get('emissivity', 1.)  # emissivity
+        sw_albedo, sw_albedo_direct, lw_emissivity = \
+            self._surface_radiative_properties(state, cos_solar_zenith_angle)
         q = rv * qdm
         # Other radiatively active gases: well-mixed gases and ozone climatology, as in Meso-NH
         o3 = gases.ozone(pressure_flux, state['lat'], date)
