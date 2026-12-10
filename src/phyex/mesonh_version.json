@@ -1,12 +1,12 @@
 {
-"MESONHrepo":"https://src.koda.cnrs.fr/sebastien.riette.1/mesonh-code",
-"MESONHcommit":"b2132fd96973f8704aab30835a4cf658a9a8dcc4",
-"refversion":"MNH-dev-74-PHYEX-cycle-update",
+"MESONHrepo":"https://src.koda.cnrs.fr/mesonh/mesonh-code",
+"MESONHcommit":"980ed7624b6d2e7e716523da31debd94776ccd32",
+"refversion":"MNH-dev-PHYEX-cycle-update",
 "testing": {
-            "test_cases/007_16janvier":"824ca9354a441ef793a6fe27902c85318746dfa7",
-            "integration_cases/local/ARMCU_1D_CONDSAMP":"824ca9354a441ef793a6fe27902c85318746dfa7",
-            "test_cases/014_LIMA":"824ca9354a441ef793a6fe27902c85318746dfa7",
-            "integration_cases/hpc/ARMCU_LES/DEAR":"824ca9354a441ef793a6fe27902c85318746dfa7",
-            "test_cases/012_dust":"824ca9354a441ef793a6fe27902c85318746dfa7"
+            "test_cases/007_16janvier":"33b69f069b24a20527593c67e118eb6d4ec09de9",
+            "integration_cases/local/ARMCU_1D_CONDSAMP":"33b69f069b24a20527593c67e118eb6d4ec09de9",
+            "test_cases/014_LIMA":"33b69f069b24a20527593c67e118eb6d4ec09de9",
+            "integration_cases/hpc/ARMCU_LES/DEAR":"33b69f069b24a20527593c67e118eb6d4ec09de9",
+            "test_cases/012_dust":"33b69f069b24a20527593c67e118eb6d4ec09de9"
            }
 }
