@@ -20,6 +20,7 @@ from . import Phyex1DError
 from . import user_dir
 from . import wasp
 from . import beta_surface
+from . import gases
 from .grid import FLUX
 from .physics_base import PhysicsBase
 from .namelist import find_namelist
@@ -509,6 +510,8 @@ class PHYEX(PhysicsBase):
             temperature_flux[0] = temperature[0]
 
         x = numpy.newaxis
+        date = datetime.datetime.fromisoformat(self.case.start_date) + \
+            datetime.timedelta(seconds=timestep * timestep_number)
         solar_irradiance = state.get('SolarIrradiance', 1366.)
         spectral_solar_cycle_multiplier = 0.
         if 'sza' in state:
@@ -517,8 +520,7 @@ class PHYEX(PhysicsBase):
             obs = ephem.Observer()
             obs.lat = str(state['lat'])
             obs.long = str(state['lon'])
-            obs.date = datetime.datetime.fromisoformat(self.case.start_date) + \
-                datetime.timedelta(seconds=timestep * timestep_number)
+            obs.date = date
             sun = ephem.Sun(obs)
             sun.compute(obs)
             cos_solar_zenith_angle = numpy.ones((nijt, )) * \
@@ -539,6 +541,8 @@ class PHYEX(PhysicsBase):
         sw_albedo_direct = sw_albedo.copy()  # albedo direct
         lw_emissivity = numpy.ones((nijt, )) * state.get('emissivity', 1.)  # emissivity
         q = rv * qdm
+        # Other radiatively active gases: well-mixed gases and ozone climatology, as in Meso-NH
+        o3 = gases.ozone(pressure_flux, state['lat'], date)
 
         # pyecrad arrays are dimensioned (ncol, nlev), top of atmosphere first.
         # The cloud overlap parameter is not given: ecRad computes it from the overlap
@@ -554,7 +558,10 @@ class PHYEX(PhysicsBase):
             sw_albedo_direct=sw_albedo_direct,
             solar_irradiance=solar_irradiance,
             spectral_solar_cycle_multiplier=spectral_solar_cycle_multiplier,
-            h2o=q[x, ::order], h2o_unit=self._pyecrad.IMassMixingRatio)
+            h2o=q[x, ::order], h2o_unit=self._pyecrad.IMassMixingRatio,
+            o3=o3[x, ::order], o3_unit=self._pyecrad.IMassMixingRatio,
+            **{gas: numpy.full((nijt, nkt), value)
+               for gas, value in gases.WELL_MIXED_GASES.items()})
 
     def _shallow(self, state, timestep, rmix, theta, sv, svs, rhodj, rhodref, pressure, exner,
                  dzz, z_flux, sfth, sfrv):

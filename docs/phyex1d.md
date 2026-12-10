@@ -114,6 +114,11 @@ NAMELIST prints the content of a namelist.
 Besides the PHYEX namelists, the PHYEX group of the namelist selects the schemes of the 1D model: CMICRO, CSCONV,
 CTURB (PHYEX schemes), RAD (ECRAD or NONE) and SURFACE.
 
+Besides water vapour, the radiatively active gases given to ecRad are, as in Meso-NH, the well-mixed gases with
+constant volume mixing ratios (CO2 360 ppmv, CH4 1.72 ppmv, N2O 310 ppbv, O2 0.20944) and ozone from the
+Fortuin-Langematz climatology (zonal monthly means of the ECMWF radiation code used by Meso-NH), interpolated
+in time, latitude and pressure (module pyphyex.phyex1d.gases).
+
 With CMICRO='LIMA' (options in the NAM\_PARAM\_LIMA namelist), the LIMA concentrations are added to the state as
 lima\_\<name\> variables (lima\_NC, lima\_NR, lima\_CCN\_FREE01, lima\_NI...). As in Meso-NH, the free aerosol
 concentrations are initialised from XCCN\_CONC/LCCN\_HOM and XIFN\_CONC/LIFN\_HOM, the hydrometeor concentrations
