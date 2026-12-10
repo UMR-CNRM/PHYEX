@@ -68,6 +68,11 @@ class: PhysicsAromeTQ, PhysicsAromeThetaR, SimplePhysicsTQ or SimplePhysicsTheta
 physics class (namelist for the PHYEX physics, activation of the different processes for the simplified
 physics...). The list of the keys, with their default values, is given by phyex1d-exp\_run -h.
 
+The vertical advection by the prescribed large-scale vertical velocity (subsidence) is computed with the
+scheme chosen by the vertical\_advection option of all the physics classes: 'centred' (default, second order
+centred scheme, vertical velocity on the mass levels) or 'upwind' (first order upstream scheme, vertical
+velocity on the flux levels, as in Meso-NH), e.g. --exp vertical\_advection=upwind.
+
 The results are stored in OUTPUT\_DIR/\<comparison name\>/\<experiment name\>.hdf5 (OUTPUT\_DIR is given by
 the -o option and the comparison name by the --name option). An experiment is not run again if its result
 file exists (use --force).
@@ -108,6 +113,18 @@ NAMELIST prints the content of a namelist.
 
 Besides the PHYEX namelists, the PHYEX group of the namelist selects the schemes of the 1D model: CMICRO, CSCONV,
 CTURB (PHYEX schemes), RAD (ECRAD or NONE) and SURFACE.
+
+Besides water vapour, the radiatively active gases given to ecRad are, as in Meso-NH, the well-mixed gases with
+constant volume mixing ratios (CO2 360 ppmv, CH4 1.72 ppmv, N2O 310 ppbv, O2 0.20944) and ozone from the
+Fortuin-Langematz climatology (zonal monthly means of the ECMWF radiation code used by Meso-NH), interpolated
+in time, latitude and pressure (module pyphyex.phyex1d.gases).
+
+The surface albedo and emissivity used by the radiation are chosen with the ALBEDO\_TYPE key of the PHYEX group.
+With ALBEDO\_TYPE='CASE' (default), they are taken in the case description (alb and emis variables); when absent,
+values depending on the surface type are used, as in SURFEX: over ocean, direct albedo of Taylor et al. (1996),
+function of the solar zenith angle, diffuse albedo 0.06 and emissivity 0.96; over sea ice, albedo 0.71 and
+emissivity 0.97; over land and land ice, they must be given. With ALBEDO\_TYPE='CONSTANT', they are given by the
+ALBEDO and EMISSIVITY keys of the PHYEX group.
 
 With CMICRO='LIMA' (options in the NAM\_PARAM\_LIMA namelist), the LIMA concentrations are added to the state as
 lima\_\<name\> variables (lima\_NC, lima\_NR, lima\_CCN\_FREE01, lima\_NI...). As in Meso-NH, the free aerosol

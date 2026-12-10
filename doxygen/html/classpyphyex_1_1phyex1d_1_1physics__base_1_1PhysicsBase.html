@@ -126,7 +126,7 @@ Collaboration diagram for pyphyex.phyex1d.physics_base.PhysicsBase:</div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:ae1bfe53d50fd225623be34cdd492e5fd" id="r_ae1bfe53d50fd225623be34cdd492e5fd"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae1bfe53d50fd225623be34cdd492e5fd">__init__</a> (self, dt, method, name, tag, <a class="el" href="#a418be566872f752d9455a3464cd82fd5">case</a>, <a class="el" href="#a1dc0205b7217359d0ee99a44a3bdb36e">grid</a>, <a class="el" href="#a80a1177ed75b4ebd42f342f34f3029ca">prognostic_variables</a>)</td></tr>
+<tr class="memitem:a7d81e812e1356d6c4f869e25dd895c5d" id="r_a7d81e812e1356d6c4f869e25dd895c5d"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7d81e812e1356d6c4f869e25dd895c5d">__init__</a> (self, dt, method, name, tag, <a class="el" href="#a418be566872f752d9455a3464cd82fd5">case</a>, <a class="el" href="#a1dc0205b7217359d0ee99a44a3bdb36e">grid</a>, <a class="el" href="#a80a1177ed75b4ebd42f342f34f3029ca">prognostic_variables</a>, <a class="el" href="#ac9d9aede598a01a434550b3ba2fb48e9">vertical_advection</a>='centred')</td></tr>
 <tr class="memitem:a5940f3ebd0a7360c40c070c00bebde4e" id="r_a5940f3ebd0a7360c40c070c00bebde4e"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5940f3ebd0a7360c40c070c00bebde4e">budget_add</a> (self, state, key, value)</td></tr>
 <tr class="memitem:a4e086b299024ee717c5dfbd6126d1cca" id="r_a4e086b299024ee717c5dfbd6126d1cca"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4e086b299024ee717c5dfbd6126d1cca">budget_fields</a> (self, state)</td></tr>
 <tr class="memitem:a6f2ac1f3b88631be03385c3caedf894b" id="r_a6f2ac1f3b88631be03385c3caedf894b"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6f2ac1f3b88631be03385c3caedf894b">budget_record</a> (self, state, before, scheme, process, variables, timestep)</td></tr>
@@ -141,6 +141,7 @@ Public Member Functions</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
+<tr class="memitem:ac9d9aede598a01a434550b3ba2fb48e9" id="r_ac9d9aede598a01a434550b3ba2fb48e9"><td class="memItemLeft" align="right" valign="top">str&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac9d9aede598a01a434550b3ba2fb48e9">vertical_advection</a> = vertical_advection</td></tr>
 <tr class="memitem:a418be566872f752d9455a3464cd82fd5" id="r_a418be566872f752d9455a3464cd82fd5"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a418be566872f752d9455a3464cd82fd5">case</a> = case</td></tr>
 <tr class="memitem:a1dc0205b7217359d0ee99a44a3bdb36e" id="r_a1dc0205b7217359d0ee99a44a3bdb36e"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1dc0205b7217359d0ee99a44a3bdb36e">grid</a> = grid</td></tr>
 <tr class="memitem:a80a1177ed75b4ebd42f342f34f3029ca" id="r_a80a1177ed75b4ebd42f342f34f3029ca"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a80a1177ed75b4ebd42f342f34f3029ca">prognostic_variables</a> = prognostic_variables</td></tr>
@@ -151,7 +152,8 @@ Public Attributes</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-attribs" class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
 Static Public Attributes</h2></td></tr>
-<tr class="memitem:aeddb99b9f2c7640f1e19d5394da9325b" id="r_aeddb99b9f2c7640f1e19d5394da9325b"><td class="memItemLeft" align="right" valign="top">dict&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aeddb99b9f2c7640f1e19d5394da9325b">OPTIONS_HELP</a> = {}</td></tr>
+<tr class="memitem:aeddb99b9f2c7640f1e19d5394da9325b" id="r_aeddb99b9f2c7640f1e19d5394da9325b"><td class="memItemLeft" align="right" valign="top">dict&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aeddb99b9f2c7640f1e19d5394da9325b">OPTIONS_HELP</a></td></tr>
+<tr class="memitem:af5fa1edc09c21ffd1c2bf5666b8487dc" id="r_af5fa1edc09c21ffd1c2bf5666b8487dc"><td class="memItemLeft" align="right" valign="top">tuple&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af5fa1edc09c21ffd1c2bf5666b8487dc">VERTICAL_ADVECTION_SCHEMES</a> = ('centred', 'upwind')</td></tr>
 <tr class="memitem:a4a580d203b40f943d2e273604cf113a4" id="r_a4a580d203b40f943d2e273604cf113a4"><td class="memItemLeft" align="right" valign="top">tuple&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4a580d203b40f943d2e273604cf113a4">BUDGET_VARIABLES</a> = ('U', 'V', 'W', 'TH', 'TKE', 'RV', 'RC', 'RR', 'RI', 'RS', 'RG', 'RH')</td></tr>
 <tr class="memitem:a3208369607b79f8d8d96b755649006d8" id="r_a3208369607b79f8d8d96b755649006d8"><td class="memItemLeft" align="right" valign="top">dict&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3208369607b79f8d8d96b755649006d8">BUDGET_STATE_NAMES</a></td></tr>
 </table><table class="memberdecls">
@@ -170,8 +172,8 @@ message of phyex1d-exp_run.
 </pre> 
 <p class="definition">Definition at line <a class="el" href="physics__base_8py_source.html#l00019">19</a> of file <a class="el" href="physics__base_8py_source.html">physics_base.py</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="ae1bfe53d50fd225623be34cdd492e5fd" name="ae1bfe53d50fd225623be34cdd492e5fd"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae1bfe53d50fd225623be34cdd492e5fd">&#9670;&#160;</a></span>__init__()</h2>
+<a id="a7d81e812e1356d6c4f869e25dd895c5d" name="a7d81e812e1356d6c4f869e25dd895c5d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7d81e812e1356d6c4f869e25dd895c5d">&#9670;&#160;</a></span>__init__()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -214,17 +216,22 @@ message of phyex1d-exp_run.
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>prognostic_variables</em></span>&#160;)</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>prognostic_variables</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>vertical_advection</em></span><span class="paramdefsep"> = </span><span class="paramdefval">'centred'</span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="physics__base_8py_source.html#l00040">40</a> of file <a class="el" href="physics__base_8py_source.html">physics_base.py</a>.</p>
+<p class="definition">Definition at line <a class="el" href="physics__base_8py_source.html#l00046">46</a> of file <a class="el" href="physics__base_8py_source.html">physics_base.py</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><img src="classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase_ae1bfe53d50fd225623be34cdd492e5fd_cgraph.png" border="0" usemap="#aclasspyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase_ae1bfe53d50fd225623be34cdd492e5fd_cgraph" loading="lazy" alt=""/></div>
-<map name="aclasspyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase_ae1bfe53d50fd225623be34cdd492e5fd_cgraph" id="aclasspyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase_ae1bfe53d50fd225623be34cdd492e5fd_cgraph">
+<div class="center"><img src="classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase_a7d81e812e1356d6c4f869e25dd895c5d_cgraph.png" border="0" usemap="#aclasspyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase_a7d81e812e1356d6c4f869e25dd895c5d_cgraph" loading="lazy" alt=""/></div>
+<map name="aclasspyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase_a7d81e812e1356d6c4f869e25dd895c5d_cgraph" id="aclasspyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase_a7d81e812e1356d6c4f869e25dd895c5d_cgraph">
 <area shape="rect" title=" " alt="" coords="5,29,203,74"/>
 <area shape="poly" title=" " alt="" coords="66,28,65,19,71,10,84,5,104,3,125,5,139,14,134,14,124,10,104,8,86,10,75,15,70,21,71,30"/>
 </map>
@@ -232,8 +239,8 @@ Here is the call graph for this function:</div>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><img src="classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase_ae1bfe53d50fd225623be34cdd492e5fd_icgraph.png" border="0" usemap="#aclasspyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase_ae1bfe53d50fd225623be34cdd492e5fd_icgraph" loading="lazy" alt=""/></div>
-<map name="aclasspyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase_ae1bfe53d50fd225623be34cdd492e5fd_icgraph" id="aclasspyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase_ae1bfe53d50fd225623be34cdd492e5fd_icgraph">
+<div class="center"><img src="classpyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase_a7d81e812e1356d6c4f869e25dd895c5d_icgraph.png" border="0" usemap="#aclasspyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase_a7d81e812e1356d6c4f869e25dd895c5d_icgraph" loading="lazy" alt=""/></div>
+<map name="aclasspyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase_a7d81e812e1356d6c4f869e25dd895c5d_icgraph" id="aclasspyphyex_1_1phyex1d_1_1physics__base_1_1PhysicsBase_a7d81e812e1356d6c4f869e25dd895c5d_icgraph">
 <area shape="rect" title=" " alt="" coords="5,29,203,74"/>
 <area shape="poly" title=" " alt="" coords="134,14,124,10,104,8,86,10,75,15,70,21,71,30,66,28,65,19,71,10,84,5,104,3,125,5,139,14"/>
 </map>
@@ -267,7 +274,7 @@ Parameters
 state : dict
     Current state
 </pre> 
-<p class="definition">Definition at line <a class="el" href="physics__base_8py_source.html#l00189">189</a> of file <a class="el" href="physics__base_8py_source.html">physics_base.py</a>.</p>
+<p class="definition">Definition at line <a class="el" href="physics__base_8py_source.html#l00200">200</a> of file <a class="el" href="physics__base_8py_source.html">physics_base.py</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -317,7 +324,7 @@ Parameters
 state : dict
     Current state
 </pre> 
-<p class="definition">Definition at line <a class="el" href="physics__base_8py_source.html#l00173">173</a> of file <a class="el" href="physics__base_8py_source.html">physics_base.py</a>.</p>
+<p class="definition">Definition at line <a class="el" href="physics__base_8py_source.html#l00184">184</a> of file <a class="el" href="physics__base_8py_source.html">physics_base.py</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -365,7 +372,7 @@ Here is the caller graph for this function:</div>
 :param key: name of the budget variable (bu_&lt;scheme&gt;_&lt;variable&gt;_&lt;process&gt;)
 :param value: contribution (tendency)
 </pre> 
-<p class="definition">Definition at line <a class="el" href="physics__base_8py_source.html#l00062">62</a> of file <a class="el" href="physics__base_8py_source.html">physics_base.py</a>.</p>
+<p class="definition">Definition at line <a class="el" href="physics__base_8py_source.html#l00073">73</a> of file <a class="el" href="physics__base_8py_source.html">physics_base.py</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -407,7 +414,7 @@ Here is the caller graph for this function:</div>
 :param state: state dictionary
 :return: None if budgets are not activated, a dictionary {budget variable: field} otherwise
 </pre> 
-<p class="definition">Definition at line <a class="el" href="physics__base_8py_source.html#l00074">74</a> of file <a class="el" href="physics__base_8py_source.html">physics_base.py</a>.</p>
+<p class="definition">Definition at line <a class="el" href="physics__base_8py_source.html#l00085">85</a> of file <a class="el" href="physics__base_8py_source.html">physics_base.py</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -489,7 +496,7 @@ Here is the caller graph for this function:</div>
 :param variables: list of the state variables modified by the operation
 :param timestep: timestep (s)
 </pre> 
-<p class="definition">Definition at line <a class="el" href="physics__base_8py_source.html#l00087">87</a> of file <a class="el" href="physics__base_8py_source.html">physics_base.py</a>.</p>
+<p class="definition">Definition at line <a class="el" href="physics__base_8py_source.html#l00098">98</a> of file <a class="el" href="physics__base_8py_source.html">physics_base.py</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -551,7 +558,7 @@ dict
 </pre> 
 <p>Reimplemented in <a class="el" href="classpyphyex_1_1phyex1d_1_1phyex_1_1PHYEX.html#a44ee8886fa7d020861af338285f1a33b">pyphyex.phyex1d.phyex.PHYEX</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="physics__base_8py_source.html#l00224">224</a> of file <a class="el" href="physics__base_8py_source.html">physics_base.py</a>.</p>
+<p class="definition">Definition at line <a class="el" href="physics__base_8py_source.html#l00235">235</a> of file <a class="el" href="physics__base_8py_source.html">physics_base.py</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -621,7 +628,7 @@ Returns
 dict
     State after time integration
 </pre> 
-<p class="definition">Definition at line <a class="el" href="physics__base_8py_source.html#l00122">122</a> of file <a class="el" href="physics__base_8py_source.html">physics_base.py</a>.</p>
+<p class="definition">Definition at line <a class="el" href="physics__base_8py_source.html#l00133">133</a> of file <a class="el" href="physics__base_8py_source.html">physics_base.py</a>.</p>
 
 </div>
 </div>
@@ -642,7 +649,7 @@ dict
 <pre class="fragment">Tear down the scheme. Override in subclasses.</pre> 
 <p>Reimplemented in <a class="el" href="classpyphyex_1_1phyex1d_1_1phyex_1_1PHYEX.html#a4ea646407470a894b9d08c4b430950a8">pyphyex.phyex1d.phyex.PHYEX</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="physics__base_8py_source.html#l00119">119</a> of file <a class="el" href="physics__base_8py_source.html">physics_base.py</a>.</p>
+<p class="definition">Definition at line <a class="el" href="physics__base_8py_source.html#l00130">130</a> of file <a class="el" href="physics__base_8py_source.html">physics_base.py</a>.</p>
 
 </div>
 </div>
@@ -690,7 +697,7 @@ Returns
 dict
     Updated state after forcing
 </pre> 
-<p class="definition">Definition at line <a class="el" href="physics__base_8py_source.html#l00304">304</a> of file <a class="el" href="physics__base_8py_source.html">physics_base.py</a>.</p>
+<p class="definition">Definition at line <a class="el" href="physics__base_8py_source.html#l00315">315</a> of file <a class="el" href="physics__base_8py_source.html">physics_base.py</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -737,7 +744,7 @@ Here is the call graph for this function:</div>
 <pre class="fragment">Set up the scheme. Override in subclasses.</pre> 
 <p>Reimplemented in <a class="el" href="classpyphyex_1_1phyex1d_1_1phyex_1_1PHYEX.html#a4dd4da7d9ba8cedf9b26945b7afd949b">pyphyex.phyex1d.phyex.PHYEX</a>, and <a class="el" href="classpyphyex_1_1phyex1d_1_1simple__physics_1_1SimplePhysics.html#ad5f72b561840eaff845d539a4d6c8805">pyphyex.phyex1d.simple_physics.SimplePhysics</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="physics__base_8py_source.html#l00116">116</a> of file <a class="el" href="physics__base_8py_source.html">physics_base.py</a>.</p>
+<p class="definition">Definition at line <a class="el" href="physics__base_8py_source.html#l00127">127</a> of file <a class="el" href="physics__base_8py_source.html">physics_base.py</a>.</p>
 
 </div>
 </div>
@@ -775,7 +782,7 @@ Returns the state unchanged by default.
 </pre> 
 <p>Reimplemented in <a class="el" href="classpyphyex_1_1phyex1d_1_1phyex_1_1PhysicsArome.html#ac2b44cde736a83d61659f0bca58bd131">pyphyex.phyex1d.phyex.PhysicsArome</a>, and <a class="el" href="classpyphyex_1_1phyex1d_1_1simple__physics_1_1SimplePhysics.html#a2e428688b7584ce17803cb588186a14b">pyphyex.phyex1d.simple_physics.SimplePhysics</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="physics__base_8py_source.html#l00165">165</a> of file <a class="el" href="physics__base_8py_source.html">physics_base.py</a>.</p>
+<p class="definition">Definition at line <a class="el" href="physics__base_8py_source.html#l00176">176</a> of file <a class="el" href="physics__base_8py_source.html">physics_base.py</a>.</p>
 
 </div>
 </div>
@@ -800,7 +807,7 @@ Returns the state unchanged by default.
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="physics__base_8py_source.html#l00058">58</a> of file <a class="el" href="physics__base_8py_source.html">physics_base.py</a>.</p>
+<p class="definition">Definition at line <a class="el" href="physics__base_8py_source.html#l00069">69</a> of file <a class="el" href="physics__base_8py_source.html">physics_base.py</a>.</p>
 
 </div>
 </div>
@@ -824,7 +831,7 @@ Returns the state unchanged by default.
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="physics__base_8py_source.html#l00057">57</a> of file <a class="el" href="physics__base_8py_source.html">physics_base.py</a>.</p>
+<p class="definition">Definition at line <a class="el" href="physics__base_8py_source.html#l00068">68</a> of file <a class="el" href="physics__base_8py_source.html">physics_base.py</a>.</p>
 
 </div>
 </div>
@@ -851,7 +858,7 @@ Returns the state unchanged by default.
 <div class="line">                          <span class="stringliteral">&#39;RV&#39;</span>: <span class="stringliteral">&#39;rv&#39;</span>, <span class="stringliteral">&#39;RC&#39;</span>: <span class="stringliteral">&#39;rc&#39;</span>, <span class="stringliteral">&#39;RR&#39;</span>: <span class="stringliteral">&#39;rr&#39;</span>, <span class="stringliteral">&#39;RI&#39;</span>: <span class="stringliteral">&#39;ri&#39;</span>, <span class="stringliteral">&#39;RS&#39;</span>: <span class="stringliteral">&#39;rs&#39;</span>,</div>
 <div class="line">                          <span class="stringliteral">&#39;RG&#39;</span>: <span class="stringliteral">&#39;rg&#39;</span>, <span class="stringliteral">&#39;RH&#39;</span>: <span class="stringliteral">&#39;rh&#39;</span>}</div>
 </div><!-- fragment -->
-<p class="definition">Definition at line <a class="el" href="physics__base_8py_source.html#l00036">36</a> of file <a class="el" href="physics__base_8py_source.html">physics_base.py</a>.</p>
+<p class="definition">Definition at line <a class="el" href="physics__base_8py_source.html#l00042">42</a> of file <a class="el" href="physics__base_8py_source.html">physics_base.py</a>.</p>
 
 </div>
 </div>
@@ -875,7 +882,7 @@ Returns the state unchanged by default.
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="physics__base_8py_source.html#l00035">35</a> of file <a class="el" href="physics__base_8py_source.html">physics_base.py</a>.</p>
+<p class="definition">Definition at line <a class="el" href="physics__base_8py_source.html#l00041">41</a> of file <a class="el" href="physics__base_8py_source.html">physics_base.py</a>.</p>
 
 </div>
 </div>
@@ -891,7 +898,7 @@ Returns the state unchanged by default.
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="physics__base_8py_source.html#l00056">56</a> of file <a class="el" href="physics__base_8py_source.html">physics_base.py</a>.</p>
+<p class="definition">Definition at line <a class="el" href="physics__base_8py_source.html#l00067">67</a> of file <a class="el" href="physics__base_8py_source.html">physics_base.py</a>.</p>
 
 </div>
 </div>
@@ -907,7 +914,7 @@ Returns the state unchanged by default.
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="physics__base_8py_source.html#l00045">45</a> of file <a class="el" href="physics__base_8py_source.html">physics_base.py</a>.</p>
+<p class="definition">Definition at line <a class="el" href="physics__base_8py_source.html#l00056">56</a> of file <a class="el" href="physics__base_8py_source.html">physics_base.py</a>.</p>
 
 </div>
 </div>
@@ -923,7 +930,7 @@ Returns the state unchanged by default.
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="physics__base_8py_source.html#l00048">48</a> of file <a class="el" href="physics__base_8py_source.html">physics_base.py</a>.</p>
+<p class="definition">Definition at line <a class="el" href="physics__base_8py_source.html#l00059">59</a> of file <a class="el" href="physics__base_8py_source.html">physics_base.py</a>.</p>
 
 </div>
 </div>
@@ -939,7 +946,7 @@ Returns the state unchanged by default.
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="physics__base_8py_source.html#l00046">46</a> of file <a class="el" href="physics__base_8py_source.html">physics_base.py</a>.</p>
+<p class="definition">Definition at line <a class="el" href="physics__base_8py_source.html#l00057">57</a> of file <a class="el" href="physics__base_8py_source.html">physics_base.py</a>.</p>
 
 </div>
 </div>
@@ -953,7 +960,7 @@ Returns the state unchanged by default.
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">dict pyphyex.phyex1d.physics_base.PhysicsBase.OPTIONS_HELP = {}</td>
+          <td class="memname">dict pyphyex.phyex1d.physics_base.PhysicsBase.OPTIONS_HELP</td>
         </tr>
       </table>
   </td>
@@ -962,7 +969,13 @@ Returns the state unchanged by default.
   </tr>
 </table>
 </div><div class="memdoc">
-
+<b>Initial value:</b><div class="fragment"><div class="line">=  {</div>
+<div class="line">        <span class="stringliteral">&#39;vertical_advection&#39;</span>: <span class="stringliteral">&quot;scheme used for the vertical advection by the large-scale &quot;</span></div>
+<div class="line">                              <span class="stringliteral">&quot;vertical velocity (subsidence): &#39;centred&#39; (second order, vertical &quot;</span></div>
+<div class="line">                              <span class="stringliteral">&quot;velocity on mass levels) or &#39;upwind&#39; (first order, vertical &quot;</span></div>
+<div class="line">                              <span class="stringliteral">&quot;velocity on flux levels, as in Meso-NH)&quot;</span>,</div>
+<div class="line">    }</div>
+</div><!-- fragment -->
 <p class="definition">Definition at line <a class="el" href="physics__base_8py_source.html#l00031">31</a> of file <a class="el" href="physics__base_8py_source.html">physics_base.py</a>.</p>
 
 </div>
@@ -979,7 +992,7 @@ Returns the state unchanged by default.
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="physics__base_8py_source.html#l00047">47</a> of file <a class="el" href="physics__base_8py_source.html">physics_base.py</a>.</p>
+<p class="definition">Definition at line <a class="el" href="physics__base_8py_source.html#l00058">58</a> of file <a class="el" href="physics__base_8py_source.html">physics_base.py</a>.</p>
 
 </div>
 </div>
@@ -995,7 +1008,7 @@ Returns the state unchanged by default.
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="physics__base_8py_source.html#l00053">53</a> of file <a class="el" href="physics__base_8py_source.html">physics_base.py</a>.</p>
+<p class="definition">Definition at line <a class="el" href="physics__base_8py_source.html#l00064">64</a> of file <a class="el" href="physics__base_8py_source.html">physics_base.py</a>.</p>
 
 </div>
 </div>
@@ -1011,7 +1024,47 @@ Returns the state unchanged by default.
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="physics__base_8py_source.html#l00050">50</a> of file <a class="el" href="physics__base_8py_source.html">physics_base.py</a>.</p>
+<p class="definition">Definition at line <a class="el" href="physics__base_8py_source.html#l00061">61</a> of file <a class="el" href="physics__base_8py_source.html">physics_base.py</a>.</p>
+
+</div>
+</div>
+<a id="ac9d9aede598a01a434550b3ba2fb48e9" name="ac9d9aede598a01a434550b3ba2fb48e9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac9d9aede598a01a434550b3ba2fb48e9">&#9670;&#160;</a></span>vertical_advection</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">str pyphyex.phyex1d.physics_base.PhysicsBase.vertical_advection = vertical_advection</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="physics__base_8py_source.html#l00055">55</a> of file <a class="el" href="physics__base_8py_source.html">physics_base.py</a>.</p>
+
+</div>
+</div>
+<a id="af5fa1edc09c21ffd1c2bf5666b8487dc" name="af5fa1edc09c21ffd1c2bf5666b8487dc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af5fa1edc09c21ffd1c2bf5666b8487dc">&#9670;&#160;</a></span>VERTICAL_ADVECTION_SCHEMES</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">tuple pyphyex.phyex1d.physics_base.PhysicsBase.VERTICAL_ADVECTION_SCHEMES = ('centred', 'upwind')</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="physics__base_8py_source.html#l00037">37</a> of file <a class="el" href="physics__base_8py_source.html">physics_base.py</a>.</p>
 
 </div>
 </div>
