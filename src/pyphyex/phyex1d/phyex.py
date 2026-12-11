@@ -624,8 +624,24 @@ class PHYEX(PhysicsBase):
             **{gas: numpy.full((nijt, nkt), value)
                for gas, value in gases.WELL_MIXED_GASES.items()})
 
+    def _mass_level_distances(self, z_mass, z_flux):
+        """
+        Distances between consecutive mass levels, on the flux levels (index k: distance between
+        the mass level k and the mass level under it, on the flux level under the mass level k),
+        as the PDZZ metric coefficient of Meso-NH (DZM(MZF(PZZ))). At the ground, the mass level
+        under the ground is supposed symmetric of the first mass level with respect to the ground.
+        :param z_mass, z_flux: altitudes of the mass and flux levels (in the grid order)
+        :return: distances (m), in the grid order
+        """
+        order = 1 if self.grid.ascending else -1
+        z_mass, z_flux = z_mass[::order], z_flux[::order]
+        dzm = numpy.empty(z_mass.shape)
+        dzm[0] = 2. * (z_mass[0] - z_flux[0])
+        dzm[1:] = z_mass[1:] - z_mass[:-1]
+        return dzm[::order]
+
     def _shallow(self, state, timestep, rmix, theta, sv, svs, rhodj, rhodref, pressure, exner,
-                 dzz, z_flux, sfth, sfrv):
+                 dzm, z_flux, sfth, sfrv):
         """
         Shallow convection (EDKF mass-flux scheme, SHALLOW_MF)
         :param state: state dictionary (u, v, tke, and the mass-flux cloud variables rc_MF,
@@ -636,7 +652,8 @@ class PHYEX(PhysicsBase):
         :param sv, svs: scalar variables and their sources (number of variables, levels)
         :param rhodj, rhodref, pressure, exner: dry density times volume, dry density, pressure,
                                                 Exner function
-        :param dzz, z_flux: layer thicknesses and altitudes of the flux levels
+        :param dzm, z_flux: distances between consecutive mass levels (on the flux levels, see
+                            _mass_level_distances) and altitudes of the flux levels
         :param sfth, sfrv: surface fluxes of potential temperature and of vapour mixing ratio
         :return: (du_mf, dv_mf, dtke_mf, dthl_mf, drt_mf, dsv_mf, sigs_mf, flxzthvmf, flxzumf,
                   flxzvmf): tendencies, subgrid standard deviation of s and fluxes used by the
@@ -671,7 +688,7 @@ class PHYEX(PhysicsBase):
         result = self._pyphyex.PYSHALLOW_MF(
             nijt, nkt, 1 if self.grid.ascending else -1,
             0, krr, 2, 3, ksv, False, 0, 0,
-            timestep, dzz[:, x], z_flux_trunc[:, x], rhodj[:, x],
+            timestep, dzm[:, x], z_flux_trunc[:, x], rhodj[:, x],
             rhodref[:, x], pressure[:, x], exner[:, x],
             numpy.ones((nijt, )) * sfth, numpy.ones((nijt, )) * sfrv, theta[:, x],
             rm[:krr, :, x], state['u'][:, x], state['v'][:, x], state['tke'][:, x],
@@ -689,7 +706,7 @@ class PHYEX(PhysicsBase):
                 flxzvmf)
 
     def _turb(self, state, timestep, rmix, rsrc, theta, us, vs, ws, thetas, svs, tkes, sv,
-              src, rhodj, pressure, dzz, z_flux, sfth, sfrv, sfu, sfv, flxzthvmf, flxzumf,
+              src, rhodj, pressure, dzm, z_flux, sfth, sfrv, sfu, sfv, flxzthvmf, flxzumf,
               flxzvmf):
         """
         Turbulence (TURB)
@@ -703,7 +720,8 @@ class PHYEX(PhysicsBase):
         :param sv: scalar variables (number of variables, levels)
         :param src: second-order flux s'r'c/2Sigma_s2
         :param rhodj, pressure: dry density times volume, pressure
-        :param dzz, z_flux: layer thicknesses and altitudes of the flux levels
+        :param dzm, z_flux: distances between consecutive mass levels (on the flux levels, see
+                            _mass_level_distances) and altitudes of the flux levels
         :param sfth, sfrv, sfu, sfv: surface fluxes of potential temperature, of vapour mixing
                                      ratio and of momentum
         :param flxzthvmf, flxzumf, flxzvmf: fluxes computed by the mass-flux scheme
@@ -796,7 +814,7 @@ class PHYEX(PhysicsBase):
             o2d, onomixlg, oflat, ocouples, oblowsnow, oibm, oflyer,
             ocompute_src, rsnow, oocean, odeepoc, odiag_in_run,
             hturblen_cl, self.full_phyex_namel['PHYEX']['CMICRO'], helec, timestep, 999,
-            x(dxx), x(dyy), x(dzz), x(dzx), x(dzy), x(z_flux_trunc),
+            x(dxx), x(dyy), x(dzm), x(dzx), x(dzy), x(z_flux_trunc),
             x(dircosxw), x(dircosyw), x(dircoszw), x(cosslope), x(sinslope),
             x(rhodj), x(thvref), x(hgradleo), x(hgradgog), x(state['Zs']),
             x(sfth), x(sfrv), sfsv[:, numpy.newaxis], x(sfu), x(sfv),
@@ -1318,6 +1336,10 @@ class PhysicsArome(PHYEX):
         state['sfth'] = sfth  # K m s-1 (w'th' theta)
         state['sshf'] = sshf  # W m-2
 
+        # Distances between mass levels (PDZZ metric coefficient of the shallow convection and of
+        # the turbulence; the layer thicknesses dzz are used by the other schemes)
+        dzm = self._mass_level_distances(z_mass, z_flux)
+
         ##################################################################
         ##################################################################
         #                       SHALLOW CONVECTION
@@ -1329,7 +1351,7 @@ class PhysicsArome(PHYEX):
             (du_mf, dv_mf, dtke_mf, dthl_mf, drt_mf, dsv_mf, sigs_mf,
              flxzthvmf, flxzumf, flxzvmf) = self._shallow(
                 state, timestep, [rv, rc, rr, ri, rs, rg, rh], theta, sv, svs, rhodj, rhodref,
-                pressure, exner, dzz, z_flux, sfth, sfrv)
+                pressure, exner, dzm, z_flux, sfth, sfrv)
             self.read_budgets(state, 'shallow', nijt, nkt, rhodj)
             us += du_mf
             vs += dv_mf
@@ -1357,7 +1379,7 @@ class PhysicsArome(PHYEX):
             (us, vs, ws, thetas, prs, svs, tkes, sigs_turb, dthetal_turb,
              drt_turb) = self._turb(
                 state, timestep, [rv, rc, rr, ri, rs, rg, rh], [rvs, rcs, rrs, ris, rss, rgs, rhs],
-                theta, us, vs, ws, thetas, svs, tkes, sv, src, rhodj, pressure, dzz, z_flux,
+                theta, us, vs, ws, thetas, svs, tkes, sv, src, rhodj, pressure, dzm, z_flux,
                 sfth, sfrv, sfu, sfv, flxzthvmf, flxzumf, flxzvmf)
             self.read_budgets(state, 'turb', nijt, nkt + 2 * self._NVEXT_TURB, rhodj,
                               self._NVEXT_TURB)
