@@ -3,10 +3,10 @@
 "MESONHcommit":"980ed7624b6d2e7e716523da31debd94776ccd32",
 "refversion":"MNH-dev-PHYEX-cycle-update",
 "testing": {
-            "test_cases/007_16janvier":"33b69f069b24a20527593c67e118eb6d4ec09de9",
-            "integration_cases/local/ARMCU_1D_CONDSAMP":"33b69f069b24a20527593c67e118eb6d4ec09de9",
-            "test_cases/014_LIMA":"33b69f069b24a20527593c67e118eb6d4ec09de9",
-            "integration_cases/hpc/ARMCU_LES/DEAR":"33b69f069b24a20527593c67e118eb6d4ec09de9",
-            "test_cases/012_dust":"33b69f069b24a20527593c67e118eb6d4ec09de9"
+            "test_cases/007_16janvier":"6ded7ab8f3d70298ac9226313d2c804611d2f299",
+            "integration_cases/local/ARMCU_1D_CONDSAMP":"6ded7ab8f3d70298ac9226313d2c804611d2f299",
+            "test_cases/014_LIMA":"6ded7ab8f3d70298ac9226313d2c804611d2f299",
+            "integration_cases/hpc/ARMCU_LES/DEAR":"6ded7ab8f3d70298ac9226313d2c804611d2f299",
+            "test_cases/012_dust":"6ded7ab8f3d70298ac9226313d2c804611d2f299"
            }
 }
