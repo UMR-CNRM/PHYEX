@@ -491,6 +491,55 @@ def comp_phyex1d(f1, f2):
     return status
 
 
+def comp_lmdz(f1, f2):
+    """Compare two LMDZ 1D result files (phys.nc netCDF files): the variables (coordinates
+    included) must be identical (same names, dimensions, types and values, NaN values being
+    considered equal). The values are compared as stored in the files (no decoding of the
+    times nor of the missing values). The global attributes are compared but their
+    differences are only reported."""
+    status = 0
+    with xr.open_dataset(f1, decode_cf=False) as d1, xr.open_dataset(f2, decode_cf=False) as d2:
+        if d1.attrs != d2.attrs:
+            print(f"WARNING: the global attributes of {f1} and {f2} differ (not taken into account)")
+        names1, names2 = set(d1.variables), set(d2.variables)
+        for name in sorted(names1 ^ names2):
+            print(f"Variable {name} is only present in {f1 if name in names1 else f2}")
+            status += 1
+        for name in sorted(names1 & names2):
+            v1, v2 = d1[name], d2[name]
+            if v1.dims != v2.dims or v1.shape != v2.shape or v1.dtype != v2.dtype:
+                print(f"{name}: dimensions, shape or type differ ({v1.dims}, {v1.shape}, "
+                      f"{v1.dtype} and {v2.dims}, {v2.shape}, {v2.dtype})")
+                status += 1
+                continue
+            a1, a2 = v1.values, v2.values
+            neq = a1 != a2  # points with different values (NaN values being equal)
+            if numpy.issubdtype(a1.dtype, numpy.inexact):
+                neq &= ~(numpy.isnan(a1) & numpy.isnan(a2))
+            if numpy.any(neq):
+                mess = f"{name}: values differ"
+                if numpy.issubdtype(a1.dtype, numpy.number):
+                    with numpy.errstate(invalid='ignore', over='ignore'):
+                        diff = numpy.abs(a1.astype(float) - a2.astype(float))
+                    # A NaN compared to a number counts as an infinite difference
+                    diff = numpy.where(neq, numpy.nan_to_num(diff, nan=numpy.inf), 0.)
+                    imax = numpy.unravel_index(numpy.argmax(diff), diff.shape)
+                    maxdiff = 'NaN in only one file' if numpy.isinf(diff[imax]) else diff[imax]
+                    mess += (f" (maximum absolute difference: {maxdiff}, at " +
+                             ', '.join(f"{d}={i}" for d, i in zip(v1.dims, imax)))
+                    if 'time' in v1.dims:
+                        axis = v1.dims.index('time')
+                        other = tuple(i for i in range(neq.ndim) if i != axis)
+                        mess += (", first difference at time index "
+                                 f"{int(numpy.argmax(numpy.any(neq, axis=other)))}")
+                    mess += ")"
+                print(mess)
+                status += 1
+    if status != 0:
+        print(f"{f1} {f2} differ")
+    return status
+
+
 def hash_phyex1d(f):
     """Hash of a phyex1d result file: two files have the same hash if, and only if,
     comp_phyex1d considers them identical (names, shapes, types and values of the
@@ -537,6 +586,8 @@ def main():
                         type=str, help="Testprogs listing (user and ref)")
     parser.add_argument('--phyex1d', nargs=2, metavar=('HDF5_USER', 'HDF5_REF'),
                         type=str, help="phyex1d result files (user and ref)")
+    parser.add_argument('--lmdz', nargs=2, metavar=('NC_USER', 'NC_REF'),
+                        type=str, help="LMDZ 1D result files (phys.nc, user and ref)")
     parser.add_argument('--hash', nargs=2, metavar=('KIND', 'FILE'), type=str,
                         help="print the hash of a result file (KIND is testprogs or phyex1d)")
     args = parser.parse_args()
@@ -568,6 +619,9 @@ def main():
         totalstatus += status
     if args.phyex1d:
         status = comp_phyex1d(*args.phyex1d)
+        totalstatus += status
+    if args.lmdz:
+        status = comp_lmdz(*args.lmdz)
         totalstatus += status
     if args.hash:
         kind, filename = args.hash
