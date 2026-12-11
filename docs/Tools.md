@@ -115,7 +115,7 @@ This command checks the coding norms (described in the [CodingNorms documentatio
 
 ### phyex-check\_consistency
 
-This command checks the consistency of the repository: the version (src/phyex/VERSION file) is the version of the last release tag, the minimal pyfortool version is the same everywhere.
+This command checks the consistency of the repository: the version (src/phyex/VERSION file) is the version of the last release tag, the pyfortool version requirement is the same everywhere.
 
 ### phyex-check\_commit
 

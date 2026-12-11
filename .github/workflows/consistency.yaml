@@ -21,7 +21,7 @@ jobs:
       run: python .github/scripts/check_version.py
 
   pyfortool-version:
-    # Same minimal pyfortool version in pyproject.toml, tools/pyproject.toml
+    # Same pyfortool version requirement in pyproject.toml, tools/pyproject.toml
     # and src/phyex/cmake/phyex_pyfortool.cmake
     runs-on: ubuntu-latest
     steps:
@@ -33,5 +33,5 @@ jobs:
       with:
         python-version: '3.12'
 
-    - name: Check the minimal pyfortool version
+    - name: Check the pyfortool version requirement
       run: python .github/scripts/check_pyfortool_version.py
