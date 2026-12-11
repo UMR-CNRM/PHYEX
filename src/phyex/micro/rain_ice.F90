@@ -165,6 +165,8 @@ USE MODD_RAIN_ICE_PARAM_n, ONLY: RAIN_ICE_PARAM_t
 USE MODD_ELEC_PARAM,     ONLY: ELEC_PARAM_t
 USE MODD_ELEC_DESCR,     ONLY: ELEC_DESCR_t
 USE MODD_FIELDS_ADDRESS, ONLY: IBUNUM, IBUNUM_EXTRA
+USE MODE_MSG,            ONLY: PRINT_MSG
+USE MODD_IO,             ONLY: NVERB_FATAL
 
 USE MODI_RAIN_ICE_PART1, ONLY: RAIN_ICE_PART1
 USE MODI_ICE4_PACK     , ONLY: ICE4_PACK
@@ -265,9 +267,9 @@ REAL, DIMENSION(D%NIJT,D%NKT,KRR), OPTIONAL, INTENT(OUT)   :: PFPR    ! upper-ai
 REAL, DIMENSION(MERGE(D%NIJT,0,OELEC),MERGE(D%NKT,0,OELEC)), OPTIONAL, INTENT(INOUT) :: PQHT ! Hail electric charge at t
 REAL, DIMENSION(MERGE(D%NIJT,0,OELEC),MERGE(D%NKT,0,OELEC)), OPTIONAL, INTENT(INOUT) :: PQHS ! Hail electric charge source
 !
-REAL, DIMENSION(D%NIJT), OPTIONAL, INTENT(IN)  :: PICENU
-REAL, DIMENSION(D%NIJT), OPTIONAL, INTENT(IN)  :: PRCRIAUTI
-REAL, DIMENSION(D%NIJT), OPTIONAL, INTENT(IN)  :: PRCRIAUTC
+REAL, DIMENSION(D%NIJT,D%NKT), OPTIONAL, INTENT(IN)  :: PICENU
+REAL, DIMENSION(D%NIJT,D%NKT), OPTIONAL, INTENT(IN)  :: PRCRIAUTI
+REAL, DIMENSION(D%NIJT,D%NKT), OPTIONAL, INTENT(IN)  :: PRCRIAUTC
 !
 !*       0.2   Local variable declarations
 !
@@ -286,9 +288,61 @@ REAL, DIMENSION(MERGE(D%NIJT,0,OELEC .OR. BUCONF%LBU_ENABLE), &
                 MERGE(D%NKT,0,OELEC .OR. BUCONF%LBU_ENABLE), &
                 MERGE(IBUNUM-IBUNUM_EXTRA,0,OELEC .OR. BUCONF%LBU_ENABLE)) :: &
            ZBUDGETS
+REAL, DIMENSION(D%NIJT,D%NKT) :: ZRCRIAUTI, ZRCRIAUTC, ZICENU ! SPP perturbations (default values if not activated)
+INTEGER :: IIJB, IIJE, IKT, JIJ, JK
 !
 !-------------------------------------------------------------------------------
 IF (LHOOK) CALL DR_HOOK('RAIN_ICE', 0, ZHOOK_HANDLE)
+!
+IIJB=D%NIJB
+IIJE=D%NIJE
+IKT=D%NKT
+!
+! The perturbed fields must be present when the perturbations are activated
+IF (PARAMI%LPERT_ICENU .AND. .NOT. PRESENT(PICENU)) THEN
+  CALL PRINT_MSG(NVERB_FATAL, 'GEN', 'RAIN_ICE', 'WITH LPERT_ICENU=TRUE PICENU MUST BE PRESENT IN RAIN_ICE')
+END IF
+IF (PARAMI%LPERT_RCRIAUTI .AND. .NOT. PRESENT(PRCRIAUTI)) THEN
+  CALL PRINT_MSG(NVERB_FATAL, 'GEN', 'RAIN_ICE', 'WITH LPERT_RCRIAUTI=TRUE PRCRIAUTI MUST BE PRESENT IN RAIN_ICE')
+END IF
+IF (PARAMI%LPERT_RCRIAUTC .AND. .NOT. PRESENT(PRCRIAUTC)) THEN
+  CALL PRINT_MSG(NVERB_FATAL, 'GEN', 'RAIN_ICE', 'WITH LPERT_RCRIAUTC=TRUE PRCRIAUTC MUST BE PRESENT IN RAIN_ICE')
+END IF
+!
+! SPP perturbations (default values if not activated)
+IF (PARAMI%LPERT_RCRIAUTI) THEN
+!$acc kernels
+  !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
+  ZRCRIAUTI(IIJB:IIJE,1:IKT) = PRCRIAUTI(IIJB:IIJE,1:IKT)
+  !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
+!$acc end kernels
+ELSE
+!$acc kernels
+  ZRCRIAUTI(IIJB:IIJE,1:IKT) = ICEP%XCRIAUTI
+!$acc end kernels
+ENDIF
+IF (PARAMI%LPERT_RCRIAUTC) THEN
+!$acc kernels
+  !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
+  ZRCRIAUTC(IIJB:IIJE,1:IKT) = PRCRIAUTC(IIJB:IIJE,1:IKT)
+  !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
+!$acc end kernels
+ELSE
+!$acc kernels
+  ZRCRIAUTC(IIJB:IIJE,1:IKT) = ICEP%XCRIAUTC
+!$acc end kernels
+ENDIF
+IF (PARAMI%LPERT_ICENU) THEN
+!$acc kernels
+  !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
+  ZICENU(IIJB:IIJE,1:IKT) = PICENU(IIJB:IIJE,1:IKT)
+  !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
+!$acc end kernels
+ELSE
+!$acc kernels
+  ZICENU(IIJB:IIJE,1:IKT) = 1.
+!$acc end kernels
+ENDIF
 !
 CALL RAIN_ICE_PART1 ( D, CST, PARAMI, ICEP, ICED, ELECP, ELECD, BUCONF,     &
                       OELEC, OSEDIM_BEARD, PTHVREFZIKB,                     &
@@ -299,7 +353,7 @@ CALL RAIN_ICE_PART1 ( D, CST, PARAMI, ICEP, ICED, ELECP, ELECD, BUCONF,     &
                       PTHT, PRT, PTHS, PRS,                                 &
                       PINPRC, PINPRR, PEVAP3D,                              &
                       PINPRS, PINPRG, PRAINFR, PSIGS,               &
-                      PRCRIAUTI, PRCRIAUTC,                                 &
+                      ZRCRIAUTI, ZRCRIAUTC,                                 &
                       TBUDGETS, KBUDGETS,                                   &
                       PQCT, PQRT, PQIT, PQST, PQGT,           &
                       PQCS, PQRS, PQIS, PQSS, PQGS,           &
@@ -318,8 +372,8 @@ CALL ICE4_PACK(D, CST, PARAMI, ICEP, ICED, BUCONF,               &
                PRAINFR, PSIGS, ZWTH, ZWR,                            &
                PICLDFR, ZZZZ, ZCONC3D,                               &
                PSSIO, PSSIU, PIFR,                                   &
-               ZBUDGETS, PLATHAM_IAGGS, PRCRIAUTI, PRCRIAUTC, &
-               PICENU)
+               ZBUDGETS, PLATHAM_IAGGS, ZRCRIAUTI, ZRCRIAUTC, &
+               ZICENU)
 !
 CALL RAIN_ICE_PART3 ( D, CST, PARAMI, ICEP, ICED, ELECP, ELECD, BUCONF,     &
                       LIMAP, LIMAC, LIMAM,                                  &

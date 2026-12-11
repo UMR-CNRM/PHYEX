@@ -225,8 +225,8 @@ REAL, DIMENSION(D%NIJT), INTENT(OUT)       :: PINPRS! Snow instant precip
 REAL, DIMENSION(D%NIJT), INTENT(OUT)       :: PINPRG! Graupel instant precip
 REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(OUT) :: PRAINFR !Precipitation fraction
 REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    :: PSIGS   ! Sigma_s at t
-REAL, DIMENSION(D%NIJT), OPTIONAL, INTENT(IN)    :: PRCRIAUTI
-REAL, DIMENSION(D%NIJT), OPTIONAL, INTENT(IN)    :: PRCRIAUTC
+REAL, DIMENSION(D%NIJT,D%NKT),     INTENT(IN)    :: PRCRIAUTI ! SPP ri->rs threshold
+REAL, DIMENSION(D%NIJT,D%NKT),     INTENT(IN)    :: PRCRIAUTC ! SPP rc->rr threshold
 !
 TYPE(TBUDGETDATA_PTR), DIMENSION(KBUDGETS), INTENT(INOUT) :: TBUDGETS
 INTEGER, INTENT(IN) :: KBUDGETS
@@ -254,7 +254,6 @@ REAL, DIMENSION(D%NIJT),           OPTIONAL, INTENT(OUT)   :: PINPRH  ! Hail ins
 REAL, DIMENSION(D%NIJT,D%NKT,KRR), OPTIONAL, INTENT(OUT)   :: PFPR    ! upper-air precipitation fluxes
 REAL, DIMENSION(MERGE(D%NIJT,0,OELEC),MERGE(D%NKT,0,OELEC)), OPTIONAL, INTENT(INOUT) :: PQHT ! Hail electric charge at t
 REAL, DIMENSION(MERGE(D%NIJT,0,OELEC),MERGE(D%NKT,0,OELEC)), OPTIONAL, INTENT(INOUT) :: PQHS ! Hail electric charge source
-REAL, DIMENSION(D%NIJT) :: ZRCRIAUTI, ZRCRIAUTC ! SPP perturbations (actual values used, even if optional arguments are absent)
 !
 ! Bridge variables
 REAL, DIMENSION(D%NIJT,D%NKT), INTENT(OUT) :: PT
@@ -315,30 +314,6 @@ ZINV_TSTEP=1./PTSTEP
 LLSEA_AND_TOWN=PRESENT(PSEA).AND.PRESENT(PTOWN)
 LLCONC=PRESENT(PCONC3D)
 
-!SPP perturbations (default values if absent)
-IF (PRESENT(PRCRIAUTI)) THEN
-!$acc kernels
-  !$mnh_expand_array(JIJ=D%NIJB:D%NIJE)
-  ZRCRIAUTI(D%NIJB:D%NIJE) = PRCRIAUTI(D%NIJB:D%NIJE)
-  !$mnh_end_expand_array(JIJ=D%NIJB:D%NIJE)
-!$acc end kernels
-ELSE
-!$acc kernels
-  ZRCRIAUTI(D%NIJB:D%NIJE) = ICEP%XCRIAUTI
-!$acc end kernels
-ENDIF
-IF (PRESENT(PRCRIAUTC)) THEN
-!$acc kernels
-  !$mnh_expand_array(JIJ=D%NIJB:D%NIJE)
-  ZRCRIAUTC(D%NIJB:D%NIJE) = PRCRIAUTC(D%NIJB:D%NIJE)
-  !$mnh_end_expand_array(JIJ=D%NIJB:D%NIJE)
-!$acc end kernels
-ELSE
-!$acc kernels
-  ZRCRIAUTC(D%NIJB:D%NIJE) = ICEP%XCRIAUTC
-!$acc end kernels
-ENDIF
-!
 ! LSFACT and LVFACT without exner, and LLMICRO
 ! LLMICRO is a mask with a True value on points where microphysics is active
 OMICRO(:,:)=.FALSE.
@@ -603,7 +578,7 @@ IF (PARAMI%CSUBG_RC_RR_ACCR=='PRFR' .OR. PARAMI%CSUBG_RR_EVAP=='PRFR') THEN
                             PCLDFR(JIJ,JK), PT(JIJ,JK), ZSIGMA_RC(JIJ,JK), &
                             PHLC_HCF(JIJ,JK), ZHLC_LCF(JIJ,JK), PHLC_HRC(JIJ,JK), ZHLC_LRC(JIJ,JK), &
                             PHLI_HCF(JIJ,JK), ZHLI_LCF(JIJ,JK), PHLI_HRI(JIJ,JK), ZHLI_LRI(JIJ,JK), &
-                            PRAINFR(JIJ,JK), PARAMI, ZRCRIAUTI(JIJ), ZRCRIAUTC(JIJ))
+                            PRAINFR(JIJ,JK), PARAMI, PRCRIAUTI(JIJ,JK), PRCRIAUTC(JIJ,JK))
     ENDDO
   ENDDO
 !$acc end kernels
