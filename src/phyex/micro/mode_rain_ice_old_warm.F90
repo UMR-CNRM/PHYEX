@@ -26,7 +26,6 @@ MODULE MODE_RAIN_ICE_OLD_WARM
 
     USE YOMHOOK,               ONLY: LHOOK, DR_HOOK, JPHOOK
     USE MODD_PRECISION,        ONLY: MNHREAL64
-    USE MODD_PARAMETERS,       ONLY: JPVEXT
     USE MODD_DIMPHYEX,         ONLY: DIMPHYEX_T
     USE MODD_CST,              ONLY: CST_T
     USE MODD_CST,              ONLY: XPI, XRHOLW
@@ -243,7 +242,7 @@ USE MODD_IO, ONLY:NVERB_FATAL
       !CLoud water and rain are diluted over the grid box
       IF (OICE_T) THEN
         ZZW =0.
-        ZRHO00 = CST%XP00/(CST%XRD*XTHVREFZ(1+JPVEXT))
+        ZRHO00 = CST%XP00/(CST%XRD*XTHVREFZ(1))
 
         DO JK = 1, KSIZE
           IF (ZRRT(JK) > ICED%XRTMIN(3)) THEN

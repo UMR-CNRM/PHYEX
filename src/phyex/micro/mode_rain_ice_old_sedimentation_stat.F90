@@ -19,7 +19,6 @@ MODULE MODE_RAIN_ICE_OLD_SEDIMENTATION_STAT
                                              ZRAY, ZLBC, ZFSEDC, ZCONC3D, PRXCS, &
                                              PRHT, PRHS, PINPRH, PFPR)
 
-    USE MODD_PARAMETERS,       ONLY: JPVEXT
     USE MODD_ICET_PARAM,       ONLY: XTHVREFZ
     USE MODD_DIMPHYEX,         ONLY: DIMPHYEX_T
     USE MODD_CST,              ONLY: CST_T
@@ -150,7 +149,7 @@ MODULE MODE_RAIN_ICE_OLD_SEDIMENTATION_STAT
 
     IF(OICE_T)THEN
 
-      ZRHO00 = CST%XP00/(CST%XRD*XTHVREFZ(1+JPVEXT))
+      ZRHO00 = CST%XP00/(CST%XRD*XTHVREFZ(1))
 
       ZCCR_V3D(:,:) = ICED%XCCR ! Set to old constant value
 
