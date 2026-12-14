@@ -1,6 +1,6 @@
 {
 "MESONHrepo":"https://src.koda.cnrs.fr/mesonh/mesonh-code",
-"MESONHcommit":"980ed7624b6d2e7e716523da31debd94776ccd32",
+"MESONHcommit":"6fbd13beb78c29b1c0a7ae0435a52c06445de8e8",
 "refversion":"MNH-dev-PHYEX-cycle-update",
 "testing": {
             "test_cases/007_16janvier":"6ded7ab8f3d70298ac9226313d2c804611d2f299",
