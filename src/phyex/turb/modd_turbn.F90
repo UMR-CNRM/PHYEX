@@ -151,6 +151,7 @@ REAL, DIMENSION(:,:,:), POINTER  :: XCEI !< Cloud Entrainment instability index 
   LOGICAL            :: LDYNMF       ! true to take into account a dynamical TKE production from EDMF
   LOGICAL            :: LTHERMMF     ! true to take into account a buoyancy TKE production from EDMF
   LOGICAL            :: LLEMARIE21   ! true to use Lemarie et al. 2021 constant in DELT/DEAR mixing length
+  LOGICAL            :: LPERT_TURB=.FALSE. ! true to use the SPP perturbations of the turbulence (PTURB_SPP)
 
 !  
 END TYPE TURB_t
