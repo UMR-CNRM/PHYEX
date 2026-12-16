@@ -27,7 +27,7 @@ class CheckCommitMesonh(CheckCommitBase):
         super().__init__(**kwargs)
         self.fileFromCase = {
             "test_cases/007_16janvier": ["008_run2/16JAN.1.12B18.001.nc", "008_run2/16JAN.1.12B18.000.nc"],
-            "integration_cases/local/ARMCU_1D_CONDSAMP": ["002_mesonh/ARM__.1.CEN4T.001.nc", "002_mesonh/ARM__.1.CEN4T.001.nc"],
+            "integration_cases/local/ARMCU_1D_CONDSAMP": ["002_mesonh/ARM__.1.CEN4T.001.nc", "002_mesonh/ARM__.1.CEN4T.000.nc"],
             "integration_cases/hpc/ARMCU_LES/DEAR": ["ARM__.1.CEN4T.001.nc", "ARM__.1.CEN4T.000.nc"],
             "test_cases/014_LIMA": ["002_mesonh/XPREF.1.SEG01.002.nc", "002_mesonh/XPREF.1.SEG01.000.nc"],
             "test_cases/012_dust": ["003_run/DUST7.1.SEG01.001.nc", "003_run/DUST7.1.SEG01.000.nc"],

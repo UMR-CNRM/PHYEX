@@ -809,7 +809,9 @@ echo OMP_NUM_THREADS=$OMP_NUM_THREADS
 set -x
 ulimit -s unlimited
 $MPIRUN $PWD/MASTER >lola
+status=$?
 set +x
+if [ $status -eq 0 ] && ! grep -q 'END CNT0' NODE.001_01; then status=1; fi
 echo
 ##if [ -f lola ] ; then
 ##  echo;echo Standard output :;echo;cat lola
@@ -863,3 +865,5 @@ cd $TMPDIR
 \rm -rf wait_queue.$$
 date
 set +x
+
+exit $status
