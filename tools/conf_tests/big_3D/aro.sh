@@ -639,11 +639,13 @@ set +x
 
 set -x
 #errorcode returned by executable is not reliable (always different from 0)
-if grep " NSTEP =  1728 CNT0" NODE.001_01 > /dev/null; then
+if grep -q "END CNT0" NODE.001_01; then
   cp $EXPLIST $OUTPUTDIR/
+  status=0
 else
   mkdir $OUTPUTDIR/error
   cp $EXPLIST $OUTPUTDIR/error/
+  status=1
 fi
 #if [ -f $REFLIST ] && [ -f $EXPLIST ] ; then $TOOLSDIR/diffNODE.001_01 $EXPLIST $REFLIST ; fi
 set +x
@@ -672,3 +674,5 @@ fi
 
 #MTOOL step id=step_1 target=FRONTEND
 #MTOOL step id=step_2 target=SUPERCOMPUTER
+
+exit $status
