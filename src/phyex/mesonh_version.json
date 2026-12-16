@@ -6,7 +6,7 @@
             "test_cases/007_16janvier":"6ded7ab8f3d70298ac9226313d2c804611d2f299",
             "integration_cases/local/ARMCU_1D_CONDSAMP":"6ded7ab8f3d70298ac9226313d2c804611d2f299",
             "test_cases/014_LIMA":"6ded7ab8f3d70298ac9226313d2c804611d2f299",
-            "integration_cases/hpc/ARMCU_LES/DEAR":"6fbd13beb78c29b1c0a7ae0435a52c06445de8e8",
+            "integration_cases/hpc/ARMCU_LES/DEAR":"bae41d1d9e9e7dd5bb62c85d361506de7e84c1f6",
             "test_cases/012_dust":"6ded7ab8f3d70298ac9226313d2c804611d2f299"
            }
 }
