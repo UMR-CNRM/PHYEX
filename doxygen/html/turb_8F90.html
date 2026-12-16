@@ -86,11 +86,11 @@ $(function() {
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions/Subroutines</h2></td></tr>
-<tr class="memitem:a1c4fdc75a2d21e77482a209c74e8b8b1" id="r_a1c4fdc75a2d21e77482a209c74e8b8b1"><td class="memItemLeft" align="right" valign="top">subroutine&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1c4fdc75a2d21e77482a209c74e8b8b1">turb</a> (cst, csturb, buconf, turbn, nebn, d, tles, krr, krrl, krri, hlbcx, hlbcy, kgradientsleo, kgradientsgog, khalo, ksplit, ocloudmodiflm, ksv, ksv_lgbeg, ksv_lgend, ksv_lima_nr, ksv_lima_ns, ksv_lima_ng, ksv_lima_nh, o2d, onomixlg, oflat, ocouples, oblowsnow, oibm, oflyer, ocompute_src, prsnow, oocean, odeepoc, odiag_in_run, hturblen_cl, hcloud, helec, ptstep, tpfile, pdxx, pdyy, pdzz, pdzx, pdzy, pzz, pdircosxw, pdircosyw, pdircoszw, pcosslope, psinslope, prhodj, pthvref, phgradleo, phgradgog, pzs, psfth, psfrv, psfsv, psfu, psfv, psea_ucu, psea_vcu, ppabst, put, pvt, pwt, ptket, psvt, psrct, plengthm, plengthh, mfmoist, pbl_depth, psbl_depth, pcei, pcei_min, pcei_max, pcoef_ampl_sat, pthlt, prt, prus, prvs, prws, prthls, prrs, prsvs, prtkes, psigs, pflxzthvmf, pflxzumf, pflxzvmf, pwth, pwrc, pwsv, pdp, ptp, ptdiff, ptdiss, tbudgets, kbudgets, pedr, plem, prtkems, pdpmf, ptpmf, pdrus_turb, pdrvs_turb, pdrthls_turb, pdrrts_turb, pdrsvs_turb, pturb_spp, ptr, pdiss, pibm_ls, pibm_xmut, pcurrent_tke_diss, psstfl, psstfl_c, pssrfl_c, pssufl_c, pssvfl_c, pssufl, pssvfl)</td></tr>
+<tr class="memitem:a89bf9fc3970158caf2ad06638f3c3ea0" id="r_a89bf9fc3970158caf2ad06638f3c3ea0"><td class="memItemLeft" align="right" valign="top">subroutine&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a89bf9fc3970158caf2ad06638f3c3ea0">turb</a> (cst, csturb, buconf, turbn, nebn, d, tles, krr, krrl, krri, hlbcx, hlbcy, kgradientsleo, kgradientsgog, khalo, ksplit, ocloudmodiflm, ksv, ksv_lgbeg, ksv_lgend, ksv_lima_nr, ksv_lima_ns, ksv_lima_ng, ksv_lima_nh, o2d, onomixlg, oflat, ocouples, oblowsnow, oibm, oflyer, ocompute_src, prsnow, oocean, odeepoc, odiag_in_run, hturblen_cl, hcloud, helec, ptstep, tpfile, pdxx, pdyy, pdzz, pdzx, pdzy, pzz, pdircosxw, pdircosyw, pdircoszw, pcosslope, psinslope, prhodj, pthvref, phgradleo, phgradgog, pzs, psfth, psfrv, psfsv, psfu, psfv, psea_ucu, psea_vcu, ppabst, put, pvt, pwt, ptket, psvt, psrct, plengthm, plengthh, mfmoist, pbl_depth, psbl_depth, pcei, pcei_min, pcei_max, pcoef_ampl_sat, pthlt, prt, prus, prvs, prws, prthls, prrs, prsvs, prtkes, psigs, pflxzthvmf, pflxzumf, pflxzvmf, pwth, pwrc, pwsv, pdp, ptp, ptdiff, ptdiss, tbudgets, kbudgets, pedr, plem, prtkems, pdpmf, ptpmf, pdrus_turb, pdrvs_turb, pdrthls_turb, pdrrts_turb, pdrrvs_turb, pdrrcs_turb, pdrris_turb, pdrsvs_turb, pturb_spp, ptr, pdiss, pibm_ls, pibm_xmut, pcurrent_tke_diss, psstfl, psstfl_c, pssrfl_c, pssufl_c, pssvfl_c, pssufl, pssvfl)</td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function/Subroutine Documentation</h2>
-<a id="a1c4fdc75a2d21e77482a209c74e8b8b1" name="a1c4fdc75a2d21e77482a209c74e8b8b1"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a1c4fdc75a2d21e77482a209c74e8b8b1">&#9670;&#160;</a></span>turb()</h2>
+<a id="a89bf9fc3970158caf2ad06638f3c3ea0" name="a89bf9fc3970158caf2ad06638f3c3ea0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a89bf9fc3970158caf2ad06638f3c3ea0">&#9670;&#160;</a></span>turb()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -653,6 +653,21 @@ Functions/Subroutines</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
+          <td class="paramtype">real, dimension(d%nijt,d%nkt), intent(out), optional</td>          <td class="paramname"><span class="paramname"><em>pdrrvs_turb</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">real, dimension(d%nijt,d%nkt), intent(out), optional</td>          <td class="paramname"><span class="paramname"><em>pdrrcs_turb</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">real, dimension(d%nijt,d%nkt), intent(out), optional</td>          <td class="paramname"><span class="paramname"><em>pdrris_turb</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
           <td class="paramtype">real, dimension(d%nijt,d%nkt,ksv), intent(out), optional</td>          <td class="paramname"><span class="paramname"><em>pdrsvs_turb</em></span>, </td>
         </tr>
         <tr>
@@ -727,8 +742,8 @@ Functions/Subroutines</h2></td></tr>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><img src="turb_8F90_a1c4fdc75a2d21e77482a209c74e8b8b1_cgraph.png" border="0" usemap="#aturb_8F90_a1c4fdc75a2d21e77482a209c74e8b8b1_cgraph" loading="lazy" alt=""/></div>
-<map name="aturb_8F90_a1c4fdc75a2d21e77482a209c74e8b8b1_cgraph" id="aturb_8F90_a1c4fdc75a2d21e77482a209c74e8b8b1_cgraph">
+<div class="center"><img src="turb_8F90_a89bf9fc3970158caf2ad06638f3c3ea0_cgraph.png" border="0" usemap="#aturb_8F90_a89bf9fc3970158caf2ad06638f3c3ea0_cgraph" loading="lazy" alt=""/></div>
+<map name="aturb_8F90_a89bf9fc3970158caf2ad06638f3c3ea0_cgraph" id="aturb_8F90_a89bf9fc3970158caf2ad06638f3c3ea0_cgraph">
 <area shape="rect" title=" " alt="" coords="5,1068,53,1096"/>
 <area shape="rect" href="namespacemode__bl89.html#abbd69d26ac67adc4fff3ce65a8515da6" title=" " alt="" coords="420,30,550,57"/>
 <area shape="poly" title=" " alt="" coords="28,1068,28,872,34,550,43,383,55,236,74,124,85,86,99,63,134,36,174,18,217,7,262,3,307,4,350,8,426,24,421,27,349,14,306,9,262,9,218,13,176,23,137,41,103,67,90,88,79,125,61,237,48,384,40,550,33,872,33,1068"/>
@@ -862,8 +877,8 @@ Here is the call graph for this function:</div>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><img src="turb_8F90_a1c4fdc75a2d21e77482a209c74e8b8b1_icgraph.png" border="0" usemap="#aturb_8F90_a1c4fdc75a2d21e77482a209c74e8b8b1_icgraph" loading="lazy" alt=""/></div>
-<map name="aturb_8F90_a1c4fdc75a2d21e77482a209c74e8b8b1_icgraph" id="aturb_8F90_a1c4fdc75a2d21e77482a209c74e8b8b1_icgraph">
+<div class="center"><img src="turb_8F90_a89bf9fc3970158caf2ad06638f3c3ea0_icgraph.png" border="0" usemap="#aturb_8F90_a89bf9fc3970158caf2ad06638f3c3ea0_icgraph" loading="lazy" alt=""/></div>
+<map name="aturb_8F90_a89bf9fc3970158caf2ad06638f3c3ea0_icgraph" id="aturb_8F90_a89bf9fc3970158caf2ad06638f3c3ea0_icgraph">
 <area shape="rect" title=" " alt="" coords="141,5,188,33"/>
 <area shape="rect" href="main__turb_8F90.html#ae55925d0151bca669f2e99235cf77eff" title=" " alt="" coords="5,5,93,33"/>
 <area shape="poly" title=" " alt="" coords="122,19,93,22,93,17,128,19"/>
