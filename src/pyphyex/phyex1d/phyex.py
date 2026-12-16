@@ -830,7 +830,8 @@ class PHYEX(PhysicsBase):
 
         result = [x(array, reverse=True) for array in result]
         (_, _, _, _, us, vs, ws, thetas, prs, svs, tkes, sigs_turb, _,
-         _, _, _, _, _, _, _, _, dthetal_turb, drt_turb, _) = result
+         _, _, _, _, _, _, _, _, dthetal_turb,
+         _, drv_turb, drc_turb, dri_turb, _) = result
 
         us = us / rhodj
         vs = vs / rhodj
@@ -838,10 +839,13 @@ class PHYEX(PhysicsBase):
         thetas = thetas / rhodj
         tkes = tkes / rhodj
         dthetal_turb = dthetal_turb / rhodj
-        drt_turb = drt_turb / rhodj
+        drv_turb = drv_turb / rhodj
+        drc_turb = drc_turb / rhodj
+        dri_turb = dri_turb / rhodj
         prs = prs / rhodj[numpy.newaxis, :]
         svs = svs / rhodj
-        return (us, vs, ws, thetas, prs, svs, tkes, sigs_turb, dthetal_turb, drt_turb)
+        return (us, vs, ws, thetas, prs, svs, tkes, sigs_turb, dthetal_turb,
+                drv_turb, drc_turb, dri_turb)
 
     def _microphysics(self, state, timestep, rmix, rsrc, theta, thetas, sv, svs, rhodref,
                       rhodj, exner, pressure, dzz, dthrad, w_act, hlc_hrc, hlc_hcf, hli_hri,
@@ -1377,7 +1381,7 @@ class PhysicsArome(PHYEX):
             pass
         elif self.full_phyex_namel['PHYEX']['CTURB'] == 'TKEL':
             (us, vs, ws, thetas, prs, svs, tkes, sigs_turb, dthetal_turb,
-             drt_turb) = self._turb(
+             drv_turb, drc_turb, dri_turb) = self._turb(
                 state, timestep, [rv, rc, rr, ri, rs, rg, rh], [rvs, rcs, rrs, ris, rss, rgs, rhs],
                 theta, us, vs, ws, thetas, svs, tkes, sv, src, rhodj, pressure, dzm, z_flux,
                 sfth, sfrv, sfu, sfv, flxzthvmf, flxzumf, flxzvmf)
@@ -1387,8 +1391,9 @@ class PhysicsArome(PHYEX):
             if 'T' in self.prognostic_variables:
                 dtemperature += dthetal_turb * exner
             if 'qv' in self.prognostic_variables:
-                print('We must take into account tendencies on rc and ri. Here and in arome')
-                dqv += drt_turb * qdm
+                dqv += drv_turb * qdm
+                dqc += drc_turb * qdm
+                dqi += dri_turb * qdm
             else:
                 rvs = prs[0]
                 rcs = prs[1]

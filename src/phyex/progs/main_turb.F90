@@ -86,6 +86,9 @@ REAL, ALLOCATABLE   :: PDRUS_TURB         (:,:,:)
 REAL, ALLOCATABLE   :: PDRVS_TURB         (:,:,:)
 REAL, ALLOCATABLE   :: PDRTHLS_TURB       (:,:,:)
 REAL, ALLOCATABLE   :: PDRRTS_TURB        (:,:,:)
+REAL, ALLOCATABLE   :: PDRRVS_TURB        (:,:,:)
+REAL, ALLOCATABLE   :: PDRRCS_TURB        (:,:,:)
+REAL, ALLOCATABLE   :: PDRRIS_TURB        (:,:,:)
 REAL, ALLOCATABLE   :: ZDRSVS_TURB        (:,:,:,:) !(KLON,1,KLEV+2,KSV)
 
 !Expected values
@@ -192,7 +195,8 @@ CALL GETDATA_TURB (NPROMA, NGPBLKS, NFLEVG, KRR, KRRL, KRRI, KSV, KLEV, &
                   &ZWTH,ZWRC,ZWSV,PDP,PTP,PTDIFF,PTDISS, &
                   &PEDR,PTPMF, &
                   &PDRUS_TURB,PDRVS_TURB, &
-                  &PDRTHLS_TURB,PDRRTS_TURB,ZDRSVS_TURB, &
+                  &PDRTHLS_TURB,PDRRTS_TURB,PDRRVS_TURB, PDRRCS_TURB, &
+                  &PDRRIS_TURB,ZDRSVS_TURB, &
                   !OUT and INOUT (expected values)
                   &ZBL_DEPTH_OUT, ZSBL_DEPTH_OUT, &
                   &PTHM_OUT, ZRM_OUT, &
@@ -343,7 +347,8 @@ DO ITIME = 1, NTIME
        & ZWTH(:,:,IBL),ZWRC(:,:,IBL),ZWSV(:,:,:,IBL),PDP(:,:,IBL),PTP(:,:,IBL),PTDIFF(:,:,IBL),PTDISS(:,:,IBL),&
        & MISC%YLBUDGET, KBUDGETS=MISC%NBUDGET,PEDR=PEDR(:,:,IBL),PTPMF=PTPMF(:,:,IBL),&
        & PDRUS_TURB=PDRUS_TURB(:,:,IBL),PDRVS_TURB=PDRVS_TURB(:,:,IBL),          &
-       & PDRTHLS_TURB=PDRTHLS_TURB(:,:,IBL),PDRRTS_TURB=PDRRTS_TURB(:,:,IBL),PDRSVS_TURB=ZDRSVS_TURB(:,:,:,IBL) &
+       & PDRTHLS_TURB=PDRTHLS_TURB(:,:,IBL),PDRRTS_TURB=PDRRTS_TURB(:,:,IBL),PDRRVS_TURB=PDRRVS_TURB(:,:,IBL),&
+       & PDRRCS_TURB=PDRRCS_TURB(:,:,IBL),PDRRIS_TURB=PDRRIS_TURB(:,:,IBL),PDRSVS_TURB=ZDRSVS_TURB(:,:,:,IBL) &
 #ifdef USE_STACK
        & , YDSTACK=YLSTACK &
 #endif

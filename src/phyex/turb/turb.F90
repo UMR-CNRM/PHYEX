@@ -30,7 +30,8 @@
               & TBUDGETS, KBUDGETS,                                   &
               & PEDR,PLEM,PRTKEMS,PDPMF,PTPMF,                        &
               & PDRUS_TURB,PDRVS_TURB,                                &
-              & PDRTHLS_TURB,PDRRTS_TURB,PDRSVS_TURB,PTURB_SPP,       &
+              & PDRTHLS_TURB,PDRRTS_TURB,PDRRVS_TURB,PDRRCS_TURB,     &
+              & PDRRIS_TURB,PDRSVS_TURB,PTURB_SPP,                    &
               & PTR,PDISS, PIBM_LS, PIBM_XMUT,                        &
               & PCURRENT_TKE_DISS, PSSTFL, PSSTFL_C, PSSRFL_C,        &
               & PSSUFL_C, PSSVFL_C,PSSUFL,PSSVFL                      )
@@ -398,6 +399,9 @@ REAL, DIMENSION(D%NIJT,D%NKT), INTENT(OUT),OPTIONAL     ::  PDRUS_TURB   ! evolu
 REAL, DIMENSION(D%NIJT,D%NKT), INTENT(OUT),OPTIONAL     ::  PDRVS_TURB   ! evolution of rhoJ*V   by turbulence only
 REAL, DIMENSION(D%NIJT,D%NKT), INTENT(OUT),OPTIONAL     ::  PDRTHLS_TURB ! evolution of rhoJ*thl by turbulence only
 REAL, DIMENSION(D%NIJT,D%NKT), INTENT(OUT),OPTIONAL     ::  PDRRTS_TURB  ! evolution of rhoJ*rt  by turbulence only
+REAL, DIMENSION(D%NIJT,D%NKT), INTENT(OUT),OPTIONAL     ::  PDRRVS_TURB  ! evolution of rhoJ*rv  by turbulence only
+REAL, DIMENSION(D%NIJT,D%NKT), INTENT(OUT),OPTIONAL     ::  PDRRCS_TURB  ! evolution of rhoJ*rc  by turbulence only
+REAL, DIMENSION(D%NIJT,D%NKT), INTENT(OUT),OPTIONAL     ::  PDRRIS_TURB  ! evolution of rhoJ*ri  by turbulence only
 REAL, DIMENSION(D%NIJT,D%NKT,KSV), INTENT(OUT),OPTIONAL ::  PDRSVS_TURB  ! evolution of rhoJ*Sv  by turbulence only
 REAL, DIMENSION(D%NIJT,D%NKT,NTURB_S), INTENT(IN),OPTIONAL    ::  PTURB_SPP
 REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)      ::  PFLXZTHVMF
@@ -541,11 +545,13 @@ IF (ODIAG_IN_RUN .AND. .NOT. PRESENT(PCURRENT_TKE_DISS)) THEN
 ENDIF
 ! The turbulence tendencies are all present or all absent
 GTURB_TEND=PRESENT(PDRUS_TURB) .AND. PRESENT(PDRVS_TURB) .AND. PRESENT(PDRTHLS_TURB) .AND. &
-          &PRESENT(PDRRTS_TURB) .AND. PRESENT(PDRSVS_TURB)
+          &PRESENT(PDRRTS_TURB) .AND. PRESENT(PDRRVS_TURB) .AND. PRESENT(PDRRCS_TURB) .AND. &
+          &PRESENT(PDRRIS_TURB) .AND.PRESENT(PDRSVS_TURB)
 IF (.NOT. GTURB_TEND .AND. (PRESENT(PDRUS_TURB) .OR. PRESENT(PDRVS_TURB) .OR. PRESENT(PDRTHLS_TURB) .OR. &
-                          & PRESENT(PDRRTS_TURB) .OR. PRESENT(PDRSVS_TURB))) THEN
+                          & PRESENT(PDRRTS_TURB) .OR. PRESENT(PDRRVS_TURB) .OR. PRESENT(PDRRCS_TURB) .OR. &
+                          & PRESENT(PDRRIS_TURB) .OR. PRESENT(PDRSVS_TURB))) THEN
   CALL PRINT_MSG(NVERB_FATAL, 'GEN', 'TURB', &
-                &'PDRUS_TURB, PDRVS_TURB, PDRTHLS_TURB, PDRRTS_TURB AND PDRSVS_TURB MUST BE ALL PRESENT OR ALL ABSENT')
+                &'PDRUS_TURB, PDRVS_TURB, PDRTHLS_TURB, PDRR?S_TURB AND PDRSVS_TURB MUST BE ALL PRESENT OR ALL ABSENT')
 ENDIF
 !
 IKT=D%NKT
@@ -733,6 +739,23 @@ ELSE
   ZLOCPEXNM(IIJB:IIJE,1:IKT)=0.
 !$acc end kernels
 END IF              ! loop end on KRRL >= 1
+!
+!* stores value of non-conservative variables before turbulence tendency (AROME diag)
+IF(GTURB_TEND) THEN
+  PDRRVS_TURB(:,:)  = PRRS(:,:,1)
+  IF ( KRRL >= 1 ) THEN
+    IF ( KRRI >= 1 ) THEN
+      PDRRCS_TURB(:,:)  = PRRS(:,:,2)
+      PDRRIS_TURB(:,:)  = PRRS(:,:,4)
+    ELSE
+      PDRRCS_TURB(:,:)  = PRRS(:,:,2)
+      PDRRIS_TURB(:,:)  = 0.
+    ENDIF
+  ELSE
+    PDRRCS_TURB(:,:)  = 0.
+    PDRRIS_TURB(:,:)  = 0.
+  ENDIF
+ENDIF
 !
 ! computes conservative variables
 !
@@ -1654,6 +1677,11 @@ IF ( KRRL >= 1 ) THEN
     PRTHLS(IIJB:IIJE,1:IKT) = PRTHLS(IIJB:IIJE,1:IKT) + ZLVOCPEXNM(IIJB:IIJE,1:IKT) &
                                     * PRRS(IIJB:IIJE,1:IKT,2) &
                                     + ZLSOCPEXNM(IIJB:IIJE,1:IKT) * PRRS(IIJB:IIJE,1:IKT,4)
+    IF(GTURB_TEND) THEN
+      PDRRVS_TURB(IIJB:IIJE,1:IKT)  = PRRS(IIJB:IIJE,1:IKT,1) - PDRRVS_TURB(IIJB:IIJE,1:IKT)
+      PDRRCS_TURB(IIJB:IIJE,1:IKT)  = PRRS(IIJB:IIJE,1:IKT,2) - PDRRCS_TURB(IIJB:IIJE,1:IKT)
+      PDRRIS_TURB(IIJB:IIJE,1:IKT)  = PRRS(IIJB:IIJE,1:IKT,4) - PDRRIS_TURB(IIJB:IIJE,1:IKT)
+    ENDIF
     !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 !$acc end kernels
 !$acc update self(PRT(:,:,1))
@@ -1667,10 +1695,20 @@ IF ( KRRL >= 1 ) THEN
                                     * PRT(IIJB:IIJE,1:IKT,2)
     PRTHLS(IIJB:IIJE,1:IKT) = PRTHLS(IIJB:IIJE,1:IKT) + ZLOCPEXNM(IIJB:IIJE,1:IKT) &
                                     * PRRS(IIJB:IIJE,1:IKT,2)
+    IF(GTURB_TEND) THEN
+      PDRRVS_TURB(IIJB:IIJE,1:IKT)  = PRRS(IIJB:IIJE,1:IKT,1) - PDRRVS_TURB(IIJB:IIJE,1:IKT)
+      PDRRCS_TURB(IIJB:IIJE,1:IKT)  = PRRS(IIJB:IIJE,1:IKT,2) - PDRRCS_TURB(IIJB:IIJE,1:IKT)
+    ENDIF
     !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 !$acc end kernels
 !$acc update self(PRT(:,:,1))
   END IF
+ELSE
+  IF(GTURB_TEND) THEN
+    !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
+    PDRRVS_TURB(IIJB:IIJE,1:IKT)  = PRRS(IIJB:IIJE,1:IKT,1) - PDRRVS_TURB(IIJB:IIJE,1:IKT)
+    !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
+  ENDIF
 END IF!
 !
 !
