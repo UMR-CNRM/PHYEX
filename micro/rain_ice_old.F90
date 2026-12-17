@@ -10,7 +10,7 @@
                                PRGT, PTHS, PRVS, PRCS, PRRS, PRIS, PRSS, PRGS,        &
                                PINPRC, PINPRR, PEVAP3D,                               &
                                PINPRS, PINPRG, PSIGS, PSEA, PTOWN,                    &
-                               OAERONRT, OAEIFN, PCLDROP, PIFNNC,                     &
+                               OAEIFN, PCLDROP, PIFNNC,                               &
                                TBUDGETS, KBUDGETS,                                    &
                                PICENU, PKGN_ACON, PKGN_SBGR,                          &
                                PRHT, PRHS, PINPRH, PFPR,                              &
@@ -270,7 +270,6 @@ REAL, DIMENSION(D%NIJT),       INTENT(OUT) :: PINPRG! Graupel instant precip
 REAL, DIMENSION(D%NIJT),       INTENT(IN)  :: PSEA ! Sea Mask
 REAL, DIMENSION(D%NIJT),       INTENT(IN)  :: PTOWN! Fraction that is town
 ! nrt aerosol
-LOGICAL,                       INTENT(IN)  :: OAERONRT ! Switch for nrt aerosols
 LOGICAL,                       INTENT(IN)  :: OAEIFN   ! Switch to activate ice nuclei
 REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)  :: PCLDROP  ! Activated Condensation nuclei (CCN)
 REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)  :: PIFNNC   ! Ice freezing nuclei concentration
@@ -507,7 +506,7 @@ IF (OSEDIC.OR.OCND2) THEN
     ENDDO
   ENDIF
 
-  IF (ICEP%XFRMIN(26)>0.001 .OR. (OAERONRT.AND.PARAMI%LEXCLDROP)) THEN
+  IF (ICEP%XFRMIN(26)>0.001 .OR. PARAMI%LEXCLDROP) THEN
     ! Assume "average" distr. func for simplicity
     DO JK = D%NKTB,D%NKTE
       DO JIJ = D%NIJB,D%NIJE
@@ -607,7 +606,7 @@ CALL RAIN_ICE_OLD_NUCLEATION(D, CST, ICEP, COUNT(ZT(D%NIJB:D%NIJE,D%NKTB:D%NKTE)
                              OCND2, PARAMI%LICE_T, LMODICEDEP, KRR, PTSTEP, &
                              PTHT, PPABST, PEXNREF, PICLDFR, PRHODJ, PRHODREF, &
                              PRVT, PRCT, PRRT, PRIT, PRST, PRGT, &
-                             OAERONRT, OAEIFN, PIFNNC, &
+                             PARAMI%LEXCLDROP, OAEIFN, PIFNNC, &
                              PTHS, PRVS, PRIS, PCIT, &
                              PICENU, ZT, ZZZZ, &
                              PRHT)
