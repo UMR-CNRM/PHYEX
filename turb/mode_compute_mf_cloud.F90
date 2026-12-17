@@ -1,4 +1,4 @@
-!MNH_LIC Copyright 2009-2021 CNRS, Meteo-France and Universite Paul Sabatier
+!MNH_LIC Copyright 2009-2026 CNRS, Meteo-France and Universite Paul Sabatier
 !MNH_LIC This is part of the Meso-NH software governed by the CeCILL-C licence
 !MNH_LIC version 1. See LICENSE, CeCILL-C_V1-en.txt and CeCILL-C_V1-fr.txt
 !MNH_LIC for details. version 1.
@@ -17,7 +17,7 @@ CONTAINS
                                   PRV_UP, PRC_UP, PRI_UP, PEMF,             &
                                   PTHL_UP, PRT_UP, PFRAC_UP, PTH_UP,        &
                                   PEXNM, PTHLM, PRTM, PTHM, PRM,            &
-                                  PDZZ, KKLCL,                              &
+                                  PINV_DZZ, KKLCL,                              &
                                   PPABSM, PRHODREF,                         &
                                   PRC_MF, PRI_MF, PCF_MF, PSIGMF, PTAUFUNC, &
                                   PHLC_HRC, PHLC_HCF, PHLI_HRI, PHLI_HCF,   &
@@ -105,7 +105,7 @@ REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)   ::  PTHLM, PRTM       ! cons. var.
 REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)   ::  PTHM              ! theta
 REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)   ::  PTAUFUNC          ! profile convection time scale
 REAL, DIMENSION(D%NIJT,D%NKT,KRR), INTENT(IN)   ::  PRM               ! water var. at t-dt
-REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)   ::  PDZZ
+REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)   ::  PINV_DZZ
 INTEGER, DIMENSION(D%NIJT),  INTENT(IN)   ::  KKLCL             ! index of updraft condensation level
 REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)   ::  PPABSM, PRHODREF  ! environement
 REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(OUT)  ::  PRC_MF, PRI_MF    ! cloud content (INPUT=environment, OUTPUT=conv. cloud)
@@ -149,7 +149,7 @@ ELSEIF (PARAMMF%CMF_CLOUD == 'STAT') THEN
                             &KRR, KRRL, KRRI, OSTATNW, &
                             &OTAUCONV,PFRAC_ICE,&
                             &PTHLM, PRTM, PPABSM, PRM,&
-                            &PDZZ, PTHM, PEXNM,&
+                            &PINV_DZZ, PTHM, PEXNM,&
                             &PEMF, PTHL_UP, PRT_UP,&
                             &PSIGMF,PTAUFUNC,PXCTV)
 ELSEIF (PARAMMF%CMF_CLOUD == 'BIGA') THEN

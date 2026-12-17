@@ -1,19 +1,19 @@
 MODULE MODE_GRADIENT_W_PHY
 IMPLICIT NONE
 CONTAINS
-      SUBROUTINE GX_W_UW_PHY(D,OFLAT,PA,PDXX,PDZZ,PDZX,PGX_W_UW)
+      SUBROUTINE GX_W_UW_PHY(D,OFLAT,PA,PINV_DXX,PINV_DZZ,PDZX,PGX_W_UW)
       USE YOMHOOK , ONLY : LHOOK, DR_HOOK, JPHOOK
 !     #########################################################
 !
-!!****  *GX_W_UW* - Cartesian Gradient operator: 
+!!****  *GX_W_UW* - Cartesian Gradient operator:
 !!                          computes the gradient in the cartesian X
-!!                          direction for a variable placed at the 
+!!                          direction for a variable placed at the
 !!                          V point and the result is placed at
 !!                          the UW vorticity point.
 !!    PURPOSE
 !!    -------
-!       The purpose of this function is to compute the discrete gradient 
-!     along the X cartesian direction for a field PA placed at the 
+!       The purpose of this function is to compute the discrete gradient
+!     along the X cartesian direction for a field PA placed at the
 !     W point. The result is placed at the UW vorticity point.
 !
 !!**  METHOD
@@ -21,7 +21,7 @@ CONTAINS
 !!      The Chain rule of differencing is applied to variables expressed
 !!    in the Gal-Chen & Somerville coordinates to obtain the gradient in
 !!    the cartesian system
-!!        
+!!
 !!    EXTERNAL
 !!    --------
 !!      MXM,MZM,MZF     : Shuman functions (mean operators)
@@ -59,8 +59,8 @@ IMPLICIT NONE
 !
 TYPE(DIMPHYEX_t),       INTENT(IN)   :: D
 REAL, DIMENSION(D%NIJT,D%NKT),  INTENT(IN)  :: PA      ! variable at the W point
-REAL, DIMENSION(D%NIJT,D%NKT),  INTENT(IN)  :: PDXX    ! metric coefficient dxx
-REAL, DIMENSION(D%NIJT,D%NKT),  INTENT(IN)  :: PDZZ    ! metric coefficient dzz
+REAL, DIMENSION(D%NIJT,D%NKT),  INTENT(IN)  :: PINV_DXX    ! 1./PDXX
+REAL, DIMENSION(D%NIJT,D%NKT),  INTENT(IN)  :: PINV_DZZ    ! 1./PDZZ
 REAL, DIMENSION(D%NIJT,D%NKT),  INTENT(IN)  :: PDZX    ! metric coefficient dzx
 LOGICAL, INTENT(IN) :: OFLAT
 !
@@ -84,12 +84,12 @@ IF (LHOOK) CALL DR_HOOK('GX_W_UW',0,ZHOOK_HANDLE)
 IIJB=D%NIJB
 IIJE=D%NIJE
 IKT=D%NKT
-CALL MZM_PHY(D,PDXX,ZWORK1)
+CALL MZM_PHY(D,PINV_DXX,ZWORK1)
 CALL DXM_PHY(D,PA,ZWORK2)
 
 DO JK=1, IKT
   DO JIJ=IIJB, IIJE
-    ZWORK3(JIJ, JK) = ZWORK2(JIJ, JK) / ZWORK1(JIJ, JK)
+    ZWORK3(JIJ, JK) = ZWORK2(JIJ, JK) * ZWORK1(JIJ, JK)
   END DO
 END DO
 
@@ -99,13 +99,13 @@ IF (.NOT. OFLAT) THEN
   CALL MXM_PHY(D,ZWORK2,ZWORK4)
   CALL DZM_PHY(D,ZWORK4,ZWORK5)
   !
-  CALL MXM_PHY(D,PDZZ,ZWORK2)
+  CALL MXM_PHY(D,PINV_DZZ,ZWORK2)
   
   DO JK=1, IKT
     DO JIJ=IIJB, IIJE
       PGX_W_UW(JIJ, JK)= ZWORK3(JIJ, JK)    &
                      - ZWORK5(JIJ, JK)*PDZX(JIJ, JK)  &
-                     / (ZWORK1(JIJ, JK)*ZWORK2(JIJ, JK))
+                     * ZWORK1(JIJ, JK) * ZWORK2(JIJ, JK)
     END DO
   END DO
   
@@ -124,19 +124,19 @@ END IF
 IF (LHOOK) CALL DR_HOOK('GX_W_UW',1,ZHOOK_HANDLE)
 END SUBROUTINE GX_W_UW_PHY
 !
-      SUBROUTINE GY_W_VW_PHY(D,OFLAT,PA,PDYY,PDZZ,PDZY,PGY_W_VW)
+      SUBROUTINE GY_W_VW_PHY(D,OFLAT,PA,PINV_DYY,PINV_DZZ,PDZY,PGY_W_VW)
       USE YOMHOOK , ONLY : LHOOK, DR_HOOK, JPHOOK
 !     #########################################################
 !
-!!****  *GY_W_VW* - Cartesian Gradient operator: 
+!!****  *GY_W_VW* - Cartesian Gradient operator:
 !!                          computes the gradient in the cartesian Y
-!!                          direction for a variable placed at the 
+!!                          direction for a variable placed at the
 !!                          W point and the result is placed at
 !!                          the VW vorticity point.
 !!    PURPOSE
 !!    -------
-!       The purpose of this function is to compute the discrete gradient 
-!     along the Y cartesian direction for a field PA placed at the 
+!       The purpose of this function is to compute the discrete gradient
+!     along the Y cartesian direction for a field PA placed at the
 !     W point. The result is placed at the VW vorticity point.
 !
 !!**  METHOD
@@ -144,7 +144,7 @@ END SUBROUTINE GX_W_UW_PHY
 !!      The Chain rule of differencing is applied to variables expressed
 !!    in the Gal-Chen & Somerville coordinates to obtain the gradient in
 !!    the cartesian system
-!!        
+!!
 !!    EXTERNAL
 !!    --------
 !!      MYM,MZM,MZF     : Shuman functions (mean operators)
@@ -182,8 +182,8 @@ IMPLICIT NONE
 !
 TYPE(DIMPHYEX_t),       INTENT(IN)   :: D
 REAL, DIMENSION(D%NIJT,D%NKT),  INTENT(IN)  :: PA      ! variable at the W point
-REAL, DIMENSION(D%NIJT,D%NKT),  INTENT(IN)  :: PDYY    ! metric coefficient dxx
-REAL, DIMENSION(D%NIJT,D%NKT),  INTENT(IN)  :: PDZZ    ! metric coefficient dzz
+REAL, DIMENSION(D%NIJT,D%NKT),  INTENT(IN)  :: PINV_DYY    ! 1./PDYY
+REAL, DIMENSION(D%NIJT,D%NKT),  INTENT(IN)  :: PINV_DZZ    ! 1./PDZZ
 REAL, DIMENSION(D%NIJT,D%NKT),  INTENT(IN)  :: PDZY    ! metric coefficient dzx
 LOGICAL, INTENT(IN) :: OFLAT
 !
@@ -214,12 +214,12 @@ IF (LHOOK) CALL DR_HOOK('GY_W_VW',0,ZHOOK_HANDLE)
 IIJB=D%NIJB
 IIJE=D%NIJE
 IKT=D%NKT
-CALL MZM_PHY(D,PDYY,ZWORK1)
+CALL MZM_PHY(D,PINV_DYY,ZWORK1)
 CALL DYM_PHY(D,PA,ZWORK2)
 
 DO JK=1, IKT
   DO JIJ=IIJB, IIJE
-    ZWORK3(JIJ, JK) = ZWORK2(JIJ, JK) / ZWORK1(JIJ, JK)
+    ZWORK3(JIJ, JK) = ZWORK2(JIJ, JK) * ZWORK1(JIJ, JK)
   END DO
 END DO
 
@@ -229,13 +229,13 @@ IF (.NOT. OFLAT) THEN
   CALL MYM_PHY(D,ZWORK2,ZWORK4)
   CALL DZM_PHY(D,ZWORK4,ZWORK5)
   !
-  CALL MYM_PHY(D,PDZZ,ZWORK2)
+  CALL MYM_PHY(D,PINV_DZZ,ZWORK2)
   
   DO JK=1, IKT
     DO JIJ=IIJB, IIJE
       PGY_W_VW(JIJ, JK)= ZWORK3(JIJ, JK)    &
                      - ZWORK5(JIJ, JK)*PDZY(JIJ, JK)  &
-                     / (ZWORK1(JIJ, JK)*ZWORK2(JIJ, JK))
+                     * ZWORK1(JIJ, JK) * ZWORK2(JIJ, JK)
     END DO
   END DO
   
@@ -243,7 +243,7 @@ ELSE
   
   DO JK=1, IKT
     DO JIJ=IIJB, IIJE
-      PGY_W_VW(JIJ, JK)= ZWORK3(JIJ, JK) 
+      PGY_W_VW(JIJ, JK)= ZWORK3(JIJ, JK)
     END DO
   END DO
   
@@ -254,19 +254,19 @@ END IF
 IF (LHOOK) CALL DR_HOOK('GY_W_VW',1,ZHOOK_HANDLE)
 END SUBROUTINE GY_W_VW_PHY
 !
-      SUBROUTINE GZ_W_M_PHY(D,PA,PDZZ,PGZ_W_M)
+      SUBROUTINE GZ_W_M_PHY(D,PA,PINV_DZZ,PGZ_W_M)
       USE YOMHOOK , ONLY : LHOOK, DR_HOOK, JPHOOK
 !     #######################################################
 !
-!!****  *GZ_W_M* - Cartesian Gradient operator: 
+!!****  *GZ_W_M* - Cartesian Gradient operator:
 !!                          computes the gradient in the cartesian Z
-!!                          direction for a variable placed at the 
+!!                          direction for a variable placed at the
 !!                          W point and the result is placed at
 !!                          the mass point.
 !!    PURPOSE
 !!    -------
-!       The purpose of this function is to compute the discrete gradient 
-!     along the Z cartesian direction for a field PA placed at the 
+!       The purpose of this function is to compute the discrete gradient
+!     along the Z cartesian direction for a field PA placed at the
 !     W point. The result is placed at the mass point.
 !
 !!**  METHOD
@@ -274,7 +274,7 @@ END SUBROUTINE GY_W_VW_PHY
 !!      The Chain rule of differencing is applied to variables expressed
 !!    in the Gal-Chen & Somerville coordinates to obtain the gradient in
 !!    the cartesian system
-!!        
+!!
 !!    EXTERNAL
 !!    --------
 !!      MZF     : Shuman functions (mean operators)
@@ -311,7 +311,7 @@ IMPLICIT NONE
 !
 TYPE(DIMPHYEX_t),       INTENT(IN)   :: D
 REAL, DIMENSION(D%NIJT,D%NKT),  INTENT(IN)  :: PA      ! variable at the W point
-REAL, DIMENSION(D%NIJT,D%NKT),  INTENT(IN)  :: PDZZ    ! metric coefficient dzz
+REAL, DIMENSION(D%NIJT,D%NKT),  INTENT(IN)  :: PINV_DZZ    ! 1./PDZZ
 REAL, DIMENSION(D%NIJT,D%NKT) , INTENT(OUT):: PGZ_W_M ! result mass point
 !
 REAL, DIMENSION(D%NIJT,D%NKT)  :: ZWORK1, ZWORK2
@@ -334,11 +334,11 @@ IIJB=D%NIJB
 IIJE=D%NIJE
 IKT=D%NKT
 CALL DZF_PHY(D,PA,ZWORK1)
-CALL MZF_PHY(D,PDZZ,ZWORK2)
+CALL MZF_PHY(D,PINV_DZZ,ZWORK2)
 
 DO JK=1, IKT
   DO JIJ=IIJB, IIJE
-    PGZ_W_M(JIJ, JK)= ZWORK1(JIJ, JK)/ZWORK2(JIJ, JK)
+    PGZ_W_M(JIJ, JK)= ZWORK1(JIJ, JK)*ZWORK2(JIJ, JK)
   END DO
 END DO
 

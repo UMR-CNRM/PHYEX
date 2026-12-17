@@ -1,4 +1,4 @@
-!MNH_LIC Copyright 1994-2014 CNRS, Meteo-France and Universite Paul Sabatier
+!MNH_LIC Copyright 1994-2026 CNRS, Meteo-France and Universite Paul Sabatier
 !MNH_LIC This is part of the Meso-NH software governed by the CeCILL-C licence
 !MNH_LIC version 1. See LICENSE, CeCILL-C_V1-en.txt and CeCILL-C_V1-fr.txt  
 !MNH_LIC for details. version 1.
@@ -10,7 +10,7 @@ IMPLICIT NONE
 CONTAINS
       SUBROUTINE MF_TURB(D, KSV, PARAMMF, &
                 ONOMIXLG,KSV_LGBEG,KSV_LGEND,                         &
-                PTSTEP, PDZZ, PRHODJ, &
+                PTSTEP, PINV_DZZ, PRHODJ, &
                 PTHLM,PTHVM,PRTM,PUM,PVM,PSVM,PTKEM,                  &
                 PTHLDT,PRTDT,PUDT,PVDT,PSVDT,PTKEDT,                  &
                 PEMF,PTHL_UP,PTHV_UP,PRT_UP,PU_UP,PV_UP,PSV_UP,PTKE_UP, &
@@ -86,7 +86,7 @@ INTEGER,                INTENT(IN)   :: KSV_LGBEG ! first index of lag. tracer
 INTEGER,                INTENT(IN)   :: KSV_LGEND ! last  index of lag. tracer
 REAL,                 INTENT(IN)     ::  PTSTEP   ! Dynamical timestep 
 !
-REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)   :: PDZZ        ! metric coefficients
+REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)   :: PINV_DZZ        ! metric coefficients
 
 REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)   :: PRHODJ      ! dry density * Grid size
 
@@ -228,10 +228,10 @@ ENDIF
 !
 !
 ! 3.1 Compute the tendency for the conservative potential temperature
-!     (PDZZ and flux in w-point and PRHODJ is mass point, result in mass point)
+!     (PINV_DZZ and flux in w-point and PRHODJ is mass point, result in mass point)
 !
 CALL TRIDIAG_MASSFLUX(D,PTHLM,PFLXZTHMF,ZMEMF,PTSTEP,PARAMMF%XIMPL_MF,  &
-                      PDZZ,PRHODJ,ZVARS )
+                      PINV_DZZ,PRHODJ,ZVARS )
 ! compute new flux and THL tendency
 CALL MZM_MF(D, ZVARS, PFLXZTHMF)
 DO JK=1, IKT
@@ -246,7 +246,7 @@ END DO
 ! 3.2 Compute the tendency for the conservative mixing ratio
 !
 CALL TRIDIAG_MASSFLUX(D,PRTM,PFLXZRMF,ZMEMF,PTSTEP,PARAMMF%XIMPL_MF,  &
-                                 PDZZ,PRHODJ,ZVARS )
+                                 PINV_DZZ,PRHODJ,ZVARS )
 ! compute new flux and RT tendency
 CALL MZM_MF(D, ZVARS, PFLXZRMF)
 DO JK=1, IKT
@@ -261,11 +261,11 @@ END DO
 IF (PARAMMF%LMIXUV) THEN
   !
   ! 3.3 Compute the tendency for the (non conservative but treated as it) zonal momentum
-  !     (PDZZ and flux in w-point and PRHODJ is mass point, result in mass point)
+  !     (PINV_DZZ and flux in w-point and PRHODJ is mass point, result in mass point)
   !
 
   CALL TRIDIAG_MASSFLUX(D,PUM,PFLXZUMF,ZMEMF,PTSTEP,PARAMMF%XIMPL_MF,  &
-                                 PDZZ,PRHODJ,ZVARS )
+                                 PINV_DZZ,PRHODJ,ZVARS )
   ! compute new flux and U tendency
   CALL MZM_MF(D, ZVARS, PFLXZUMF)
   DO JK=1, IKT
@@ -279,10 +279,10 @@ IF (PARAMMF%LMIXUV) THEN
   !
   ! 3.4 Compute the tendency for the (non conservative but treated as it for the time beiing)
   !                                  meridian momentum
-  !     (PDZZ and flux in w-point and PRHODJ is mass point, result in mass point)
+  !     (PINV_DZZ and flux in w-point and PRHODJ is mass point, result in mass point)
   !
   CALL TRIDIAG_MASSFLUX(D,PVM,PFLXZVMF,ZMEMF,PTSTEP,PARAMMF%XIMPL_MF,  &
-                                 PDZZ,PRHODJ,ZVARS )
+                                 PINV_DZZ,PRHODJ,ZVARS )
   ! compute new flux and V tendency
   CALL MZM_MF(D, ZVARS, PFLXZVMF)
   DO JK=1, IKT
@@ -313,10 +313,10 @@ DO JSV=1,KSV
   END DO
   !
   ! 3.5 Compute the tendency for scalar variables
-  !     (PDZZ and flux in w-point and PRHODJ is mass point, result in mass point)
+  !     (PINV_DZZ and flux in w-point and PRHODJ is mass point, result in mass point)
   !
   CALL TRIDIAG_MASSFLUX(D,PSVM(:,:,JSV),PFLXZSVMF(:,:,JSV),&
-                        ZMEMF,PTSTEP,PARAMMF%XIMPL_MF,PDZZ,PRHODJ,ZVARS )
+                        ZMEMF,PTSTEP,PARAMMF%XIMPL_MF,PINV_DZZ,PRHODJ,ZVARS )
   ! compute new flux and Sv tendency
   CALL MZM_MF(D, ZVARS, PFLXZSVMF(:,:,JSV))
   DO JK=1, IKT
@@ -331,10 +331,10 @@ ENDDO
 !
 !
 ! 3.6 Compute the tendency for the TKE
-!     (PDZZ and flux in w-point and PRHODJ is mass point, result in mass point)
+!     (PINV_DZZ and flux in w-point and PRHODJ is mass point, result in mass point)
 !
 IF (PARAMMF%LMIXTKE) THEN                                                                                                          
-  CALL TRIDIAG_MASSFLUX(D,PTKEM,PFLXZTKEMF,ZMEMF,PTSTEP,PARAMMF%XIMPL_MF,PDZZ,PRHODJ,ZVARS)
+  CALL TRIDIAG_MASSFLUX(D,PTKEM,PFLXZTKEMF,ZMEMF,PTSTEP,PARAMMF%XIMPL_MF,PINV_DZZ,PRHODJ,ZVARS)
 
   ! compute new flux and TKE tendency
   CALL MZM_MF(D, ZVARS, PFLXZTKEMF)

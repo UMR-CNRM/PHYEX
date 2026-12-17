@@ -1,4 +1,4 @@
-!MNH_LIC Copyright 1994-2025 CNRS, Meteo-France and Universite Paul Sabatier
+!MNH_LIC Copyright 1994-2026 CNRS, Meteo-France and Universite Paul Sabatier
 !MNH_LIC This is part of the Meso-NH software governed by the CeCILL-C licence
 !MNH_LIC version 1. See LICENSE, CeCILL-C_V1-en.txt and CeCILL-C_V1-fr.txt
 !MNH_LIC for details. version 1.
@@ -10,8 +10,8 @@ CONTAINS
                       KRR, KRRL, KRRI,                               &
                       OOCEAN,OCOMPUTE_SRC,O2D, OFLAT,                &
                       TPFILE,                                        &
-                      PINV_PDXX,PINV_PDYY,                           &
-                      PDXX,PDYY,PDZZ,PDZX,PDZY,                      &
+                      PINV_DXX,PINV_DYY,PINV_DZZ,                    &
+                      PDZZ,PDZX,PDZY,                                &
                       PTHVREF,                                       &
                       PWM,PTHLM,PRM,                                 &
                       PTKEM,PLM,PLEPS,                               &
@@ -101,16 +101,17 @@ LOGICAL,                INTENT(IN)   ::  O2D          ! Logical for 2D model ver
 LOGICAL,                INTENT(IN)   ::  OFLAT        ! Logical for zero ororography
 TYPE(TFILEDATA),          INTENT(INOUT)    ::  TPFILE       ! Output file
 !
-REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PINV_PDXX   ! 1./PDXX
-REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PINV_PDYY   ! 1./PDYY
-REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PDXX, PDYY, PDZZ, PDZX, PDZY 
+REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PINV_DXX    ! 1./PDXX
+REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PINV_DYY    ! 1./PDYY
+REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PINV_DZZ    ! 1./PDZZ
+REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::   PDZZ, PDZX, PDZY
                                                          ! Metric coefficients
-REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)   ::  PTHVREF      ! ref. state Virtual 
+REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)   ::  PTHVREF      ! ref. state Virtual
                                                       ! Potential Temperature
 !
 ! Variables at t-1
-REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PWM 
-REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PTHLM 
+REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PWM
+REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PTHLM
 REAL, DIMENSION(D%NIJT,D%NKT,KRR), INTENT(IN)    ::  PRM          ! mixing ratios at t-1,
                               !  where PRM(:,:,:,1) = conservative mixing ratio
 !
@@ -119,9 +120,9 @@ REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PLM          ! Turb. mixing l
 REAL, DIMENSION(D%NIJT,D%NKT,NTURB_S),   INTENT(IN)  ::  PTURB_SPP    ! SPP for turbulence
 REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    ::  PLEPS        ! dissipative length
 REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)   ::  PLOCPEXNM    ! Lv(T)/Cp/Exnref at time t-1
-REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)   ::  PATHETA      ! coefficients between 
+REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)   ::  PATHETA      ! coefficients between
 REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)   ::  PAMOIST      ! s and Thetal and Rnp
-REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)   ::  PSRCM        ! normalized 
+REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)   ::  PSRCM        ! normalized
 !
 !
 !
@@ -133,13 +134,13 @@ REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(INOUT) ::  PSIGS
 !*       0.2  declaration of local variables
 !
 REAL, DIMENSION(D%NIJT,D%NKT)   :: ZFLX,ZWORK,ZA,ZWKLES ! work arrays
-!   
+!
 INTEGER             :: IKB,IKE,IIJT,IKT
 INTEGER             :: JIJ,JK
                                     ! Index values for the Beginning and End
-                                    ! mass points of the domain  
-REAL, DIMENSION(D%NIJT,1+JPVEXT:3+JPVEXT) :: ZCOEFF 
-                                    ! coefficients for the uncentred gradient 
+                                    ! mass points of the domain
+REAL, DIMENSION(D%NIJT,1+JPVEXT:3+JPVEXT) :: ZCOEFF
+                                    ! coefficients for the uncentred gradient
                                     ! computation near the ground
 REAL :: ZTIME1, ZTIME2
 REAL, DIMENSION(D%NIJT) :: ZWORKSHUGRAD_2D_1
@@ -169,14 +170,14 @@ TYPE(TFIELDMETADATA) :: TZFIELD
 !*       1.   PRELIMINARY COMPUTATIONS
 !             ------------------------
 !
-IKB = 1+JPVEXT               
+IKB = 1+JPVEXT
 IKE = SIZE(PTHLM,2)-JPVEXT
 IIJT=D%NIJT
 IKT=D%NKT
 !
 !
 !
-!  compute the coefficients for the uncentred gradient computation near the 
+!  compute the coefficients for the uncentred gradient computation near the
 !  ground
 
 ZCOEFF(:,IKB+2)= - PDZZ(:,IKB+1) /      &
@@ -200,8 +201,8 @@ IF ( ( KRRL > 0 .AND. NEBN%LSUBG_COND) .OR. ( TURBN%LTURB_FLX .AND. TPFILE%LOPEN
 !
   ! Computes the horizontal variance <THl THl>
   IF (.NOT. O2D) THEN
-    CALL GX_M_M_PHY(D, OFLAT, PTHLM, PDXX, PDZZ, PDZX, ZWORKSHUGRAD_3D_1)
-    CALL GY_M_M_PHY(D, OFLAT, PTHLM, PDYY, PDZZ, PDZY, ZWORKSHUGRAD_3D_2)
+    CALL GX_M_M_PHY(D, OFLAT, PTHLM, PINV_DXX, PINV_DZZ, PDZX, ZWORKSHUGRAD_3D_1)
+    CALL GY_M_M_PHY(D, OFLAT, PTHLM, PINV_DYY, PINV_DZZ, PDZY, ZWORKSHUGRAD_3D_2)
     
     DO JK=1, D%NKT
       DO JIJ=1, D%NIJT
@@ -211,7 +212,7 @@ IF ( ( KRRL > 0 .AND. NEBN%LSUBG_COND) .OR. ( TURBN%LTURB_FLX .AND. TPFILE%LOPEN
     END DO
     
   ELSE
-    CALL GX_M_M_PHY(D, OFLAT, PTHLM, PDXX, PDZZ, PDZX, ZWORKSHUGRAD_3D_1)
+    CALL GX_M_M_PHY(D, OFLAT, PTHLM, PINV_DXX, PINV_DZZ, PDZX, ZWORKSHUGRAD_3D_1)
     
     DO JK=1, D%NKT
       DO JIJ=1, D%NIJT
@@ -222,22 +223,22 @@ IF ( ( KRRL > 0 .AND. NEBN%LSUBG_COND) .OR. ( TURBN%LTURB_FLX .AND. TPFILE%LOPEN
     
   END IF
 !
-! Compute the flux at the first inner U-point with an uncentred vertical  
+! Compute the flux at the first inner U-point with an uncentred vertical
 ! gradient
 !
   CALL DXM2D_PHY(D, PTHLM(:,IKB), ZWORKSHUGRAD_2D_1)
   CALL DYM2D_PHY(D, PTHLM(:,IKB), ZWORKSHUGRAD_2D_2)
-  CALL MXF2D_PHY(D, PDXX(:,IKB), ZWORKSHUGRAD_2D_3)
-  CALL MYF2D_PHY(D, PDYY(:,IKB), ZWORKSHUGRAD_2D_4)
+  CALL MXF2D_PHY(D, PINV_DXX(:,IKB), ZWORKSHUGRAD_2D_3)
+  CALL MYF2D_PHY(D, PINV_DYY(:,IKB), ZWORKSHUGRAD_2D_4)
   
   DO JIJ=1, D%NIJT
-    ZWORKSHUGRAD_2D_5(JIJ)=ZWORKSHUGRAD_2D_1(JIJ) * PINV_PDXX(JIJ, IKB)
+    ZWORKSHUGRAD_2D_5(JIJ)=ZWORKSHUGRAD_2D_1(JIJ) * PINV_DXX(JIJ, IKB)
   END DO
   
   CALL MXF2D_PHY(D, ZWORKSHUGRAD_2D_5, ZWORKSHUGRAD_2D_6)
   
   DO JIJ=1, D%NIJT
-    ZWORKSHUGRAD_2D_7(JIJ)=ZWORKSHUGRAD_2D_2(JIJ) * PINV_PDYY(JIJ, IKB)
+    ZWORKSHUGRAD_2D_7(JIJ)=ZWORKSHUGRAD_2D_2(JIJ) * PINV_DYY(JIJ, IKB)
   END DO
   
   CALL MYF2D_PHY(D, ZWORKSHUGRAD_2D_7, ZWORKSHUGRAD_2D_8)
@@ -245,19 +246,19 @@ IF ( ( KRRL > 0 .AND. NEBN%LSUBG_COND) .OR. ( TURBN%LTURB_FLX .AND. TPFILE%LOPEN
   DO JIJ=1, D%NIJT
     ZFLX(JIJ, IKB) = PTURB_SPP(JIJ, IKB, NCTV) * PLM(JIJ, IKB)                  &
     * PLEPS(JIJ, IKB) *  (                                    &
-    ( ZWORKSHUGRAD_2D_6(JIJ)      &
+    ( ZWORKSHUGRAD_2D_6(JIJ)       &
      - ( ZCOEFF(JIJ, IKB+2)*PTHLM(JIJ, IKB+2)          &
         +ZCOEFF(JIJ, IKB+1)*PTHLM(JIJ, IKB+1)          &
         +ZCOEFF(JIJ, IKB)*PTHLM(JIJ, IKB)          &
        ) * 0.5 * ( PDZX(JIJ, IKB+1)+PDZX(JIJ, IKB) )     &
-       / ZWORKSHUGRAD_2D_3(JIJ)                                  &
+       * ZWORKSHUGRAD_2D_3(JIJ)                              &
     ) ** 2 +                                                     &
-    ( ZWORKSHUGRAD_2D_8(JIJ)      &
+    ( ZWORKSHUGRAD_2D_8(JIJ)       &
      - ( ZCOEFF(JIJ, IKB+2)*PTHLM(JIJ, IKB+2)          &
         +ZCOEFF(JIJ, IKB+1)*PTHLM(JIJ, IKB+1)          &
         +ZCOEFF(JIJ, IKB)*PTHLM(JIJ, IKB)          &
        ) * 0.5 * ( PDZY(JIJ, IKB+1)+PDZY(JIJ, IKB) )     &
-       / ZWORKSHUGRAD_2D_4(JIJ)                                  &
+       * ZWORKSHUGRAD_2D_4(JIJ)                              &
     ) ** 2                                             )
   END DO
   
@@ -297,7 +298,7 @@ DO JK=1, IKT
 !
   IF (TLES%LLES_CALL) THEN
     CALL SECOND_MNH(ZTIME1)
-    CALL LES_MEAN_SUBGRID_PHY(D, TLES, ZFLX, TLES%X_LES_SUBGRID_Thl2, .TRUE. ) 
+    CALL LES_MEAN_SUBGRID_PHY(D, TLES, ZFLX, TLES%X_LES_SUBGRID_Thl2, .TRUE. )
     CALL MZF_PHY(D, PWM, ZWORKSHUGRAD_3D_1)
     
     DO JK=1, D%NKT
@@ -311,7 +312,7 @@ DO JK=1, IKT
     CALL LES_MEAN_SUBGRID_PHY(D, TLES, ZWKLES, TLES%X_LES_SUBGRID_DISS_Thl2, .TRUE. )
     CALL ETHETA(D,CST,KRR,KRRI,PTHLM,PRM,PLOCPEXNM,PATHETA,PSRCM,OOCEAN,OCOMPUTE_SRC,ZA)
     ZWKLES = ZA*ZFLX
-    CALL LES_MEAN_SUBGRID_PHY(D, TLES, ZWKLES, TLES%X_LES_SUBGRID_ThlThv, .TRUE. ) 
+    CALL LES_MEAN_SUBGRID_PHY(D, TLES, ZWKLES, TLES%X_LES_SUBGRID_ThlThv, .TRUE. )
     ZWKLES = -CST%XG/PTHVREF/3.*ZA*ZFLX
     CALL LES_MEAN_SUBGRID_PHY(D, TLES, ZWKLES, TLES%X_LES_SUBGRID_ThlPz, .TRUE. )
     CALL SECOND_MNH(ZTIME2)
@@ -324,10 +325,10 @@ DO JK=1, IKT
 !
     ! Computes the horizontal correlation <THl Rnp>
     IF (.NOT. O2D) THEN
-      CALL GX_M_M_PHY(D, OFLAT, PTHLM, PDXX, PDZZ, PDZX, ZWORKSHUGRAD_3D_1)
-      CALL GX_M_M_PHY(D, OFLAT, PRM(:,:,1), PDXX, PDZZ, PDZX, ZWORKSHUGRAD_3D_2)
-      CALL GY_M_M_PHY(D, OFLAT, PTHLM, PDYY, PDZZ, PDZY, ZWORKSHUGRAD_3D_3)
-      CALL GY_M_M_PHY(D, OFLAT, PRM(:,:,1), PDYY, PDZZ, PDZY, ZWORKSHUGRAD_3D_4)
+      CALL GX_M_M_PHY(D, OFLAT, PTHLM, PINV_DXX, PINV_DZZ, PDZX, ZWORKSHUGRAD_3D_1)
+      CALL GX_M_M_PHY(D, OFLAT, PRM(:,:,1), PINV_DXX, PINV_DZZ, PDZX, ZWORKSHUGRAD_3D_2)
+      CALL GY_M_M_PHY(D, OFLAT, PTHLM, PINV_DYY, PINV_DZZ, PDZY, ZWORKSHUGRAD_3D_3)
+      CALL GY_M_M_PHY(D, OFLAT, PRM(:,:,1), PINV_DYY, PINV_DZZ, PDZY, ZWORKSHUGRAD_3D_4)
       
       DO JK=1, D%NKT
         DO JIJ=1, D%NIJT
@@ -340,8 +341,8 @@ DO JK=1, IKT
       END DO
       
     ELSE
-      CALL GX_M_M_PHY(D, OFLAT, PTHLM, PDXX, PDZZ, PDZX, ZWORKSHUGRAD_3D_1)
-      CALL GX_M_M_PHY(D, OFLAT, PRM(:,:,1), PDXX, PDZZ, PDZX, ZWORKSHUGRAD_3D_2)
+      CALL GX_M_M_PHY(D, OFLAT, PTHLM, PINV_DXX, PINV_DZZ, PDZX, ZWORKSHUGRAD_3D_1)
+      CALL GX_M_M_PHY(D, OFLAT, PRM(:,:,1), PINV_DXX, PINV_DZZ, PDZX, ZWORKSHUGRAD_3D_2)
       
       DO JK=1, D%NKT
         DO JIJ=1, D%NIJT
@@ -354,37 +355,37 @@ DO JK=1, IKT
       
     END IF
 !
-! Compute the flux at the first inner U-point with an uncentred vertical  
+! Compute the flux at the first inner U-point with an uncentred vertical
 ! gradient
     CALL DXM2D_PHY(D, PTHLM(:,IKB), ZWORKSHUGRAD_2D_1)
     CALL DXM2D_PHY(D, PRM(:,IKB,1), ZWORKSHUGRAD_2D_2)
     CALL DYM2D_PHY(D, PTHLM(:,IKB), ZWORKSHUGRAD_2D_3)
     CALL DYM2D_PHY(D, PRM(:,IKB,1), ZWORKSHUGRAD_2D_4)
-    CALL MXF2D_PHY(D, PDXX(:,IKB), ZWORKSHUGRAD_2D_5)
-    CALL MXF2D_PHY(D, PDXX(:,IKB), ZWORKSHUGRAD_2D_6)
-    CALL MYF2D_PHY(D, PDYY(:,IKB), ZWORKSHUGRAD_2D_7)
-    CALL MYF2D_PHY(D, PDYY(:,IKB), ZWORKSHUGRAD_2D_8)
+    CALL MXF2D_PHY(D, PINV_DXX(:,IKB), ZWORKSHUGRAD_2D_5)
+    CALL MXF2D_PHY(D, PINV_DXX(:,IKB), ZWORKSHUGRAD_2D_6)
+    CALL MYF2D_PHY(D, PINV_DYY(:,IKB), ZWORKSHUGRAD_2D_7)
+    CALL MYF2D_PHY(D, PINV_DYY(:,IKB), ZWORKSHUGRAD_2D_8)
     
     DO JIJ=1, D%NIJT
-      ZWORKSHUGRAD_2D_9(JIJ)=ZWORKSHUGRAD_2D_1(JIJ) * PINV_PDXX(JIJ, IKB)
+      ZWORKSHUGRAD_2D_9(JIJ)=ZWORKSHUGRAD_2D_1(JIJ) * PINV_DXX(JIJ, IKB)
     END DO
     
     CALL MXF2D_PHY(D, ZWORKSHUGRAD_2D_9, ZWORKSHUGRAD_2D_10)
     
     DO JIJ=1, D%NIJT
-      ZWORKSHUGRAD_2D_11(JIJ)=ZWORKSHUGRAD_2D_2(JIJ) * PINV_PDXX(JIJ, IKB)
+      ZWORKSHUGRAD_2D_11(JIJ)=ZWORKSHUGRAD_2D_2(JIJ) * PINV_DXX(JIJ, IKB)
     END DO
     
     CALL MXF2D_PHY(D, ZWORKSHUGRAD_2D_11, ZWORKSHUGRAD_2D_12)
     
     DO JIJ=1, D%NIJT
-      ZWORKSHUGRAD_2D_13(JIJ)=ZWORKSHUGRAD_2D_3(JIJ) * PINV_PDYY(JIJ, IKB)
+      ZWORKSHUGRAD_2D_13(JIJ)=ZWORKSHUGRAD_2D_3(JIJ) * PINV_DYY(JIJ, IKB)
     END DO
     
     CALL MYF2D_PHY(D, ZWORKSHUGRAD_2D_13, ZWORKSHUGRAD_2D_14)
     
     DO JIJ=1, D%NIJT
-      ZWORKSHUGRAD_2D_15(JIJ)=ZWORKSHUGRAD_2D_4(JIJ) * PINV_PDYY(JIJ, IKB)
+      ZWORKSHUGRAD_2D_15(JIJ)=ZWORKSHUGRAD_2D_4(JIJ) * PINV_DYY(JIJ, IKB)
     END DO
     
     CALL MYF2D_PHY(D, ZWORKSHUGRAD_2D_15, ZWORKSHUGRAD_2D_16)
@@ -392,33 +393,33 @@ DO JK=1, IKT
     DO JIJ=1, D%NIJT
       ZFLX(JIJ, IKB) = (PTURB_SPP(JIJ, IKB, NCHT1)+PTURB_SPP(JIJ, IKB, NCHT2)) * PLM(JIJ, IKB)         &
       * PLEPS(JIJ, IKB)  *  (                                   &
-      ( ZWORKSHUGRAD_2D_10(JIJ)      &
+      ( ZWORKSHUGRAD_2D_10(JIJ)       &
        - ( ZCOEFF(JIJ, IKB+2)*PTHLM(JIJ, IKB+2)          &
           +ZCOEFF(JIJ, IKB+1)*PTHLM(JIJ, IKB+1)          &
           +ZCOEFF(JIJ, IKB)*PTHLM(JIJ, IKB)          &
          ) * 0.5 * ( PDZX(JIJ, IKB+1)+PDZX(JIJ, IKB) )     &
-         / ZWORKSHUGRAD_2D_5(JIJ)                                  &
+         * ZWORKSHUGRAD_2D_5(JIJ)                              &
       ) *                                                          &
-      ( ZWORKSHUGRAD_2D_12(JIJ)      &
+      ( ZWORKSHUGRAD_2D_12(JIJ)       &
        - ( ZCOEFF(JIJ, IKB+2)*PRM(JIJ, IKB+2, 1)          &
           +ZCOEFF(JIJ, IKB+1)*PRM(JIJ, IKB+1, 1)          &
           +ZCOEFF(JIJ, IKB)*PRM(JIJ, IKB, 1)          &
          ) * 0.5 * ( PDZX(JIJ, IKB+1)+PDZX(JIJ, IKB) )     &
-         / ZWORKSHUGRAD_2D_6(JIJ)                                  &
+         * ZWORKSHUGRAD_2D_6(JIJ)                              &
       ) +                                                          &
-      ( ZWORKSHUGRAD_2D_14(JIJ)      &
+      ( ZWORKSHUGRAD_2D_14(JIJ)       &
        - ( ZCOEFF(JIJ, IKB+2)*PTHLM(JIJ, IKB+2)          &
           +ZCOEFF(JIJ, IKB+1)*PTHLM(JIJ, IKB+1)          &
           +ZCOEFF(JIJ, IKB)*PTHLM(JIJ, IKB)          &
          ) * 0.5 * ( PDZY(JIJ, IKB+1)+PDZY(JIJ, IKB) )     &
-         / ZWORKSHUGRAD_2D_7(JIJ)                                  &
+         * ZWORKSHUGRAD_2D_7(JIJ)                              &
       ) *                                                          &
-      ( ZWORKSHUGRAD_2D_16(JIJ)           &
+      ( ZWORKSHUGRAD_2D_16(JIJ)            &
        - ( ZCOEFF(JIJ, IKB+2)*PRM(JIJ, IKB+2, 1)          &
           +ZCOEFF(JIJ, IKB+1)*PRM(JIJ, IKB+1, 1)          &
           +ZCOEFF(JIJ, IKB)*PRM(JIJ, IKB, 1)          &
          ) * 0.5 * ( PDZY(JIJ, IKB+1)+PDZY(JIJ, IKB) )     &
-         / ZWORKSHUGRAD_2D_8(JIJ)                                  &
+         * ZWORKSHUGRAD_2D_8(JIJ)                              &
       )                                                          )
     END DO
     
@@ -432,7 +433,7 @@ DO JK=1, IKT
 DO JK=1, IKT
         DO JIJ=1, IIJT
           ZWORK(JIJ, JK) = ZWORK(JIJ, JK) +       &
-                         2. * PATHETA(JIJ, JK) * PAMOIST(JIJ, JK) * ZFLX(JIJ, JK)    
+                         2. * PATHETA(JIJ, JK) * PAMOIST(JIJ, JK) * ZFLX(JIJ, JK)
   END DO
       END DO
     END IF
@@ -457,7 +458,7 @@ DO JK=1, IKT
 !
     IF (TLES%LLES_CALL) THEN
       CALL SECOND_MNH(ZTIME1)
-      CALL LES_MEAN_SUBGRID_PHY(D, TLES, ZFLX, TLES%X_LES_SUBGRID_ThlRt, .TRUE. ) 
+      CALL LES_MEAN_SUBGRID_PHY(D, TLES, ZFLX, TLES%X_LES_SUBGRID_ThlRt, .TRUE. )
       CALL MZF_PHY(D, PWM, ZWORKSHUGRAD_3D_1)
       
       DO JK=1, D%NKT
@@ -470,12 +471,12 @@ DO JK=1, IKT
       ZWKLES = -XCTD*SQRT(PTKEM)*ZFLX/PLEPS
       CALL LES_MEAN_SUBGRID_PHY(D, TLES, ZWKLES, TLES%X_LES_SUBGRID_DISS_ThlRt, .TRUE. )
       ZWKLES = ZA*ZFLX
-      CALL LES_MEAN_SUBGRID_PHY(D, TLES, ZWKLES, TLES%X_LES_SUBGRID_RtThv, .TRUE. ) 
+      CALL LES_MEAN_SUBGRID_PHY(D, TLES, ZWKLES, TLES%X_LES_SUBGRID_RtThv, .TRUE. )
       ZWKLES = -CST%XG/PTHVREF/3.*ZA*ZFLX
       CALL LES_MEAN_SUBGRID_PHY(D, TLES, ZWKLES, TLES%X_LES_SUBGRID_RtPz,.TRUE.)
       CALL EMOIST(D,CST,KRR,KRRI,PTHLM,PRM,PLOCPEXNM,PAMOIST,PSRCM,OOCEAN,ZA)
       ZWKLES = ZA*ZFLX
-      CALL LES_MEAN_SUBGRID_PHY(D, TLES, ZWKLES, TLES%X_LES_SUBGRID_ThlThv, .TRUE. ) 
+      CALL LES_MEAN_SUBGRID_PHY(D, TLES, ZWKLES, TLES%X_LES_SUBGRID_ThlThv, .TRUE. )
       ZWKLES = -CST%XG/PTHVREF/3.*ZA*ZFLX
       CALL LES_MEAN_SUBGRID_PHY(D, TLES, ZWKLES, TLES%X_LES_SUBGRID_ThlPz,.TRUE.)
       CALL SECOND_MNH(ZTIME2)
@@ -486,8 +487,8 @@ DO JK=1, IKT
 !
     ! Computes the horizontal variance <Rnp Rnp>
     IF (.NOT. O2D) THEN
-      CALL GX_M_M_PHY(D, OFLAT, PRM(:,:,1), PDXX, PDZZ, PDZX, ZWORKSHUGRAD_3D_1)
-      CALL GY_M_M_PHY(D, OFLAT, PRM(:,:,1), PDYY, PDZZ, PDZY, ZWORKSHUGRAD_3D_2)
+      CALL GX_M_M_PHY(D, OFLAT, PRM(:,:,1), PINV_DXX, PINV_DZZ, PDZX, ZWORKSHUGRAD_3D_1)
+      CALL GY_M_M_PHY(D, OFLAT, PRM(:,:,1), PINV_DYY, PINV_DZZ, PDZY, ZWORKSHUGRAD_3D_2)
       
       DO JK=1, D%NKT
         DO JIJ=1, D%NIJT
@@ -498,7 +499,7 @@ DO JK=1, IKT
       END DO
       
     ELSE
-      CALL GX_M_M_PHY(D, OFLAT, PRM(:,:,1), PDXX, PDZZ, PDZX, ZWORKSHUGRAD_3D_1)
+      CALL GX_M_M_PHY(D, OFLAT, PRM(:,:,1), PINV_DXX, PINV_DZZ, PDZX, ZWORKSHUGRAD_3D_1)
       
       DO JK=1, D%NKT
         DO JIJ=1, D%NIJT
@@ -509,21 +510,21 @@ DO JK=1, IKT
       
     END IF
 !
-! Compute the flux at the first inner U-point with an uncentred vertical  
+! Compute the flux at the first inner U-point with an uncentred vertical
 ! gradient
     CALL DXM2D_PHY(D, PRM(:,IKB,1), ZWORKSHUGRAD_2D_1)
     CALL DYM2D_PHY(D, PRM(:,IKB,1), ZWORKSHUGRAD_2D_2)
-    CALL MXF2D_PHY(D, PDXX(:,IKB), ZWORKSHUGRAD_2D_3)
-    CALL MYF2D_PHY(D, PDYY(:,IKB), ZWORKSHUGRAD_2D_4)
+    CALL MXF2D_PHY(D, PINV_DXX(:,IKB), ZWORKSHUGRAD_2D_3)
+    CALL MYF2D_PHY(D, PINV_DYY(:,IKB), ZWORKSHUGRAD_2D_4)
     
     DO JIJ=1, D%NIJT
-      ZWORKSHUGRAD_2D_5(JIJ)=ZWORKSHUGRAD_2D_1(JIJ) * PINV_PDXX(JIJ, IKB)
+      ZWORKSHUGRAD_2D_5(JIJ)=ZWORKSHUGRAD_2D_1(JIJ) * PINV_DXX(JIJ, IKB)
     END DO
     
     CALL MXF2D_PHY(D, ZWORKSHUGRAD_2D_5, ZWORKSHUGRAD_2D_6)
     
     DO JIJ=1, D%NIJT
-      ZWORKSHUGRAD_2D_7(JIJ)=ZWORKSHUGRAD_2D_2(JIJ) * PINV_PDYY(JIJ, IKB)
+      ZWORKSHUGRAD_2D_7(JIJ)=ZWORKSHUGRAD_2D_2(JIJ) * PINV_DYY(JIJ, IKB)
     END DO
     
     CALL MYF2D_PHY(D, ZWORKSHUGRAD_2D_7, ZWORKSHUGRAD_2D_8)
@@ -531,19 +532,19 @@ DO JK=1, IKT
     DO JIJ=1, D%NIJT
       ZFLX(JIJ, IKB) = TURBN%XCHV * PLM(JIJ, IKB)                  &
       * PLEPS(JIJ, IKB) *  (                                    &
-      ( ZWORKSHUGRAD_2D_6(JIJ)      &
+      ( ZWORKSHUGRAD_2D_6(JIJ)       &
        - ( ZCOEFF(JIJ, IKB+2)*PRM(JIJ, IKB+2, 1)          &
           +ZCOEFF(JIJ, IKB+1)*PRM(JIJ, IKB+1, 1)          &
           +ZCOEFF(JIJ, IKB)*PRM(JIJ, IKB, 1)          &
          ) * 0.5 * ( PDZX(JIJ, IKB+1)+PDZX(JIJ, IKB) )     &
-         / ZWORKSHUGRAD_2D_3(JIJ)                                  &
+         * ZWORKSHUGRAD_2D_3(JIJ)                              &
       ) ** 2 +                                                     &
-      ( ZWORKSHUGRAD_2D_8(JIJ)           &
+      ( ZWORKSHUGRAD_2D_8(JIJ)            &
        - ( ZCOEFF(JIJ, IKB+2)*PRM(JIJ, IKB+2, 1)          &
           +ZCOEFF(JIJ, IKB+1)*PRM(JIJ, IKB+1, 1)          &
           +ZCOEFF(JIJ, IKB)*PRM(JIJ, IKB, 1)          &
          ) * 0.5 * ( PDZY(JIJ, IKB+1)+PDZY(JIJ, IKB) )     &
-         / ZWORKSHUGRAD_2D_4(JIJ)                                  &
+         * ZWORKSHUGRAD_2D_4(JIJ)                              &
       ) ** 2                                             )
     END DO
     
@@ -553,7 +554,7 @@ DO JK=1, IKT
       ZFLX(JIJ, IKB-1) = ZFLX(JIJ, IKB)
     END DO
     !
-    IF ( KRRL > 0 ) THEN       
+    IF ( KRRL > 0 ) THEN
     DO JK=1, IKT
         DO JIJ=1, IIJT
           ZWORK(JIJ, JK) = ZWORK(JIJ, JK)+ PAMOIST(JIJ, JK) * &
@@ -583,7 +584,7 @@ DO JK=1, IKT
     !
     IF (TLES%LLES_CALL) THEN
       CALL SECOND_MNH(ZTIME1)
-      CALL LES_MEAN_SUBGRID_PHY(D, TLES, ZFLX, TLES%X_LES_SUBGRID_Rt2, .TRUE. ) 
+      CALL LES_MEAN_SUBGRID_PHY(D, TLES, ZFLX, TLES%X_LES_SUBGRID_Rt2, .TRUE. )
       CALL MZF_PHY(D, PWM, ZWORKSHUGRAD_3D_1)
       
       DO JK=1, D%NKT
@@ -594,7 +595,7 @@ DO JK=1, IKT
       
       CALL LES_MEAN_SUBGRID_PHY(D, TLES, ZWKLES, TLES%X_LES_RES_W_SBG_Rt2, .TRUE. )
       ZWKLES = ZA*ZFLX
-      CALL LES_MEAN_SUBGRID_PHY(D, TLES, ZWKLES, TLES%X_LES_SUBGRID_RtThv, .TRUE. ) 
+      CALL LES_MEAN_SUBGRID_PHY(D, TLES, ZWKLES, TLES%X_LES_SUBGRID_RtThv, .TRUE. )
       ZWKLES = -CST%XG/PTHVREF/3.*ZA*ZFLX
       CALL LES_MEAN_SUBGRID_PHY(D, TLES, ZWKLES, TLES%X_LES_SUBGRID_RtPz,.TRUE.)
       ZWKLES = -2.*XCTD*SQRT(PTKEM)*ZFLX/PLEPS
@@ -607,16 +608,16 @@ DO JK=1, IKT
 !
 !        8.5 Complete the Sigma_s computation:
 !
-  IF ( KRRL > 0 ) THEN   
+  IF ( KRRL > 0 ) THEN
     !
     
     PSIGS(:,:)=PSIGS(:,:)*PSIGS(:,:) + ZWORK(:,:)
     ! Extrapolate PSIGS at the ground and at the top
     PSIGS(:,IKB-1) = PSIGS(:,IKB)
     PSIGS(:,IKE+1) = PSIGS(:,IKE)
-    PSIGS(:,:) = SQRT(MAX ( PSIGS(:,:),1.E-12) ) 
+    PSIGS(:,:) = SQRT(MAX ( PSIGS(:,:),1.E-12) )
     
-  END IF       
+  END IF
 !
 END IF
 !

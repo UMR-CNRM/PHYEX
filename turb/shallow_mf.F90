@@ -29,8 +29,8 @@
 
 !     #################################################################
 !!
-!!****  *SHALLOW_MF* - 
-!!       
+!!****  *SHALLOW_MF* -
+!!
 !!
 !!    PURPOSE
 !!    -------
@@ -42,7 +42,7 @@
 !!
 !!    EXTERNAL
 !!    --------
-!!      
+!!
 !!    IMPLICIT ARGUMENTS
 !!    ------------------
 !!
@@ -62,13 +62,13 @@
 !!      S.Riette DUAL case
 !!      S. Riette Jan 2012: support for both order of vertical levels
 !!      R.Honnert 07/2012 : elemnts of Rio according to Bouteloup
-!!      R.Honnert 07/2012 : MF gray zone 
-!!      R.Honnert 10/2016 : SURF=gray zone initilisation + EDKF  
+!!      R.Honnert 07/2012 : MF gray zone
+!!      R.Honnert 10/2016 : SURF=gray zone initilisation + EDKF
 !!      R.Honnert 10/2016 : Update with Arome
 !!      S. Riette Nov 2016: HFRAC_ICE support
 !!      Philippe Wautelet 28/05/2018: corrected truncated integer division (2/3 -> 2./3.)
 !!      Q.Rodier  01/2019 : support RM17 mixing length
-!!      R.Honnert 1/2019  : remove SURF 
+!!      R.Honnert 1/2019  : remove SURF
 !  P. Wautelet 10/04/2019: replace ABORT and STOP calls by Print_msg
 !  R. Honnert     04/2021: remove HRIO and BOUT schemes
 !!      A. Marcel Jan 2025: TKE mixing
@@ -100,7 +100,7 @@ USE MODE_COMPUTE_UPDRAFT_RAHA,   ONLY: COMPUTE_UPDRAFT_RAHA
 USE MODE_COMPUTE_UPDRAFT_RHCJ10, ONLY: COMPUTE_UPDRAFT_RHCJ10
 USE MODE_MF_TURB,                ONLY: MF_TURB
 USE MODE_MF_TURB_EXPL,           ONLY: MF_TURB_EXPL
-USE MODE_MSG,                    ONLY: PRINT_MSG 
+USE MODE_MSG,                    ONLY: PRINT_MSG
 USE MODE_THL_RT_FROM_TH_R_MF,    ONLY: THL_RT_FROM_TH_R_MF
 USE MODD_IO, ONLY:NVERB_FATAL
 !
@@ -124,7 +124,7 @@ INTEGER,                INTENT(IN)   :: KSV          ! number of scalar var.
 LOGICAL,                INTENT(IN)   :: ONOMIXLG  ! False if mixing of lagrangian tracer
 INTEGER,                INTENT(IN)   :: KSV_LGBEG ! first index of lag. tracer
 INTEGER,                INTENT(IN)   :: KSV_LGEND ! last  index of lag. tracer
-REAL,                   INTENT(IN)   :: PTSTEP    ! Dynamical timestep 
+REAL,                   INTENT(IN)   :: PTSTEP    ! Dynamical timestep
 REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN) ::  PZZ         ! Height of flux point
 REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN) ::  PDZZ        ! Metric coefficients
 REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN) ::  PRHODJ      ! dry density * Grid size
@@ -192,10 +192,11 @@ REAL, DIMENSION(D%NIJT,D%NKT) ::     &
           ZBUO_INTEG                                ! integrated buoyancy
 REAL, DIMENSION(D%NIJT,D%NKT) :: ZFRAC_ICE
 REAL, DIMENSION(D%NIJT,D%NKT) :: ZWK
+REAL, DIMENSION(D%NIJT,D%NKT) :: ZINV_DZZ ! inverse of the vertical metric coefficient
 
 REAL, DIMENSION(D%NIJT,D%NKT,KSV) ::  &
                                           ZSV_UP,&  ! updraft scalar var.
-                                          ZFLXZSVMF ! Flux     
+                                          ZFLXZSVMF ! Flux
 REAL, DIMENSION(D%NIJT) :: ZDEPTH             ! Deepness of cloud
 REAL, DIMENSION(D%NIJT) :: ZXCTV, ZXCMF       ! 2D (possibly perturbed) version of TURBN%XCTV and PARAMMF%XCMF
 REAL, DIMENSION(D%NIJT,D%NKT) :: ZFRAC_ICE_UP ! liquid/solid fraction in updraft
@@ -217,6 +218,12 @@ IF (LHOOK) CALL DR_HOOK('SHALLOW_MF',0,ZHOOK_HANDLE)
 IIJE=D%NIJE
 IIJB=D%NIJB
 IKT=D%NKT
+!
+DO JK=1, IKT
+  DO JIJ=IIJB, IIJE
+    ZINV_DZZ(JIJ, JK) = 1. / PDZZ(JIJ, JK)
+  END DO
+END DO
 !
 IF (PRESENT(PXCTV)) THEN
   ZXCTV(:) = PXCTV(:)
@@ -265,10 +272,10 @@ CALL THL_RT_FROM_TH_R_MF(D, CST, KRR,KRRL,KRRI,    &
 DO JK=1, IKT
   DO JIJ=IIJB, IIJE
     ZTHVM(JIJ, JK) = PTHM(JIJ, JK)*&
-                                 & ((1.+CST%XRV / CST%XRD *PRM(JIJ, JK, 1))/(1.+ZRTM(JIJ, JK))) 
+                                 & ((1.+CST%XRV / CST%XRD *PRM(JIJ, JK, 1))/(1.+ZRTM(JIJ, JK)))
   END DO
 END DO
-! 
+!
 !!! 2. Compute updraft
 !!!    ---------------
 !
@@ -277,7 +284,7 @@ IF (PARAMMF%CMF_UPDRAFT == 'EDKF') THEN
   CALL COMPUTE_UPDRAFT(D, CST, NEBN, PARAMMF, TURBN, CSTURB,     &
                        KSV, GENTR_DETR,                          &
                        ONOMIXLG,KSV_LGBEG,KSV_LGEND,             &
-                       PZZ,PDZZ,                                 &
+                       PZZ,PDZZ,ZINV_DZZ,                        &
                        PSFTH,PSFRV,PEXNM, PPABSM,PRHODREF,       &
                        PUM,PVM,PTKEM,                            &
                        PTHM,PRM(:,:,1),ZTHLM,ZRTM,PSVM,          &
@@ -291,7 +298,7 @@ ELSEIF (PARAMMF%CMF_UPDRAFT == 'RHCJ') THEN
   CALL COMPUTE_UPDRAFT_RHCJ10(D, CST, NEBN, PARAMMF, TURBN, CSTURB,&
                        KSV, GENTR_DETR,                          &
                        ONOMIXLG,KSV_LGBEG,KSV_LGEND,             &
-                       PZZ,PDZZ,                                 &
+                       PZZ,PDZZ,ZINV_DZZ,                        &
                        PSFTH,PSFRV,PPABSM,PRHODREF,              &
                        PUM,PVM,PTKEM,                            &
                        PTHM,PRM(:,:,1),ZTHLM,ZRTM,PSVM,          &
@@ -304,7 +311,7 @@ ELSEIF (PARAMMF%CMF_UPDRAFT == 'RAHA') THEN
    CALL COMPUTE_UPDRAFT_RAHA(D, CST, NEBN, PARAMMF,              &
                        KSV, GENTR_DETR,                          &
                        ONOMIXLG,KSV_LGBEG,KSV_LGEND,             &
-                       PZZ,PDZZ,                                 &
+                       PZZ,ZINV_DZZ,                             &
                        PSFTH,PSFRV,                              &
                        PPABSM,PRHODREF,PUM,PVM,PTKEM,            &
                        PEXNM,PTHM,PRM(:,:,1),ZTHLM,ZRTM,         &
@@ -332,7 +339,7 @@ CALL COMPUTE_MF_CLOUD(D,CST,TURBN,PARAMMF,ICEP,NEBN%LSTATNW, &
                       PTHL_UP,PRT_UP,PFRAC_UP,ZTH_UP,   &
                       PEXNM,ZTHLM,ZRTM,                 &
                       PTHM, PRM,                        &
-                      PDZZ,KKLCL,                       &
+                      ZINV_DZZ,KKLCL,                   &
                       PPABSM,PRHODREF,                  &
                       PRC_MF,PRI_MF,PCF_MF,PSIGMF,PTAUFUNC,&
                       PHLC_HRC, PHLC_HCF, PHLI_HRI, PHLI_HCF,&
@@ -347,10 +354,10 @@ DO JK=1, IKT
   END DO
 END DO
 
-IF ( PARAMMF%XIMPL_MF > 1.E-10 ) THEN  
+IF ( PARAMMF%XIMPL_MF > 1.E-10 ) THEN
   CALL MF_TURB(D, KSV, PARAMMF, &
              ONOMIXLG,KSV_LGBEG,KSV_LGEND,                            &
-             PTSTEP, PDZZ, PRHODJ, &
+             PTSTEP, ZINV_DZZ, PRHODJ, &
              ZTHLM,ZTHVM,ZRTM,PUM,PVM,PSVM,PTKEM,                     &
              PDTHLDT_MF,PDRTDT_MF,PDUDT_MF,PDVDT_MF,PDSVDT_MF,PDTKEDT_MF, &
              ZEMF_O_RHODREF,PTHL_UP,PTHV_UP,PRT_UP,PU_UP,PV_UP,ZSV_UP,PTKE_UP,&
@@ -397,8 +404,8 @@ IF(PRESENT(BUCONF)) THEN
    CALL MYM_PHY(D, ZWORK, ZWORK2)
    CALL TBUDGETS(NBUDGET_V)%PTR%ADD_PHY(D, 'MAFL', ZWORK2)
  END IF
-! 
- IF( BUCONF%LBUDGET_TH ) THEN 
+!
+ IF( BUCONF%LBUDGET_TH ) THEN
    DO JK=1, IKT
      DO JIJ=IIJB, IIJE
        ZWORK(JIJ, JK)=PRHODJ(JIJ, JK)*PDTHLDT_MF(JIJ, JK)

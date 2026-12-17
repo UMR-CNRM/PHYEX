@@ -1,11 +1,11 @@
-!MNH_LIC Copyright 1994-2014 CNRS, Meteo-France and Universite Paul Sabatier
+!MNH_LIC Copyright 1994-2026 CNRS, Meteo-France and Universite Paul Sabatier
 !MNH_LIC This is part of the Meso-NH software governed by the CeCILL-C licence
-!MNH_LIC version 1. See LICENSE, CeCILL-C_V1-en.txt and CeCILL-C_V1-fr.txt  
+!MNH_LIC version 1. See LICENSE, CeCILL-C_V1-en.txt and CeCILL-C_V1-fr.txt
 !MNH_LIC for details. version 1.
 !     ##################
 MODULE MODE_SHUMAN_MF
 
-!$ACDC singlecolumn 
+!$ACDC singlecolumn
 
 !     ##################
 !
@@ -378,7 +378,7 @@ END DO
 END SUBROUTINE DZM_MF
 
 !     ###############################
-      SUBROUTINE GZ_M_W_MF(D, PY, PDZZ, PGZ_M_W)
+      SUBROUTINE GZ_M_W_MF(D, PY, PINV_DZZ, PGZ_M_W)
 !     ###############################
 !
 !!****  *GZ_M_W * - Compute the gradient along z direction for a
@@ -431,7 +431,7 @@ IMPLICIT NONE
 !              ------------------------------------
 !
 TYPE(DIMPHYEX_t),             INTENT(IN)  :: D
-REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)  :: PDZZ ! Metric coefficient d*zz
+REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)  :: PINV_DZZ ! Inverse metric coefficient
 REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)  :: PY   ! variable at mass localization
 REAL, DIMENSION(D%NIJT,D%NKT), INTENT(OUT) :: PGZ_M_W  ! result at flux side
 !
@@ -455,12 +455,12 @@ IKL=D%NKL
 !
 DO JK=2,IKT-1
   DO JIJ=IIJB, IIJE
-    PGZ_M_W(JIJ, JK) = (PY(JIJ, JK) - PY(JIJ, JK-IKL)) / PDZZ(JIJ, JK)
+    PGZ_M_W(JIJ, JK) = (PY(JIJ, JK) - PY(JIJ, JK-IKL)) * PINV_DZZ(JIJ, JK)
   END DO
 END DO
 DO JIJ=IIJB, IIJE
   PGZ_M_W(JIJ, IKA) = 0.
-  PGZ_M_W(JIJ, IKU) = (PY(JIJ, IKU) - PY(JIJ, IKU-IKL)) / PDZZ(JIJ, IKU)
+  PGZ_M_W(JIJ, IKU) = (PY(JIJ, IKU) - PY(JIJ, IKU-IKL)) * PINV_DZZ(JIJ, IKU)
 END DO
 !
 !-------------------------------------------------------------------------------

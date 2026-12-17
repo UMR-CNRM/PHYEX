@@ -1,6 +1,40 @@
+!MNH_LIC Copyright 1994-2026 CNRS, Meteo-France and Universite Paul Sabatier
+!MNH_LIC This is part of the Meso-NH software governed by the CeCILL-C licence
+!MNH_LIC version 1. See LICENSE, CeCILL-C_V1-en.txt and CeCILL-C_V1-fr.txt
+!MNH_LIC for details. version 1.
+!-----------------------------------------------------------------
 MODULE MODE_BUDGET_OFFLINE
 !
-USE MODD_BUDGET, ONLY: TBUDGETDATA
+!> @file
+!!    MODE_BUDGET_OFFLINE - simple implementation of the budget data structure for offline use
+!!
+!!    The contributions of the different processes are stored in a module array, as long as
+!!    budgets are not read (and reset) with BUDGET_OFFLINE_GET. This array is indexed by
+!!    entries, an entry being a (budget variable, process name) couple. Entries are registered
+!!    the first time they are encountered.
+!!
+!!    The intended use (python binding) is:
+!!      - BUDGET_OFFLINE_CONF to set the budget configuration (TBUCONF)
+!!      - call to a parametrisation with TBUDGETS objects of type TBUDGETDATA_OFFLINE
+!!      - BUDGET_OFFLINE_GET_SIZE to get the number of entries
+!!      - BUDGET_OFFLINE_GET_NAMES to get the budget variable number and the process name
+!!        of each entry
+!!      - BUDGET_OFFLINE_GET to get the contributions (with the units of PVARS of the
+!!        INIT_PHY, END_PHY and ADD_PHY procedures) and to reset the budgets
+!!
+!!    The INIT_PHY/END_PHY pairs contribute with the difference between the field given
+!!    to END_PHY and the field given to INIT_PHY; ADD_PHY adds directly the field.
+!!    In all cases, contributions are accumulated until the next call to BUDGET_OFFLINE_GET.
+!!
+!!    AUTHOR
+!!    ------
+!!      S. Riette
+!!
+!!    MODIFICATIONS
+!!    -------------
+!!      Original    Nov 2026
+!
+USE MODD_BUDGET, ONLY: TBUDGETDATA, NBUDGET_RH
 !
 IMPLICIT NONE
 !
@@ -11,25 +45,66 @@ TYPE, EXTENDS(TBUDGETDATA) :: TBUDGETDATA_OFFLINE
   PROCEDURE :: ADD_PHY => BUDGET_ADD
 ENDTYPE TBUDGETDATA_OFFLINE
 !
+INTEGER, PARAMETER :: NBUOFF_MAX=200     ! Maximum number of entries
+INTEGER, PARAMETER :: NBUOFF_NAMELEN=16  ! Length of process names
+!
+INTEGER :: NBUOFF_N=0                                       ! Number of registered entries
+INTEGER, DIMENSION(NBUOFF_MAX) :: NBUOFF_BUDGET=0           ! Budget variable of each entry
+CHARACTER(LEN=NBUOFF_NAMELEN), DIMENSION(NBUOFF_MAX) :: CBUOFF_NAME=' ' ! Process name of each entry
+REAL, DIMENSION(:,:,:), ALLOCATABLE :: XBUOFF_TEND          ! Accumulated contributions
+REAL, DIMENSION(:,:,:), ALLOCATABLE :: XBUOFF_INIT          ! Fields given to INIT_PHY
+CHARACTER(LEN=NBUOFF_NAMELEN), DIMENSION(NBUDGET_RH) :: CBUOFF_PENDING=' ' ! Process name of
+                                                            ! the INIT_PHY waiting for its END_PHY
+!
 PRIVATE
-PUBLIC :: TBUDGETDATA_OFFLINE
+PUBLIC :: TBUDGETDATA_OFFLINE, BUDGET_OFFLINE_CONF, BUDGET_OFFLINE_GET_SIZE, &
+        & BUDGET_OFFLINE_GET_NAMES, BUDGET_OFFLINE_GET
 !
 CONTAINS
 !
 SUBROUTINE BUDGET_INIT(SELF, D, HSOURCE, PVARS)
   USE MODD_DIMPHYEX, ONLY: DIMPHYEX_t
+  USE MODD_IO, ONLY: NVERB_FATAL
+  USE MODE_MSG, ONLY: PRINT_MSG
   CLASS(TBUDGETDATA_OFFLINE),    INTENT(INOUT) :: SELF
   TYPE(DIMPHYEX_t),              INTENT(IN)    :: D
   CHARACTER(LEN=*),              INTENT(IN)    :: HSOURCE
   REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)    :: PVARS
+  !
+  CHARACTER(LEN=200) :: CLMSG
+  !
+  CALL CHECK_ALLOC(D, SELF%NBUDGET, 'BUDGET_INIT')
+  IF (CBUOFF_PENDING(SELF%NBUDGET) /= ' ') THEN
+    CLMSG='INIT_PHY called for ' // TRIM(HSOURCE) // &
+         &' whereas the INIT_PHY for ' // TRIM(CBUOFF_PENDING(SELF%NBUDGET)) // &
+         &' is still waiting for its END_PHY'
+    CALL PRINT_MSG(NVERB_FATAL, 'GEN', 'BUDGET_INIT', CLMSG)
+  ENDIF
+  CBUOFF_PENDING(SELF%NBUDGET)=HSOURCE
+  XBUOFF_INIT(:, :, SELF%NBUDGET)=PVARS(:, :)
 END SUBROUTINE BUDGET_INIT
 !
 SUBROUTINE BUDGET_END(SELF, D, HSOURCE, PVARS)
   USE MODD_DIMPHYEX, ONLY: DIMPHYEX_t
+  USE MODD_IO, ONLY: NVERB_FATAL
+  USE MODE_MSG, ONLY: PRINT_MSG
   CLASS(TBUDGETDATA_OFFLINE),    INTENT(INOUT) :: SELF
   TYPE(DIMPHYEX_t),              INTENT(IN)    :: D
   CHARACTER(LEN=*),              INTENT(IN)    :: HSOURCE
   REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)    :: PVARS
+  !
+  INTEGER :: IENTRY
+  CHARACTER(LEN=200) :: CLMSG
+  !
+  CALL CHECK_ALLOC(D, SELF%NBUDGET, 'BUDGET_END')
+  IF (CBUOFF_PENDING(SELF%NBUDGET) /= HSOURCE) THEN
+    CLMSG='END_PHY called for ' // TRIM(HSOURCE) // &
+         &' whereas the pending INIT_PHY is for "' // TRIM(CBUOFF_PENDING(SELF%NBUDGET)) // '"'
+    CALL PRINT_MSG(NVERB_FATAL, 'GEN', 'BUDGET_END', CLMSG)
+  ENDIF
+  CBUOFF_PENDING(SELF%NBUDGET)=' '
+  IENTRY=GET_ENTRY(SELF%NBUDGET, HSOURCE)
+  XBUOFF_TEND(:, :, IENTRY)=XBUOFF_TEND(:, :, IENTRY) + PVARS(:, :) - XBUOFF_INIT(:, :, SELF%NBUDGET)
 END SUBROUTINE BUDGET_END
 !
 SUBROUTINE BUDGET_ADD(SELF, D, HSOURCE, PVARS)
@@ -38,6 +113,161 @@ SUBROUTINE BUDGET_ADD(SELF, D, HSOURCE, PVARS)
   TYPE(DIMPHYEX_t),              INTENT(IN)    :: D
   CHARACTER(LEN=*),              INTENT(IN)    :: HSOURCE
   REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)    :: PVARS
+  !
+  INTEGER :: IENTRY
+  !
+  CALL CHECK_ALLOC(D, SELF%NBUDGET, 'BUDGET_ADD')
+  IENTRY=GET_ENTRY(SELF%NBUDGET, HSOURCE)
+  XBUOFF_TEND(:, :, IENTRY)=XBUOFF_TEND(:, :, IENTRY) + PVARS(:, :)
 END SUBROUTINE BUDGET_ADD
+!
+SUBROUTINE CHECK_ALLOC(D, KBUDGET, HSUB)
+  !Allocation of the module arrays, and consistency checks
+  USE MODD_DIMPHYEX, ONLY: DIMPHYEX_t
+  USE MODD_IO, ONLY: NVERB_FATAL
+  USE MODE_MSG, ONLY: PRINT_MSG
+  TYPE(DIMPHYEX_t), INTENT(IN) :: D
+  INTEGER,          INTENT(IN) :: KBUDGET
+  CHARACTER(LEN=*), INTENT(IN) :: HSUB
+  !
+  IF (KBUDGET < 1 .OR. KBUDGET > NBUDGET_RH) THEN
+    CALL PRINT_MSG(NVERB_FATAL, 'GEN', HSUB, 'this budget variable is not handled')
+  ENDIF
+  IF (ALLOCATED(XBUOFF_TEND)) THEN
+    IF (SIZE(XBUOFF_TEND, 1) /= D%NIJT .OR. SIZE(XBUOFF_TEND, 2) /= D%NKT) THEN
+      IF (NBUOFF_N == 0 .AND. ALL(CBUOFF_PENDING(:) == ' ')) THEN
+        !Budgets have been read, dimensions can change
+        DEALLOCATE(XBUOFF_TEND, XBUOFF_INIT)
+      ELSE
+        CALL PRINT_MSG(NVERB_FATAL, 'GEN', HSUB, &
+                      &'dimensions have changed whereas budgets have not been read')
+      ENDIF
+    ENDIF
+  ENDIF
+  IF (.NOT. ALLOCATED(XBUOFF_TEND)) THEN
+    ALLOCATE(XBUOFF_TEND(D%NIJT, D%NKT, NBUOFF_MAX))
+    ALLOCATE(XBUOFF_INIT(D%NIJT, D%NKT, NBUDGET_RH))
+    XBUOFF_TEND(:, :, :)=0.
+  ENDIF
+END SUBROUTINE CHECK_ALLOC
+!
+FUNCTION GET_ENTRY(KBUDGET, HSOURCE) RESULT(KENTRY)
+  !Returns the entry corresponding to (KBUDGET, HSOURCE), a new entry is registered if needed
+  USE MODD_IO, ONLY: NVERB_FATAL
+  USE MODE_MSG, ONLY: PRINT_MSG
+  INTEGER,          INTENT(IN) :: KBUDGET
+  CHARACTER(LEN=*), INTENT(IN) :: HSOURCE
+  INTEGER                      :: KENTRY
+  !
+  INTEGER :: JENTRY
+  CHARACTER(LEN=200) :: CLMSG
+  !
+  IF (LEN_TRIM(HSOURCE) > NBUOFF_NAMELEN) THEN
+    CLMSG='process name too long: ' // TRIM(HSOURCE)
+    CALL PRINT_MSG(NVERB_FATAL, 'GEN', 'BUDGET_OFFLINE', CLMSG)
+  ENDIF
+  KENTRY=0
+  DO JENTRY=1, NBUOFF_N
+    IF (NBUOFF_BUDGET(JENTRY) == KBUDGET .AND. CBUOFF_NAME(JENTRY) == HSOURCE) THEN
+      KENTRY=JENTRY
+      EXIT
+    ENDIF
+  ENDDO
+  IF (KENTRY == 0) THEN
+    IF (NBUOFF_N == NBUOFF_MAX) THEN
+      CALL PRINT_MSG(NVERB_FATAL, 'GEN', 'BUDGET_OFFLINE', 'NBUOFF_MAX is too small')
+    ENDIF
+    NBUOFF_N=NBUOFF_N+1
+    KENTRY=NBUOFF_N
+    NBUOFF_BUDGET(KENTRY)=KBUDGET
+    CBUOFF_NAME(KENTRY)=HSOURCE
+    XBUOFF_TEND(:, :, KENTRY)=0.
+  ENDIF
+END FUNCTION GET_ENTRY
+!
+SUBROUTINE BUDGET_OFFLINE_CONF(KBUDGETS, OBUDGET)
+  !Sets the budget configuration (TBUCONF of MODD_BUDGET)
+  !OBUDGET(JBU) must be .TRUE. to compute the budget of the variable whose number is JBU
+  !(NBUDGET_U, NBUDGET_V... of MODD_BUDGET)
+  USE MODD_BUDGET, ONLY: TBUCONF, TBUCONF_ASSOCIATE, NBUDGET_U, NBUDGET_V, NBUDGET_W, &
+                       & NBUDGET_TH, NBUDGET_TKE, NBUDGET_RV, NBUDGET_RC, NBUDGET_RR, &
+                       & NBUDGET_RI, NBUDGET_RS, NBUDGET_RG
+  USE MODD_IO, ONLY: NVERB_FATAL
+  USE MODE_MSG, ONLY: PRINT_MSG
+  INTEGER,                         INTENT(IN) :: KBUDGETS
+  LOGICAL, DIMENSION(KBUDGETS),    INTENT(IN) :: OBUDGET
+  !
+  LOGICAL, DIMENSION(NBUDGET_RH) :: GBUDGET
+  !
+  IF (KBUDGETS > NBUDGET_RH) THEN
+    CALL PRINT_MSG(NVERB_FATAL, 'GEN', 'BUDGET_OFFLINE_CONF', 'only budgets up to NBUDGET_RH are handled')
+  ENDIF
+  GBUDGET(:)=.FALSE.
+  GBUDGET(1:KBUDGETS)=OBUDGET(:)
+  CALL TBUCONF_ASSOCIATE
+  TBUCONF%LBU_ENABLE=ANY(GBUDGET)
+  TBUCONF%LBUDGET_U=GBUDGET(NBUDGET_U)
+  TBUCONF%LBUDGET_V=GBUDGET(NBUDGET_V)
+  TBUCONF%LBUDGET_W=GBUDGET(NBUDGET_W)
+  TBUCONF%LBUDGET_TH=GBUDGET(NBUDGET_TH)
+  TBUCONF%LBUDGET_TKE=GBUDGET(NBUDGET_TKE)
+  TBUCONF%LBUDGET_RV=GBUDGET(NBUDGET_RV)
+  TBUCONF%LBUDGET_RC=GBUDGET(NBUDGET_RC)
+  TBUCONF%LBUDGET_RR=GBUDGET(NBUDGET_RR)
+  TBUCONF%LBUDGET_RI=GBUDGET(NBUDGET_RI)
+  TBUCONF%LBUDGET_RS=GBUDGET(NBUDGET_RS)
+  TBUCONF%LBUDGET_RG=GBUDGET(NBUDGET_RG)
+  TBUCONF%LBUDGET_RH=GBUDGET(NBUDGET_RH)
+  TBUCONF%LBUDGET_SV=.FALSE.
+END SUBROUTINE BUDGET_OFFLINE_CONF
+!
+SUBROUTINE BUDGET_OFFLINE_GET_SIZE(KNBUD)
+  !Returns the number of registered entries
+  INTEGER, INTENT(OUT) :: KNBUD
+  KNBUD=NBUOFF_N
+END SUBROUTINE BUDGET_OFFLINE_GET_SIZE
+!
+SUBROUTINE BUDGET_OFFLINE_GET_NAMES(KNBUD, KBUDGET, HNAMES)
+  !Returns the budget variable number (NBUDGET_U, NBUDGET_V... of MODD_BUDGET)
+  !and the process name of each entry
+  USE MODD_IO, ONLY: NVERB_FATAL
+  USE MODE_MSG, ONLY: PRINT_MSG
+  INTEGER,                                    INTENT(IN)  :: KNBUD
+  INTEGER, DIMENSION(KNBUD),                  INTENT(OUT) :: KBUDGET
+  CHARACTER(LEN=16), DIMENSION(KNBUD),        INTENT(OUT) :: HNAMES  ! LEN=NBUOFF_NAMELEN
+  !
+  IF (KNBUD /= NBUOFF_N) THEN
+    CALL PRINT_MSG(NVERB_FATAL, 'GEN', 'BUDGET_OFFLINE_GET_NAMES', 'wrong number of entries')
+  ENDIF
+  KBUDGET(:)=NBUOFF_BUDGET(1:KNBUD)
+  HNAMES(:)=CBUOFF_NAME(1:KNBUD)
+END SUBROUTINE BUDGET_OFFLINE_GET_NAMES
+!
+SUBROUTINE BUDGET_OFFLINE_GET(KDIMIJ, KDIMK, KNBUD, PTEND)
+  !Returns the accumulated contributions of all the entries, and resets the budgets
+  !(entries are deleted)
+  USE MODD_IO, ONLY: NVERB_FATAL
+  USE MODE_MSG, ONLY: PRINT_MSG
+  INTEGER,                                INTENT(IN)  :: KDIMIJ, KDIMK ! horizontal and vertical dimensions
+  INTEGER,                                INTENT(IN)  :: KNBUD         ! number of entries
+  REAL, DIMENSION(KDIMIJ, KDIMK, KNBUD),  INTENT(OUT) :: PTEND
+  !
+  IF (KNBUD /= NBUOFF_N) THEN
+    CALL PRINT_MSG(NVERB_FATAL, 'GEN', 'BUDGET_OFFLINE_GET', 'wrong number of entries')
+  ENDIF
+  IF (ANY(CBUOFF_PENDING(:) /= ' ')) THEN
+    CALL PRINT_MSG(NVERB_FATAL, 'GEN', 'BUDGET_OFFLINE_GET', 'an INIT_PHY is waiting for its END_PHY')
+  ENDIF
+  IF (KNBUD > 0) THEN
+    IF (SIZE(XBUOFF_TEND, 1) /= KDIMIJ .OR. SIZE(XBUOFF_TEND, 2) /= KDIMK) THEN
+      CALL PRINT_MSG(NVERB_FATAL, 'GEN', 'BUDGET_OFFLINE_GET', 'wrong dimensions')
+    ENDIF
+    PTEND(:, :, :)=XBUOFF_TEND(:, :, 1:KNBUD)
+  ENDIF
+  !Reset
+  NBUOFF_N=0
+  NBUOFF_BUDGET(:)=0
+  CBUOFF_NAME(:)=' '
+END SUBROUTINE BUDGET_OFFLINE_GET
 !
 END MODULE MODE_BUDGET_OFFLINE

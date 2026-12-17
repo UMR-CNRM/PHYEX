@@ -1,12 +1,12 @@
-!MNH_LIC Copyright 1994-2014 CNRS, Meteo-France and Universite Paul Sabatier
+!MNH_LIC Copyright 1994-2026 CNRS, Meteo-France and Universite Paul Sabatier
 !MNH_LIC This is part of the Meso-NH software governed by the CeCILL-C licence
-!MNH_LIC version 1. See LICENSE, CeCILL-C_V1-en.txt and CeCILL-C_V1-fr.txt  
+!MNH_LIC version 1. See LICENSE, CeCILL-C_V1-en.txt and CeCILL-C_V1-fr.txt
 !MNH_LIC for details. version 1.
 MODULE MODE_TRIDIAG_MASSFLUX
 IMPLICIT NONE
 CONTAINS
 SUBROUTINE TRIDIAG_MASSFLUX(D,PVARM,PF,PDFDT,PTSTEP,PIMPL,  &
-                                 PDZZ,PRHODJ,PVARP             )
+                                 PINV_DZZ,PRHODJ,PVARP         )
 
 !$ACDC singlecolumn
 
@@ -19,9 +19,9 @@ SUBROUTINE TRIDIAG_MASSFLUX(D,PVARM,PF,PDFDT,PTSTEP,PIMPL,  &
 !!
 !!     PURPOSE
 !!     -------
-!        The purpose of this routine is to give a field PVARP at t+1, by 
-!      solving an implicit TRIDIAGonal system obtained by the 
-!      discretization of the vertical turbulent diffusion. It should be noted 
+!        The purpose of this routine is to give a field PVARP at t+1, by
+!      solving an implicit TRIDIAGonal system obtained by the
+!      discretization of the vertical turbulent diffusion. It should be noted
 !      that the degree of implicitness can be varied (PIMPL parameter) and that
 !      the function of F(T) must have been linearized.
 !      PVARP is localized at a mass point.
@@ -34,8 +34,8 @@ SUBROUTINE TRIDIAG_MASSFLUX(D,PVARM,PF,PDFDT,PTSTEP,PIMPL,  &
 !!     It is discretized as follows:
 !!
 !!    PRHODJ(k)*PVARP(k)/PTSTEP
-!!              = 
-!!    PRHODJ(k)*PVARM(k)/PTSTEP 
+!!              =
+!!    PRHODJ(k)*PVARM(k)/PTSTEP
 !!  - (PRHODJ(k+1)+PRHODJ(k)  )/2. * PF(k+1)/PDZZ(k+1)
 !!  + (PRHODJ(k)  +PRHODJ(k-1))/2. * PF(k)  /PDZZ(k)
 !!  + (PRHODJ(k+1)+PRHODJ(k)  )/2. * 0.5*PIMPL* PDFDT(k+1) * PVARM(k+1)/PDZZ(k+1)
@@ -63,22 +63,22 @@ SUBROUTINE TRIDIAG_MASSFLUX(D,PVARM,PF,PDFDT,PTSTEP,PIMPL,  &
 !!  - (PRHODJ(k)  +PRHODJ(k-1))/2. * 0.5*PIMPL* PDFDT(k)   * PVARM(k)  /PDZZ(k)
 !!  - (PRHODJ(k)  +PRHODJ(k-1))/2. * 0.5*PIMPL* PDFDT(k)   * PVARM(k-1)/PDZZ(k)
 !!
-!!                      
-!!        Then, the classical TRIDIAGonal algorithm is used to invert the 
+!!
+!!        Then, the classical TRIDIAGonal algorithm is used to invert the
 !!     implicit operator. Its matrix is given by:
 !!
 !!     ( b(KKB)   c(KKB)      0        0        0         0        0        0  )
-!!     ( a(KKB+1) b(KKB+1) c(KKB+1)    0  ...    0        0        0        0  ) 
-!!     (   0      a(KKB+2) b(KKB+2) c(KKB+2).    0        0        0        0  ) 
+!!     ( a(KKB+1) b(KKB+1) c(KKB+1)    0  ...    0        0        0        0  )
+!!     (   0      a(KKB+2) b(KKB+2) c(KKB+2).    0        0        0        0  )
 !!      .......................................................................
-!!     (   0   ...   0     a(k)     b(k)     c(k)         0   ...  0        0  ) 
+!!     (   0   ...   0     a(k)     b(k)     c(k)         0   ...  0        0  )
 !!      .......................................................................
 !!     (   0         0        0        0        0 ...a(KKE-1) b(KKE-1) c(KKE-1))
 !!     (   0         0        0        0        0 ...     0   a(KKE)   b(KKE)  )
 !!
 !!     KKB and KKE represent the first and the last inner mass levels of the
 !!     model. The coefficients are:
-!!         
+!!
 !! a(k) = - (PRHODJ(k)  +PRHODJ(k-1))/2. * 0.5*PIMPL* PDFDT(k)  /PDZZ(k)
 !! b(k) =    PRHODJ(k) / PTSTEP
 !!        + (PRHODJ(k+1)+PRHODJ(k)  )/2. * 0.5*PIMPL* PDFDT(k+1)/PDZZ(k+1)
@@ -111,8 +111,8 @@ SUBROUTINE TRIDIAG_MASSFLUX(D,PVARM,PF,PDFDT,PTSTEP,PIMPL,  &
 !!
 !!     AUTHOR
 !!     ------
-!!       V. Masson and S. Malardel         * Meteo-France *   
-!! 
+!!       V. Masson and S. Malardel         * Meteo-France *
+!!
 !!     MODIFICATIONS
 !!     -------------
 !!       Original        07/2006
@@ -137,7 +137,7 @@ REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN) :: PF      ! flux in dT/dt=-dF/dz at f
 REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN) :: PDFDT   ! dF/dT                at flux point
 REAL,                   INTENT(IN) :: PTSTEP  ! Double time step
 REAL,                   INTENT(IN) :: PIMPL   ! implicit weight
-REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN) :: PDZZ    ! Dz                   at flux point
+REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN) :: PINV_DZZ ! 1/Dz                at flux point
 REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN) :: PRHODJ  ! (dry rho)*J          at mass point
 !
 REAL, DIMENSION(D%NIJT,D%NKT), INTENT(OUT):: PVARP   ! variable at t+1      at mass point
@@ -148,7 +148,7 @@ REAL, DIMENSION(D%NIJT,D%NKT), INTENT(OUT):: PVARP   ! variable at t+1      at m
 REAL, DIMENSION(D%NIJT,D%NKT)  :: ZRHODJ_DFDT_O_DZ
 REAL, DIMENSION(D%NIJT,D%NKT)  :: ZMZM_RHODJ
 REAL, DIMENSION(D%NIJT,D%NKT)  :: ZA, ZB, ZC
-REAL, DIMENSION(D%NIJT,D%NKT)  :: ZY ,ZGAM 
+REAL, DIMENSION(D%NIJT,D%NKT)  :: ZY ,ZGAM
                                          ! RHS of the equation, 3D work array
 REAL, DIMENSION(D%NIJT)                :: ZBET
                                          ! 2D work array
@@ -159,7 +159,7 @@ INTEGER :: IKT,IKB,IKA,IKU,IKE
 INTEGER :: IKL
 !
 ! ---------------------------------------------------------------------------
-!                                              
+!
 !*      1.  Preliminaries
 !           -------------
 !
@@ -180,7 +180,7 @@ IKTE=D%NKTE
 CALL MZM_MF(D, PRHODJ, ZMZM_RHODJ)
 DO JK=1, IKT
   DO JIJ=IIJB, IIJE
-    ZRHODJ_DFDT_O_DZ(JIJ, JK) = ZMZM_RHODJ(JIJ, JK)*PDFDT(JIJ, JK)/PDZZ(JIJ, JK)
+    ZRHODJ_DFDT_O_DZ(JIJ, JK) = ZMZM_RHODJ(JIJ, JK)*PDFDT(JIJ, JK)*PINV_DZZ(JIJ, JK)
   END DO
 END DO
 !
@@ -195,8 +195,8 @@ ZY(:,:)=0.
 !
 DO JIJ=IIJB, IIJE
   ZY(JIJ, IKB) = PRHODJ(JIJ, IKB)*PVARM(JIJ, IKB)/PTSTEP             &
-      - ZMZM_RHODJ(JIJ, IKB+IKL) * PF(JIJ, IKB+IKL)/PDZZ(JIJ, IKB+IKL)     &
-      + ZMZM_RHODJ(JIJ, IKB) * PF(JIJ, IKB)/PDZZ(JIJ, IKB)     &
+      - ZMZM_RHODJ(JIJ, IKB+IKL) * PF(JIJ, IKB+IKL)*PINV_DZZ(JIJ, IKB+IKL)     &
+      + ZMZM_RHODJ(JIJ, IKB) * PF(JIJ, IKB)*PINV_DZZ(JIJ, IKB)     &
       + ZRHODJ_DFDT_O_DZ(JIJ, IKB+IKL) * 0.5*PIMPL * PVARM(JIJ, IKB+IKL)    &
       + ZRHODJ_DFDT_O_DZ(JIJ, IKB+IKL) * 0.5*PIMPL * PVARM(JIJ, IKB)
 END DO
@@ -204,15 +204,15 @@ END DO
 DO JK=1+IKTB,IKTE-1
   DO JIJ=IIJB, IIJE
     ZY(JIJ, JK) = PRHODJ(JIJ, JK)*PVARM(JIJ, JK)/PTSTEP          &
-      - ZMZM_RHODJ(JIJ, JK+IKL) * PF(JIJ, JK+IKL)/PDZZ(JIJ, JK+IKL)    &
-      + ZMZM_RHODJ(JIJ, JK) * PF(JIJ, JK)/PDZZ(JIJ, JK)    &
+      - ZMZM_RHODJ(JIJ, JK+IKL) * PF(JIJ, JK+IKL)*PINV_DZZ(JIJ, JK+IKL)    &
+      + ZMZM_RHODJ(JIJ, JK) * PF(JIJ, JK)*PINV_DZZ(JIJ, JK)    &
       + ZRHODJ_DFDT_O_DZ(JIJ, JK+IKL) * 0.5*PIMPL * PVARM(JIJ, JK+IKL)  &
       + ZRHODJ_DFDT_O_DZ(JIJ, JK+IKL) * 0.5*PIMPL * PVARM(JIJ, JK)  &
       - ZRHODJ_DFDT_O_DZ(JIJ, JK) * 0.5*PIMPL * PVARM(JIJ, JK)  &
       - ZRHODJ_DFDT_O_DZ(JIJ, JK) * 0.5*PIMPL * PVARM(JIJ, JK-IKL)
   END DO
 END DO
-! 
+!
 IF (IKE==IKU) THEN
   DO JIJ=IIJB, IIJE
     ZY(JIJ, IKE) = PRHODJ(JIJ, IKE)*PVARM(JIJ, IKE)/PTSTEP
@@ -220,8 +220,8 @@ IF (IKE==IKU) THEN
 ELSE
   DO JIJ=IIJB, IIJE
     ZY(JIJ, IKE) = PRHODJ(JIJ, IKE)*PVARM(JIJ, IKE)/PTSTEP &
-     - ZMZM_RHODJ(JIJ, IKE+IKL) * PF(JIJ, IKE+IKL)/PDZZ(JIJ, IKE+IKL) &
-     + ZMZM_RHODJ(JIJ, IKE) * PF(JIJ, IKE)/PDZZ(JIJ, IKE) &
+     - ZMZM_RHODJ(JIJ, IKE+IKL) * PF(JIJ, IKE+IKL)*PINV_DZZ(JIJ, IKE+IKL) &
+     + ZMZM_RHODJ(JIJ, IKE) * PF(JIJ, IKE)*PINV_DZZ(JIJ, IKE) &
      - ZRHODJ_DFDT_O_DZ(JIJ, IKE) * 0.5*PIMPL * PVARM(JIJ, IKE) &
      - ZRHODJ_DFDT_O_DZ(JIJ, IKE) * 0.5*PIMPL * PVARM(JIJ, IKE-IKL)
   END DO
@@ -271,20 +271,20 @@ IF ( PIMPL > 1.E-10 ) THEN
       ZGAM(JIJ, JK) = ZC(JIJ, JK-IKL) / ZBET(JIJ)
                                                       ! gam(k) = c(k-1) / bet
       ZBET(JIJ)    = ZB(JIJ, JK) - ZA(JIJ, JK) * ZGAM(JIJ, JK)
-                                                      ! bet = b(k) - a(k)* gam(k)  
+                                                      ! bet = b(k) - a(k)* gam(k)
       PVARP(JIJ, JK)= ( ZY(JIJ, JK) - ZA(JIJ, JK) * PVARP(JIJ, JK-IKL) ) / ZBET(JIJ)
-                                          ! res(k) = (y(k) -a(k)*res(k-1))/ bet 
+                                          ! res(k) = (y(k) -a(k)*res(k-1))/ bet
     END DO
-  END DO 
+  END DO
   DO JIJ=IIJB, IIJE
     ! special treatment for the last level
     ZGAM(JIJ, IKE) = ZC(JIJ, IKE-IKL) / ZBET(JIJ)
                                                       ! gam(k) = c(k-1) / bet
     ZBET(JIJ)     = ZB(JIJ, IKE) - ZA(JIJ, IKE) * ZGAM(JIJ, IKE)
-                                                      ! bet = b(k) - a(k)* gam(k)  
+                                                      ! bet = b(k) - a(k)* gam(k)
     PVARP(JIJ, IKE)= ( ZY(JIJ, IKE) - ZA(JIJ, IKE) * PVARP(JIJ, IKE-IKL) ) / &
                                 &ZBET(JIJ)
-                                         ! res(k) = (y(k) -a(k)*res(k-1))/ bet 
+                                         ! res(k) = (y(k) -a(k)*res(k-1))/ bet
   END DO
 !
 !*       3.3 going down
@@ -306,7 +306,7 @@ ELSE
     END DO
   ENDDO
   !
-END IF 
+END IF
 !
 !
 !*       4.  FILL THE UPPER AND LOWER EXTERNAL VALUES

@@ -1,4 +1,4 @@
-!MNH_LIC Copyright 1994-2021 CNRS, Meteo-France and Universite Paul Sabatier
+!MNH_LIC Copyright 1994-2026 CNRS, Meteo-France and Universite Paul Sabatier
 !MNH_LIC This is part of the Meso-NH software governed by the CeCILL-C licence
 !MNH_LIC version 1. See LICENSE, CeCILL-C_V1-en.txt and CeCILL-C_V1-fr.txt
 !MNH_LIC for details. version 1.
@@ -10,7 +10,7 @@ MODULE MODE_DEAR
 IMPLICIT NONE
 CONTAINS
   SUBROUTINE DEAR (D, CST, TURBN, KRR, KRRI, O2D, OCOMPUTE_SRC, OOCEAN, &
-                & PLM,PRT, PDZZ, PZZ, PTKET, PTHVREF, &
+                & PLM,PRT, PINV_DZZ, PZZ, PTKET, PTHVREF,       &
                 & PTHLT, PLOCPEXNM, PSRCT, PAMOIST, PDIRCOSZW, &
                 & PDXX, PDYY, PATHETA)
     !     ####################
@@ -56,7 +56,7 @@ USE MODE_SHUMAN_PHY, ONLY: MXF_PHY, MYF_PHY
     LOGICAL, INTENT(IN) :: O2D
     LOGICAL, INTENT(IN) :: OOCEAN
     INTEGER, INTENT(IN) :: KRRI, KRR
-    REAL, INTENT(IN) :: PDZZ(D%NIJT, D%NKT)
+    REAL, INTENT(IN) :: PINV_DZZ(D%NIJT, D%NKT)
     REAL, INTENT(IN) :: PZZ(D%NIJT, D%NKT)
     REAL, INTENT(IN) :: PTKET(D%NIJT, D%NKT)
     REAL, INTENT(IN) :: PDIRCOSZW(D%NIJT)
@@ -147,10 +147,10 @@ DO JK=1, IKT
 
       DO JK=IKTB + 1,IKTE - 1
         DO JIJ=IIJB,IIJE
-          ZDTHLDZ(JIJ, JK) = 0.5*((PTHLT(JIJ, JK + IKL) - PTHLT(JIJ, JK)) / PDZZ(JIJ, JK + IKL) + (PTHLT(JIJ, JK) - &
-                             PTHLT(JIJ,JK-IKL)) / PDZZ(JIJ, JK))
-          ZDRTDZ(JIJ, JK) = 0.5*((PRT(JIJ, JK + IKL, 1) - PRT(JIJ, JK, 1)) / PDZZ(JIJ, JK + IKL) + (PRT(JIJ, JK, 1) - &
-                             PRT(JIJ,JK-IKL, 1)) / PDZZ(JIJ, JK))
+          ZDTHLDZ(JIJ, JK) = 0.5*((PTHLT(JIJ, JK + IKL) - PTHLT(JIJ, JK)) * PINV_DZZ(JIJ, JK + IKL) + (PTHLT(JIJ, JK) - &
+                             PTHLT(JIJ,JK-IKL)) * PINV_DZZ(JIJ, JK))
+          ZDRTDZ(JIJ, JK) = 0.5*((PRT(JIJ, JK + IKL, 1) - PRT(JIJ, JK, 1)) * PINV_DZZ(JIJ, JK + IKL) + (PRT(JIJ, JK, 1) - &
+                             PRT(JIJ,JK-IKL, 1)) * PINV_DZZ(JIJ, JK))
         END DO
       END DO
 
@@ -178,8 +178,8 @@ DO JK=1, IKT
 
       DO JK=IKTB + 1,IKTE - 1
         DO JIJ=IIJB,IIJE
-          ZDTHLDZ(JIJ, JK) = 0.5*((PTHLT(JIJ, JK + IKL) - PTHLT(JIJ, JK)) / PDZZ(JIJ, JK + IKL) + (PTHLT(JIJ, JK) - &
-                             PTHLT(JIJ,JK-IKL)) / PDZZ(JIJ, JK))
+          ZDTHLDZ(JIJ, JK) = 0.5*((PTHLT(JIJ, JK + IKL) - PTHLT(JIJ, JK)) * PINV_DZZ(JIJ, JK + IKL) + (PTHLT(JIJ, JK) - &
+                             PTHLT(JIJ,JK-IKL)) * PINV_DZZ(JIJ, JK))
           IF (OOCEAN) THEN
             ZVAR = CST%XG*CST%XALPHAOC*ZDTHLDZ(JIJ, JK)
           ELSE
@@ -196,12 +196,12 @@ DO JK=1, IKT
 
     !  special case near the surface
 DO JIJ=IIJB, IIJE
-      ZDTHLDZ(JIJ, IKB) = (PTHLT(JIJ, IKB + IKL) - PTHLT(JIJ, IKB)) / PDZZ(JIJ, IKB + IKL)
+      ZDTHLDZ(JIJ, IKB) = (PTHLT(JIJ, IKB + IKL) - PTHLT(JIJ, IKB)) * PINV_DZZ(JIJ, IKB + IKL)
 END DO
     ! For dry simulations
     IF (KRR > 0) THEN
 DO JIJ=IIJB, IIJE
-        ZDRTDZ(JIJ, IKB) = (PRT(JIJ, IKB + IKL, 1) - PRT(JIJ, IKB, 1)) / PDZZ(JIJ, IKB + IKL)
+        ZDRTDZ(JIJ, IKB) = (PRT(JIJ, IKB + IKL, 1) - PRT(JIJ, IKB, 1)) * PINV_DZZ(JIJ, IKB + IKL)
 END DO
     ELSE
       ZDRTDZ(:, IKB) = 0
