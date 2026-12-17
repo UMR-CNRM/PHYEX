@@ -20,6 +20,7 @@ from . import Phyex1DError
 from . import user_dir
 from . import wasp
 from . import beta_surface
+from . import gases
 from .grid import FLUX
 from .physics_base import PhysicsBase
 from .namelist import find_namelist
@@ -36,6 +37,7 @@ class PHYEX(PhysicsBase):
     _NVEXT_TURB = 1
 
     OPTIONS_HELP = {
+        **PhysicsBase.OPTIONS_HELP,
         'pyecrad': 'path to the pyecrad package directory (or its __init__.py file) to use '
                    'instead of the installed pyecrad package',
         'namel': 'namelist name or file name (with a .namel extension)',
@@ -46,8 +48,10 @@ class PHYEX(PhysicsBase):
     }
 
     def __init__(self, dt, method, name, tag, case, grid, prognostic_variables,
-                 pyecrad=None, namel='default', dx=0., dy=0., attrs=None, budgets=False):
-        super().__init__(dt, method, name, tag, case, grid, prognostic_variables)
+                 pyecrad=None, namel='default', dx=0., dy=0., attrs=None, budgets=False,
+                 vertical_advection='centred'):
+        super().__init__(dt, method, name, tag, case, grid, prognostic_variables,
+                         vertical_advection)
         self.budgets = budgets
         self._kbudgets = len(self.BUDGET_VARIABLES) if budgets else 0
         self._pyphyex = None
@@ -94,6 +98,8 @@ class PHYEX(PhysicsBase):
             # BETA surface scheme: origin of beta and of the roughness lengths
             nml['PHYEX']['BETA_TYPE'] = nml['PHYEX'].get('BETA_TYPE', 'CASE')
             nml['PHYEX']['Z0_TYPE'] = nml['PHYEX'].get('Z0_TYPE', 'CASE')
+            # Radiation: origin of the surface albedo and emissivity
+            nml['PHYEX']['ALBEDO_TYPE'] = nml['PHYEX'].get('ALBEDO_TYPE', 'CASE')
             # Stability correction (BETA scheme and momentum flux computed from z0)
             nml['PHYEX']['LSTAB'] = nml['PHYEX'].get('LSTAB', False)
             # LIMA: CCN activation scheme (as CACTCCN in Meso-NH)
@@ -481,6 +487,66 @@ class PHYEX(PhysicsBase):
         return ([rvs, rcs, rrs, ris, rss, rgs, rhs], thetas, src, hlc_hrc, hlc_hcf, hli_hri,
                 hli_hcf, sv, svs)
 
+    # Surface radiative properties used when they are not given by the case (values of SURFEX):
+    # diffuse albedo, coefficient of the direct albedo of Taylor et al. (1996) and emissivity
+    # of the ocean, albedo and emissivity of the sea ice
+    OCEAN_DIFFUSE_ALBEDO = 0.06
+    OCEAN_TA96_COEF = 0.037
+    OCEAN_EMISSIVITY = 0.96
+    SEAICE_ALBEDO = 0.71
+    SEAICE_EMISSIVITY = 0.97
+
+    def _surface_radiative_properties(self, state, cos_solar_zenith_angle):
+        """
+        Surface albedo and emissivity given to the radiation scheme
+          - ALBEDO_TYPE='CONSTANT': ALBEDO and EMISSIVITY keys of the PHYEX namelist group
+          - ALBEDO_TYPE='CASE' (default): values of the case description (alb and emis);
+            otherwise, values depending on the surface type, as in SURFEX: over ocean, direct
+            albedo of Taylor et al. (1996) (CSEA_ALB='TA96'), diffuse albedo 0.06, emissivity
+            0.96; over sea ice, albedo 0.71 and emissivity 0.97; error over land and land ice
+        :param state: state dictionary (albedo and emissivity are used, if present)
+        :param cos_solar_zenith_angle: cosine of the solar zenith angle, (ncol)
+        :return: (diffuse albedo, direct albedo, emissivity), each dimensioned (ncol)
+        """
+        nml = self.full_phyex_namel['PHYEX']
+        ones = numpy.ones(cos_solar_zenith_angle.shape)
+        if nml['ALBEDO_TYPE'] == 'CONSTANT':
+            missing = [key for key in ('ALBEDO', 'EMISSIVITY') if key not in nml]
+            if missing:
+                raise Phyex1DError("ALBEDO_TYPE='CONSTANT' needs the " + ' and '.join(missing) +
+                                   " key(s) in the PHYEX namelist group")
+            albedo = ones * float(nml['ALBEDO'])
+            return albedo, albedo.copy(), ones * float(nml['EMISSIVITY'])
+        if nml['ALBEDO_TYPE'] != 'CASE':
+            raise Phyex1DError(f"Wrong ALBEDO_TYPE: {nml['ALBEDO_TYPE']}")
+        surface_type = self.case.surface_type
+        hint = ("must be given for a land or land ice surface (alb and emis variables of the case "
+                "description, or ALBEDO_TYPE='CONSTANT' with ALBEDO and EMISSIVITY in the PHYEX "
+                "namelist group)")
+        # Albedo
+        if 'albedo' in state:
+            albedo = ones * state['albedo']
+            albedo_direct = albedo.copy()
+        elif surface_type == 'ocean':
+            albedo = ones * self.OCEAN_DIFFUSE_ALBEDO
+            albedo_direct = self.OCEAN_TA96_COEF / \
+                (1.1 * numpy.maximum(cos_solar_zenith_angle, 0.) ** 1.4 + 0.15)
+        elif surface_type == 'seaice':
+            albedo = ones * self.SEAICE_ALBEDO
+            albedo_direct = albedo.copy()
+        else:
+            raise Phyex1DError('The surface albedo ' + hint)
+        # Emissivity
+        if 'emissivity' in state:
+            emissivity = ones * state['emissivity']
+        elif surface_type == 'ocean':
+            emissivity = ones * self.OCEAN_EMISSIVITY
+        elif surface_type == 'seaice':
+            emissivity = ones * self.SEAICE_EMISSIVITY
+        else:
+            raise Phyex1DError('The surface emissivity ' + hint)
+        return albedo, albedo_direct, emissivity
+
     def _ecrad(self, state, timestep, timestep_number, temperature, rv, rc, ri, qdm):
         """
         Call to ecRad
@@ -506,6 +572,8 @@ class PHYEX(PhysicsBase):
             temperature_flux[0] = temperature[0]
 
         x = numpy.newaxis
+        date = datetime.datetime.fromisoformat(self.case.start_date) + \
+            datetime.timedelta(seconds=timestep * timestep_number)
         solar_irradiance = state.get('SolarIrradiance', 1366.)
         spectral_solar_cycle_multiplier = 0.
         if 'sza' in state:
@@ -514,8 +582,7 @@ class PHYEX(PhysicsBase):
             obs = ephem.Observer()
             obs.lat = str(state['lat'])
             obs.long = str(state['lon'])
-            obs.date = datetime.datetime.fromisoformat(self.case.start_date) + \
-                datetime.timedelta(seconds=timestep * timestep_number)
+            obs.date = date
             sun = ephem.Sun(obs)
             sun.compute(obs)
             cos_solar_zenith_angle = numpy.ones((nijt, )) * \
@@ -523,7 +590,7 @@ class PHYEX(PhysicsBase):
         fractional_std = numpy.ones((nkt, )) * 1.  # could be computed by the cloud scheme
         q_liquid = rc * qdm
         # Simple distinction between land (10um) and ocean (13um) by Zhang and Rossow
-        re_liquid = (10. if self.case.surface_type == 'ocean' else 13.)
+        re_liquid = (13. if self.case.surface_type == 'ocean' else 10.)
         re_liquid = numpy.ones((nkt, )) * re_liquid * 1.E-6  # convert in m
         q_ice = ri * qdm
         # Liou and Ou
@@ -531,14 +598,17 @@ class PHYEX(PhysicsBase):
         re_ice = 326.3 + temperature_c * \
             (12.42 + temperature_c * (0.197 + temperature_c * 0.0012))
         re_ice = numpy.minimum(numpy.maximum(re_ice, 40), 130) * 1.E-6
-        overlap_param = numpy.ones((nkt - 1, ))  # 1 for max
         tskin = numpy.ones((nijt, )) * tskin
-        sw_albedo = numpy.ones((nijt, )) * state.get('albedo', 1.)  # albedo diffuse
-        sw_albedo_direct = sw_albedo.copy()  # albedo direct
-        lw_emissivity = numpy.ones((nijt, )) * state.get('emissivity', 1.)  # emissivity
+        sw_albedo, sw_albedo_direct, lw_emissivity = \
+            self._surface_radiative_properties(state, cos_solar_zenith_angle)
         q = rv * qdm
+        # Other radiatively active gases: well-mixed gases and ozone climatology, as in Meso-NH
+        o3 = gases.ozone(pressure_flux, state['lat'], date)
 
-        # pyecrad arrays are dimensioned (ncol, nlev), top of atmosphere first
+        # pyecrad arrays are dimensioned (ncol, nlev), top of atmosphere first.
+        # The cloud overlap parameter is not given: ecRad computes it from the overlap
+        # decorrelation length (pyecrad default, 2 km) and applies the overlap scheme of the
+        # namelist (OVERLAP_SCHEME_NAME)
         return self._pyecrad.exec(
             pressure_flux[x, ::order], temperature_flux[x, ::order],
             cos_solar_zenith_angle, tskin, sw_albedo, lw_emissivity,
@@ -546,14 +616,32 @@ class PHYEX(PhysicsBase):
             fractional_std=fractional_std[x, ::order],
             q_liquid=q_liquid[x, ::order], re_liquid=re_liquid[x, ::order],
             q_ice=q_ice[x, ::order], re_ice=re_ice[x, ::order],
-            overlap_param=overlap_param[x, ::order],
             sw_albedo_direct=sw_albedo_direct,
             solar_irradiance=solar_irradiance,
             spectral_solar_cycle_multiplier=spectral_solar_cycle_multiplier,
-            h2o=q[x, ::order], h2o_unit=self._pyecrad.IMassMixingRatio)
+            h2o=q[x, ::order], h2o_unit=self._pyecrad.IMassMixingRatio,
+            o3=o3[x, ::order], o3_unit=self._pyecrad.IMassMixingRatio,
+            **{gas: numpy.full((nijt, nkt), value)
+               for gas, value in gases.WELL_MIXED_GASES.items()})
+
+    def _mass_level_distances(self, z_mass, z_flux):
+        """
+        Distances between consecutive mass levels, on the flux levels (index k: distance between
+        the mass level k and the mass level under it, on the flux level under the mass level k),
+        as the PDZZ metric coefficient of Meso-NH (DZM(MZF(PZZ))). At the ground, the mass level
+        under the ground is supposed symmetric of the first mass level with respect to the ground.
+        :param z_mass, z_flux: altitudes of the mass and flux levels (in the grid order)
+        :return: distances (m), in the grid order
+        """
+        order = 1 if self.grid.ascending else -1
+        z_mass, z_flux = z_mass[::order], z_flux[::order]
+        dzm = numpy.empty(z_mass.shape)
+        dzm[0] = 2. * (z_mass[0] - z_flux[0])
+        dzm[1:] = z_mass[1:] - z_mass[:-1]
+        return dzm[::order]
 
     def _shallow(self, state, timestep, rmix, theta, sv, svs, rhodj, rhodref, pressure, exner,
-                 dzz, z_flux, sfth, sfrv):
+                 dzm, z_flux, sfth, sfrv):
         """
         Shallow convection (EDKF mass-flux scheme, SHALLOW_MF)
         :param state: state dictionary (u, v, tke, and the mass-flux cloud variables rc_MF,
@@ -564,7 +652,8 @@ class PHYEX(PhysicsBase):
         :param sv, svs: scalar variables and their sources (number of variables, levels)
         :param rhodj, rhodref, pressure, exner: dry density times volume, dry density, pressure,
                                                 Exner function
-        :param dzz, z_flux: layer thicknesses and altitudes of the flux levels
+        :param dzm, z_flux: distances between consecutive mass levels (on the flux levels, see
+                            _mass_level_distances) and altitudes of the flux levels
         :param sfth, sfrv: surface fluxes of potential temperature and of vapour mixing ratio
         :return: (du_mf, dv_mf, dtke_mf, dthl_mf, drt_mf, dsv_mf, sigs_mf, flxzthvmf, flxzumf,
                   flxzvmf): tendencies, subgrid standard deviation of s and fluxes used by the
@@ -599,7 +688,7 @@ class PHYEX(PhysicsBase):
         result = self._pyphyex.PYSHALLOW_MF(
             nijt, nkt, 1 if self.grid.ascending else -1,
             0, krr, 2, 3, ksv, False, 0, 0,
-            timestep, dzz[:, x], 1. / dzz[:, x], z_flux_trunc[:, x], rhodj[:, x],
+            timestep, dzm[:, x], z_flux_trunc[:, x], rhodj[:, x],
             rhodref[:, x], pressure[:, x], exner[:, x],
             numpy.ones((nijt, )) * sfth, numpy.ones((nijt, )) * sfrv, theta[:, x],
             rm[:krr, :, x], state['u'][:, x], state['v'][:, x], state['tke'][:, x],
@@ -617,7 +706,7 @@ class PHYEX(PhysicsBase):
                 flxzvmf)
 
     def _turb(self, state, timestep, rmix, rsrc, theta, us, vs, ws, thetas, svs, tkes, sv,
-              src, rhodj, pressure, dzz, z_flux, sfth, sfrv, sfu, sfv, flxzthvmf, flxzumf,
+              src, rhodj, pressure, dzm, z_flux, sfth, sfrv, sfu, sfv, flxzthvmf, flxzumf,
               flxzvmf):
         """
         Turbulence (TURB)
@@ -631,7 +720,8 @@ class PHYEX(PhysicsBase):
         :param sv: scalar variables (number of variables, levels)
         :param src: second-order flux s'r'c/2Sigma_s2
         :param rhodj, pressure: dry density times volume, pressure
-        :param dzz, z_flux: layer thicknesses and altitudes of the flux levels
+        :param dzm, z_flux: distances between consecutive mass levels (on the flux levels, see
+                            _mass_level_distances) and altitudes of the flux levels
         :param sfth, sfrv, sfu, sfv: surface fluxes of potential temperature, of vapour mixing
                                      ratio and of momentum
         :param flxzthvmf, flxzumf, flxzvmf: fluxes computed by the mass-flux scheme
@@ -660,7 +750,6 @@ class PHYEX(PhysicsBase):
         oocean, odeepoc, odiag_in_run = False, False, False
         hturblen_cl, helec = 'DELT', 'NONE'
         dxx = dyy = dzx = dzy = numpy.ndarray((nkt, ))
-        inv_dxx = inv_dyy = numpy.ndarray((nkt, ))  # unused in 1D, as dxx and dyy
         dircosxw = dircosyw = dircoszw = cosslope = 1.
         sinslope = 0.
         hgradleo = numpy.ndarray((kgradientsleo, nkt))
@@ -725,8 +814,7 @@ class PHYEX(PhysicsBase):
             o2d, onomixlg, oflat, ocouples, oblowsnow, oibm, oflyer,
             ocompute_src, rsnow, oocean, odeepoc, odiag_in_run,
             hturblen_cl, self.full_phyex_namel['PHYEX']['CMICRO'], helec, timestep, 999,
-            x(dxx), x(dyy), x(dzz), x(dzx), x(dzy), x(z_flux_trunc),
-            x(inv_dxx), x(inv_dyy), x(1. / dzz),
+            x(dxx), x(dyy), x(dzm), x(dzx), x(dzy), x(z_flux_trunc),
             x(dircosxw), x(dircosyw), x(dircoszw), x(cosslope), x(sinslope),
             x(rhodj), x(thvref), x(hgradleo), x(hgradgog), x(state['Zs']),
             x(sfth), x(sfrv), sfsv[:, numpy.newaxis], x(sfu), x(sfv),
@@ -742,7 +830,8 @@ class PHYEX(PhysicsBase):
 
         result = [x(array, reverse=True) for array in result]
         (_, _, _, _, us, vs, ws, thetas, prs, svs, tkes, sigs_turb, _,
-         _, _, _, _, _, _, _, _, dthetal_turb, drt_turb, _) = result
+         _, _, _, _, _, _, _, _, dthetal_turb,
+         _, drv_turb, drc_turb, dri_turb, _) = result
 
         us = us / rhodj
         vs = vs / rhodj
@@ -750,10 +839,13 @@ class PHYEX(PhysicsBase):
         thetas = thetas / rhodj
         tkes = tkes / rhodj
         dthetal_turb = dthetal_turb / rhodj
-        drt_turb = drt_turb / rhodj
+        drv_turb = drv_turb / rhodj
+        drc_turb = drc_turb / rhodj
+        dri_turb = dri_turb / rhodj
         prs = prs / rhodj[numpy.newaxis, :]
         svs = svs / rhodj
-        return (us, vs, ws, thetas, prs, svs, tkes, sigs_turb, dthetal_turb, drt_turb)
+        return (us, vs, ws, thetas, prs, svs, tkes, sigs_turb, dthetal_turb,
+                drv_turb, drc_turb, dri_turb)
 
     def _microphysics(self, state, timestep, rmix, rsrc, theta, thetas, sv, svs, rhodref,
                       rhodj, exner, pressure, dzz, dthrad, w_act, hlc_hrc, hlc_hcf, hli_hri,
@@ -1248,6 +1340,10 @@ class PhysicsArome(PHYEX):
         state['sfth'] = sfth  # K m s-1 (w'th' theta)
         state['sshf'] = sshf  # W m-2
 
+        # Distances between mass levels (PDZZ metric coefficient of the shallow convection and of
+        # the turbulence; the layer thicknesses dzz are used by the other schemes)
+        dzm = self._mass_level_distances(z_mass, z_flux)
+
         ##################################################################
         ##################################################################
         #                       SHALLOW CONVECTION
@@ -1259,7 +1355,7 @@ class PhysicsArome(PHYEX):
             (du_mf, dv_mf, dtke_mf, dthl_mf, drt_mf, dsv_mf, sigs_mf,
              flxzthvmf, flxzumf, flxzvmf) = self._shallow(
                 state, timestep, [rv, rc, rr, ri, rs, rg, rh], theta, sv, svs, rhodj, rhodref,
-                pressure, exner, dzz, z_flux, sfth, sfrv)
+                pressure, exner, dzm, z_flux, sfth, sfrv)
             self.read_budgets(state, 'shallow', nijt, nkt, rhodj)
             us += du_mf
             vs += dv_mf
@@ -1285,9 +1381,9 @@ class PhysicsArome(PHYEX):
             pass
         elif self.full_phyex_namel['PHYEX']['CTURB'] == 'TKEL':
             (us, vs, ws, thetas, prs, svs, tkes, sigs_turb, dthetal_turb,
-             drt_turb) = self._turb(
+             drv_turb, drc_turb, dri_turb) = self._turb(
                 state, timestep, [rv, rc, rr, ri, rs, rg, rh], [rvs, rcs, rrs, ris, rss, rgs, rhs],
-                theta, us, vs, ws, thetas, svs, tkes, sv, src, rhodj, pressure, dzz, z_flux,
+                theta, us, vs, ws, thetas, svs, tkes, sv, src, rhodj, pressure, dzm, z_flux,
                 sfth, sfrv, sfu, sfv, flxzthvmf, flxzumf, flxzvmf)
             self.read_budgets(state, 'turb', nijt, nkt + 2 * self._NVEXT_TURB, rhodj,
                               self._NVEXT_TURB)
@@ -1295,8 +1391,9 @@ class PhysicsArome(PHYEX):
             if 'T' in self.prognostic_variables:
                 dtemperature += dthetal_turb * exner
             if 'qv' in self.prognostic_variables:
-                print('We must take into account tendencies on rc and ri. Here and in arome')
-                dqv += drt_turb * qdm
+                dqv += drv_turb * qdm
+                dqc += drc_turb * qdm
+                dqi += dri_turb * qdm
             else:
                 rvs = prs[0]
                 rcs = prs[1]
@@ -1398,7 +1495,8 @@ class PhysicsAromeTQ(PhysicsArome):
     """
 
     def __init__(self, dt, method, name, tag, case, grid, pyecrad=None,
-                 namel='default', dx=0., dy=0., attrs=None, budgets=False):
+                 namel='default', dx=0., dy=0., attrs=None, budgets=False,
+                 vertical_advection='centred'):
         """
         :param dt: timestep (s)
         :param method: 'step-by-step' or 'one-step'
@@ -1411,10 +1509,11 @@ class PhysicsAromeTQ(PhysicsArome):
         :param dx, dy: mesh size
         :param attrs: dictionnary holding caes attributes to override
         :param budgets: True to add the budgets to the output
+        :param vertical_advection: scheme of the vertical advection ('centred' or 'upwind')
         """
         super().__init__(dt, method, name, tag, case, grid,
                          ['T', 'qv', 'qc', 'qi', 'qr', 'qs', 'qg', 'qh', 'u', 'v', 'w', 'tke'],
-                         pyecrad, namel, dx, dy, attrs, budgets)
+                         pyecrad, namel, dx, dy, attrs, budgets, vertical_advection)
 
 
 class PhysicsAromeThetaR(PhysicsArome):
@@ -1423,7 +1522,8 @@ class PhysicsAromeThetaR(PhysicsArome):
     """
 
     def __init__(self, dt, method, name, tag, case, grid, pyecrad=None,
-                 namel='default', dx=0., dy=0., attrs=None, budgets=False):
+                 namel='default', dx=0., dy=0., attrs=None, budgets=False,
+                 vertical_advection='centred'):
         """
         :param dt: timestep (s)
         :param method: 'step-by-step' or 'one-step'
@@ -1436,10 +1536,11 @@ class PhysicsAromeThetaR(PhysicsArome):
         :param dx, dy: mesh size
         :param attrs: dictionnary holding caes attributes to override
         :param budgets: True to add the budgets to the output
+        :param vertical_advection: scheme of the vertical advection ('centred' or 'upwind')
         """
         super().__init__(dt, method, name, tag, case, grid,
                          ['Theta', 'rv', 'rc', 'ri', 'rr', 'rs', 'rg', 'rh', 'u', 'v', 'w', 'tke'],
-                         pyecrad, namel, dx, dy, attrs, budgets)
+                         pyecrad, namel, dx, dy, attrs, budgets, vertical_advection)
 
 
 class PhysicsForcingTQ(PHYEX):
@@ -1448,7 +1549,7 @@ class PhysicsForcingTQ(PHYEX):
     """
 
     def __init__(self, dt, method, name, tag, case, grid, pyecrad=None,
-                 namel='default', dx=0., dy=0., attrs=None):
+                 namel='default', dx=0., dy=0., attrs=None, vertical_advection='centred'):
         """
         :param dt: timestep (s)
         :param method: 'step-by-step' or 'one-step'
@@ -1460,10 +1561,11 @@ class PhysicsForcingTQ(PHYEX):
         :param namel: namelist to use: as a file name or a dictionnary
         :param dx, dy: mesh size
         :param attrs: dictionnary holding caes attributes to override
+        :param vertical_advection: scheme of the vertical advection ('centred' or 'upwind')
         """
         super().__init__(dt, method, name, tag, case, grid,
                          ['T', 'qv', 'qc', 'qi', 'qr', 'qs', 'qg', 'qh', 'u', 'v', 'w', 'tke'],
-                         pyecrad, namel, dx, dy, attrs)
+                         pyecrad, namel, dx, dy, attrs, vertical_advection=vertical_advection)
 
 
 class PhysicsForcingThetaR(PHYEX):
@@ -1472,7 +1574,7 @@ class PhysicsForcingThetaR(PHYEX):
     """
 
     def __init__(self, dt, method, name, tag, case, grid, pyecrad=None,
-                 namel='default', dx=0., dy=0., attrs=None):
+                 namel='default', dx=0., dy=0., attrs=None, vertical_advection='centred'):
         """
         :param dt: timestep (s)
         :param method: 'step-by-step' or 'one-step'
@@ -1484,7 +1586,8 @@ class PhysicsForcingThetaR(PHYEX):
         :param namel: namelist to use: as a file name or a dictionnary
         :param dx, dy: mesh size
         :param attrs: dictionnary holding caes attributes to override
+        :param vertical_advection: scheme of the vertical advection ('centred' or 'upwind')
         """
         super().__init__(dt, method, name, tag, case, grid,
                          ['Theta', 'rv', 'rc', 'ri', 'rr', 'rs', 'rg', 'rh', 'u', 'v', 'w', 'tke'],
-                         pyecrad, namel, dx, dy, attrs)
+                         pyecrad, namel, dx, dy, attrs, vertical_advection=vertical_advection)

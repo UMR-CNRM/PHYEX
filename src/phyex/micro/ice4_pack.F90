@@ -120,15 +120,14 @@ REAL, DIMENSION(MERGE(D%NIJT,0,OELEC),MERGE(D%NKT,0,OELEC)), &
                                           OPTIONAL, INTENT(IN)    :: PLATHAM_IAGGS  ! E Function to simulate
                                                                           ! enhancement of IAGGS
 ! SPP perturbation arrays
-REAL, DIMENSION(D%NIJT),  OPTIONAL, INTENT(IN)  :: PRCRIAUTI
-REAL, DIMENSION(D%NIJT),  OPTIONAL, INTENT(IN)  :: PRCRIAUTC
-REAL, DIMENSION(D%NIJT),  OPTIONAL, INTENT(IN)  :: PICENU
+REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    :: PRCRIAUTI ! ri->rs threshold
+REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    :: PRCRIAUTC ! rc->rr threshold
+REAL, DIMENSION(D%NIJT,D%NKT),   INTENT(IN)    :: PICENU    ! nucleation factor
 !
 !
 !*       0.2   Declarations of local variables :
 !
 REAL(KIND=JPHOOK) :: ZHOOK_HANDLE
-REAL, DIMENSION(D%NIJT) :: ZPRCRIAUTI, ZPRCRIAUTC, ZPICENU ! SPP perturbations
 !
 INTEGER :: IPROMA ! cache-blocking factor for microphysic loop
 INTEGER :: ISIZE
@@ -157,41 +156,6 @@ IKTE=D%NKTE
 IIJT=D%NIJT
 IIJB=D%NIJB
 IIJE=D%NIJE
-!
-!SPP perturbations (default values if absent)
-IF (PRESENT(PRCRIAUTI)) THEN
-!$acc kernels
-  !$mnh_expand_array(JIJ=IIJB:IIJE)
-  ZPRCRIAUTI(IIJB:IIJE) = PRCRIAUTI(IIJB:IIJE)
-  !$mnh_end_expand_array(JIJ=IIJB:IIJE)
-!$acc end kernels
-ELSE
-!$acc kernels
-  ZPRCRIAUTI(IIJB:IIJE) = ICEP%XCRIAUTI
-!$acc end kernels
-ENDIF
-IF (PRESENT(PRCRIAUTC)) THEN
-!$acc kernels
-  !$mnh_expand_array(JIJ=IIJB:IIJE)
-  ZPRCRIAUTC(IIJB:IIJE) = PRCRIAUTC(IIJB:IIJE)
-  !$mnh_end_expand_array(JIJ=IIJB:IIJE)
-!$acc end kernels
-ELSE
-!$acc kernels
-  ZPRCRIAUTC(IIJB:IIJE) = ICEP%XCRIAUTC
-!$acc end kernels
-ENDIF
-IF (PRESENT(PICENU)) THEN
-!$acc kernels
-  !$mnh_expand_array(JIJ=IIJB:IIJE)
-  ZPICENU(IIJB:IIJE) = PICENU(IIJB:IIJE)
-  !$mnh_end_expand_array(JIJ=IIJB:IIJE)
-!$acc end kernels
-ELSE
-!$acc kernels
-  ZPICENU(IIJB:IIJE) = 1.
-!$acc end kernels
-ENDIF
 !
 LLSIGMA_RC=(PARAMI%CSUBG_AUCV_RC=='PDF ' .AND. PARAMI%CSUBG_PR_PDF=='SIGM')
 LL_AUCV_ADJU=(PARAMI%CSUBG_AUCV_RC=='ADJU' .OR. PARAMI%CSUBG_AUCV_RI=='ADJU')
@@ -331,9 +295,9 @@ DO JMICRO=1,ISIZE,IPROMA
           ZRHODREF   (IDX)=PRHODREF(JIJ, JK)
           ZPABST     (IDX)=PPABST  (JIJ, JK)
           ZEXN       (IDX)=PEXN    (JIJ, JK)
-          ZCRIT      (IDX)=ZPRCRIAUTI(JIJ)
-          ZCRTC      (IDX)=ZPRCRIAUTC(JIJ)
-          ZICENU     (IDX)=ZPICENU(JIJ)
+          ZCRIT      (IDX)=PRCRIAUTI(JIJ, JK)
+          ZCRTC      (IDX)=PRCRIAUTC(JIJ, JK)
+          ZICENU     (IDX)=PICENU   (JIJ, JK)
           ZICLDFR    (IDX)=PICLDFR (JIJ, JK)
           ZZZZ       (IDX)=PZZZ    (JIJ, JK)
           ZCONC3D    (IDX)=PCONC3D (JIJ, JK)

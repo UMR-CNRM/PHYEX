@@ -22,6 +22,7 @@ class SimplePhysics(PhysicsBase):
     """
 
     OPTIONS_HELP = {
+        **PhysicsBase.OPTIONS_HELP,
         'mf_max': 'maximum of the prescribed mass flux (half-sine profile between the '
                   'surface and the top of the updraft)',
         'mf_dtheta': 'theta_l excess (K) of the updraft with respect to the near-surface value',
@@ -35,8 +36,10 @@ class SimplePhysics(PhysicsBase):
     def __init__(self, dt, method, name, tag, case, grid, prognostic_variables,
                  attrs=None,
                  mf_max=0.05, mf_dtheta=.5, mf_rt_factor=1.2,
-                 do_adjustment=True, do_shallow=True, do_turb=True):
-        super().__init__(dt, method, name, tag, case, grid, prognostic_variables)
+                 do_adjustment=True, do_shallow=True, do_turb=True,
+                 vertical_advection='centred'):
+        super().__init__(dt, method, name, tag, case, grid, prognostic_variables,
+                         vertical_advection)
         self.mf_max = mf_max
         self.mf_dtheta = mf_dtheta
         self.mf_rt_factor = mf_rt_factor
@@ -697,12 +700,14 @@ class SimplePhysicsTQ(SimplePhysics):
     def __init__(self, dt, method, name, tag, case, grid,
                  attrs=None,
                  mf_max=0.05, mf_dtheta=.5, mf_rt_factor=1.2,
-                 do_adjustment=True, do_shallow=True, do_turb=True):
+                 do_adjustment=True, do_shallow=True, do_turb=True,
+                 vertical_advection='centred'):
         super().__init__(dt, method, name, tag, case, grid,
                          ['T', 'qv', 'qc', 'u', 'v', 'w', 'tke'],
                          attrs,
                          mf_max=mf_max, mf_dtheta=mf_dtheta, mf_rt_factor=mf_rt_factor,
-                         do_adjustment=do_adjustment, do_shallow=do_shallow, do_turb=do_turb)
+                         do_adjustment=do_adjustment, do_shallow=do_shallow, do_turb=do_turb,
+                         vertical_advection=vertical_advection)
 
 
 class SimplePhysicsThetaR(SimplePhysics):
@@ -713,9 +718,11 @@ class SimplePhysicsThetaR(SimplePhysics):
     def __init__(self, dt, method, name, tag, case, grid,
                  attrs=None,
                  mf_max=0.05, mf_dtheta=.5, mf_rt_factor=1.2,
-                 do_adjustment=True, do_shallow=True, do_turb=True):
+                 do_adjustment=True, do_shallow=True, do_turb=True,
+                 vertical_advection='centred'):
         super().__init__(dt, method, name, tag, case, grid,
                          ['Theta', 'rv', 'rc', 'u', 'v', 'w', 'tke'],
                          attrs,
                          mf_max=mf_max, mf_dtheta=mf_dtheta, mf_rt_factor=mf_rt_factor,
-                         do_adjustment=do_adjustment, do_shallow=do_shallow, do_turb=do_turb)
+                         do_adjustment=do_adjustment, do_shallow=do_shallow, do_turb=do_turb,
+                         vertical_advection=vertical_advection)

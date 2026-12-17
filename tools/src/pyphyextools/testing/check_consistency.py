@@ -2,7 +2,7 @@
 Consistency checks of the PHYEX repository, also run by the GitHub workflow
 .github/workflows/consistency.yaml:
   - version: the PHYEX version (src/phyex/VERSION) vs the release tags
-  - pyfortool: same minimal pyfortool version everywhere
+  - pyfortool: same pyfortool version requirement everywhere
 The checks are the scripts of .github/scripts (they only need the python
 standard library, so that the workflow does not need to install the tools).
 """

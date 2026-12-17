@@ -17,7 +17,7 @@ dependencies = [
     "matplotlib",
     # pyfortool version must be kept in sync with src/phyex/cmake/phyex_pyfortool.cmake
     # and with the build requirements of the top-level pyproject.toml
-    "pyfortool>=0.2.25",
+    "pyfortool>=0.3.0,<0.4",
     "numpy",
     "pandas<=2.3.2", # version constraint to be removed when belenos is updated
     "xarray",

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 
 """
-Checks that the minimal pyfortool version is the same in:
+Checks that the pyfortool version requirement is the same in:
   - pyproject.toml (build requirements of the python wheel)
   - tools/pyproject.toml (dependencies of the python tools)
   - src/phyex/cmake/phyex_pyfortool.cmake (pyfortool installed by CMake)
@@ -53,18 +53,18 @@ def main():
 
     versions = {}
     for filename, spec in specs.items():
-        match = MIN_VERSION.search(spec)
-        if not match:
+        if not MIN_VERSION.search(spec):
             error(f'No minimal version (>=) in the pyfortool requirement "{spec}"', filename)
-        versions[filename] = match.group(1)
+        # The whole requirement (all the bounds) is compared, without the white spaces
+        versions[filename] = re.sub(r'\s+', '', spec)
         print(f'{filename}: {spec}')
 
     if len(set(versions.values())) != 1:
         details = ', '.join(f'{version} in {filename}' for filename, version in versions.items())
         for filename in versions:
-            print(f'::error file={filename}::Minimal pyfortool versions differ: {details}')
+            print(f'::error file={filename}::pyfortool version requirements differ: {details}')
         sys.exit(1)
-    print(f'The minimal pyfortool version is the same everywhere: {versions[filename]}')
+    print(f'The pyfortool version requirement is the same everywhere: {versions[filename]}')
 
 
 if __name__ == '__main__':

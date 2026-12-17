@@ -30,7 +30,8 @@
               & TBUDGETS, KBUDGETS,                                   &
               & PEDR,PLEM,PRTKEMS,PDPMF,PTPMF,                        &
               & PDRUS_TURB,PDRVS_TURB,                                &
-              & PDRTHLS_TURB,PDRRTS_TURB,PDRSVS_TURB,PTURB_SPP,       &
+              & PDRTHLS_TURB,PDRRTS_TURB,PDRRVS_TURB,PDRRCS_TURB,     &
+              & PDRRIS_TURB,PDRSVS_TURB,PTURB_SPP,                    &
               & PTR,PDISS, PIBM_LS, PIBM_XMUT,                        &
               & PCURRENT_TKE_DISS, PSSTFL, PSSTFL_C, PSSRFL_C,        &
               & PSSUFL_C, PSSVFL_C,PSSUFL,PSSVFL                      )
@@ -328,7 +329,6 @@ REAL,                   INTENT(IN)   ::  PTSTEP       ! timestep
 TYPE(TFILEDATA),        INTENT(INOUT)   ::  TPFILE       ! Output file
 !
 REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)   :: PDXX, PDYY, PDZZ, PDZX, PDZY  ! metric coefficients
-REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)   :: PINV_DXX, PINV_DYY, PINV_DZZ  ! inverses of the metric coefficients
 REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)   :: PZZ       !  physical distance
 ! between 2 succesive grid points along the K direction
 REAL, DIMENSION(D%NIJT),   INTENT(IN)      ::  PDIRCOSXW, PDIRCOSYW, PDIRCOSZW
@@ -399,6 +399,9 @@ REAL, DIMENSION(D%NIJT,D%NKT), INTENT(OUT),OPTIONAL     ::  PDRUS_TURB   ! evolu
 REAL, DIMENSION(D%NIJT,D%NKT), INTENT(OUT),OPTIONAL     ::  PDRVS_TURB   ! evolution of rhoJ*V   by turbulence only
 REAL, DIMENSION(D%NIJT,D%NKT), INTENT(OUT),OPTIONAL     ::  PDRTHLS_TURB ! evolution of rhoJ*thl by turbulence only
 REAL, DIMENSION(D%NIJT,D%NKT), INTENT(OUT),OPTIONAL     ::  PDRRTS_TURB  ! evolution of rhoJ*rt  by turbulence only
+REAL, DIMENSION(D%NIJT,D%NKT), INTENT(OUT),OPTIONAL     ::  PDRRVS_TURB  ! evolution of rhoJ*rv  by turbulence only
+REAL, DIMENSION(D%NIJT,D%NKT), INTENT(OUT),OPTIONAL     ::  PDRRCS_TURB  ! evolution of rhoJ*rc  by turbulence only
+REAL, DIMENSION(D%NIJT,D%NKT), INTENT(OUT),OPTIONAL     ::  PDRRIS_TURB  ! evolution of rhoJ*ri  by turbulence only
 REAL, DIMENSION(D%NIJT,D%NKT,KSV), INTENT(OUT),OPTIONAL ::  PDRSVS_TURB  ! evolution of rhoJ*Sv  by turbulence only
 REAL, DIMENSION(D%NIJT,D%NKT,NTURB_S), INTENT(IN),OPTIONAL    ::  PTURB_SPP
 REAL, DIMENSION(D%NIJT,D%NKT), INTENT(IN)      ::  PFLXZTHVMF
@@ -467,6 +470,7 @@ REAL, DIMENSION(D%NIJT,D%NKT) ::     &
           ZTEMP_BUD
 !
 REAL, DIMENSION(D%NIJT,D%NKT,KRR) :: ZRM ! initial mixing ratio
+REAL, DIMENSION(D%NIJT,D%NKT) :: ZINV_DXX, ZINV_DYY, ZINV_DZZ ! inverses of the metric coefficients
 REAL, DIMENSION(D%NIJT) ::  ZTAU11M,ZTAU12M,  &
                                                  ZTAU22M,ZTAU33M,  &
             ! tangential surface fluxes in the axes following the orography
@@ -503,6 +507,7 @@ REAL                :: ZALPHA       ! work coefficient :
 !
 REAL :: ZTIME1, ZTIME2
 LOGICAL :: GOCEAN !Intermediate variable used to work around a Cray compiler bug (CCE 13.0.0)
+LOGICAL :: GTURB_TEND ! .TRUE. if the turbulence tendencies (PDR*_TURB) are requested
 LOGICAL :: GTURBLEN_BL89_TURBLEN_RM17_TURBLEN_HM21_ORMC01
 TYPE(TFIELDMETADATA) :: TZFIELD
 !
@@ -528,6 +533,27 @@ IF (TURBN%LHARAT .AND. TLES%LLES_CALL) THEN
   CALL PRINT_MSG(NVERB_FATAL, 'GEN', 'TURB', 'TURBN%LHARATU not implemented for option LLES_CALL')
 ENDIF
 !
+! Arrays needed by the options
+IF (OIBM .AND. .NOT. (PRESENT(PIBM_XMUT) .AND. PRESENT(PIBM_LS))) THEN
+  CALL PRINT_MSG(NVERB_FATAL, 'GEN', 'TURB', 'WITH OIBM=TRUE PIBM_XMUT AND PIBM_LS MUST BE PRESENT IN TURB')
+ENDIF
+IF (TURBN%LPERT_TURB .AND. .NOT. PRESENT(PTURB_SPP)) THEN
+  CALL PRINT_MSG(NVERB_FATAL, 'GEN', 'TURB', 'WITH LPERT_TURB=TRUE PTURB_SPP MUST BE PRESENT IN TURB')
+ENDIF
+IF (ODIAG_IN_RUN .AND. .NOT. PRESENT(PCURRENT_TKE_DISS)) THEN
+  CALL PRINT_MSG(NVERB_FATAL, 'GEN', 'TURB', 'WITH ODIAG_IN_RUN=TRUE PCURRENT_TKE_DISS MUST BE PRESENT IN TURB')
+ENDIF
+! The turbulence tendencies are all present or all absent
+GTURB_TEND=PRESENT(PDRUS_TURB) .AND. PRESENT(PDRVS_TURB) .AND. PRESENT(PDRTHLS_TURB) .AND. &
+          &PRESENT(PDRRTS_TURB) .AND. PRESENT(PDRRVS_TURB) .AND. PRESENT(PDRRCS_TURB) .AND. &
+          &PRESENT(PDRRIS_TURB) .AND.PRESENT(PDRSVS_TURB)
+IF (.NOT. GTURB_TEND .AND. (PRESENT(PDRUS_TURB) .OR. PRESENT(PDRVS_TURB) .OR. PRESENT(PDRTHLS_TURB) .OR. &
+                          & PRESENT(PDRRTS_TURB) .OR. PRESENT(PDRRVS_TURB) .OR. PRESENT(PDRRCS_TURB) .OR. &
+                          & PRESENT(PDRRIS_TURB) .OR. PRESENT(PDRSVS_TURB))) THEN
+  CALL PRINT_MSG(NVERB_FATAL, 'GEN', 'TURB', &
+                &'PDRUS_TURB, PDRVS_TURB, PDRTHLS_TURB, PDRR?S_TURB AND PDRSVS_TURB MUST BE ALL PRESENT OR ALL ABSENT')
+ENDIF
+!
 IKT=D%NKT
 IKTB=D%NKTB
 IKTE=D%NKTE
@@ -541,6 +567,14 @@ IIJB=D%NIJB
 !
 ZEXPL = 1.- TURBN%XIMPL
 ZRVORD= CST%XRV / CST%XRD
+!
+!$acc kernels present_cr(ZINV_DXX,ZINV_DYY,ZINV_DZZ)
+!$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
+ZINV_DXX(IIJB:IIJE,1:IKT) = 1. / PDXX(IIJB:IIJE,1:IKT)
+ZINV_DYY(IIJB:IIJE,1:IKT) = 1. / PDYY(IIJB:IIJE,1:IKT)
+ZINV_DZZ(IIJB:IIJE,1:IKT) = 1. / PDZZ(IIJB:IIJE,1:IKT)
+!$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
+!$acc end kernels
 !
 GOCEAN = OOCEAN
 GTURBLEN_BL89_TURBLEN_RM17_TURBLEN_HM21_ORMC01 = &
@@ -706,6 +740,23 @@ ELSE
 !$acc end kernels
 END IF              ! loop end on KRRL >= 1
 !
+!* stores value of non-conservative variables before turbulence tendency (AROME diag)
+IF(GTURB_TEND) THEN
+  PDRRVS_TURB(:,:)  = PRRS(:,:,1)
+  IF ( KRRL >= 1 ) THEN
+    IF ( KRRI >= 1 ) THEN
+      PDRRCS_TURB(:,:)  = PRRS(:,:,2)
+      PDRRIS_TURB(:,:)  = PRRS(:,:,4)
+    ELSE
+      PDRRCS_TURB(:,:)  = PRRS(:,:,2)
+      PDRRIS_TURB(:,:)  = 0.
+    ENDIF
+  ELSE
+    PDRRCS_TURB(:,:)  = 0.
+    PDRRIS_TURB(:,:)  = 0.
+  ENDIF
+ENDIF
+!
 ! computes conservative variables
 !
 !$acc update device(PRRS,PRTHLS)
@@ -742,7 +793,7 @@ IF ( KRRL >= 1 ) THEN
 END IF
 !
 !* stores value of conservative variables & wind before turbulence tendency (AROME diag)
-IF(PRESENT(PDRUS_TURB)) THEN
+IF(GTURB_TEND) THEN
   PDRUS_TURB(:,:) = PRUS(:,:)
   PDRVS_TURB(:,:) = PRVS(:,:)
   PDRTHLS_TURB(:,:) = PRTHLS(:,:)
@@ -750,7 +801,8 @@ IF(PRESENT(PDRUS_TURB)) THEN
   PDRSVS_TURB(:,:,:)  = PRSVS(:,:,:)
 END IF
 !
-IF(PRESENT(PTURB_SPP)) THEN
+! SPP perturbations (default values if not activated)
+IF(TURBN%LPERT_TURB) THEN
    ZTURB_SPP(:,:,:) = PTURB_SPP(:,:,:)
 ELSE
    ZTURB_SPP(:,:,NCTP) = TURBN%XCTP
@@ -786,7 +838,7 @@ SELECT CASE (TURBN%CTURBLEN)
 !$acc kernels present_cr(ZSHEAR)
     ZSHEAR(:,:)=0.
 !$acc end kernels
-    CALL BL89(D,CST,CSTURB,TURBN,PZZ,PDZZ,PINV_DZZ,PTHVREF,ZTHLM,KRR,ZRM,PTKET,ZSHEAR,ZLM,GOCEAN,ZTURB_SPP)
+    CALL BL89(D,CST,CSTURB,TURBN,PZZ,PDZZ,ZINV_DZZ,PTHVREF,ZTHLM,KRR,ZRM,PTKET,ZSHEAR,ZLM,GOCEAN,ZTURB_SPP)
   !
   !*      3.2 RM17 mixing length
   !           ------------------
@@ -805,7 +857,7 @@ SELECT CASE (TURBN%CTURBLEN)
                                     + ZDVDZ(IIJB:IIJE,1:IKT)*ZDVDZ(IIJB:IIJE,1:IKT))
     !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
     !$acc end kernels
-    CALL BL89(D,CST,CSTURB,TURBN,PZZ,PDZZ,PINV_DZZ,PTHVREF,ZTHLM,KRR,ZRM,PTKET,ZSHEAR,ZLM,GOCEAN,ZTURB_SPP)
+    CALL BL89(D,CST,CSTURB,TURBN,PZZ,PDZZ,ZINV_DZZ,PTHVREF,ZTHLM,KRR,ZRM,PTKET,ZSHEAR,ZLM,GOCEAN,ZTURB_SPP)
   !
   !*      3.3 Grey-zone combined RM17 & Deardorff mixing lengths
   !           --------------------------------------------------
@@ -825,7 +877,7 @@ SELECT CASE (TURBN%CTURBLEN)
                                     + ZDVDZ(IIJB:IIJE,1:IKT)*ZDVDZ(IIJB:IIJE,1:IKT))
     !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
     !$acc end kernels
-    CALL BL89(D,CST,CSTURB,TURBN,PZZ,PDZZ,PINV_DZZ,PTHVREF,ZTHLM,KRR,ZRM,PTKET,ZSHEAR,ZLM,GOCEAN,ZTURB_SPP)
+    CALL BL89(D,CST,CSTURB,TURBN,PZZ,PDZZ,ZINV_DZZ,PTHVREF,ZTHLM,KRR,ZRM,PTKET,ZSHEAR,ZLM,GOCEAN,ZTURB_SPP)
 
     CALL DELT(D, TURBN, O2D, .FALSE., GOCEAN, PZZ, PDYY, PDXX, PDIRCOSZW, ZLMW)
     ! The minimum mixing length is chosen between Horizontal grid mesh (not taking into account the vertical grid mesh) and RM17.
@@ -851,7 +903,7 @@ SELECT CASE (TURBN%CTURBLEN)
   !
   CASE ('DEAR')
     CALL DEAR(D, CST, TURBN, KRR, KRRI, O2D, OCOMPUTE_SRC, GOCEAN, &
-    & ZLM, PRT, PINV_DZZ, PZZ, PTKET, PTHVREF,       &
+    & ZLM, PRT, ZINV_DZZ, PZZ, PTKET, PTHVREF,       &
     & PTHLT, ZLOCPEXNM, PSRCT, ZAMOIST, PDIRCOSZW, &
     & PDXX, PDYY, ZATHETA)
   !
@@ -891,7 +943,7 @@ END SELECT
 !           -----------------------
 IF (OCLOUDMODIFLM) CALL CLOUD_MODIF_LM(D, CST, CSTURB, TURBN, TPFILE, TZFIELD, KRR, KRRI, &
   & OCLOUDMODIFLM, GOCEAN, OCOMPUTE_SRC, O2D, HTURBLEN_CL, &
-  & PDZZ, PINV_DZZ, PDXX, PDYY, PZZ, &
+  & PDZZ, ZINV_DZZ, PDXX, PDYY, PZZ, &
   & PRT, PTKET, PTHLT, ZTHLM, ZRM, PTHVREF, &
   & ZLOCPEXNM, PSRCT, PCOEF_AMPL_SAT, ZAMOIST, ZATHETA, PDIRCOSZW,  &
   & PCEI, PCEI_MIN, PCEI_MAX, ZLM, ZTURB_SPP)
@@ -977,7 +1029,7 @@ IF (TURBN%LROTATE_WIND) THEN
   CALL ROTATE_WIND( D, PUT, PVT, PWT,                     &
                     PDIRCOSXW, PDIRCOSYW, PDIRCOSZW,      &
                     PCOSSLOPE, PSINSLOPE,                 &
-                    PDXX, PDYY, PDZZ, PINV_DXX, PINV_DYY, &
+                    PDXX, PDYY, PDZZ, ZINV_DXX, ZINV_DYY, &
                     ZUSLOPE, ZVSLOPE                      )
   !
   CALL UPDATE_ROTATE_WIND(D,ZUSLOPE,ZVSLOPE,HLBCX,HLBCY)
@@ -1042,7 +1094,7 @@ ZMTHR(:,:) = 0.     ! w'th'r'
 IF (TURBN%CTOM=='TM06') THEN
   CALL TM06(D,TURBN,CST,PTHVREF,PBL_DEPTH,PZZ,PSFTH,ZMWTH,ZMTH2)
   !
-  ZWORK1=GZ_M_W(ZMWTH,PINV_DZZ)    ! -d(w'2th' )/dz
+  ZWORK1=GZ_M_W(ZMWTH,ZINV_DZZ)    ! -d(w'2th' )/dz
   ZWORK2=GZ_W_M(ZMTH2,PDZZ)    ! -d(w'th'2 )/dz
   !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
   ZFWTH(IIJB:IIJE,1:IKT) = -ZWORK1(IIJB:IIJE,1:IKT)
@@ -1133,7 +1185,7 @@ CALL TURB_VER(D,CST,CSTURB,TURBN,NEBN,TLES,              &
           ZEXPL, O2D, ONOMIXLG, OFLAT,                   &
           OCOUPLES,OBLOWSNOW,OFLYER, PRSNOW,             &
           PTSTEP,TPFILE,                                 &
-          PDXX,PDYY,PDZZ,PDZX,PDZY,PINV_DXX,PINV_DYY,PINV_DZZ,PDIRCOSZW,PZZ,&
+          PDXX,PDYY,PDZZ,PDZX,PDZY,ZINV_DXX,ZINV_DYY,ZINV_DZZ,PDIRCOSZW,PZZ,&
           PCOSSLOPE,PSINSLOPE,                           &
           PRHODJ,PTHVREF,PSFU,PSFV,                      &
           PSFTH,PSFRV,ZWORKSFSV,PSFTH,PSFRV,ZWORKSFSV,   &
@@ -1279,7 +1331,7 @@ IF( TURBN%CTURBDIM == '3DIM' ) THEN
           GOCEAN,OCOMPUTE_SRC,OBLOWSNOW,PRSNOW,                &
           TPFILE, KHALO,                                       &
           PDXX, PDYY, PDZZ, PDZX, PDZY, PZZ,                   &
-          PINV_DXX, PINV_DYY, PINV_DZZ,                        &
+          ZINV_DXX, ZINV_DYY, ZINV_DZZ,                        &
           PDIRCOSXW,PDIRCOSYW,PDIRCOSZW,                       &
           PCOSSLOPE,PSINSLOPE,                                 &
           PRHODJ,PTHVREF,                                      &
@@ -1498,7 +1550,7 @@ END IF
 !$acc update_crm device(PRTKES)
 CALL TKE_EPS_SOURCES(D,CST,CSTURB,BUCONF,TURBN,TLES,                    &
                    & PTKET,ZLM,ZLEPS,PDP,ZTRH,                          &
-                   & PRHODJ, PDZZ, PINV_DZZ, PZZ,                       &
+                   & PRHODJ, PDZZ, ZINV_DZZ, PZZ,                       &
                    & PTSTEP,ZEXPL,                                      &
                    & TPFILE,ODIAG_IN_RUN,GOCEAN,                        &
                    & PSFU,PSFV,                                         &
@@ -1595,7 +1647,7 @@ END IF
 PRSVS(:,:,:)        = ZWORKS(:,:,1:KSV)
 IF (OFLYER)   PWSV(:,:,:)=ZWORKWSV(:,:,1:KSV)
 !* stores value of conservative variables & wind before turbulence tendency (AROME only)
-IF(PRESENT(PDRUS_TURB)) THEN
+IF(GTURB_TEND) THEN
   !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
   PDRUS_TURB(IIJB:IIJE,1:IKT)   = PRUS(IIJB:IIJE,1:IKT) - PDRUS_TURB(IIJB:IIJE,1:IKT)
   PDRVS_TURB(IIJB:IIJE,1:IKT)   = PRVS(IIJB:IIJE,1:IKT) - PDRVS_TURB(IIJB:IIJE,1:IKT)
@@ -1625,6 +1677,11 @@ IF ( KRRL >= 1 ) THEN
     PRTHLS(IIJB:IIJE,1:IKT) = PRTHLS(IIJB:IIJE,1:IKT) + ZLVOCPEXNM(IIJB:IIJE,1:IKT) &
                                     * PRRS(IIJB:IIJE,1:IKT,2) &
                                     + ZLSOCPEXNM(IIJB:IIJE,1:IKT) * PRRS(IIJB:IIJE,1:IKT,4)
+    IF(GTURB_TEND) THEN
+      PDRRVS_TURB(IIJB:IIJE,1:IKT)  = PRRS(IIJB:IIJE,1:IKT,1) - PDRRVS_TURB(IIJB:IIJE,1:IKT)
+      PDRRCS_TURB(IIJB:IIJE,1:IKT)  = PRRS(IIJB:IIJE,1:IKT,2) - PDRRCS_TURB(IIJB:IIJE,1:IKT)
+      PDRRIS_TURB(IIJB:IIJE,1:IKT)  = PRRS(IIJB:IIJE,1:IKT,4) - PDRRIS_TURB(IIJB:IIJE,1:IKT)
+    ENDIF
     !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 !$acc end kernels
 !$acc update self(PRT(:,:,1))
@@ -1638,10 +1695,20 @@ IF ( KRRL >= 1 ) THEN
                                     * PRT(IIJB:IIJE,1:IKT,2)
     PRTHLS(IIJB:IIJE,1:IKT) = PRTHLS(IIJB:IIJE,1:IKT) + ZLOCPEXNM(IIJB:IIJE,1:IKT) &
                                     * PRRS(IIJB:IIJE,1:IKT,2)
+    IF(GTURB_TEND) THEN
+      PDRRVS_TURB(IIJB:IIJE,1:IKT)  = PRRS(IIJB:IIJE,1:IKT,1) - PDRRVS_TURB(IIJB:IIJE,1:IKT)
+      PDRRCS_TURB(IIJB:IIJE,1:IKT)  = PRRS(IIJB:IIJE,1:IKT,2) - PDRRCS_TURB(IIJB:IIJE,1:IKT)
+    ENDIF
     !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
 !$acc end kernels
 !$acc update self(PRT(:,:,1))
   END IF
+ELSE
+  IF(GTURB_TEND) THEN
+    !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
+    PDRRVS_TURB(IIJB:IIJE,1:IKT)  = PRRS(IIJB:IIJE,1:IKT,1) - PDRRVS_TURB(IIJB:IIJE,1:IKT)
+    !$mnh_end_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
+  ENDIF
 END IF!
 !
 !
@@ -1703,7 +1770,7 @@ IF (TLES%LLES_CALL) THEN
     TLES%X_LES_SUBGRID_V2(:,:,:) = TLES%X_LES_SUBGRID_U2(:,:,:)
     TLES%X_LES_SUBGRID_W2(:,:,:) = TLES%X_LES_SUBGRID_U2(:,:,:)
     !
-    ZWORK1=GZ_M_W(PTHLT,PINV_DZZ)
+    ZWORK1=GZ_M_W(PTHLT,ZINV_DZZ)
     ZWORK2=MZF(ZWORK1)
     !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
     ZWORK2(IIJB:IIJE,1:IKT)  = 2./3.*PTKET(IIJB:IIJE,1:IKT) *ZWORK2(IIJB:IIJE,1:IKT)
@@ -1713,7 +1780,7 @@ IF (TLES%LLES_CALL) THEN
     !
     IF (KRR>=1) THEN
 !$acc data copy(TLES%X_LES_RES_ddz_Rt_SBG_W2)
-      ZWORK1=GZ_M_W(PRT(:,:,1),PINV_DZZ)
+      ZWORK1=GZ_M_W(PRT(:,:,1),ZINV_DZZ)
       ZWORK2=MZF(ZWORK1)
       !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
       ZWORK2(IIJB:IIJE,1:IKT)  = 2./3.*PTKET(IIJB:IIJE,1:IKT) *ZWORK2(IIJB:IIJE,1:IKT)
@@ -1723,7 +1790,7 @@ IF (TLES%LLES_CALL) THEN
     END IF
 !$acc data copy(TLES%X_LES_RES_ddz_Sv_SBG_W2(:,:,:,1:KSV))
     DO JSV=1,KSV
-      ZWORK1=GZ_M_W(PSVT(:,:,JSV),PINV_DZZ)
+      ZWORK1=GZ_M_W(PSVT(:,:,JSV),ZINV_DZZ)
       ZWORK2=MZF(ZWORK1)
       !$mnh_expand_array(JIJ=IIJB:IIJE,JK=1:IKT)
       ZWORK2(IIJB:IIJE,1:IKT)  = 2./3.*PTKET(IIJB:IIJE,1:IKT) *ZWORK2(IIJB:IIJE,1:IKT)

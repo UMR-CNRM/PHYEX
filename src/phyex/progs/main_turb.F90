@@ -29,9 +29,6 @@ REAL, ALLOCATABLE   :: ZDZZ               (:,:,:)
 REAL, ALLOCATABLE   :: ZDZX               (:,:,:)
 REAL, ALLOCATABLE   :: ZDZY               (:,:,:)
 REAL, ALLOCATABLE   :: ZZZ                (:,:,:)
-REAL, ALLOCATABLE   :: ZINV_DXX           (:,:,:)
-REAL, ALLOCATABLE   :: ZINV_DYY           (:,:,:)
-REAL, ALLOCATABLE   :: ZINV_DZZ           (:,:,:)
 REAL, ALLOCATABLE   :: ZDIRCOSXW          (:,:)
 REAL, ALLOCATABLE   :: ZDIRCOSYW          (:,:)
 REAL, ALLOCATABLE   :: ZDIRCOSZW          (:,:)
@@ -89,6 +86,9 @@ REAL, ALLOCATABLE   :: PDRUS_TURB         (:,:,:)
 REAL, ALLOCATABLE   :: PDRVS_TURB         (:,:,:)
 REAL, ALLOCATABLE   :: PDRTHLS_TURB       (:,:,:)
 REAL, ALLOCATABLE   :: PDRRTS_TURB        (:,:,:)
+REAL, ALLOCATABLE   :: PDRRVS_TURB        (:,:,:)
+REAL, ALLOCATABLE   :: PDRRCS_TURB        (:,:,:)
+REAL, ALLOCATABLE   :: PDRRIS_TURB        (:,:,:)
 REAL, ALLOCATABLE   :: ZDRSVS_TURB        (:,:,:,:) !(KLON,1,KLEV+2,KSV)
 
 !Expected values
@@ -195,7 +195,8 @@ CALL GETDATA_TURB (NPROMA, NGPBLKS, NFLEVG, KRR, KRRL, KRRI, KSV, KLEV, &
                   &ZWTH,ZWRC,ZWSV,PDP,PTP,PTDIFF,PTDISS, &
                   &PEDR,PTPMF, &
                   &PDRUS_TURB,PDRVS_TURB, &
-                  &PDRTHLS_TURB,PDRRTS_TURB,ZDRSVS_TURB, &
+                  &PDRTHLS_TURB,PDRRTS_TURB,PDRRVS_TURB, PDRRCS_TURB, &
+                  &PDRRIS_TURB,ZDRSVS_TURB, &
                   !OUT and INOUT (expected values)
                   &ZBL_DEPTH_OUT, ZSBL_DEPTH_OUT, &
                   &PTHM_OUT, ZRM_OUT, &
@@ -205,17 +206,6 @@ CALL GETDATA_TURB (NPROMA, NGPBLKS, NFLEVG, KRR, KRRL, KRRI, KSV, KLEV, &
                   &PEDR_OUT, PTPMF_OUT, &
                   &PDRUS_TURB_OUT, PDRVS_TURB_OUT, &
                   &PDRTHLS_TURB_OUT, PDRRTS_TURB_OUT, ZDRSVS_TURB_OUT, LLVERBOSE)
-
-! Inverses of the metric coefficients (precomputed by the host model)
-ALLOCATE(ZINV_DXX(SIZE(ZDXX,1),SIZE(ZDXX,2),SIZE(ZDXX,3)))
-ALLOCATE(ZINV_DYY(SIZE(ZDYY,1),SIZE(ZDYY,2),SIZE(ZDYY,3)))
-ALLOCATE(ZINV_DZZ(SIZE(ZDZZ,1),SIZE(ZDZZ,2),SIZE(ZDZZ,3)))
-ZINV_DXX(:,:,:)=0.
-ZINV_DYY(:,:,:)=0.
-ZINV_DZZ(:,:,:)=0.
-WHERE(ZDXX(:,:,:)/=0.) ZINV_DXX(:,:,:)=1./ZDXX(:,:,:)
-WHERE(ZDYY(:,:,:)/=0.) ZINV_DYY(:,:,:)=1./ZDYY(:,:,:)
-WHERE(ZDZZ(:,:,:)/=0.) ZINV_DZZ(:,:,:)=1./ZDZZ(:,:,:)
 
 KLEV=SIZE(PRHODJ, 2)
 
@@ -276,8 +266,7 @@ DO ITIME = 1, NTIME
 
 !$acc data &
 !$acc      & copyin  (D0, TLES, &
-!$acc      &          ZDXX, ZDYY, ZDZZ, ZDZX, ZDZY, ZZZ, ZINV_DXX, ZINV_DYY, ZINV_DZZ, &
-!$acc      &          ZDIRCOSXW, ZDIRCOSYW, ZDIRCOSZW, ZCOSSLOPE, ZSINSLOPE,  &
+!$acc      &          ZDXX, ZDYY, ZDZZ, ZDZX, ZDZY, ZZZ, ZDIRCOSXW, ZDIRCOSYW, ZDIRCOSZW, ZCOSSLOPE, ZSINSLOPE,  &
 !$acc      &          PRHODJ, PTHVREF, PHGRAD, PZS, PSFTH, PSFRV, PSFSV, PSFU, PSFV, &
 !$acc      &          PPABSM, PUM, PVM, PWM, PTKEM, ZSVM, PSRCM, PLENGTHM, PLENGTHH, MFMOIST, &
 !$acc      &          ZCEI, PFLXZTHVMF, PFLXZUMF, PFLXZVMF) &
@@ -343,7 +332,6 @@ DO ITIME = 1, NTIME
        & PHYEX%TURBN%CTURBLEN_CLOUD,MISC%CMICRO, MISC%CELEC,          &
        & MISC%PTSTEP,MISC%ZTFILE,                                      &
        & ZDXX(:,:,IBL),ZDYY(:,:,IBL),ZDZZ(:,:,IBL),ZDZX(:,:,IBL),ZDZY(:,:,IBL),ZZZ(:,:,IBL),          &
-       & ZINV_DXX(:,:,IBL),ZINV_DYY(:,:,IBL),ZINV_DZZ(:,:,IBL),                                       &
        & ZDIRCOSXW,ZDIRCOSYW,ZDIRCOSZW,ZCOSSLOPE,ZSINSLOPE,    &
        & PRHODJ(:,:,IBL),PTHVREF(:,:,IBL), PHGRAD, PHGRAD, PZS,                             &
        & PSFTH(:,IBL),PSFRV(:,IBL),PSFSV(:,:,IBL),PSFU(:,IBL),PSFV(:,IBL),                          &
@@ -359,7 +347,8 @@ DO ITIME = 1, NTIME
        & ZWTH(:,:,IBL),ZWRC(:,:,IBL),ZWSV(:,:,:,IBL),PDP(:,:,IBL),PTP(:,:,IBL),PTDIFF(:,:,IBL),PTDISS(:,:,IBL),&
        & MISC%YLBUDGET, KBUDGETS=MISC%NBUDGET,PEDR=PEDR(:,:,IBL),PTPMF=PTPMF(:,:,IBL),&
        & PDRUS_TURB=PDRUS_TURB(:,:,IBL),PDRVS_TURB=PDRVS_TURB(:,:,IBL),          &
-       & PDRTHLS_TURB=PDRTHLS_TURB(:,:,IBL),PDRRTS_TURB=PDRRTS_TURB(:,:,IBL),PDRSVS_TURB=ZDRSVS_TURB(:,:,:,IBL) &
+       & PDRTHLS_TURB=PDRTHLS_TURB(:,:,IBL),PDRRTS_TURB=PDRRTS_TURB(:,:,IBL),PDRRVS_TURB=PDRRVS_TURB(:,:,IBL),&
+       & PDRRCS_TURB=PDRRCS_TURB(:,:,IBL),PDRRIS_TURB=PDRRIS_TURB(:,:,IBL),PDRSVS_TURB=ZDRSVS_TURB(:,:,:,IBL) &
 #ifdef USE_STACK
        & , YDSTACK=YLSTACK &
 #endif

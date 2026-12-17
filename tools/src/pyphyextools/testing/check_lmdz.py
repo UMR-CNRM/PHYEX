@@ -9,12 +9,17 @@ import json
 import os
 import re
 import shutil
+import sys
 from pathlib import Path
 
 from pyphyextools.testing.check_common import (
-    CheckCommitBase, CheckCommitError, mvdiff, run_tool, timed)
+    CheckCommitBase, CheckCommitError, escape_commit, mvdiff, run_tool, timed)
+from pyphyextools.testing.compare import comp_lmdz
 from pyphyextools import run_command
 from pyphyextools.prep_code import prep_code
+
+# Result file of a 1D case, in the execution directory
+RESULT_FILE = 'phys.nc'
 
 
 class CheckCommitLmdz(CheckCommitBase):
@@ -104,6 +109,7 @@ class CheckCommitLmdz(CheckCommitBase):
             shutil.rmtree(packdir)
 
         if os.path.isdir(packdir) and self.onlyIfNeeded:
+            self.packcreation = False  # To prevent pack_update from being executed
             return
 
         if os.path.isdir(packdir):
@@ -200,8 +206,7 @@ class CheckCommitLmdz(CheckCommitBase):
             if self.packupdate:
                 shutil.move(os.path.join(packdir, 'PHYEX'),
                             os.path.join(packdir, 'PHYEXori'))
-                shutil.move(os.path.join(packdir, 'phyex-lmdz'),
-                            os.path.join(packdir, 'phyex-lmdzori'))
+                shutil.rmtree(os.path.join(packdir, 'phyex-lmdz'))
 
             subs = ['turb', 'micro', 'aux']
 
@@ -290,11 +295,28 @@ class CheckCommitLmdz(CheckCommitBase):
         prep_cmd.append(self.lmdzdir)
         run_command(prep_cmd)
 
+    def _executables(self):
+        """Possible locations of the LMDZ 1D executable, depending on the build system"""
+        if self.buildSys == 'make':
+            return [os.path.join(self.lmdzdir, '1D', 'bin', 'lmdz1d.e')]
+        lmdz = os.path.join(self.lmdzdir, 'modipsl', 'modeles', 'LMDZ')
+        return [os.path.join(lmdz, 'bin', f'lmdz1d_{self.L}_phylmd_{self.rad}_seq.e'),
+                os.path.join(lmdz, f'lmdz1d_{self.rad}_L{self.L}.e')]
+
+    def _executable(self):
+        """LMDZ 1D executable (None if it does not exist)"""
+        return next((ex for ex in self._executables() if os.path.isfile(ex)), None)
+
+    @staticmethod
+    def _symlink(src, dst):
+        """Symbolic link, replacing an existing file or link (rerun in an existing directory)"""
+        if os.path.lexists(dst):
+            os.unlink(dst)
+        os.symlink(src, dst)
+
     def compilation_step(self):
         """Compile LMDZ with the chosen build system."""
-        packdir = os.path.join(self.LMDZPACK, self.name)
-        if not self.onlyIfNeeded or not os.path.isfile(
-                os.path.join(packdir, 'bin', 'MASTERODB')):
+        if not self.onlyIfNeeded or self._executable() is None:
             print(f"### Compilation of commit {self.commit}")
             bin_dir = os.path.join(self.lmdzdir, '1D', 'bin')
 
@@ -332,26 +354,27 @@ class CheckCommitLmdz(CheckCommitBase):
             f.write('iflag_physiq=2\n' + phys_def_6a)
 
         for t in self.tests:
-            for DEF in ('PHYEX', 'PHYLMD'):
-                d = os.path.join(self.lmdzdir, '1D', 'EXEC', f'{DEF}L{self.L}', t)
+            # list_phys = ('PHYEX', 'PHYLMD')
+            list_phys = ('PHYEX', )  # no need to run systematically the original version
+            for phys in list_phys:
+                d = os.path.join(self.lmdzdir, '1D', 'EXEC', f'{phys}L{self.L}', t)
+                if self.onlyIfNeeded and os.path.isfile(os.path.join(d, RESULT_FILE)):
+                    continue
                 os.makedirs(d, exist_ok=True)
 
                 oldcases = os.path.join(self.lmdzdir, '1D', 'OLDCASES', t)
                 for item in os.listdir(oldcases):
                     src = os.path.join(oldcases, item)
                     dst = os.path.join(d, item)
-                    if os.path.isdir(src):
-                        os.symlink(src, dst)
-                    else:
-                        os.symlink(src, dst)
+                    self._symlink(src, dst)
                 for item in os.listdir(os.path.join(self.lmdzdir, '1D', 'INPUT', 'DEF')):
                     src = os.path.join(self.lmdzdir, '1D', 'INPUT', 'DEF', item)
                     dst = os.path.join(d, item)
-                    if os.path.isfile(src) and not os.path.isfile(dst):
+                    if os.path.isfile(src) and not os.path.lexists(dst):
                         os.symlink(src, dst)
 
                 shutil.copy2(os.path.join(self.lmdzdir, '1D', 'INPUT', 'PHYS',
-                                          f'physiq.def_{DEF}'), os.path.join(d, 'physiq.def'))
+                                          f'physiq.def_{phys}'), os.path.join(d, 'physiq.def'))
 
                 if self.rad == 'oldrad':
                     run_command(
@@ -375,10 +398,10 @@ class CheckCommitLmdz(CheckCommitBase):
                 for item in os.listdir(vert_dir):
                     src = os.path.join(vert_dir, item)
                     dst = os.path.join(d, item)
-                    if os.path.isfile(src) and not os.path.isfile(dst):
+                    if os.path.isfile(src) and not os.path.lexists(dst):
                         os.symlink(src, dst)
 
-                os.symlink(f'L{self.L}.def', os.path.join(d, 'vert.def'))
+                self._symlink(f'L{self.L}.def', os.path.join(d, 'vert.def'))
 
                 for ext in ('.dat', '.data', '.def'):
                     for f in os.listdir(oldcases):
@@ -393,23 +416,14 @@ class CheckCommitLmdz(CheckCommitBase):
                     fh.write(f"cd {self.lmdzdir}/1D/bin\n{self.compilecmd}\n")
                 os.chmod(compile_script, 0o755)
 
-                if self.buildSys == 'make':
-                    os.symlink(os.path.join(self.lmdzdir, '1D', 'bin', 'lmdz1d.e'),
-                               os.path.join(d, 'lmdz1d.e'))
-                else:
-                    exec_name = os.path.join(
-                        self.lmdzdir, 'modipsl', 'modeles', 'LMDZ', 'bin',
-                        f'lmdz1d_{self.L}_phylmd_{self.rad}_seq.e')
-                    if os.path.isfile(exec_name):
-                        os.symlink(exec_name, os.path.join(d, 'lmdz1d.e'))
-                    else:
-                        alt = os.path.join(
-                            self.lmdzdir, 'modipsl', 'modeles', 'LMDZ',
-                            f'lmdz1d_{self.rad}_L{self.L}.e')
-                        if os.path.isfile(alt):
-                            os.symlink(alt, os.path.join(d, 'lmdz1d.e'))
+                exec_name = self._executable()
+                if exec_name is None:
+                    raise CheckCommitError(
+                        "LMDZ executable not found (" + ', '.join(self._executables()) + ")",
+                        12)
+                self._symlink(exec_name, os.path.join(d, 'lmdz1d.e'))
 
-                if DEF == 'PHYEX':
+                if phys == 'PHYEX':
                     # day_step=144 replaced by day_step=1440 ('$': end of line, re.M)
                     gcm_file = Path(d, 'gcm1d.def')
                     if gcm_file.is_file():
@@ -423,13 +437,65 @@ class CheckCommitLmdz(CheckCommitBase):
                                 out_path=os.path.join(d, 'execution.log'),
                                 display='never', check=False)
 
+    def _exec_dir(self, test, packname=None, phys='PHYEX'):
+        """Execution directory of a test case (for the pack *packname*, default: this commit)"""
+        return os.path.join(self.LMDZPACK, packname or self.name, 'LMDZ', '1D', 'EXEC',
+                            f'{phys}L{self.L}', test)
+
     def comparison(self):
-        """Comparison is not yet implemented for LMDZ."""
-        raise CheckCommitError(
-            "Check functionality is not yet implemented for LMDZ because:\n"
-            "  1) the PHYEX interface will evolve and bit-reproducibility is not guaranteed\n"
-            "  2) there is no surface scheme plugged in LMDZ-PHYEX, a recompilation\n"
-            "     must be done to change the surface fluxes", 6)
+        """Compare the results (phys.nc files) against the reference commit."""
+        print(f"### Check commit {self.commit} against commit {self.reference}")
+        refByTest = self.resolve_ref_per_test(self.json_content)
+
+        # Result files, missing references collected by reference commit
+        test_info = {}
+        missing_by_ref = {}
+        for t in self.tests:
+            if t not in self.allowedTests:
+                continue
+            caseref = refByTest.get(t, '')
+            file1 = os.path.join(self._exec_dir(t), RESULT_FILE)
+            file2 = os.path.join(self._exec_dir(t, escape_commit(caseref)), RESULT_FILE) \
+                if caseref else None
+            test_info[t] = dict(file1=file1, file2=file2, caseref=caseref)
+            if caseref and not os.path.isfile(file2):
+                missing_by_ref.setdefault(caseref, []).append(t)
+
+        # Computation of the missing references (one call per reference commit)
+        if self.computeRefIfNeeded:
+            for caseref, tests_list in missing_by_ref.items():
+                run_command(
+                    [sys.executable, '-m', 'pyphyextools.testing.check_lmdz',
+                     '-p', '-c', '-r', '-t', ','.join(tests_list),
+                     '--onlyIfNeeded', caseref])
+
+        alltests = 0
+        message = ""
+        for t, info in test_info.items():
+            mess = []
+            if not info['caseref']:
+                mess.append(f"No reference for case {t}")
+            if not os.path.isfile(info['file1']):
+                mess.append(f"Result ({info['file1']}) for commit {self.commit} does not "
+                            "exist, please run the simulation")
+            if info['caseref'] and not os.path.isfile(info['file2']):
+                mess.append(f"Result ({info['file2']}) for commit {info['caseref']} "
+                            "does not exist, please run the simulation")
+            if mess:
+                message += ' ' + ' and '.join(mess) + '\n'
+                alltests += 1
+            else:
+                print(f"Comparison for case {t}...")
+                if comp_lmdz(info['file1'], info['file2']) != 0:
+                    message += f" Results differ for case {t}\n"
+                    alltests += 1
+
+        if alltests == 0:
+            print("SUCCESS, files are identical")
+            return 0
+        print("*************** Files are different *******************")
+        print(message)
+        return 50
 
     def cleaning(self):
         """Remove the LMDZ pack directory."""

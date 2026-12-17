@@ -109,6 +109,10 @@ LOGICAL :: LEXCLDROP    !< Logical switch for use of external Cloud droplet (as 
 REAL, DIMENSION(40) :: XFRMIN_NAM
 LOGICAL :: LEXT_TEND=.TRUE.        !< Use external tendencies during the time-splitting
 !
+LOGICAL :: LPERT_ICENU=.FALSE.
+LOGICAL :: LPERT_RCRIAUTC=.FALSE.
+LOGICAL :: LPERT_RCRIAUTI=.FALSE.
+!
 END TYPE PARAM_ICE_t
 !
 TYPE(PARAM_ICE_t), DIMENSION(JPMODELMAX), TARGET, SAVE :: PARAM_ICE_MODEL

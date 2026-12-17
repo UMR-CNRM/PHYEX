@@ -36,7 +36,7 @@ endif()
 
 # pyfortool_parallel is called by name; no bytecode written in the tools
 # directory (source tree). The stamp file is only created if the check succeeds
-set(_norms_stamp ${CMAKE_BINARY_DIR}/phyex_check_norms.stamp)
+set(_norms_stamp ${CMAKE_CURRENT_BINARY_DIR}/phyex_check_norms.stamp)
 add_custom_command(OUTPUT ${_norms_stamp}
                    COMMAND ${CMAKE_COMMAND} -E remove -f ${_norms_stamp}
                    COMMAND ${CMAKE_COMMAND} -E env

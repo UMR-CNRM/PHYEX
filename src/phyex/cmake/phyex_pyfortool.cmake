@@ -5,9 +5,9 @@
 #
 # Usage:
 #   phyex_find_pyfortool()
-# pyfortool is searched in PATH. If it is not found, or if its version is
-# older than the minimal version of PHYEX_PYFORTOOL_SPEC (pyfortool>=x.y.z),
-# PHYEX_PYFORTOOL_SPEC is installed in a python virtual environment inside
+# pyfortool is searched in PATH. If it is not found, or if its version does
+# not satisfy PHYEX_PYFORTOOL_SPEC (pyfortool>=x.y.z,<u.v: only the >= and <
+# bounds are checked), PHYEX_PYFORTOOL_SPEC is installed in a python virtual environment inside
 # the build directory (${CMAKE_CURRENT_BINARY_DIR}/pyfortool). The result is
 # kept in the PHYEX_PYFORTOOL cache variable (its version is checked again at
 # each configuration). The function defines, in the caller scope:
@@ -29,9 +29,9 @@
 #-----------------------------------------------------------------------
 
 # Default value can be given by an environment variable
-# The pyfortool minimal version must be kept in sync with tools/pyproject.toml
+# The pyfortool version requirement must be kept in sync with tools/pyproject.toml
 # and with the build requirements of the top-level pyproject.toml
-set(_default "pyfortool>=0.2.25")
+set(_default "pyfortool>=0.3.0,<0.4")
 if(DEFINED ENV{PHYEX_PYFORTOOL_SPEC})
   set(_default "$ENV{PHYEX_PYFORTOOL_SPEC}")
 endif()
@@ -95,10 +95,15 @@ endfunction()
 function(phyex_find_pyfortool)
   ecbuild_find_python(VERSION 3.8 NO_LIBS REQUIRED)
 
-  # Minimal version required (none if the spec does not give one)
+  # Minimal version required and first version excluded (none if the spec
+  # does not give them)
   set(_min_version)
   if(PHYEX_PYFORTOOL_SPEC MATCHES ">=[ \t]*([0-9][0-9.]*)")
     set(_min_version ${CMAKE_MATCH_1})
+  endif()
+  set(_max_version)
+  if(PHYEX_PYFORTOOL_SPEC MATCHES "<[ \t]*([0-9][0-9.]*)")
+    set(_max_version ${CMAKE_MATCH_1})
   endif()
 
   # pyfortool: found in PATH (or already in cache)
@@ -113,9 +118,10 @@ function(phyex_find_pyfortool)
     set(_install TRUE)
   else()
     _phyex_pyfortool_info(${PHYEX_PYFORTOOL})
-    if(_min_version AND PHYEX_PYFORTOOL_VERSION VERSION_LESS _min_version)
-      ecbuild_warn("pyfortool ${PHYEX_PYFORTOOL_VERSION} (${PHYEX_PYFORTOOL}) is too old "
-                   "(${PHYEX_PYFORTOOL_SPEC} needed), installing ${PHYEX_PYFORTOOL_SPEC} in ${_pyft_venv}")
+    if((_min_version AND PHYEX_PYFORTOOL_VERSION VERSION_LESS _min_version) OR
+       (_max_version AND PHYEX_PYFORTOOL_VERSION VERSION_GREATER_EQUAL _max_version))
+      ecbuild_warn("pyfortool ${PHYEX_PYFORTOOL_VERSION} (${PHYEX_PYFORTOOL}) does not satisfy "
+                   "${PHYEX_PYFORTOOL_SPEC}, installing ${PHYEX_PYFORTOOL_SPEC} in ${_pyft_venv}")
       set(_install TRUE)
     endif()
   endif()
@@ -137,7 +143,8 @@ function(phyex_find_pyfortool)
     endif()
     set(PHYEX_PYFORTOOL ${_pyft_venv}/bin/pyfortool CACHE FILEPATH "pyfortool executable" FORCE)
     _phyex_pyfortool_info(${PHYEX_PYFORTOOL})
-    if(_min_version AND PHYEX_PYFORTOOL_VERSION VERSION_LESS _min_version)
+    if((_min_version AND PHYEX_PYFORTOOL_VERSION VERSION_LESS _min_version) OR
+       (_max_version AND PHYEX_PYFORTOOL_VERSION VERSION_GREATER_EQUAL _max_version))
       ecbuild_critical("pyfortool ${PHYEX_PYFORTOOL_VERSION} installed in ${_pyft_venv} "
                        "does not satisfy ${PHYEX_PYFORTOOL_SPEC}")
     endif()
