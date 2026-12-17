@@ -220,7 +220,7 @@ ZDIRSINZW(1:IIJT) = SQRT( 1. - PDIRCOSZW(1:IIJT)**2 )
 !
 GX_U_M_PUM = GX_U_M(OFLAT,PUM,PINV_DXX,PINV_DZZ,PDZX)
 IF (.NOT. O2D) GY_V_M_PVM = GY_V_M(OFLAT,PVM,PINV_DYY,PINV_DZZ,PDZY)
-GZ_W_M_PWM = GZ_W_M(PWM,PINV_DZZ)
+GZ_W_M_PWM = GZ_W_M(PWM,PDZZ)
 !
 ZMZF_DZZ = MZF(PDZZ)
 !
@@ -739,7 +739,7 @@ PRWS = PRWS(:,:) + MZM(PRHODJ(:,:))*(ZWP(:,:)-PWM(:,:))/PTSTEP
 !
 !* recomputes flux using guess of W
 !
-GZ_W_M_ZWP = GZ_W_M(ZWP,PINV_DZZ)
+GZ_W_M_ZWP = GZ_W_M(ZWP,PDZZ)
 !$acc kernels present_cr(gz_w_m_pwm,zflx) ! async(2)
 !$mnh_expand_array(JIJ=1:IIJT,JK=IKB+1:IKT)
    ZFLX(1:IIJT,IKB+1:IKT)=ZFLX(1:IIJT,IKB+1:IKT) &
