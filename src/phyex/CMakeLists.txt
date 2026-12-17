@@ -173,6 +173,9 @@ foreach(PRECISION ${precision_list})
 
   # Install headers directly in include/${PRECISION} (no subdirectory),
   # as expected by the gmkpack compilation system
+  target_include_directories(phyex_${PRECISION} PUBLIC
+    $<INSTALL_INTERFACE:include/${PRECISION}>
+  )
   install(
     FILES ${PHYEX_INSTALL_HEADERS}
     DESTINATION include/${PRECISION}
