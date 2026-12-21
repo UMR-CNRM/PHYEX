@@ -18,8 +18,11 @@ macro(fortran_modules_install)
     $<BUILD_INTERFACE:${FMI_MODULE_DIR}>
   )
 
-  # Optional installation
-  if(FMI_INSTALL_DIR)
+  # Optional installation. It can be turned off with the ecbuild option
+  # ECBUILD_INSTALL_FORTRAN_MODULES (modules are installed when the option
+  # is not defined); the module directory itself is always set up, as it is
+  # needed to build
+  if(FMI_INSTALL_DIR AND (NOT DEFINED ECBUILD_INSTALL_FORTRAN_MODULES OR ECBUILD_INSTALL_FORTRAN_MODULES))
     target_include_directories(${FMI_TARGET} PUBLIC
       $<INSTALL_INTERFACE:${FMI_INSTALL_DIR}>
     )

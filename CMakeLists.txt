@@ -172,11 +172,15 @@ foreach(PRECISION ${precision_list})
   endif()
 
   # Install headers directly in include/${PRECISION} (no subdirectory),
-  # as expected by the gmkpack compilation system
-  install(
-    FILES ${PHYEX_INSTALL_HEADERS}
-    DESTINATION include/${PRECISION}
-  )
+  # as expected by the gmkpack compilation system. Installation can be
+  # turned off with the ecbuild option ECBUILD_INSTALL_LIBRARY_HEADERS
+  # (headers are installed when the option is not defined)
+  if(NOT DEFINED ECBUILD_INSTALL_LIBRARY_HEADERS OR ECBUILD_INSTALL_LIBRARY_HEADERS)
+    install(
+      FILES ${PHYEX_INSTALL_HEADERS}
+      DESTINATION include/${PRECISION}
+    )
+  endif()
 
   # Install Library 
   install(
